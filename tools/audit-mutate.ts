@@ -213,6 +213,15 @@ const M: Mutation[] = [
   { name: 'goals: a goal target changed without the docs', file: 'src/data/goals.ts', from: "condition: { type: 'kills', monster: 'troll', count: 10 }", to: "condition: { type: 'kills', monster: 'troll', count: 12 }" },
   { name: 'docs: a goal amount changed in the document', file: 'PROGRESSION.md', from: '| trolls_10 | Troll hunter | kills | troll | 10 |', to: '| trolls_10 | Troll hunter | kills | troll | 11 |' },
   { name: 'goals: the page is not drawn', file: 'src/ui/main.ts', from: '  else if (page === GOALS_PAGE) renderGoalsPage();', to: '' },
+  // --- Batch 4e (D29): keys and accessibility ---
+  { name: 'keys: digits no longer open pages', file: 'src/ui/main.ts', from: '(ev.altKey || page !== ADVENTURE_PAGE) && SHORTCUT_PAGES', to: '(false) && SHORTCUT_PAGES' },
+  { name: 'keys: digits fire while typing', file: 'src/ui/main.ts', from: 'if (!typing && !ev.ctrlKey', to: 'if (!ev.ctrlKey' },
+  { name: 'keys: Escape no longer closes the notices menu', file: 'src/ui/main.ts', from: '    else bellOpen = false;\n', to: '' },
+  { name: 'keys: the shortcut list loses a page', file: 'src/ui/nav.ts', from: '[BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, ADVENTURE_PAGE, SETTINGS_PAGE]', to: '[BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE]' },
+  { name: 'focus: the keyboard outline is removed', file: 'index.html', from: 'outline:3px solid var(--accent);outline-offset:2px', to: 'outline:none' },
+  { name: 'labels: the bell loses its label', file: 'index.html', from: '<button id="bell" aria-label="Notices">', to: '<button id="bell">' },
+  { name: 'contrast: the muted text is too pale', file: 'index.html', from: '--muted:#5f4c37', to: '--muted:#9a8a74' },
+  { name: 'contrast: the good green is pale again', file: 'index.html', from: '--good:#2a6026', to: '--good:#6fae6a' },
   // --- Data without documents ---
   { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 6;', to: 'export const SAVE_VERSION = 6;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },

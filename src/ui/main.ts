@@ -26,7 +26,7 @@ import { accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, dam
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
-import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, isGroup, navTree } from './nav';
+import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
 import { loadSettings, saveSettings, settingsKeyFor } from './settings';
 import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
@@ -156,7 +156,7 @@ function stacksText(stacks: readonly { item: string; qty: number }[]): string {
 function renderNav(ch: Char): void {
   const levelOf = (id: string) => (SKILLS.some((s) => s.id === id) ? String(skillLevel(ch, id)) : '');
   const row = (id: string, label: string, right: string, sub: boolean) =>
-    `<button class="nav ${sub ? 'sub' : ''} ${id === page ? 'sel' : ''}" data-page="${id}" title="${label}">${iconHtml(SKILL_ICON[id] ?? ITEM_ICON[id], label, 22)}<span class="label">${label}</span><span class="lvl">${right}</span></button>`;
+    `<button class="nav ${sub ? 'sub' : ''} ${id === page ? 'sel' : ''}" data-page="${id}" title="${label}${shortcutKey(id) ? ` (key ${shortcutKey(id)})` : ''}">${iconHtml(SKILL_ICON[id] ?? ITEM_ICON[id], label, 22)}<span class="label">${label}</span><span class="lvl">${right}</span></button>`;
   const kinds = ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0).length;
   const body = navTree()
     .map((n) => {
@@ -167,7 +167,7 @@ function renderNav(ch: Char): void {
       }`;
     })
     .join('');
-  setHtml($('#nav'), `<button id="nav-toggle" class="nav-toggle" title="Fold or unfold the panel">${navCollapsed ? '»' : '« Fold'}</button>${body}`);
+  setHtml($('#nav'), `<button id="nav-toggle" class="nav-toggle" title="Fold or unfold the panel" aria-label="Fold or unfold the panel">${navCollapsed ? '»' : '« Fold'}</button>${body}`);
   document.body.classList.toggle('nav-collapsed', navCollapsed);
 }
 
@@ -593,10 +593,17 @@ function render(): void {
 addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') {
     if (itemOpen) itemOpen = null;
-    else away = null;
+    else if (away) away = null;
+    else bellOpen = false;
   }
-  const typing = ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement;
-  if (!typing && page === ADVENTURE_PAGE && /^[1-9]$/.test(ev.key)) {
+  const typing = ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement || ev.target instanceof HTMLTextAreaElement;
+  // Number keys open pages (D29); on the Adventure page plain digits are abilities, so Alt+digit is the page key there.
+  if (!typing && !ev.ctrlKey && !ev.metaKey && /^[1-9]$/.test(ev.key) && (ev.altKey || page !== ADVENTURE_PAGE) && SHORTCUT_PAGES[Number(ev.key) - 1]) {
+    page = SHORTCUT_PAGES[Number(ev.key) - 1];
+    ev.preventDefault();
+    return;
+  }
+  if (!typing && !ev.altKey && page === ADVENTURE_PAGE && /^[1-9]$/.test(ev.key)) {
     const a = ABILITIES[Number(ev.key) - 1];
     if (a) useAbility(state, selected, a.id, isActive());
   }

@@ -12,7 +12,7 @@ import { ABILITIES } from '../src/data/abilities';
 import { AREAS, COMBAT_TABS } from '../src/data/areas';
 import { GOALS } from '../src/data/goals';
 import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
-import { GOALS_PAGE } from '../src/ui/nav';
+import { GOALS_PAGE, SHORTCUT_PAGES, shortcutKey } from '../src/ui/nav';
 import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE } from '../src/ui/nav';
 import { ALL_ICONS, EQUIPMENT_LAYOUT, SLOT_NAME, VERB } from '../src/ui/look';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
@@ -1036,6 +1036,31 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('goals: the Goals page is in the panel and is drawn', navPages().includes(GOALS_PAGE) && /page === GOALS_PAGE\) renderGoalsPage\(\)/.test(ui) && /data-goal="\$\{g\.id\}"/.test(ui));
   check('goals: a goal notice is styled like a rare one', /button\.note\.goal, button\.toast\.goal/.test(read('index.html')));
   check('goals: the tick checks goals', /checkGoals\(state, report\);/.test(read('src/core/tick.ts')));
+}
+
+// 17. Keyboard and accessibility (D29)
+{
+  const ui = read('src/ui/main.ts');
+  const html = read('index.html');
+  check('keys: every shortcut page exists in the panel, no page twice, at most nine', SHORTCUT_PAGES.every((p) => navPages().includes(p)) && new Set(SHORTCUT_PAGES).size === SHORTCUT_PAGES.length && SHORTCUT_PAGES.length <= 9);
+  check('keys: shortcutKey matches the position in the list', SHORTCUT_PAGES.every((p, i) => shortcutKey(p) === i + 1) && shortcutKey('woodcutting') === undefined);
+  check('keys: a digit opens a page, Alt+digit on the Adventure page, never while typing', /\(ev\.altKey \|\| page !== ADVENTURE_PAGE\) && SHORTCUT_PAGES\[Number\(ev\.key\) - 1\]/.test(ui) && /page = SHORTCUT_PAGES\[Number\(ev\.key\) - 1\]/.test(ui) && /const typing = ev\.target instanceof HTMLInputElement/.test(ui) && /if \(!typing && !ev\.ctrlKey/.test(ui));
+  check('keys: Escape closes the item card, then the away report, then the notices menu', /if \(itemOpen\) itemOpen = null;\n    else if \(away\) away = null;\n    else bellOpen = false;/.test(ui));
+  check('keys: the panel rows show their key', /\(key \$\{shortcutKey\(id\)\}\)/.test(ui));
+  check('keys: README names the keys', /\*\*Keys:\*\*/.test(read('README.md')) && /1 Bank, 2 Equipment, 3 Goals, 4 Adventure, 5 Settings/.test(read('README.md')));
+  check('focus: a visible outline on keyboard focus for buttons, inputs and selects', /button:focus-visible,input:focus-visible,select:focus-visible/.test(html) && /outline:3px solid var\(--accent\)/.test(html));
+  check('labels: buttons with no words carry an aria-label', /id="bell" aria-label=/.test(html) && /id="nav-toggle" class="nav-toggle"[^>]*aria-label=/.test(ui));
+  const root = /:root \{([^}]*)\}/.exec(html)![1];
+  const cols: Record<string, string> = {};
+  for (const m of root.matchAll(/--([a-z0-9]+):\s*(#[0-9a-fA-F]{6})/g)) cols[m[1]] = m[2];
+  const lum = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const fg of ['ink', 'muted', 'accent', 'good', 'danger']) {
+    for (const bg of ['bg', 'panel', 'panel2']) check(`contrast: ${fg} on ${bg} is at least 4.5`, !!cols[fg] && !!cols[bg] && ratio(cols[fg], cols[bg]) >= 4.5, `got ${cols[fg] && cols[bg] ? ratio(cols[fg], cols[bg]).toFixed(2) : 'missing'}`);
+  }
 }
 
 void emptyReport;

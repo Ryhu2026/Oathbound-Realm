@@ -20,6 +20,12 @@ export const EQUIPMENT_PAGE = 'equipment';
 export const SETTINGS_PAGE = 'settings';
 export const GOALS_PAGE = 'goals';
 
+/** Pages the number keys open, in key order: key 1 is the first (D29). On the Adventure page the digits use abilities instead, so Alt+digit works everywhere. */
+export const SHORTCUT_PAGES: readonly string[] = [BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, ADVENTURE_PAGE, SETTINGS_PAGE];
+
+/** The key that opens a page, or undefined (D29). */
+export const shortcutKey = (id: string): number | undefined => (SHORTCUT_PAGES.includes(id) ? SHORTCUT_PAGES.indexOf(id) + 1 : undefined);
+
 /** The panel: Bank and Equipment on top, then COMBAT (Adventure and the combat skills), NON-COMBAT (every other skill), PLANNED (named, no mechanics yet, D18). */
 export function navTree(): (NavItem | NavGroup)[] {
   return [

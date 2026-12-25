@@ -98,6 +98,20 @@ try {
   await click('button.nav[data-page="goals"]');
   check('goals: the page lists the goals', (await page.locator('[data-goal]').count()) >= 10 && (await text('#page')).includes('Reached'));
 
+  // Keys
+  await click('button.nav[data-page="goals"]');
+  await page.keyboard.press('1');
+  await page.waitForTimeout(200);
+  check('keys: 1 opens the Bank', (await page.locator('#bank-search').count()) === 1);
+  await page.keyboard.press('4');
+  await page.waitForTimeout(200);
+  check('keys: 4 opens Adventure, where plain digits are abilities', (await page.locator('.abilitybar, .areas').count()) >= 1);
+  await page.keyboard.press('Alt+1');
+  await page.waitForTimeout(200);
+  check('keys: Alt+1 opens the Bank from Adventure', (await page.locator('#bank-search').count()) === 1);
+  await page.keyboard.press('Tab');
+  check('keys: Tab moves focus to a control', await page.evaluate(() => document.activeElement !== document.body));
+
   // Bank tools and selling
   await click('button.nav[data-page="bank"]');
   await page.fill('#bank-search', 'logs');
