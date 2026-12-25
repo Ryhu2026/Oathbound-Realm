@@ -536,6 +536,26 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   for (const a of AREAS.filter((x) => x.boss)) check(`area ${a.id}: its boss slot names a boss monster`, !!MONSTER_BY_ID[a.boss!]?.boss);
   check('boss UI: badges on the card and the area lists use the boss slot', /class="chip boss">Boss/.test(mainSrc) && /\.\.\.\(a\.boss \? \[a\.boss\] : \[\]\)/.test(mainSrc) && /\.chip\.boss/.test(read('index.html')));
   check('boss: the tick hands the active flag to the fight step', /advanceCharacter\(state, ch, dtMs, report, active\)/.test(read('src/core/tick.ts')) && /stepCharacter\(state, ch, dtMs, report, ctx\.active\)/.test(read('src/core/tick.ts')));
+  // loot log (D37)
+  {
+    const g = armed();
+    startFight(g, 'c1', 'goblin');
+    run(g, 1_200_000);
+    const lg = g.characters[0].lootLog;
+    check('loot log: keeps only the newest LOOT_LOG_SIZE drops', lg.length === C.LOOT_LOG_SIZE);
+    check('loot log: every entry names a real item and a positive quantity', lg.every((e) => !!ITEM_BY_ID[e.item] && e.qty > 0));
+    check('loot log: a rare flag matches the drop table', lg.every((e) => e.rare === MONSTER_BY_ID.goblin.loot.some((d) => d.item === e.item && d.chance < C.RARE_DROP_CHANCE)));
+    const sw = armed();
+    sw.characters[0].loot = [];
+    for (let i = 0; i < C.LOOT_SLOTS; i++) sw.characters[0].loot.push({ item: i === 0 ? 'coins' : `x${i}`, qty: 1 });
+    const full = sw.characters[0].loot.length;
+    startFight(sw, 'c1', 'rat');
+    sw.characters[0].loot = Array.from({ length: C.LOOT_SLOTS }, (_, i) => ({ item: ITEMS[i + 1].id, qty: 1 }));
+    sw.characters[0].lootLog = [];
+    const rr = run(sw, 120_000);
+    check('loot log: a drop with no room is logged as lost and counted in the report', full === C.LOOT_SLOTS && sw.characters[0].lootLog.some((e) => e.lost) && Object.keys(rr.lost).length > 0);
+    check('loot log: an entry that fits is not marked lost', g.characters[0].lootLog.every((e) => !e.lost));
+  }
   // food and auto-eat (D34)
   {
     const g = armed();
@@ -1150,6 +1170,10 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   for (const c of v6.characters) delete c.food;
   const m7 = deserialize(JSON.stringify(v6));
   check('save: a version-6 save gains an empty food slot on every character', m7.version === C.SAVE_VERSION && m7.characters.every((c) => c.food === null));
+  const v7 = JSON.parse(serialize(newGame(T)));
+  v7.version = 7;
+  for (const c of v7.characters) delete c.lootLog;
+  check('save: a version-7 save gains an empty loot log', deserialize(JSON.stringify(v7)).characters.every((c) => Array.isArray(c.lootLog) && c.lootLog.length === 0));
   check('goals: the Goals page is in the panel and is drawn', navPages().includes(GOALS_PAGE) && /page === GOALS_PAGE\) renderGoalsPage\(\)/.test(ui) && /data-goal="\$\{g\.id\}"/.test(ui));
   check('goals: a goal notice is styled like a rare one', /button\.note\.goal, button\.toast\.goal/.test(read('index.html')));
   check('goals: the tick checks goals', /checkGoals\(state, report\);/.test(read('src/core/tick.ts')));

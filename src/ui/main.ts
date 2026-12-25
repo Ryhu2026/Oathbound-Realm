@@ -510,7 +510,8 @@ function renderAdventure(ch: Char): void {
       ${needsActivePlay(state, m.id) ? '<p class="dim">Progress boss: this fight only advances while the game is open and visible.</p>' : ''}<div class="abilitybar"><span class="dim small">Active abilities: the game must be open and visible; they never fire offline. Keys 1 to ${ABILITIES.length}.</span>${abilities}<button data-eat title="Eat your chosen food (set on the Equipment page)">Eat${ch.food ? ` ${ITEM_BY_ID[ch.food].name}` : ''}</button></div>
       <div class="lootlog"><ul class="log" id="log"></ul>
         <section class="loot"><h3>Loot <span data-lootcount></span></h3><div class="lootgrid" id="lootgrid"></div>
-          <button data-collect>Collect all</button><p class="dim small">Uncollected loot is lost when the fight ends.</p></section></div>`;
+          <button data-collect>Collect all</button><p class="dim small">Uncollected loot is lost when the fight ends.</p>
+          <h3>Recent drops</h3><ul class="droplog" id="droplog"></ul></section></div>`;
   } else {
     const tabs = `<div class="tabs">${COMBAT_TABS.map((t) => `<button class="${t.id === combatTab ? 'sel' : ''}" data-tab="${t.id}">${t.label}</button>`).join('')}</div>`;
     body = tabs + renderCombatTab(ch, combatTab) + (ch.log.length ? `<h3>Last fight</h3><ul class="log" id="log"></ul>` : '');
@@ -518,6 +519,8 @@ function renderAdventure(ch: Char): void {
   setHtml($('#page'), head + body);
   const logEl = document.getElementById('log');
   if (logEl) setHtml(logEl, ch.log.map((l) => `<li>${l}</li>`).join('') || '<li>No fight yet.</li>');
+  const dropEl = document.getElementById('droplog');
+  if (dropEl) setHtml(dropEl, [...ch.lootLog].reverse().map((e) => `<li class="${e.rare ? 'rare' : ''}${e.lost ? ' lost' : ''}">${e.qty} ${ITEM_BY_ID[e.item].name}${e.rare ? ' (rare)' : ''}${e.lost ? ' (lost, window full)' : ''}</li>`).join('') || '<li class="dim">No drops yet.</li>');
   const gridEl = document.getElementById('lootgrid');
   if (gridEl) {
     const cells: string[] = ch.loot.map((l) => `<div class="lootcell" data-info="${l.item}" title="${itemTip(l.item)}">${iconHtml(ITEM_ICON[l.item], ITEM_BY_ID[l.item].name, 32)}<b class="qty">${l.qty}</b></div>`);

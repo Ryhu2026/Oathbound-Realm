@@ -23,6 +23,13 @@ export interface Combat {
   powerStrike: boolean;
 }
 
+export interface LootLogEntry {
+  item: string;
+  qty: number;
+  rare: boolean;
+  lost: boolean;
+}
+
 export interface Character {
   id: string;
   name: string;
@@ -44,6 +51,8 @@ export interface Character {
   loot: { item: string; qty: number }[];
   /** The food this character eats, taken from the shared Bank; null is none (D34). */
   food: string | null;
+  /** The last LOOT_LOG_SIZE drops, newest last: what dropped, whether it was rare, and whether the window was too full to keep it (D37). */
+  lootLog: LootLogEntry[];
 }
 
 export interface Account {
@@ -75,7 +84,7 @@ export function newCharacter(id: string, name: string): Character {
   skillXp.hitpoints = totalXpForLevel(START_HITPOINTS_LEVEL);
   const equipment: Record<string, string | null> = {};
   for (const slot of EQUIPMENT_SLOTS) equipment[slot] = null;
-  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, log: [], loot: [], food: null };
+  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, log: [], loot: [], food: null, lootLog: [] };
 }
 
 export function newGame(nowMs: number, seed = 1): GameState {

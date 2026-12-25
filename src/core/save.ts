@@ -61,6 +61,12 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 7;
     return old;
   },
+  // Version 8 adds the loot log (D37).
+  7: (old) => {
+    for (const c of old.characters) c.lootLog = [];
+    old.version = 8;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

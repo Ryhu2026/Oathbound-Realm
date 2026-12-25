@@ -1,7 +1,7 @@
 // Combat (D14): a visible fight, one attack at a time, advanced event by event so the result does not
 // depend on how big a tick is. The browser (small ticks) and offline catch-up (1 s ticks) agree exactly.
 import { ABILITY_BY_ID } from '../data/abilities';
-import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, MONSTER_RESPAWN_SECONDS, RARE_DROP_CHANCE, REGEN_FRACTION, REGEN_INTERVAL_SECONDS } from '../data/constants';
+import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECONDS, RARE_DROP_CHANCE, REGEN_FRACTION, REGEN_INTERVAL_SECONDS } from '../data/constants';
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { eatOne } from './food';
@@ -9,7 +9,7 @@ import { needsActivePlay, autoEatUnlocked, accuracyRating, defenceRating, hitCha
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
-import type { Character, GameState } from './state';
+import type { Character, GameState, LootLogEntry } from './state';
 import { credit, creditDeath, type TickReport } from './report';
 
 function roll(state: GameState): number {
@@ -60,11 +60,14 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
   for (const d of m.loot) {
     if (roll(state) >= d.chance) continue;
     const qty = rollInt(state, d.min, d.max);
+    const rare = d.chance < RARE_DROP_CHANCE;
     if (addLoot(ch, d.item, qty)) {
+      logDrop(ch, { item: d.item, qty, rare, lost: false });
       credit(report, ch.id, 'items', d.item, qty);
       say(ch, `Loot: ${qty} ${ITEM_BY_ID[d.item].name}.`);
-      if (d.chance < RARE_DROP_CHANCE) pushEvent(report.events, { kind: 'rare', character: ch.id, text: `${ch.name}: rare drop, ${ITEM_BY_ID[d.item].name}`, page: 'adventure' });
+      if (rare) pushEvent(report.events, { kind: 'rare', character: ch.id, text: `${ch.name}: rare drop, ${ITEM_BY_ID[d.item].name}`, page: 'adventure' });
     } else {
+      logDrop(ch, { item: d.item, qty, rare, lost: true });
       credit(report, ch.id, 'lost', d.item, qty);
       say(ch, `The loot window is full: ${qty} ${ITEM_BY_ID[d.item].name} lost.`);
     }
@@ -99,6 +102,12 @@ function monsterAttack(state: GameState, ch: Character, report: TickReport): voi
   ch.combat = null;
   ch.hp = maxHp(ch);
   ch.regenMs = 0;
+}
+
+/** Remember a drop in the loot log, keeping the newest LOOT_LOG_SIZE (D37). */
+function logDrop(ch: Character, e: LootLogEntry): void {
+  ch.lootLog.push(e);
+  if (ch.lootLog.length > LOOT_LOG_SIZE) ch.lootLog.splice(0, ch.lootLog.length - LOOT_LOG_SIZE);
 }
 
 function regen(ch: Character): void {

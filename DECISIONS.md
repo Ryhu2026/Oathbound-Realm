@@ -291,3 +291,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** (1) "The first couple of kills" is the account's kill count of that boss, so once any character has beaten it twice, every character can fight it idle. (2) Waiting freezes the fight rather than ending it, so offline time never loses progress or kills a character. (3) A boss that is not a progress boss is never gated. (4) A boss is listed apart from an area's ordinary monsters so the ladder and bestiary can treat it separately later.
 **Why.** The idle promise (D4) is enforced in code before any boss exists.
 **Measured / Not measured.** The audit uses a made-up boss to check that it waits without active play, fights with it, is idle after two kills, and that a non-progress boss is never gated; it also checks that every boss in the data sits in exactly one area slot. Not measured: any real boss design or its tuning.
+
+## D37: Loot log (P22)
+
+**What was asked.** A short loot log with rare drops highlighted; lost items counted in the away report. No auto-collect (Q8).
+**What was done.** Each character keeps `lootLog`, the last 20 drops (item, quantity, rare, lost), filled by the kill step so it also fills offline. The Adventure fight view shows it under the loot window, newest first, rare in bold and lost struck through. Lost items were already counted in the away report (`lost`); the audit now checks that a full window counts them. Save version 8.
+**Decisions of mine.** (1) The "Keep collecting" toggle from the proposal is not built, because Q8 says no auto-collect from the start; it comes back as a Shop row once its mechanic is designed. (2) The log is per character and survives the fight ending, so it can be read after a stop. (3) "Rare" uses the same chance threshold as the rare-drop notice.
+**Why.** Long idle fights drop things the player never saw; the log shows them without changing the lose-on-stop rule.
+**Measured / Not measured.** The audit checks the size cap, newest-last order, the rare and lost flags, fill while idle, the away report count and the v7 migration. Not measured: how the log reads in a very long fight.
