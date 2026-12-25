@@ -77,3 +77,6 @@ export const AWAY_REPORT_MIN_SECONDS = 120;
 export const BASE_BANK_SLOTS = 50;
 /** Selling stacks worth at least this many coins in total asks first (D24). */
 export const SELL_CONFIRM_VALUE = 100;
+
+/** The most damage reduction (percent) worn equipment can give; hits that land still do at least 1 (D26). Placeholder (D6). */
+export const DAMAGE_REDUCTION_CAP = 50;

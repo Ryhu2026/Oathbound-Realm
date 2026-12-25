@@ -6,7 +6,7 @@ export type EquipmentSlot = 'helmet' | 'cape' | 'amulet' | 'weapon' | 'body' | '
 export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = ['helmet', 'cape', 'amulet', 'weapon', 'body', 'shield', 'legs', 'gloves', 'boots', 'ring'];
 
 /**
- * What a piece of equipment adds to its wearer (D19). Every piece must state all three, even when one is 0,
+ * What a piece of equipment adds to its wearer (D19). Every piece must state all four, even when one is 0,
  * so a new weapon or armor cannot be added without thinking about each of them:
  * - damage: added to the largest hit (weapons mostly);
  * - accuracy: added to the accuracy rating, which sets the chance to hit;
@@ -16,6 +16,8 @@ export interface EquipmentStats {
   damage: number;
   accuracy: number;
   defence: number;
+  /** Percent taken off every hit a monster lands on the wearer, added across all worn pieces and capped (D26). */
+  reduction: number;
 }
 
 /** A weapon also has an attack speed; every other slot does not. The union makes a weapon without a speed a type error. */
@@ -39,10 +41,10 @@ export interface Item {
 /** Currency is money, not goods: it cannot be sold (D24). */
 export const isSellable = (item: Item): boolean => item.tag !== 'Currency';
 
-const sword = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0 }, speedSeconds: 2.4 });
+const sword = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 2.4 });
 
 /** Armor: no damage, no accuracy, only defence (D25). Placeholder numbers (D6). */
-const armor = (slot: Exclude<EquipmentSlot, 'weapon'>, defence: number): Equipment => ({ slot, stats: { damage: 0, accuracy: 0, defence } });
+const armor = (slot: Exclude<EquipmentSlot, 'weapon'>, defence: number): Equipment => ({ slot, stats: { damage: 0, accuracy: 0, defence, reduction: Math.ceil(defence / 2) } });
 
 export const ITEMS: readonly Item[] = [
   { id: 'normal_logs', name: 'Normal Logs', tag: 'Logs', description: 'Plain timber from an ordinary tree.', value: 2 },

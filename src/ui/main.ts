@@ -4,7 +4,7 @@
 import { ABILITIES } from '../data/abilities';
 import { ACTIONS, ACTION_BY_ID } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
-import { ACCURACY_PAD, AUTOSAVE_SECONDS, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_CONFIRM_VALUE, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
+import { ACCURACY_PAD, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_CONFIRM_VALUE, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
 import { COMBAT_EFFECT } from '../data/milestones';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, isSellable, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
@@ -20,7 +20,7 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
@@ -339,6 +339,7 @@ function statsPanel(ch: Char): string {
   return `<h3>Your combat stats</h3><dl class="stats wide">
     ${row('Accuracy rating', String(accuracyRating(ch)), `Attack ${atk} + ${ACCURACY_PAD} base + ${g.accuracy} equipment`)}
     ${row('Defence rating', String(defenceRating(ch)), `Defence ${def} + ${ACCURACY_PAD} base + ${g.defence} equipment`)}
+    ${row('Damage reduction', `${damageReduction(ch)}%`, `${g.reduction}% from equipment, at most ${DAMAGE_REDUCTION_CAP}%`)}
     ${row('Damage roll', `1 – ${max}`, `1 + ${Math.floor(str / STRENGTH_PER_MAX_HIT)} from Strength ${str} + ${g.damage} equipment`)}
     ${row('Average hit', averageHit(max).toFixed(1), 'when a hit lands')}
     ${row('Attack speed', `${playerAttackMs(ch) / 1000} s`, ch.equipment.weapon ? 'weapon' : 'no weapon')}

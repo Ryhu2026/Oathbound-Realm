@@ -1,5 +1,5 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
-import { ACCURACY_PAD, BASE_BANK_SLOTS, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
+import { ACCURACY_PAD, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
 import { ITEM_BY_ID, type EquipmentStats } from '../data/items';
 import type { Monster } from '../data/monsters';
 import { UNLOCK_BY_ID } from '../data/unlocks';
@@ -48,15 +48,26 @@ export function maxHp(ch: Character): number {
 
 /** What the character's worn equipment adds up to (D19). */
 export function equipmentTotals(ch: Character): EquipmentStats {
-  const t: EquipmentStats = { damage: 0, accuracy: 0, defence: 0 };
+  const t: EquipmentStats = { damage: 0, accuracy: 0, defence: 0, reduction: 0 };
   for (const id of Object.values(ch.equipment)) {
     const st = id ? ITEM_BY_ID[id]?.equipment?.stats : undefined;
     if (!st) continue;
     t.damage += st.damage;
     t.accuracy += st.accuracy;
     t.defence += st.defence;
+    t.reduction += st.reduction;
   }
   return t;
+}
+
+/** Percent of each monster hit that worn equipment takes off, at most DAMAGE_REDUCTION_CAP (D26). */
+export function damageReduction(ch: Character): number {
+  return Math.min(DAMAGE_REDUCTION_CAP, equipmentTotals(ch).reduction);
+}
+
+/** The damage left of a landed hit after reduction: never below 1 (D26). */
+export function reducedDamage(ch: Character, dmg: number): number {
+  return Math.max(1, Math.round((dmg * (100 - damageReduction(ch))) / 100));
 }
 
 /** Accuracy rating: Attack level + ACCURACY_PAD + the accuracy of worn equipment (D19). */

@@ -17,6 +17,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | LOOT_SLOTS | 20 | Slots in the loot window; one slot per item type, any quantity (D21) |
 | START_HITPOINTS_LEVEL | 10 | A new character's Hitpoints level (D14) |
 | HP_PER_LEVEL | 5 | Maximum hit points per Hitpoints level (D14) |
+| DAMAGE_REDUCTION_CAP | 50 | Most percent damage reduction worn equipment can give (D26) |
 | ACCURACY_PAD | 5 | Added to Attack and Defence level to make your accuracy and defence ratings (D14, D19) |
 | STRENGTH_PER_MAX_HIT | 2 | Strength levels per extra maximum hit (D14) |
 | UNARMED_SPEED_SECONDS | 3 | Seconds between attacks with no weapon (D14) |

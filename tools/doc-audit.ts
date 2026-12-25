@@ -19,7 +19,7 @@ import { tick, emptyReport } from '../src/core/tick';
 import { startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility, collectLoot } from '../src/core/commands';
 import { bankCount } from '../src/core/loot';
 import { catchUp } from '../src/core/offline';
-import { accuracyRating, averageHit, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
+import { accuracyRating, averageHit, damageReduction, reducedDamage, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
 import { xpToNext, totalXpForLevel, levelForXp } from '../src/core/xp';
 import { pushEvent, type GameEvent } from '../src/core/events';
@@ -213,9 +213,9 @@ for (const g of gear) {
   const row = gearRows.find((r) => r[0] === g.id);
   const e = g.equipment!;
   const speed = e.slot === 'weapon' ? String(e.speedSeconds) : '-';
-  check(`equipment ${g.id} documented (slot, damage, accuracy, defence, speed)`, !!row && row[1] === e.slot && row[2] === String(e.stats.damage) && row[3] === String(e.stats.accuracy) && row[4] === String(e.stats.defence) && row[5] === speed, `doc "${row?.slice(1).join('/')}"`);
+  check(`equipment ${g.id} documented (slot, damage, accuracy, defence, reduction, speed)`, !!row && row[1] === e.slot && row[2] === String(e.stats.damage) && row[3] === String(e.stats.accuracy) && row[4] === String(e.stats.defence) && row[5] === String(e.stats.reduction) && row[6] === speed, `doc "${row?.slice(1).join('/')}"`);
   check(`equipment ${g.id} uses a real slot`, EQUIPMENT_SLOTS.includes(e.slot));
-  check(`equipment ${g.id} states damage, accuracy and defence as numbers >= 0 (D19)`, [e.stats.damage, e.stats.accuracy, e.stats.defence].every((v) => Number.isFinite(v) && v >= 0));
+  check(`equipment ${g.id} states damage, accuracy, defence and reduction as numbers >= 0 (D19, D26)`, [e.stats.damage, e.stats.accuracy, e.stats.defence, e.stats.reduction].every((v) => Number.isFinite(v) && v >= 0));
   if (e.slot === 'weapon') check(`weapon ${g.id} has an attack speed above 0`, e.speedSeconds > 0);
 }
 for (const m of MONSTERS) check(`monster ${m.id} has accuracy, defence and max hit above 0 (D19)`, m.accuracy > 0 && m.defence > 0 && m.maxHit > 0);
@@ -423,7 +423,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('rules: a new character has accuracy and defence rating 1 + ACCURACY_PAD', accuracyRating(base) === 1 + C.ACCURACY_PAD && defenceRating(base) === 1 + C.ACCURACY_PAD);
     const bw = ITEM_BY_ID.bronze_sword.equipment!;
     check('rules: a worn weapon adds its accuracy to the accuracy rating, not the defence rating', accuracyRating(fm.characters[0]) === 1 + C.ACCURACY_PAD + bw.stats.accuracy && defenceRating(fm.characters[0]) === 1 + C.ACCURACY_PAD);
-    ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 1, accuracy: 2, defence: 7 } } };
+    ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 1, accuracy: 2, defence: 7, reduction: 10 } } };
     const t = newGame(T0);
     t.account.bank.test_armor = 1;
     equip(t, 'c1', 'test_armor');
@@ -450,7 +450,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     {
       // a monster's hits are rolled against YOUR defence rating (gear included): huge armor stops them, none does not
       const run = (defence: number) => {
-        ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence } } };
+        ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence, reduction: 0 } } };
         const g = newGame(T0);
         g.account.bank.test_armor = 1;
         if (defence > 0) equip(g, 'c1', 'test_armor');
@@ -892,7 +892,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     for (const [slot, bars] of Object.entries(PIECES)) {
       const id = `${metal}_${slot}`;
       const it = ITEM_BY_ID[id];
-      check(`armor ${id}: worn in the ${slot} slot, defence only`, it?.equipment?.slot === slot && it.equipment.stats.defence > 0 && it.equipment.stats.damage === 0 && it.equipment.stats.accuracy === 0);
+      check(`armor ${id}: worn in the ${slot} slot, defence and reduction only`, it?.equipment?.slot === slot && it.equipment.stats.defence > 0 && it.equipment.stats.reduction > 0 && it.equipment.stats.damage === 0 && it.equipment.stats.accuracy === 0);
       const a = ACTION_BY_ID[`smith_${id}`];
       check(`armor ${id}: smithed from ${bars} ${metal} bar(s)`, !!a && a.inputs.length === 1 && a.inputs[0].item === `${metal}_bar` && a.inputs[0].qty === bars && a.outputs[0].item === id);
       check(`armor ${id}: defence grows with the metal`, ti === 0 || it.equipment!.stats.defence > ITEM_BY_ID[`${SETS[ti - 1]}_${slot}`].equipment!.stats.defence);
@@ -911,6 +911,29 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('armor: the whole set adds its defence up exactly', bronzeSet - bare === Object.keys(PIECES).reduce((a, s) => a + ITEM_BY_ID[`bronze_${s}`].equipment!.stats.defence, 0));
 }
 
+// 14. Damage reduction (D26)
+{
+  const T = 1_700_000_000_000;
+  const g = newGame(T);
+  const ch = g.characters[0];
+  check('reduction: none when nothing is worn, a hit is unchanged', damageReduction(ch) === 0 && reducedDamage(ch, 7) === 7);
+  ITEM_BY_ID.test_red = { id: 'test_red', name: 'Test Red', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence: 0, reduction: 20 } } };
+  ITEM_BY_ID.test_red2 = { id: 'test_red2', name: 'Test Red 2', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'legs', stats: { damage: 0, accuracy: 0, defence: 0, reduction: 40 } } };
+  g.account.bank.test_red = 1;
+  equip(g, 'c1', 'test_red');
+  check('reduction: worn percentages take that share off a hit, rounded', damageReduction(ch) === 20 && reducedDamage(ch, 10) === 8 && reducedDamage(ch, 3) === 2);
+  g.account.bank.test_red2 = 1;
+  equip(g, 'c1', 'test_red2');
+  check('reduction: percentages add up and stop at the cap', equipmentTotals(ch).reduction === 60 && damageReduction(ch) === C.DAMAGE_REDUCTION_CAP && reducedDamage(ch, 10) === 5);
+  check('reduction: a landed hit always does at least 1', reducedDamage(ch, 1) === 1);
+  delete ITEM_BY_ID.test_red; delete ITEM_BY_ID.test_red2;
+  const full = newGame(T);
+  for (const s of ['helmet', 'boots', 'gloves', 'shield', 'legs', 'body']) { full.account.bank[`steel_${s}`] = 1; equip(full, 'c1', `steel_${s}`); }
+  check('reduction: a full steel set gives its pieces added up', damageReduction(full.characters[0]) === ['helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].reduce((a, s) => a + ITEM_BY_ID[`steel_${s}`].equipment!.stats.reduction, 0) && damageReduction(full.characters[0]) > 0);
+  const src = read('src/core/combat.ts');
+  check('combat: a monster hit goes through reducedDamage', /const dmg = reducedDamage\(ch, rollInt\(state, 1, m\.maxHit\)\);/.test(src));
+  check('UI: the stats panel shows damage reduction', /row\('Damage reduction'/.test(read('src/ui/main.ts')));
+}
 void emptyReport;
 
 // ---------- Report ----------

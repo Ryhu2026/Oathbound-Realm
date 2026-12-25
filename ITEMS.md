@@ -71,36 +71,37 @@ A character has ten equipment slots (D20), laid out on the Equipment page like M
 
 ## Equipment
 
-Equipping takes the item from the shared bank, and what was worn goes back to the bank. Armor gives defence only (no damage, no accuracy); the stat is still written in full for every piece.
+Equipping takes the item from the shared bank, and what was worn goes back to the bank. Armor gives defence and reduction (no damage, no accuracy); every stat is still written in full for every piece.
 
-Every piece of equipment must state all three stats, even when one is 0 (D19; the code refuses a piece that leaves one out, and a weapon also needs an attack speed):
+Every piece of equipment must state all four stats, even when one is 0 (D19; the code refuses a piece that leaves one out, and a weapon also needs an attack speed):
 
 - **Damage** is added to the largest hit you can deal.
 - **Accuracy** is added to your accuracy rating, which sets your chance to hit a monster (formula in `REFERENCE.md`).
 - **Defence** is added to your defence rating, which lowers a monster's chance to hit you.
+- **Reduction** (D26) is a percentage taken off every hit a monster lands on you. The percentages of everything worn add up and stop at `DAMAGE_REDUCTION_CAP`. A hit that lands always does at least 1. Critical hits are not designed yet (the designer asked to revisit them after armor).
 
 The stats of everything worn add up. Only weapons have an attack speed; every other slot writes `-`. All numbers are placeholders until balanced.
 
-| Id | Slot | Damage | Accuracy | Defence | Speed seconds |
-|---|---|---|---|---|---|
-| bronze_sword | weapon | 2 | 4 | 0 | 2.4 |
-| iron_sword | weapon | 4 | 8 | 0 | 2.4 |
-| steel_sword | weapon | 6 | 12 | 0 | 2.4 |
-| bronze_helmet | helmet | 0 | 0 | 2 | - |
-| bronze_boots | boots | 0 | 0 | 1 | - |
-| bronze_gloves | gloves | 0 | 0 | 1 | - |
-| bronze_shield | shield | 0 | 0 | 3 | - |
-| bronze_legs | legs | 0 | 0 | 3 | - |
-| bronze_body | body | 0 | 0 | 5 | - |
-| iron_helmet | helmet | 0 | 0 | 4 | - |
-| iron_boots | boots | 0 | 0 | 2 | - |
-| iron_gloves | gloves | 0 | 0 | 2 | - |
-| iron_shield | shield | 0 | 0 | 6 | - |
-| iron_legs | legs | 0 | 0 | 6 | - |
-| iron_body | body | 0 | 0 | 10 | - |
-| steel_helmet | helmet | 0 | 0 | 6 | - |
-| steel_boots | boots | 0 | 0 | 3 | - |
-| steel_gloves | gloves | 0 | 0 | 3 | - |
-| steel_shield | shield | 0 | 0 | 9 | - |
-| steel_legs | legs | 0 | 0 | 9 | - |
-| steel_body | body | 0 | 0 | 15 | - |
+| Id | Slot | Damage | Accuracy | Defence | Reduction | Speed seconds |
+|---|---|---|---|---|---|---|
+| bronze_sword | weapon | 2 | 4 | 0 | 0 | 2.4 |
+| iron_sword | weapon | 4 | 8 | 0 | 0 | 2.4 |
+| steel_sword | weapon | 6 | 12 | 0 | 0 | 2.4 |
+| bronze_helmet | helmet | 0 | 0 | 2 | 1 | - |
+| bronze_boots | boots | 0 | 0 | 1 | 1 | - |
+| bronze_gloves | gloves | 0 | 0 | 1 | 1 | - |
+| bronze_shield | shield | 0 | 0 | 3 | 2 | - |
+| bronze_legs | legs | 0 | 0 | 3 | 2 | - |
+| bronze_body | body | 0 | 0 | 5 | 3 | - |
+| iron_helmet | helmet | 0 | 0 | 4 | 2 | - |
+| iron_boots | boots | 0 | 0 | 2 | 1 | - |
+| iron_gloves | gloves | 0 | 0 | 2 | 1 | - |
+| iron_shield | shield | 0 | 0 | 6 | 3 | - |
+| iron_legs | legs | 0 | 0 | 6 | 3 | - |
+| iron_body | body | 0 | 0 | 10 | 5 | - |
+| steel_helmet | helmet | 0 | 0 | 6 | 3 | - |
+| steel_boots | boots | 0 | 0 | 3 | 2 | - |
+| steel_gloves | gloves | 0 | 0 | 3 | 2 | - |
+| steel_shield | shield | 0 | 0 | 9 | 5 | - |
+| steel_legs | legs | 0 | 0 | 9 | 5 | - |
+| steel_body | body | 0 | 0 | 15 | 8 | - |

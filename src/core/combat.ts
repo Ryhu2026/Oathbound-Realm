@@ -4,7 +4,7 @@ import { ABILITY_BY_ID } from '../data/abilities';
 import { COMBAT_LOG_LINES, MONSTER_RESPAWN_SECONDS, RARE_DROP_CHANCE, REGEN_FRACTION, REGEN_INTERVAL_SECONDS } from '../data/constants';
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
-import { accuracyRating, defenceRating, hitChance, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
@@ -78,7 +78,7 @@ function monsterAttack(state: GameState, ch: Character, report: TickReport): voi
     say(ch, `The ${m.name} misses you.`);
     return;
   }
-  const dmg = rollInt(state, 1, m.maxHit);
+  const dmg = reducedDamage(ch, rollInt(state, 1, m.maxHit));
   ch.hp -= dmg;
   say(ch, `The ${m.name} hits you for ${dmg}.`);
   if (ch.hp > 0) return;

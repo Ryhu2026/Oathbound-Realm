@@ -39,12 +39,12 @@ export function iconHtml(file: string | undefined, label: string, size: number, 
   return `<span class="icon ph${grey ? ' grey' : ''}" style="${style};font-size:${Math.round(size * 0.5)}px">${label.slice(0, 1)}</span>`;
 }
 
-/** Equipment stats as text, always all three so nothing is hidden (D19): "damage +2 · accuracy +4 · defence +0 · 2.4 s". */
+/** Equipment stats as text, always all four so nothing is hidden (D19): "damage +2 · accuracy +4 · defence +0 · reduction 0% · 2.4 s". */
 export function gearText(it: Item): string {
   const e = it.equipment;
   if (!e) return '';
   const st = e.stats;
-  return `damage +${st.damage} · accuracy +${st.accuracy} · defence +${st.defence}${e.slot === 'weapon' ? ` · ${e.speedSeconds} s` : ''}`;
+  return `damage +${st.damage} · accuracy +${st.accuracy} · defence +${st.defence} · reduction ${st.reduction}%${e.slot === 'weapon' ? ` · ${e.speedSeconds} s` : ''}`;
 }
 
 /** Display name of each equipment slot (D20). */
