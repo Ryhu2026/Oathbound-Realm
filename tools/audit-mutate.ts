@@ -222,6 +222,12 @@ const M: Mutation[] = [
   { name: 'labels: the bell loses its label', file: 'index.html', from: '<button id="bell" aria-label="Notices">', to: '<button id="bell">' },
   { name: 'contrast: the muted text is too pale', file: 'index.html', from: '--muted:#5f4c37', to: '--muted:#9a8a74' },
   { name: 'contrast: the good green is pale again', file: 'index.html', from: '--good:#2a6026', to: '--good:#6fae6a' },
+  // --- Icons (D30) ---
+  { name: 'icons: attack goes back to the bronze sword', file: 'src/ui/look.ts', from: "attack: 'sword_silver',", to: "attack: 'sword'," },
+  { name: 'icons: hitpoints loses its heart', file: 'src/ui/look.ts', from: "hitpoints: 'heart',", to: '' },
+  { name: 'icons: the Bank loses its chest', file: 'src/ui/look.ts', from: "bank: 'chest', shop: 'coin'", to: "shop: 'coin'" },
+  { name: 'icons: coins lose the coin', file: 'src/ui/look.ts', from: "  coins: 'coin',\n", to: '' },
+  { name: 'icons: the panel ignores page icons', file: 'src/ui/main.ts', from: 'SKILL_ICON[id] ?? PAGE_ICON[id] ?? ITEM_ICON[id]', to: 'SKILL_ICON[id] ?? ITEM_ICON[id]' },
   // --- Data without documents ---
   { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 6;', to: 'export const SAVE_VERSION = 6;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },

@@ -14,7 +14,7 @@ import { GOALS } from '../src/data/goals';
 import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
 import { GOALS_PAGE, SHORTCUT_PAGES, shortcutKey } from '../src/ui/nav';
 import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE } from '../src/ui/nav';
-import { ALL_ICONS, EQUIPMENT_LAYOUT, SLOT_NAME, VERB } from '../src/ui/look';
+import { ALL_ICONS, EQUIPMENT_LAYOUT, ITEM_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB } from '../src/ui/look';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
@@ -127,6 +127,17 @@ for (const a of ACTIONS) {
 
 // ---------- 3b. Look (D16) ----------
 for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, existsSync(join(ROOT, 'src/assets/icons', `${f}.png`)));
+{
+  // D30: the combat skills, the Bank and the Shop have their own icons
+  check('icons: attack is a silver sword, strength an arm, defence a shield, hitpoints a heart', SKILL_ICON.attack === 'sword_silver' && SKILL_ICON.strength === 'arm' && SKILL_ICON.defence === 'shield' && SKILL_ICON.hitpoints === 'heart');
+  check('icons: the Bank is a chest, the Shop and coins a coin', PAGE_ICON.bank === 'chest' && PAGE_ICON.shop === 'coin' && ITEM_ICON.coins === 'coin');
+  check('icons: every combat skill and the Bank page have an icon, so no first-letter tile shows for them', ['attack', 'strength', 'defence', 'hitpoints'].every((id) => !!SKILL_ICON[id]) && !!PAGE_ICON[BANK_PAGE]);
+  check('icons: the panel looks in SKILL_ICON, then PAGE_ICON, then ITEM_ICON', /SKILL_ICON\[id\] \?\? PAGE_ICON\[id\] \?\? ITEM_ICON\[id\]/.test(read('src/ui/main.ts')));
+  const png = (f: string) => readFileSync(join(ROOT, 'src/assets/icons', `${f}.png`));
+  check('icons: the silver sword is a different picture from the bronze one', !png('sword').equals(png('sword_silver')));
+  check('icons: new icons are 256 by 256 PNGs', ['heart', 'arm', 'shield', 'sword_silver', 'chest', 'coin'].every((f) => png(f).readUInt32BE(16) === 256 && png(f).readUInt32BE(20) === 256));
+  check('icons: the drawing script is kept in tools/icons', existsSync(join(ROOT, 'tools/icons/make-icons.py')));
+}
 for (const sk of SKILLS.filter((x) => ACTIONS.some((a) => a.skill === x.id))) check(`skill ${sk.id} has a card verb`, !!VERB[sk.id]);
 check('build stamps the script address with a version (D17)', /main\.js\?v=/.test(read('tools/build.ts')));
 check('build copies the icons into dist', /src\/assets\/icons/.test(read('tools/build.ts')));

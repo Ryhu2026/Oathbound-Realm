@@ -24,13 +24,25 @@ export const ITEM_ICON: Record<string, string> = {
   iron_ore: 'iron',
   coal: 'coal',
   bronze_sword: 'sword',
+  coins: 'coin',
 };
 
 /** Icon file by skill id (sidebar). */
-export const SKILL_ICON: Record<string, string> = { woodcutting: 'tree', mining: 'copper', smithing: 'sword', attack: 'sword' };
+export const SKILL_ICON: Record<string, string> = {
+  woodcutting: 'tree',
+  mining: 'copper',
+  smithing: 'sword',
+  attack: 'sword_silver',
+  strength: 'arm',
+  defence: 'shield',
+  hitpoints: 'heart',
+};
+
+/** Icon file by page id, for pages that are not skills (D30). The Shop page does not exist yet; its icon is ready. */
+export const PAGE_ICON: Record<string, string> = { bank: 'chest', shop: 'coin' };
 
 /** Every icon file the game refers to, so the audit can check each exists. */
-export const ALL_ICONS = [...new Set([...Object.values(ACTION_ICON), ...Object.values(ITEM_ICON), ...Object.values(SKILL_ICON)])];
+export const ALL_ICONS = [...new Set([...Object.values(ACTION_ICON), ...Object.values(ITEM_ICON), ...Object.values(SKILL_ICON), ...Object.values(PAGE_ICON)])];
 
 /** An icon as HTML: the flat image, or a placeholder tile with the first letter when there is none yet. */
 export function iconHtml(file: string | undefined, label: string, size: number, grey = false): string {

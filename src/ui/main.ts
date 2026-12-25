@@ -28,7 +28,7 @@ import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
 import { loadSettings, saveSettings, settingsKeyFor } from './settings';
-import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
+import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
 const SAVE_SLOT = saveKeyFor(location.pathname);
@@ -156,7 +156,7 @@ function stacksText(stacks: readonly { item: string; qty: number }[]): string {
 function renderNav(ch: Char): void {
   const levelOf = (id: string) => (SKILLS.some((s) => s.id === id) ? String(skillLevel(ch, id)) : '');
   const row = (id: string, label: string, right: string, sub: boolean) =>
-    `<button class="nav ${sub ? 'sub' : ''} ${id === page ? 'sel' : ''}" data-page="${id}" title="${label}${shortcutKey(id) ? ` (key ${shortcutKey(id)})` : ''}">${iconHtml(SKILL_ICON[id] ?? ITEM_ICON[id], label, 22)}<span class="label">${label}</span><span class="lvl">${right}</span></button>`;
+    `<button class="nav ${sub ? 'sub' : ''} ${id === page ? 'sel' : ''}" data-page="${id}" title="${label}${shortcutKey(id) ? ` (key ${shortcutKey(id)})` : ''}">${iconHtml(SKILL_ICON[id] ?? PAGE_ICON[id] ?? ITEM_ICON[id], label, 22)}<span class="label">${label}</span><span class="lvl">${right}</span></button>`;
   const kinds = ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0).length;
   const body = navTree()
     .map((n) => {
