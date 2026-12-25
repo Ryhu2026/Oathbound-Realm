@@ -4,16 +4,38 @@ What is true now about combat, monsters, drop tables and active abilities.
 
 ## Rules
 
-Combat will be automatic. Active abilities reward active play and never fire offline (D7). Ordinary monsters are always beatable idle at their intended level; a boss may need active abilities while it is a progress boss, and is beatable idle once outgeared (D4).
+A character does one thing at a time: a skill action or a fight. A fight is automatic and visible, one attack at a time. The character attacks every weapon-speed seconds (3 seconds with no weapon), the monster every `attackSeconds`; each attack either hits or misses (chance in `REFERENCE.md`), and a hit takes 1 up to the largest hit. When a monster dies you get XP, its drops go to the shared bank, and the next monster appears after `MONSTER_RESPAWN_SECONDS`. Hit points regenerate slowly during and between fights. If you are defeated, the fight ends, you recover to full hit points and lose nothing (placeholder, D14). The fight log shows the last lines, and the same fight plays out offline, in the same order, up to the offline cap (D14).
+
+Active abilities reward active play: they work only while the game is open and visible, and never fire offline (D7, D9). Ordinary monsters are always beatable idle at their intended level; a boss may need active abilities while it is a progress boss, and is beatable idle once outgeared (D4). Both monsters here are ordinary and beatable idle from level 1 with a Bronze Sword.
+
+Kill XP: a monster gives its XP to each of Attack, Strength and Defence, and a third of it (rounded down) to Hitpoints.
 
 ## Monsters
 
-None yet.
+| Id | Name | Hitpoints | Attack | Defence | Max hit | Attack seconds | XP |
+|---|---|---|---|---|---|---|---|
+| rat | Rat | 10 | 1 | 1 | 1 | 3 | 10 |
+| goblin | Goblin | 20 | 5 | 5 | 3 | 3 | 25 |
 
 ## Drop tables
 
-None yet. Boss loot has no constraint until a boss exists (D4).
+Each line is rolled separately on every kill. Boss loot has no constraint until a boss exists (D4).
+
+| Monster | Item | Chance | Quantity |
+|---|---|---|---|
+| rat | bones | 1 | 1 |
+| rat | coins | 1 | 1 to 2 |
+| goblin | bones | 1 | 1 |
+| goblin | coins | 1 | 2 to 6 |
+| goblin | bronze_sword | 0.05 | 1 |
 
 ## Active abilities
 
-None yet.
+Usable only in a fight and only in an active session; each has its own cooldown, which keeps running offline.
+
+| Id | Name | Effect | Cooldown seconds | Amount |
+|---|---|---|---|---|
+| power_strike | Power Strike | power_strike | 14 | 3 |
+| second_wind | Second Wind | second_wind | 30 | 0.3 |
+
+Power Strike: your next attack deals triple damage if it hits (the attack is used up either way). Second Wind: heal 30% of maximum hit points, rounded up.

@@ -12,7 +12,7 @@ An account starts with `BASE_CHARACTER_SLOTS` (2) character slots, plus any unlo
 
 ## Active play
 
-A session is active while the game is open and visible on a screen: the browser tab is showing (even unfocused, e.g. on a second screen while the player watches something else), or later the desktop app's window is not minimized. No clicking is needed. A minimized window or a tab behind another tab is not active; that time is credited by offline catch-up instead, with the offline cap (D9). Nothing uses the flag yet.
+A session is active while the game is open and visible on a screen: the browser tab is showing (even unfocused, e.g. on a second screen while the player watches something else), or later the desktop app's window is not minimized. No clicking is needed. A minimized window or a tab behind another tab is not active; that time is credited by offline catch-up instead, with the offline cap (D9). Active abilities use the flag: `useAbility` refuses to work without it (D14).
 
 ## Unlocks
 
@@ -20,4 +20,4 @@ None yet. The engine already reads `offlineHours` and `characterSlots` from the 
 
 ## Measurement
 
-`npm run sim` plays the real engine without a human and reports time to skill milestones. It prints the configuration it actually ran at, read back from the running game. `npm run sim -- --skills` plays every skill with one idle character on its best action per XP per second and reports the hours to levels 10 to 50 (crafting inputs are assumed supplied, so the time to gather them is not counted). `npm run sim -- --offline-check` compares offline catch-up against the same time played live. It is a floor, not a verdict: it says which of two builds is faster under the same plan, never how fun or hard the game is (D5).
+`npm run sim` plays the real engine without a human and reports time to skill milestones. It prints the configuration it actually ran at, read back from the running game. `npm run sim -- --skills` plays every skill with one idle character on its best action per XP per second and reports the hours to levels 10 to 50 (crafting inputs are assumed supplied, so the time to gather them is not counted). `npm run sim -- --fights` plays each monster idle at several levels and reports kills and defeats per hour. `npm run sim -- --offline-check` compares offline catch-up against the same time played live, for skill actions and for a fight with random hits and drops, which must agree exactly. It is a floor, not a verdict: it says which of two builds is faster under the same plan, never how fun or hard the game is (D5).

@@ -1,12 +1,26 @@
 // The whole game state (D2, D3). Plain JSON so it saves as-is.
 // Account-wide: shared bank, unlocks, clock. Per character: skills and current action.
-import { SAVE_VERSION } from '../data/constants';
+import { HP_PER_LEVEL, SAVE_VERSION, START_HITPOINTS_LEVEL } from '../data/constants';
+import { EQUIPMENT_SLOTS } from '../data/items';
 import { SKILLS } from '../data/skills';
+import { totalXpForLevel } from './xp';
 
 export interface CurrentAction {
   actionId: string;
   /** Milliseconds into the current completion. */
   progressMs: number;
+}
+
+/** A running fight (D14). Timers are milliseconds until the next event. */
+export interface Combat {
+  monsterId: string;
+  monsterHp: number;
+  playerMs: number;
+  monsterMs: number;
+  /** Above zero while waiting for the next monster. */
+  respawnMs: number;
+  /** Power Strike is armed: the next attack is multiplied. */
+  powerStrike: boolean;
 }
 
 export interface Character {
@@ -15,6 +29,17 @@ export interface Character {
   /** Total XP per skill id. Level is derived from XP, never stored. */
   skillXp: Record<string, number>;
   action: CurrentAction | null;
+  /** Current hit points; the maximum comes from the Hitpoints level (D14). */
+  hp: number;
+  /** Worn items by slot; null is empty (D14). */
+  equipment: Record<string, string | null>;
+  combat: Combat | null;
+  /** Milliseconds until the next hit point regeneration. */
+  regenMs: number;
+  /** Milliseconds left on each ability's cooldown. */
+  abilityCdMs: Record<string, number>;
+  /** The last lines of the fight, newest last. */
+  log: string[];
 }
 
 export interface Account {
@@ -39,7 +64,10 @@ export interface GameState {
 export function newCharacter(id: string, name: string): Character {
   const skillXp: Record<string, number> = {};
   for (const s of SKILLS) skillXp[s.id] = 0;
-  return { id, name, skillXp, action: null };
+  skillXp.hitpoints = totalXpForLevel(START_HITPOINTS_LEVEL);
+  const equipment: Record<string, string | null> = {};
+  for (const slot of EQUIPMENT_SLOTS) equipment[slot] = null;
+  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, log: [] };
 }
 
 export function newGame(nowMs: number, seed = 1): GameState {

@@ -5,14 +5,16 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import * as C from '../src/data/constants';
 import { SKILLS } from '../src/data/skills';
-import { ITEMS } from '../src/data/items';
+import { EQUIPMENT_SLOTS, ITEMS } from '../src/data/items';
+import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
+import { ABILITIES } from '../src/data/abilities';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
-import { newGame } from '../src/core/state';
+import { newGame, type GameState } from '../src/core/state';
 import { tick, emptyReport } from '../src/core/tick';
-import { startAction, createCharacter } from '../src/core/commands';
+import { startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility } from '../src/core/commands';
 import { catchUp } from '../src/core/offline';
-import { offlineCapHours, characterSlots, sessionActive, saveKeyFor } from '../src/core/rules';
+import { offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
 import { xpToNext, totalXpForLevel, levelForXp } from '../src/core/xp';
 
@@ -97,11 +99,47 @@ for (const it of ITEMS) {
 for (const r of itemRows) check(`documented item ${r[0]} exists`, ITEMS.some((i) => i.id === r[0]));
 for (const a of ACTIONS) for (const s of [...a.inputs, ...a.outputs]) check(`action ${a.id} uses a real item (${s.item})`, ITEMS.some((i) => i.id === s.item));
 
-for (const it of ITEMS) check(`item ${it.id} is made by some action`, ACTIONS.some((a) => a.outputs.some((o) => o.item === it.id)));
+for (const it of ITEMS) check(`item ${it.id} is made by an action or dropped by a monster`, ACTIONS.some((a) => a.outputs.some((o) => o.item === it.id)) || MONSTERS.some((m) => m.drops.some((d) => d.item === it.id)));
 for (const a of ACTIONS) for (const inp of a.inputs) {
   const makers = ACTIONS.filter((m) => m.outputs.some((o) => o.item === inp.item));
   check(`action ${a.id}: ${inp.item} can be made at or below level ${a.level} or by a level-1 action`, makers.length > 0);
 }
+
+
+// ---------- 4b. Combat tables: monsters, drops, abilities, equipment (D14) ----------
+const combatDoc = read('COMBAT.md');
+const monsterRows = tableUnder(combatDoc, 'Monsters');
+check('COMBAT.md lists every monster exactly once', monsterRows.length === MONSTERS.length);
+for (const m of MONSTERS) {
+  const row = monsterRows.find((r) => r[0] === m.id);
+  check(`monster ${m.id} documented`, !!row);
+  if (!row) continue;
+  const want = [m.id, m.name, String(m.hitpoints), String(m.attack), String(m.defence), String(m.maxHit), String(m.attackSeconds), String(m.xp)];
+  want.forEach((v, i) => check(`monster ${m.id} column ${i + 1}`, row[i] === v, `doc "${row[i]}", code "${v}"`));
+}
+const dropRows = tableUnder(combatDoc, 'Drop tables');
+check('COMBAT.md lists every drop exactly once', dropRows.length === MONSTERS.reduce((n, m) => n + m.drops.length, 0));
+for (const m of MONSTERS) for (const d of m.drops) {
+  const row = dropRows.find((r) => r[0] === m.id && r[1] === d.item);
+  check(`drop ${m.id}/${d.item} is a real item`, ITEMS.some((i) => i.id === d.item));
+  const qty = d.min === d.max ? String(d.min) : `${d.min} to ${d.max}`;
+  check(`drop ${m.id}/${d.item} documented with chance ${d.chance} and quantity ${qty}`, !!row && row[2] === String(d.chance) && row[3] === qty);
+}
+const abilityRows = tableUnder(combatDoc, 'Active abilities');
+check('COMBAT.md lists every ability exactly once', abilityRows.length === ABILITIES.length);
+for (const a of ABILITIES) {
+  const row = abilityRows.find((r) => r[0] === a.id);
+  check(`ability ${a.id} documented`, !!row && row[1] === a.name && row[2] === a.effect && row[3] === String(a.cooldownSeconds) && row[4] === String(a.amount));
+}
+const gearRows = tableUnder(read('ITEMS.md'), 'Equipment');
+const gear = ITEMS.filter((i) => i.slot);
+check('ITEMS.md lists every piece of equipment exactly once', gearRows.length === gear.length);
+for (const g of gear) {
+  const row = gearRows.find((r) => r[0] === g.id);
+  check(`equipment ${g.id} documented`, !!row && row[1] === g.slot && row[2] === String(g.damage) && row[3] === String(g.speedSeconds));
+  check(`equipment ${g.id} uses a real slot`, EQUIPMENT_SLOTS.includes(g.slot!));
+}
+check('every equipment slot exists on a new character', Object.keys(newGame(0).characters[0].equipment).join() === EQUIPMENT_SLOTS.join());
 
 // ---------- 5. Constants: documented with their value, and read somewhere ----------
 const constRows = tableUnder(read('REFERENCE.md'), 'Constants');
@@ -277,6 +315,142 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('save: a newer save version is refused', refused);
   check('save: new games carry SAVE_VERSION', newGame(T0).version === C.SAVE_VERSION);
 }
+
+// 9h. Combat (D14). Each check names the rule it protects.
+{
+  const armed = (seed = 1, bank = { bronze_sword: 1 } as Record<string, number>) => {
+    const g = newGame(T0, seed);
+    Object.assign(g.account.bank, bank);
+    if (bank.bronze_sword) equip(g, 'c1', 'bronze_sword');
+    return g;
+  };
+  const run = (g: GameState, ms: number, step = 1000, active = false) => {
+    const rep = emptyReport();
+    for (let t = 0; t < ms; t += step) tick(g, step, { active }, rep);
+    return rep;
+  };
+
+  // the formulas in REFERENCE.md
+  const fm = armed();
+  fm.characters[0].skillXp.strength = totalXpForLevel(10);
+  check('rules: largest hit = 1 + Strength / STRENGTH_PER_MAX_HIT + weapon damage', playerMaxHit(fm.characters[0]) === 1 + 5 + 2 && playerMaxHit(newGame(T0).characters[0]) === 1);
+  check('rules: hit chance = (attacker + pad) / (attacker + pad + defender + pad)', Math.abs(hitChance(5, 15) - 10 / 30) < 1e-12);
+  check('rules: attacks come every weapon-speed seconds, or UNARMED_SPEED_SECONDS with no weapon', playerAttackMs(fm.characters[0]) === 2400 && playerAttackMs(newGame(T0).characters[0]) === C.UNARMED_SPEED_SECONDS * 1000);
+
+  // equipping moves the item between bank and slot
+  const e = newGame(T0);
+  e.account.bank.bronze_sword = 1;
+  e.account.bank.iron_sword = 1;
+  equip(e, 'c1', 'bronze_sword');
+  check('equip: the item leaves the bank and fills the slot', e.account.bank.bronze_sword === 0 && e.characters[0].equipment.weapon === 'bronze_sword');
+  equip(e, 'c1', 'iron_sword');
+  check('equip: swapping returns the old weapon to the bank', e.account.bank.bronze_sword === 1 && e.characters[0].equipment.weapon === 'iron_sword');
+  check('equip: an item not in the bank cannot be worn', !equip(newGame(T0), 'c1', 'iron_sword').ok);
+  check('equip: a non-equipment item cannot be worn', !equip(Object.assign(newGame(T0), {}), 'c1', 'normal_logs').ok);
+  unequip(e, 'c1', 'weapon');
+  check('unequip: the weapon goes back to the bank', e.characters[0].equipment.weapon === null && e.account.bank.iron_sword === 1);
+
+  // a fight kills monsters, gives XP and drops, and the monster hits back
+  const f = armed();
+  startFight(f, 'c1', 'rat');
+  const rep = run(f, 600_000);
+  const kills = rep.kills.rat ?? 0;
+  check('combat: monsters die', kills > 20, `${kills} kills in 10 minutes`);
+  check('combat: each kill gives the monster XP to Attack, Strength and Defence', f.characters[0].skillXp.attack === kills * MONSTER_BY_ID.rat.xp && f.characters[0].skillXp.strength === kills * MONSTER_BY_ID.rat.xp && f.characters[0].skillXp.defence === kills * MONSTER_BY_ID.rat.xp);
+  check('combat: each kill gives a third of the XP to Hitpoints', f.characters[0].skillXp.hitpoints === totalXpForLevel(C.START_HITPOINTS_LEVEL) + kills * Math.floor(MONSTER_BY_ID.rat.xp / 3));
+  check('combat: a certain drop arrives once per kill', f.account.bank.bones === kills);
+  const hurt = armed(3);
+  startFight(hurt, 'c1', 'goblin');
+  run(hurt, 120_000);
+  check('combat: the monster hits back', hurt.characters[0].log.some((l) => l.includes('hits you')) || hurt.characters[0].hp < maxHp(hurt.characters[0]) || hurt.characters[0].regenMs > 0);
+  check('combat: the fight log keeps at most COMBAT_LOG_LINES lines', f.characters[0].log.length > 0 && f.characters[0].log.length <= C.COMBAT_LOG_LINES);
+
+  // defeat ends the fight and restores hit points
+  const d = armed();
+  startFight(d, 'c1', 'goblin');
+  d.characters[0].hp = 1;
+  d.characters[0].combat!.monsterHp = 1e9;
+  const dr = run(d, 600_000);
+  check('combat: defeat ends the fight, restores hit points and is counted', dr.deaths === 1 && d.characters[0].combat === null && d.characters[0].hp === maxHp(d.characters[0]), `deaths ${dr.deaths}`);
+
+  // regeneration
+  const r = newGame(T0);
+  r.characters[0].hp = 10;
+  run(r, C.REGEN_INTERVAL_SECONDS * 1000, 1000);
+  check('regeneration: REGEN_FRACTION of maximum hit points (rounded up) every REGEN_INTERVAL_SECONDS', r.characters[0].hp === 10 + Math.ceil(maxHp(r.characters[0]) * C.REGEN_FRACTION), `hp ${r.characters[0].hp}`);
+
+  // idle invariant (D4): ordinary monsters are beatable idle from level 1 with a Bronze Sword
+  let idleDefeats = 0;
+  for (const m of MONSTERS) for (let seed = 1; seed <= 5; seed++) {
+    const g = armed(seed);
+    startFight(g, 'c1', m.id);
+    idleDefeats += run(g, 3600_000).deaths;
+  }
+  check('idle: ordinary monsters never defeat a level-1 character with a Bronze Sword in an hour (D4)', idleDefeats === 0, `${idleDefeats} defeats`);
+
+  // the result must not depend on the tick size: small ticks (browser) and 1 s ticks (offline) agree exactly
+  const small = armed(9);
+  const big = armed(9);
+  startFight(small, 'c1', 'goblin');
+  startFight(big, 'c1', 'goblin');
+  run(small, 3600_000, 50);
+  run(big, 3600_000, 1000);
+  check('combat: 50 ms ticks and 1 s ticks give exactly the same hour of fighting', JSON.stringify([small.characters, small.account.bank, small.rng]) === JSON.stringify([big.characters, big.account.bank, big.rng]));
+
+  // active abilities (D7, D9, D14)
+  const a = armed();
+  startFight(a, 'c1', 'goblin');
+  check('abilities: refused without an active session', !useAbility(a, 'c1', 'power_strike', false).ok && !a.characters[0].combat!.powerStrike);
+  check('abilities: refused outside a fight', !useAbility(armed(), 'c1', 'power_strike', true).ok);
+  check('abilities: Power Strike arms the next attack', useAbility(a, 'c1', 'power_strike', true).ok && a.characters[0].combat!.powerStrike);
+  check('abilities: cooldown blocks a second use', !useAbility(a, 'c1', 'power_strike', true).ok);
+  let tripled = false;
+  for (let t = 0; t < 300_000 && !tripled; t += 100) {
+    if (a.characters[0].combat && !a.characters[0].combat.powerStrike && (a.characters[0].abilityCdMs.power_strike ?? 0) <= 0) useAbility(a, 'c1', 'power_strike', true);
+    tick(a, 100, { active: true });
+    const hit = a.characters[0].log.find((l) => l.startsWith('Power Strike! You hit'));
+    if (hit) tripled = Number(/for (\d+)\./.exec(hit)![1]) % 3 === 0;
+  }
+  check('abilities: Power Strike triples the next hit and is then used up', tripled);
+  const w = armed();
+  startFight(w, 'c1', 'goblin');
+  w.characters[0].combat!.monsterHp = 1e9;
+  w.characters[0].hp = 10;
+  useAbility(w, 'c1', 'second_wind', true);
+  check('abilities: Second Wind heals 30% of maximum hit points', w.characters[0].hp === 10 + Math.ceil(maxHp(w.characters[0]) * 0.3));
+  const off = armed();
+  startFight(off, 'c1', 'goblin');
+  catchUp(off, T0 + 3600_000);
+  check('abilities: offline catch-up never arms an ability', !off.characters[0].combat?.powerStrike && Object.keys(off.characters[0].abilityCdMs).length === 0);
+
+  // starting an action stops the fight and the other way round (one thing at a time)
+  const o = armed();
+  startFight(o, 'c1', 'rat');
+  startAction(o, 'c1', chop.id);
+  check('one thing at a time: a skill action ends the fight', o.characters[0].combat === null && o.characters[0].action !== null);
+  startFight(o, 'c1', 'rat');
+  check('one thing at a time: a fight ends the skill action', o.characters[0].action === null && o.characters[0].combat !== null);
+  stopAction(o, 'c1');
+  check('one thing at a time: stop ends a fight', o.characters[0].combat === null);
+}
+
+// 9i. A version-1 save (before combat) loads and plays (D14).
+{
+  const v1 = JSON.parse(serialize(newGame(T0)));
+  v1.version = 1;
+  for (const ch of v1.characters) {
+    for (const k of ['equipment', 'combat', 'hp', 'regenMs', 'abilityCdMs', 'log']) delete ch[k];
+    for (const k of ['attack', 'strength', 'defence', 'hitpoints']) delete ch.skillXp[k];
+  }
+  const up = deserialize(JSON.stringify(v1));
+  check('save: a version-1 save migrates to the current version', up.version === C.SAVE_VERSION);
+  const ch = up.characters[0];
+  check('save: migrated characters have combat state', ch.hp === maxHp(ch) && ch.equipment.weapon === null && ch.combat === null && skillLevel(ch, 'hitpoints') === C.START_HITPOINTS_LEVEL);
+  startFight(up, 'c1', 'rat');
+  tick(up, 60_000, { active: false });
+  check('save: a migrated save can fight', up.characters[0].log.length > 0);
+}
+
 void emptyReport;
 
 // ---------- Report ----------

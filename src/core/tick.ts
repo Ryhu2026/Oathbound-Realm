@@ -1,9 +1,10 @@
 // The one simulation step (D2). The browser game, the simulator and offline catch-up all call this.
 import { ACTION_BY_ID } from '../data/actions';
+import { advanceCharacter } from './combat';
 import type { GameState } from './state';
 
 export interface TickContext {
-  /** True while the player is actively playing (D7). Offline catch-up always passes false. */
+  /** True while the player is actively playing (D9). Offline catch-up always passes false. */
   active: boolean;
 }
 
@@ -11,10 +12,13 @@ export interface TickReport {
   completions: number;
   xp: Record<string, number>;
   items: Record<string, number>;
+  /** Monsters killed, by monster id. */
+  kills: Record<string, number>;
+  deaths: number;
 }
 
 export function emptyReport(): TickReport {
-  return { completions: 0, xp: {}, items: {} };
+  return { completions: 0, xp: {}, items: {}, kills: {}, deaths: 0 };
 }
 
 function add(map: Record<string, number>, key: string, n: number): void {
@@ -27,6 +31,7 @@ export function tick(state: GameState, dtMs: number, _ctx: TickContext, report: 
   const bank = state.account.bank;
 
   for (const ch of state.characters) {
+    advanceCharacter(state, ch, dtMs, report);
     if (!ch.action) continue;
     const action = ACTION_BY_ID[ch.action.actionId];
     if (!action) {

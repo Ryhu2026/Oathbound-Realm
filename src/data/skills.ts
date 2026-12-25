@@ -12,6 +12,10 @@ export const SKILLS: readonly Skill[] = [
   { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },
   { id: 'mining', name: 'Mining', kind: 'gathering' },
   { id: 'smithing', name: 'Smithing', kind: 'crafting' },
+  { id: 'attack', name: 'Attack', kind: 'combat' },
+  { id: 'strength', name: 'Strength', kind: 'combat' },
+  { id: 'defence', name: 'Defence', kind: 'combat' },
+  { id: 'hitpoints', name: 'Hitpoints', kind: 'combat' },
 ];
 
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));

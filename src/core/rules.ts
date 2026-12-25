@@ -1,5 +1,6 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
-import { BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, SAVE_KEY } from '../data/constants';
+import { ACCURACY_PAD, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
+import { ITEM_BY_ID } from '../data/items';
 import { UNLOCK_BY_ID } from '../data/unlocks';
 import { levelForXp } from './xp';
 import type { Character, GameState } from './state';
@@ -31,4 +32,27 @@ export function saveKeyFor(pathname: string): string {
 
 export function skillLevel(ch: Character, skillId: string): number {
   return levelForXp(ch.skillXp[skillId] ?? 0);
+}
+
+export function maxHp(ch: Character): number {
+  return skillLevel(ch, 'hitpoints') * HP_PER_LEVEL;
+}
+
+/** Chance to hit: (attacker + pad) / (attacker + pad + defender + pad) (D14). */
+export function hitChance(attackerLevel: number, defenderLevel: number): number {
+  return (attackerLevel + ACCURACY_PAD) / (attackerLevel + ACCURACY_PAD + defenderLevel + ACCURACY_PAD);
+}
+
+export function weaponOf(ch: Character) {
+  const id = ch.equipment.weapon;
+  return id ? ITEM_BY_ID[id] : undefined;
+}
+
+/** Largest hit: 1, plus one per STRENGTH_PER_MAX_HIT Strength levels, plus the weapon's damage (D14). */
+export function playerMaxHit(ch: Character): number {
+  return 1 + Math.floor(skillLevel(ch, 'strength') / STRENGTH_PER_MAX_HIT) + (weaponOf(ch)?.damage ?? 0);
+}
+
+export function playerAttackMs(ch: Character): number {
+  return Math.round((weaponOf(ch)?.speedSeconds ?? UNARMED_SPEED_SECONDS) * 1000);
 }

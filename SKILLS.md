@@ -8,13 +8,19 @@ XP needed to go from level L to L+1 is `XP_BASE × XP_GROWTH^(L−1)` with `XP_B
 
 ## Skill list
 
-There are 3 skills.
+There are 7 skills.
 
 | Id | Name | Kind |
 |---|---|---|
 | woodcutting | Woodcutting | gathering |
 | mining | Mining | gathering |
 | smithing | Smithing | crafting |
+| attack | Attack | combat |
+| strength | Strength | combat |
+| defence | Defence | combat |
+| hitpoints | Hitpoints | combat |
+
+Combat skills have no actions of their own; they are trained by fighting (COMBAT.md). Attack raises the chance to hit, Strength the largest hit, Defence lowers the chance to be hit, and Hitpoints the maximum hit points. A new character starts with Hitpoints at level 10 and everything else at level 1 (D14).
 
 ## Actions
 

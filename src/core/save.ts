@@ -1,12 +1,30 @@
 // Saving and loading (D2). Versioned JSON; each migration lifts a save one version.
 // The export string doubles as the run export the designer can paste back (PLAYBOOK 3.7).
-import { SAVE_VERSION } from '../data/constants';
+import { HP_PER_LEVEL, SAVE_VERSION, START_HITPOINTS_LEVEL } from '../data/constants';
+import { EQUIPMENT_SLOTS } from '../data/items';
+import { totalXpForLevel } from './xp';
 import type { GameState } from './state';
 
 type Migration = (old: any) => any;
 
 /** MIGRATIONS[n] turns a version-n save into a version-(n+1) save. */
-const MIGRATIONS: Record<number, Migration> = {};
+const MIGRATIONS: Record<number, Migration> = {
+  // Version 2 adds combat: combat skills, hit points, equipment, fight state (D14).
+  1: (old) => {
+    for (const ch of old.characters) {
+      for (const id of ['attack', 'strength', 'defence']) ch.skillXp[id] ??= 0;
+      ch.skillXp.hitpoints ??= totalXpForLevel(START_HITPOINTS_LEVEL);
+      ch.hp = START_HITPOINTS_LEVEL * HP_PER_LEVEL;
+      ch.equipment = Object.fromEntries(EQUIPMENT_SLOTS.map((s) => [s, null]));
+      ch.combat = null;
+      ch.regenMs = 0;
+      ch.abilityCdMs = {};
+      ch.log = [];
+    }
+    old.version = 2;
+    return old;
+  },
+};
 
 export function serialize(state: GameState): string {
   return JSON.stringify(state);

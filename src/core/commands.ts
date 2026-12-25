@@ -1,7 +1,11 @@
 // Everything a player (or the developer panel, or the simulator) can do to the state.
 // The UI never changes state directly; it calls these (D2).
+import { ABILITY_BY_ID } from '../data/abilities';
 import { ACTION_BY_ID } from '../data/actions';
-import { characterSlots, skillLevel } from './rules';
+import { ITEM_BY_ID } from '../data/items';
+import { MONSTER_BY_ID } from '../data/monsters';
+import { say } from './combat';
+import { characterSlots, maxHp, playerAttackMs, skillLevel } from './rules';
 import { newCharacter, type GameState } from './state';
 
 export type CommandResult = { ok: true } | { ok: false; reason: string };
@@ -12,6 +16,7 @@ export function startAction(state: GameState, charId: string, actionId: string):
   if (!ch) return { ok: false, reason: 'no such character' };
   if (!action) return { ok: false, reason: 'no such action' };
   if (skillLevel(ch, action.skill) < action.level) return { ok: false, reason: 'level too low' };
+  ch.combat = null;
   ch.action = { actionId, progressMs: 0 };
   return { ok: true };
 }
@@ -20,6 +25,7 @@ export function stopAction(state: GameState, charId: string): CommandResult {
   const ch = state.characters.find((c) => c.id === charId);
   if (!ch) return { ok: false, reason: 'no such character' };
   ch.action = null;
+  ch.combat = null;
   return { ok: true };
 }
 
@@ -27,5 +33,57 @@ export function createCharacter(state: GameState, name: string): CommandResult {
   if (state.characters.length >= characterSlots(state)) return { ok: false, reason: 'no free character slot' };
   const id = `c${state.characters.length + 1}`;
   state.characters.push(newCharacter(id, name));
+  return { ok: true };
+}
+
+/** Start fighting a monster. A character does one thing at a time, so this stops any skill action (D14). */
+export function startFight(state: GameState, charId: string, monsterId: string): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  const m = MONSTER_BY_ID[monsterId];
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (!m) return { ok: false, reason: 'no such monster' };
+  ch.action = null;
+  ch.combat = { monsterId, monsterHp: m.hitpoints, playerMs: playerAttackMs(ch), monsterMs: Math.round(m.attackSeconds * 1000), respawnMs: 0, powerStrike: false };
+  ch.log = [`You face a ${m.name}.`];
+  return { ok: true };
+}
+
+/** Put on an item from the shared bank; what was worn goes back to the bank. */
+export function equip(state: GameState, charId: string, itemId: string): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  const item = ITEM_BY_ID[itemId];
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (!item?.slot) return { ok: false, reason: 'not equipment' };
+  if ((state.account.bank[itemId] ?? 0) < 1) return { ok: false, reason: 'not in the bank' };
+  const old = ch.equipment[item.slot];
+  state.account.bank[itemId] -= 1;
+  if (old) state.account.bank[old] = (state.account.bank[old] ?? 0) + 1;
+  ch.equipment[item.slot] = itemId;
+  return { ok: true };
+}
+
+export function unequip(state: GameState, charId: string, slot: string): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  const old = ch.equipment[slot];
+  if (!old) return { ok: false, reason: 'nothing worn there' };
+  state.account.bank[old] = (state.account.bank[old] ?? 0) + 1;
+  ch.equipment[slot] = null;
+  return { ok: true };
+}
+
+/** Use an active ability. It needs an active session and a fight; offline catch-up never calls this (D14). */
+export function useAbility(state: GameState, charId: string, abilityId: string, active: boolean): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  const ab = ABILITY_BY_ID[abilityId];
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (!ab) return { ok: false, reason: 'no such ability' };
+  if (!active) return { ok: false, reason: 'abilities need an active session' };
+  if (!ch.combat) return { ok: false, reason: 'not in a fight' };
+  if ((ch.abilityCdMs[abilityId] ?? 0) > 0) return { ok: false, reason: 'on cooldown' };
+  if (ab.effect === 'power_strike') ch.combat.powerStrike = true;
+  else ch.hp = Math.min(maxHp(ch), ch.hp + Math.ceil(maxHp(ch) * ab.amount));
+  ch.abilityCdMs[abilityId] = ab.cooldownSeconds * 1000;
+  say(ch, `You use ${ab.name}.`);
   return { ok: true };
 }

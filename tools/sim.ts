@@ -4,16 +4,19 @@
 //   npm run sim                         time to Woodcutting milestones, 1 character, 24 h
 //   npm run sim -- --hours 100 --characters 2 --seeds 10
 //   npm run sim -- --skills            time to levels 10..50 in every skill, best action by XP per second
+//   npm run sim -- --fights            idle fights against every monster at several levels
 //   npm run sim -- --offline-check      offline catch-up against the same time played live
 import { ACTIONS, ACTION_BY_ID } from '../src/data/actions';
 import { ITEMS } from '../src/data/items';
 import { SKILLS } from '../src/data/skills';
 import { newGame, type GameState } from '../src/core/state';
-import { createCharacter, startAction } from '../src/core/commands';
+import { createCharacter, equip, startAction, startFight } from '../src/core/commands';
 import { tick } from '../src/core/tick';
 import { catchUp } from '../src/core/offline';
-import { characterSlots, offlineCapHours, skillLevel } from '../src/core/rules';
-import { xpToNext } from '../src/core/xp';
+import { characterSlots, maxHp as maxHpOf, offlineCapHours, skillLevel, weaponOf } from '../src/core/rules';
+import { totalXpForLevel, xpToNext } from '../src/core/xp';
+import { MONSTERS } from '../src/data/monsters';
+
 
 const args = process.argv.slice(2);
 const opt = (name: string, def: number) => {
@@ -54,8 +57,24 @@ function offlineCheck(): void {
     if (!ok) bad++;
     console.log(`  away ${String(hours).padStart(4)} h  credited ${(r.creditedMs / 3600000).toFixed(2)} h  live XP ${a}  offline XP ${b}  ${ok ? 'match' : 'MISMATCH'}`);
   }
+  console.log('offline check: fighting a Goblin with a Bronze Sword (random hits, drops and defeats must agree exactly)');
+  for (const hours of [0.5, 3, 12]) {
+    const live = newGame(T0, 5);
+    const away = newGame(T0, 5);
+    for (const g of [live, away]) {
+      g.account.bank.bronze_sword = 1;
+      equip(g, 'c1', 'bronze_sword');
+      startFight(g, 'c1', 'goblin');
+    }
+    const liveMs = hours * 3600 * 1000;
+    for (let t = 0; t < liveMs; t += 50) tick(live, 50, { active: false });
+    catchUp(away, T0 + liveMs);
+    const same = JSON.stringify([live.characters, live.account.bank, live.rng]) === JSON.stringify([away.characters, away.account.bank, away.rng]);
+    if (!same) bad++;
+    console.log(`  away ${String(hours).padStart(4)} h  bones ${away.account.bank.bones ?? 0}  ${same ? 'match' : 'MISMATCH'}`);
+  }
   console.log(bad ? `offline check: ${bad} mismatches` : 'offline check: all match');
-  console.log('not measured: catch-up speed on a slow PC; actions with inputs; several characters offline.');
+  console.log('not measured: catch-up speed on a slow PC; several characters offline.');
   process.exit(bad ? 1 : 0);
 }
 
@@ -121,6 +140,39 @@ function perSkill(): void {
   console.log('not measured: real balance (placeholder numbers, D6, D13); active play; how it feels.');
 }
 
+/** Idle fights: every monster against a character with all combat levels at L, wearing a Bronze Sword, 1 h, several seeds. */
+function fights(): void {
+  const seeds = opt('seeds', 10);
+  const LEVELS = [1, 5, 10, 20, 30];
+  console.log(`plan: one idle character, Bronze Sword, Attack/Strength/Defence at L, Hitpoints at max(10, L), fights each monster for 1 h, ${seeds} seeds`);
+  for (const m of MONSTERS) {
+    for (const L of LEVELS) {
+      let kills = 0;
+      let deaths = 0;
+      let cfg = '';
+      for (let seed = 1; seed <= seeds; seed++) {
+        const g = newGame(T0, seed);
+        const ch = g.characters[0];
+        for (const k of ['attack', 'strength', 'defence']) ch.skillXp[k] = totalXpForLevel(L);
+        ch.skillXp.hitpoints = totalXpForLevel(Math.max(10, L));
+        ch.hp = maxHpOf(ch);
+        g.account.bank.bronze_sword = 1;
+        equip(g, 'c1', 'bronze_sword');
+        startFight(g, 'c1', m.id);
+        cfg = `weapon=${weaponOf(ch)?.id} maxHp=${maxHpOf(ch)} attack=${skillLevel(ch, 'attack')}`;
+        const rep = { completions: 0, xp: {}, items: {}, kills: {} as Record<string, number>, deaths: 0 };
+        for (let t = 0; t < 3600 * 1000; t += STEP_MS) tick(g, STEP_MS, { active: false }, rep);
+        kills += rep.kills[m.id] ?? 0;
+        deaths += rep.deaths;
+      }
+      console.log(`  ${m.name.padEnd(7)} L${String(L).padStart(2)}  kills/h ${(kills / seeds).toFixed(0).padStart(4)}  defeats/h ${(deaths / seeds).toFixed(2)}   (${cfg})`);
+    }
+  }
+  console.log('A defeat ends the fight, so an idle character that is beaten stops; "defeats/h 0" is the idle invariant for ordinary monsters (D4).');
+  console.log('not measured: Power Strike or Second Wind (active play), armor (none exists yet), real balance (placeholder numbers, D14).');
+}
+
 if (args.includes('--offline-check')) offlineCheck();
+else if (args.includes('--fights')) fights();
 else if (args.includes('--skills')) perSkill();
 else milestones();

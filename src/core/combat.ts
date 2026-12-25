@@ -1,0 +1,136 @@
+// Combat (D14): a visible fight, one attack at a time, advanced event by event so the result does not
+// depend on how big a tick is. The browser (small ticks) and offline catch-up (1 s ticks) agree exactly.
+import { ABILITY_BY_ID } from '../data/abilities';
+import { COMBAT_LOG_LINES, MONSTER_RESPAWN_SECONDS, REGEN_FRACTION, REGEN_INTERVAL_SECONDS } from '../data/constants';
+import { ITEM_BY_ID } from '../data/items';
+import { MONSTER_BY_ID } from '../data/monsters';
+import { hitChance, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { nextRandom } from './rng';
+import type { Character, GameState } from './state';
+import type { TickReport } from './tick';
+
+function roll(state: GameState): number {
+  const [v, next] = nextRandom(state.rng);
+  state.rng = next;
+  return v;
+}
+
+function rollInt(state: GameState, min: number, max: number): number {
+  return min + Math.floor(roll(state) * (max - min + 1));
+}
+
+export function say(ch: Character, line: string): void {
+  ch.log.push(line);
+  if (ch.log.length > COMBAT_LOG_LINES) ch.log.splice(0, ch.log.length - COMBAT_LOG_LINES);
+}
+
+function add(map: Record<string, number>, key: string, n: number): void {
+  map[key] = (map[key] ?? 0) + n;
+}
+
+function playerAttack(state: GameState, ch: Character, report: TickReport): void {
+  const c = ch.combat!;
+  const m = MONSTER_BY_ID[c.monsterId];
+  const multiplier = c.powerStrike ? ABILITY_BY_ID.power_strike.amount : 1;
+  const strike = c.powerStrike;
+  c.powerStrike = false;
+  c.playerMs = playerAttackMs(ch);
+  if (roll(state) >= hitChance(skillLevel(ch, 'attack'), m.defence)) {
+    say(ch, `You miss the ${m.name}.`);
+    return;
+  }
+  const dmg = rollInt(state, 1, playerMaxHit(ch)) * multiplier;
+  c.monsterHp -= dmg;
+  say(ch, `${strike ? 'Power Strike! ' : ''}You hit the ${m.name} for ${dmg}.`);
+  if (c.monsterHp > 0) return;
+
+  say(ch, `The ${m.name} dies.`);
+  add(report.kills, m.id, 1);
+  for (const id of ['attack', 'strength', 'defence']) {
+    ch.skillXp[id] = (ch.skillXp[id] ?? 0) + m.xp;
+    add(report.xp, id, m.xp);
+  }
+  const hpXp = Math.floor(m.xp / 3);
+  ch.skillXp.hitpoints = (ch.skillXp.hitpoints ?? 0) + hpXp;
+  add(report.xp, 'hitpoints', hpXp);
+  for (const d of m.drops) {
+    if (roll(state) >= d.chance) continue;
+    const qty = rollInt(state, d.min, d.max);
+    add(state.account.bank, d.item, qty);
+    add(report.items, d.item, qty);
+    say(ch, `Drop: ${qty} ${ITEM_BY_ID[d.item].name}.`);
+  }
+  c.respawnMs = Math.round(MONSTER_RESPAWN_SECONDS * 1000);
+}
+
+function monsterAttack(state: GameState, ch: Character, report: TickReport): void {
+  const c = ch.combat!;
+  const m = MONSTER_BY_ID[c.monsterId];
+  c.monsterMs = Math.round(m.attackSeconds * 1000);
+  if (roll(state) >= hitChance(m.attack, skillLevel(ch, 'defence'))) {
+    say(ch, `The ${m.name} misses you.`);
+    return;
+  }
+  const dmg = rollInt(state, 1, m.maxHit);
+  ch.hp -= dmg;
+  say(ch, `The ${m.name} hits you for ${dmg}.`);
+  if (ch.hp > 0) return;
+  // Defeat: the fight ends and the character recovers fully; nothing is lost (placeholder, D14).
+  say(ch, 'You are defeated and retreat to recover.');
+  report.deaths++;
+  ch.combat = null;
+  ch.hp = maxHp(ch);
+  ch.regenMs = 0;
+}
+
+function regen(ch: Character): void {
+  const top = maxHp(ch);
+  ch.regenMs = Math.round(REGEN_INTERVAL_SECONDS * 1000);
+  ch.hp = Math.min(top, ch.hp + Math.ceil(top * REGEN_FRACTION));
+}
+
+/** Advance one character's fight, regeneration and ability cooldowns by `dtMs`, event by event. */
+export function advanceCharacter(state: GameState, ch: Character, dtMs: number, report: TickReport): void {
+  for (const id of Object.keys(ch.abilityCdMs)) ch.abilityCdMs[id] = Math.max(0, ch.abilityCdMs[id] - dtMs);
+
+  let left = dtMs;
+  while (left > 0) {
+    const c = ch.combat;
+    const top = maxHp(ch);
+    if (ch.hp > top) ch.hp = top;
+    const healing = ch.hp < top;
+    if (!healing) ch.regenMs = 0;
+    else if (ch.regenMs <= 0) ch.regenMs = Math.round(REGEN_INTERVAL_SECONDS * 1000);
+
+    const timers: number[] = [];
+    if (healing) timers.push(ch.regenMs);
+    if (c) {
+      if (c.respawnMs > 0) timers.push(c.respawnMs);
+      else timers.push(c.playerMs, c.monsterMs);
+    }
+    if (timers.length === 0) return;
+    const step = Math.min(left, ...timers);
+    left -= step;
+    if (healing) ch.regenMs -= step;
+    if (c) {
+      if (c.respawnMs > 0) c.respawnMs -= step;
+      else {
+        c.playerMs -= step;
+        c.monsterMs -= step;
+      }
+    }
+
+    // Events that are due, in a fixed order: your attack, the monster's attack, the next monster, regeneration.
+    if (ch.combat && ch.combat.respawnMs <= 0 && ch.combat.monsterHp > 0) {
+      if (ch.combat.playerMs <= 0) playerAttack(state, ch, report);
+      if (ch.combat && ch.combat.respawnMs <= 0 && ch.combat.monsterMs <= 0) monsterAttack(state, ch, report);
+    } else if (ch.combat && ch.combat.respawnMs <= 0 && ch.combat.monsterHp <= 0) {
+      const m = MONSTER_BY_ID[ch.combat.monsterId];
+      ch.combat.monsterHp = m.hitpoints;
+      ch.combat.playerMs = playerAttackMs(ch);
+      ch.combat.monsterMs = Math.round(m.attackSeconds * 1000);
+      say(ch, `A ${m.name} appears.`);
+    }
+    if (healing && ch.regenMs <= 0) regen(ch);
+  }
+}
