@@ -50,13 +50,13 @@ const DOCS = ['README.md', 'SKILLS.md', 'ITEMS.md', 'COMBAT.md', 'PROGRESSION.md
 
 // ---------- 1. The document set and its sections ----------
 const REQUIRED_HEADINGS: Record<string, string[]> = {
-  'README.md': ['How to play', 'How to run', 'Commands', 'File map'],
+  'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Actions'],
   'ITEMS.md': ['Item list', 'Equipment'],
   'COMBAT.md': ['Rules', 'Monsters', 'Drop tables', 'Active abilities'],
   'PROGRESSION.md': ['Offline progress', 'Characters', 'Active play', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
-  'CLAUDE.md': ['The rule that matters most', 'Release', 'Which document', 'Before committing'],
+  'CLAUDE.md': ['The rule that matters most', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
 };
 for (const doc of DOCS) check(`document exists: ${doc}`, existsSync(join(ROOT, doc)));
 for (const [doc, heads] of Object.entries(REQUIRED_HEADINGS)) {

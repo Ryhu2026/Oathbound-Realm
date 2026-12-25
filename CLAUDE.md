@@ -22,6 +22,33 @@ and only when the designer asks: `node --import tsx tools/release.ts promote --y
 | Backlog | `IDEAS.md` |
 | Method | `PLAYBOOK.md` |
 
+## Commands
+
+```
+npm install
+npm run hooks      # once per clone: installs the pre-commit and pre-push hooks
+npm run build      # builds dist/
+npm run serve      # serves dist/ at http://localhost:8080 (add ?dev for the developer panel)
+```
+
+| Command | What it does |
+|---|---|
+| `npm run audit` | Documentation audit: the documents against the game's data and behaviour |
+| `npm run mutate` | Mutation test: breaks the game and documents on purpose; every break must be caught |
+| `npm run sim` | Fast-forward simulator (see `PROGRESSION.md`) |
+| `npm run typecheck` | TypeScript type check |
+| `node --import tsx tools/release.ts status` | Release script: `status`, `dev`, `promote`, `promote --yes` |
+
+## File map
+
+| Path | What it holds |
+|---|---|
+| `src/data/` | The tables the audit reads: constants, skills, actions, items, unlocks |
+| `src/core/` | The simulation: state, tick, commands, XP curve, offline catch-up, saves. No drawing |
+| `src/ui/` | The browser front end and the developer panel |
+| `tools/` | Audit, mutation test, release, simulator, build, git hooks |
+| `.github/workflows/` | Playtest deploy on DEV, release on main |
+
 ## Engine rules
 - Game logic lives in `src/core/` and never touches the DOM. The UI calls commands; it never edits state.
 - Every number lives in `src/data/`. A new constant goes in `REFERENCE.md` and must be read somewhere.

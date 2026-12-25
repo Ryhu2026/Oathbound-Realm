@@ -53,7 +53,7 @@ const M: Mutation[] = [
   { name: 'docs: constant row deleted', file: 'REFERENCE.md', from: '| XP_GROWTH | 1.08 | Growth of XP per level (D1) |\n', to: '' },
   { name: 'docs: constant value wrong', file: 'REFERENCE.md', from: '| BASE_OFFLINE_HOURS | 12 |', to: '| BASE_OFFLINE_HOURS | 10 |' },
   { name: 'docs: prose count wrong', file: 'SKILLS.md', from: 'There is 1 skill.', to: 'There are 2 skills.' },
-  { name: 'docs: citation of a decision that does not exist', file: 'README.md', from: 'as a placeholder to exercise the engine (D6)', to: 'as a placeholder to exercise the engine (D99)' },
+  { name: 'docs: citation of a decision that does not exist', file: 'SKILLS.md', from: 'Values are placeholders (D6).', to: 'Values are placeholders (D99).' },
   { name: 'docs: retired transcription spelling', file: 'README.md', from: 'inspired by Melvor Idle', to: 'inspired by Malware Idle' },
   { name: 'docs: section deleted', file: 'COMBAT.md', from: '## Monsters\n', to: '' },
   { name: 'docs: decision entry heading deleted', file: 'DECISIONS.md', from: '## D3: Several characters and a shared bank\n', to: '' },

@@ -83,3 +83,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** D1 is left as written, as the log is append-only; it records the working title. Other reading: keep the old save key so an early save would survive; not needed, since nothing was ever played on a hosted page.
 **Why.** One name per thing, in the game and in the documents.
 **Measured / Not measured.** The audit checks that the page title, heading, README and CLAUDE.md use `GAME_NAME`. Not measured: how the name looks in the final UI style, which is still undecided.
+
+## D11: README is for players; developer instructions live in CLAUDE.md
+
+**What was asked.** The README should contain only things a person can understand; remove the run commands and file map, and the "read PLAYBOOK.md and CLAUDE.md first" line, which is for Claude.
+**What was done.** README keeps the description, status and how to play, with no decision numbers. The commands table and file map moved to `CLAUDE.md`; the audit now requires those headings there instead of in the README. The mutation that tested a fake decision citation in the README now targets `SKILLS.md`.
+**Decisions of mine.** Decision numbers are dropped from the README because a player cannot follow them; the log still holds the reasoning. Other reading: keep a short "for developers" link; not done, since the designer asked for human-only text.
+**Why.** One audience per document.
+**Measured / Not measured.** The audit and mutation test run on the committed tree. Not measured: how the README reads on the GitHub page.
