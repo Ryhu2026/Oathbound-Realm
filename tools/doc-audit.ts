@@ -133,6 +133,7 @@ const pages = navPages();
 check('nav: Adventure and Bank pages exist', pages.includes(ADVENTURE_PAGE) && pages.includes(BANK_PAGE));
 for (const sk of SKILLS.filter((x) => x.kind !== 'combat')) check(`nav: skill ${sk.id} has a page in the panel`, pages.includes(sk.id));
 check('nav: no page appears twice', new Set(pages).size === pages.length);
+check('nav: the page folds the panel away and folds a group when its button is clicked', /t\.id === 'nav-toggle'\) navCollapsed = !navCollapsed/.test(read('src/ui/main.ts')) && /closedGroups\.(add|delete)\(t\.dataset\.group\)/.test(read('src/ui/main.ts')));
 check('nav: at least one collapsible group', navTree().some(isGroup));
 
 const dropRows = tableUnder(combatDoc, 'Drop tables');
