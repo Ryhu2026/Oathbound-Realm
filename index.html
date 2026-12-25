@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbound Realm</title>
+<style>
+  /* Placeholder style: the real UI style is chosen from the designer's references (IDEAS.md). */
+  body { font: 14px system-ui, sans-serif; background: #15161b; color: #ddd; margin: 0; display: grid; grid-template-columns: 1fr 240px; gap: 16px; padding: 16px; }
+  header { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; }
+  h1 { margin: 0; font-size: 20px; } h3 { margin: 4px 0; }
+  button { background: #2b2d36; color: #ddd; border: 1px solid #444; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+  button.sel { border-color: #c9a24a; } button:disabled { opacity: .4; }
+  section, aside { background: #1d1f26; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+  .bar { height: 6px; background: #2b2d36; border-radius: 3px; margin: 4px 0 8px; } .bar div { height: 100%; background: #6aa0d8; border-radius: 3px; }
+  .bar.xp div { background: #c9a24a; } .action { margin-top: 6px; }
+  #notice { color: #c9a24a; } #status { margin-left: auto; opacity: .7; }
+  #dev { position: fixed; bottom: 10px; left: 10px; background: #301c1c; border: 1px solid #a44; padding: 10px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<header><h1 id="title">Oathbound Realm</h1><span id="characters"></span><span id="status"></span></header>
+<main><p id="notice"></p><div id="skills"></div></main>
+<aside><h3>Bank</h3><ul id="bank"></ul><button id="export">Export save</button> <button id="import">Import save</button></aside>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
