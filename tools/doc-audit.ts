@@ -1047,6 +1047,9 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('keys: a digit opens a page, Alt+digit on the Adventure page, never while typing', /\(ev\.altKey \|\| page !== ADVENTURE_PAGE\) && SHORTCUT_PAGES\[Number\(ev\.key\) - 1\]/.test(ui) && /page = SHORTCUT_PAGES\[Number\(ev\.key\) - 1\]/.test(ui) && /const typing = ev\.target instanceof HTMLInputElement/.test(ui) && /if \(!typing && !ev\.ctrlKey/.test(ui));
   check('keys: Escape closes the item card, then the away report, then the notices menu', /if \(itemOpen\) itemOpen = null;\n    else if \(away\) away = null;\n    else bellOpen = false;/.test(ui));
   check('keys: the panel rows show their key', /\(key \$\{shortcutKey\(id\)\}\)/.test(ui));
+  const label = (id: string) => navTree().flatMap((n) => (isGroup(n) ? n.items : [n])).find((i) => i.id === id)!.label.replace(' (Combat)', '');
+  check('keys: README lists the keys in the order of the shortcut list', read('README.md').includes(`(${SHORTCUT_PAGES.map((p, i) => `${i + 1} ${label(p)}`).join(', ')})`), SHORTCUT_PAGES.map(label).join());
+  check('keys: plain digits on the Adventure page still use abilities', /if \(!typing && !ev\.altKey && page === ADVENTURE_PAGE && \/\^\[1-9\]\$\/\.test\(ev\.key\)\)/.test(ui));
   check('keys: README names the keys', /\*\*Keys:\*\*/.test(read('README.md')) && /1 Bank, 2 Equipment, 3 Goals, 4 Adventure, 5 Settings/.test(read('README.md')));
   check('focus: a visible outline on keyboard focus for buttons, inputs and selects', /button:focus-visible,input:focus-visible,select:focus-visible/.test(html) && /outline:3px solid var\(--accent\)/.test(html));
   check('labels: buttons with no words carry an aria-label', /id="bell" aria-label=/.test(html) && /id="nav-toggle" class="nav-toggle"[^>]*aria-label=/.test(ui));

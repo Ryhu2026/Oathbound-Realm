@@ -175,7 +175,7 @@ const M: Mutation[] = [
   { name: 'ui: the Bank page forgets the sort', file: 'src/ui/main.ts', from: 'settings.bankSort = el.value;', to: '' },
   { name: 'ui: a full Bank is not shown on the card', file: 'src/ui/main.ts', from: "full ? 'Waiting: the Bank is full'", to: "full ? 'Click to stop'" },
   { name: 'ui: the combat page loses its effect text', file: 'src/ui/main.ts', from: '<p>${COMBAT_EFFECT[sk.id]}</p>', to: '' },
-  { name: 'ui: the number keys stop using abilities', file: 'src/ui/main.ts', from: '/^[1-9]$/.test(ev.key)', to: '/^[a-z]$/.test(ev.key)' },
+  { name: 'ui: the number keys stop using abilities', file: 'src/ui/main.ts', from: "if (!typing && !ev.altKey && page === ADVENTURE_PAGE && /^[1-9]$/.test(ev.key))", to: "if (!typing && !ev.altKey && page === ADVENTURE_PAGE && /^[a-z]$/.test(ev.key))" },
   { name: 'ui: the ability bar loses its cooldown bars', file: 'src/ui/main.ts', from: '<span class="cdbar"><span data-cdbar="${a.id}"></span></span>', to: '' },
   { name: 'docs: the Bank rules lose the full-Bank wait', file: 'ITEMS.md', from: '("Waiting: the Bank is full")', to: '' },
   // --- Batch 4a (D25): armor ---
