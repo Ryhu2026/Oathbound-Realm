@@ -1,0 +1,59 @@
+# Decisions
+
+Append-only. A reversed decision stays, with the reversal noted beneath it. Every entry: what was asked, what was done, decisions of mine, why, measured / not measured.
+
+## D1: Baseline, XP curve and offline cap
+
+**What was asked.** Skills follow a level curve with XP thresholds and are open-ended; offline progress is capped, the cap raised by unlocks; base cap 12 hours. Medieval fantasy with magic. Working title Duskfall Realms.
+**What was done.** One baseline in `src/data/constants.ts`. XP to go from L to L+1 is `50 × 1.08^(L−1)`; no level cap. `BASE_OFFLINE_HOURS` 12. `GAME_NAME` is one constant so renaming is one line. Every later variant (difficulty, mode, class) is a row of multipliers on the baseline, never an edit to it.
+**Decisions of mine.** The exponential curve. Other reading: a polynomial curve `a × L^b`, which grows more slowly at high levels; switching is one function in `src/core/xp.ts`. Levels are derived from XP and never stored, so a curve change re-levels every save consistently.
+**Why.** An exponential curve keeps an uncapped level meaningful: about 100k XP per level at level 100 and 2×10⁸ at 200.
+**Measured / Not measured.** `npm run sim` with the placeholder action (10 XP every 3 seconds, one character, idle): level 40 at 1.0 h, 50 at 2.2 h, 60 at 4.8 h, 70 at 10.5 h, 80 at 22.7 h. Each 10 levels takes about 2.16 times as long as the last (1.08^10), as the formula says. Not measured: real actions grant different XP, so these hours say nothing about the pace of the real game; the curve's feel is untested.
+
+## D2: Engine architecture
+
+**What was asked.** A framework built before content, with the checks that go with it.
+**What was done.** `src/core/` is a pure simulation with no drawing: state, `tick(state, dt)`, commands. The browser game, the simulator and offline catch-up all call the same `tick()`. Offline catch-up runs `tick()` over the time away in 1-second steps (`CATCH_UP_STEP_MS`). The RNG seed lives in the state. Saves are versioned JSON with a migration table; the export string is the run export. Autosave every 10 seconds.
+**Decisions of mine.** Big-number support (`break_eternity.js`) is deferred until numbers need it; until then plain numbers. Alternative: add it now behind a wrapper. Offline catch-up steps at 1 second rather than one large step, so it behaves exactly like live play at the cost of 43,200 steps for 12 hours.
+**Why.** One simulation for every caller means a test can never disagree with the game because it reimplemented it (Thornfall D58).
+**Measured / Not measured.** The offline check (`npm run sim -- --offline-check`) compares catch-up with live play. Catch-up speed on a slow PC with many characters is not measured.
+
+## D3: Several characters and a shared bank
+
+**What was asked.** Build the frame around several characters, but never require more than one. All characters share one storage space and can reach everything at any time.
+**What was done.** State is split into the account (shared bank, unlocks) and characters (skill XP, current action). `createCharacter` respects a slot limit of `BASE_CHARACTER_SLOTS` plus unlocks. The unlocks table already feeds the offline cap and slot count.
+**Decisions of mine.** Two slots at the start, as a placeholder so the multi-character frame is exercised from day one. How further slots are earned is not decided. Alternative: start with one slot and unlock the second.
+**Why.** Changing from one character to many after content exists would touch every system; the frame costs little now.
+**Measured / Not measured.** Not measured.
+
+## D4: The idle invariant and bosses
+
+**What was asked.** Gathering, crafting and ordinary fights never require active play. Bosses may require active abilities while they are a progress boss; once outgeared or outlevelled they can be done fully idle or offline, where active play helps but isn't needed. Boss loot is not constrained yet.
+**What was done.** Recorded as a design rule in `COMBAT.md`. There is no "requires active" flag: difficulty comes from numbers, never from a mechanic idle play cannot answer.
+**Decisions of mine.** When combat exists the simulator gets two checks: every ordinary monster is beatable idle at its intended level, and every boss is beatable idle above its intended level.
+**Why.** A flag would make "outgear it" impossible; numbers keep it possible by construction.
+**Measured / Not measured.** No combat exists; nothing measured.
+
+## D5: Gate tooling
+
+**What was asked.** The audit, mutation test and release tools first; GitHub Actions that build a release on every push to main. Releases for the browser, with a Windows installer at Claude's judgement (never Mac or Linux).
+**What was done.** `tools/doc-audit.ts`, `tools/audit-mutate.ts`, `tools/release.ts`, `tools/sim.ts`, git hooks in `tools/hooks/`. Workflows: push to DEV builds and deploys the playtest page at `/dev/`; push to main audits, runs the mutation test, builds, publishes a GitHub Release and deploys the live page.
+**Decisions of mine.** The tools are TypeScript run with `tsx` rather than the playbook's `.js`, so the audit imports the game's data tables and engine directly instead of parsing source. The Windows installer (Tauri) is deferred until the first slice is playable (IDEAS.md); it will be unsigned, so Windows shows a warning on first run. Alternative: browser only.
+**Why.** A tiny game with a working gate is worth more than a large game without one (PLAYBOOK section 10).
+**Measured / Not measured.** The audit's check count and the mutation result are printed by the tools. The GitHub workflows have not run: no repository exists yet.
+
+## D6: Placeholder content
+
+**What was asked.** Build the framework before the first slice.
+**What was done.** One skill (Woodcutting), one action (Normal Tree: level 1, 3 seconds, 10 XP, 1 Normal Logs) and one item (Normal Logs), so every engine path and audit check has something real to work on.
+**Decisions of mine.** All values are placeholders and will be replaced in the first slice.
+**Why.** An empty table cannot prove that the audit reads it.
+**Measured / Not measured.** Not measured.
+
+## D7: What counts as active play
+
+**What was asked.** Active abilities reward active play; later, bonuses for active sessions.
+**What was done.** `tick()` receives an `active` flag. The browser game sets it while the last click or key press was at most 60 seconds ago (`ACTIVE_WINDOW_SECONDS`). Offline catch-up always passes `false`.
+**Decisions of mine.** The 60-second window. Alternative: active only while the tab has focus.
+**Why.** A visible, focused tab alone does not mean someone is playing.
+**Measured / Not measured.** Nothing uses the flag yet.

@@ -1,0 +1,22 @@
+{
+  "name": "duskfall-realms",
+  "version": "1.0.0",
+  "description": "Duskfall Realms (working title): an idle RPG",
+  "scripts": {
+    "build": "node --import tsx tools/build.ts",
+    "serve": "npx --yes http-server dist -p 8080 -c-1",
+    "audit": "node --import tsx tools/doc-audit.ts",
+    "mutate": "node --import tsx tools/audit-mutate.ts",
+    "sim": "node --import tsx tools/sim.ts",
+    "typecheck": "tsc --noEmit",
+    "hooks": "git config core.hooksPath tools/hooks && chmod +x tools/hooks/*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "private": true,
+  "type": "module"
+}

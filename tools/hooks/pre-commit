@@ -1,0 +1,19 @@
+#!/bin/sh
+# Pre-commit gate (PLAYBOOK 3.2, 3.4). Installed by `npm run hooks`. Never bypass with --no-verify.
+
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" = "main" ]; then
+  echo "pre-commit: no commits on main. Work on DEV; main moves only by release.ts promote."
+  exit 1
+fi
+
+staged=$(git diff --cached --name-only --diff-filter=ACMRD)
+game=$(echo "$staged" | grep -E '^(src/|index\.html$)')
+docs=$(echo "$staged" | grep -E '\.md$')
+if [ -n "$game" ] && [ -z "$docs" ]; then
+  echo "pre-commit: this commit changes the game but no document. Update the documents in the same commit:"
+  echo "$game" | sed 's/^/  /'
+  exit 1
+fi
+
+npm run -s audit || { echo "pre-commit: audit failed."; exit 1; }

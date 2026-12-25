@@ -1,0 +1,48 @@
+# Push to main (only ever a fast-forward from DEV by release.ts promote): full gate, GitHub Release, live page (D5).
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run audit
+      - run: npm run typecheck
+      - run: npm run mutate
+      - run: npm run sim -- --offline-check
+      - run: npm run build
+      - name: Name the release
+        id: name
+        run: echo "tag=v$(date -u +%Y.%m.%d)-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Package the web build
+        run: cd dist && zip -r "../duskfall-realms-web-${{ steps.name.outputs.tag }}.zip" .
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.name.outputs.tag }}
+          name: ${{ steps.name.outputs.tag }}
+          generate_release_notes: true
+          files: duskfall-realms-web-*.zip
+      - name: Deploy the live page (keeps /dev/)
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          keep_files: true
+  # A Windows installer job (Tauri, windows-latest runner) is added here once the first slice is playable (D5, IDEAS.md).

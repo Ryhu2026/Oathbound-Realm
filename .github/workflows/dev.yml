@@ -1,0 +1,35 @@
+# Push to DEV: gate, build, and deploy the playtest page at <pages-url>/dev/ (D5).
+name: DEV playtest
+
+on:
+  push:
+    branches: [DEV]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  playtest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run audit
+      - run: npm run typecheck
+      - run: npm run sim -- --offline-check
+      - run: npm run build
+      - name: Deploy to /dev/ on gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          destination_dir: dev
+          keep_files: true

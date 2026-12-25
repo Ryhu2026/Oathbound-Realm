@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuses a direct push to main (PLAYBOOK 3.4). release.ts promote sets RELEASE_PROMOTE=1 after every gate passed.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$RELEASE_PROMOTE" != "1" ]; then
+    echo "pre-push: main is only pushed by: node --import tsx tools/release.ts promote --yes"
+    exit 1
+  fi
+done
+exit 0

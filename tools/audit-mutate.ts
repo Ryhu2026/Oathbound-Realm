@@ -1,0 +1,97 @@
+// Mutation test (PLAYBOOK 3.3). Breaks the game and the documents the way a careless edit would and
+// checks that the audit notices every one. MISSED = a hole in the gate. DEAD (target text gone) = failure.
+// Restores every file it touched. Run on a committed tree: npm run mutate
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { spawnSync, execSync } from 'node:child_process';
+
+const ROOT = join(import.meta.dirname, '..');
+
+interface Mutation {
+  name: string;
+  file: string;
+  from: string;
+  to: string;
+}
+
+const M: Mutation[] = [
+  // --- Engine behaviour: delete the line that applies a rule ---
+  { name: 'tick: delete the XP grant', file: 'src/core/tick.ts', from: '      add(ch.skillXp, action.skill, action.xp);\n', to: '' },
+  { name: 'tick: delete outputs into the bank', file: 'src/core/tick.ts', from: '        add(bank, s.item, s.qty);\n', to: '' },
+  { name: 'tick: delete input consumption', file: 'src/core/tick.ts', from: '      for (const s of action.inputs) bank[s.item] -= s.qty;\n', to: '' },
+  { name: 'tick: delete the wait for missing inputs', file: 'src/core/tick.ts', from: 'if (!action.inputs.every((s) => (bank[s.item] ?? 0) >= s.qty)) {', to: 'if (false) {' },
+  { name: 'tick: only one completion per step', file: 'src/core/tick.ts', from: 'while (ch.action.progressMs >= durationMs) {', to: 'if (ch.action.progressMs >= durationMs) {' },
+  { name: 'commands: delete the level requirement', file: 'src/core/commands.ts', from: "  if (skillLevel(ch, action.skill) < action.level) return { ok: false, reason: 'level too low' };\n", to: '' },
+  { name: 'commands: delete the slot limit', file: 'src/core/commands.ts', from: "  if (state.characters.length >= characterSlots(state)) return { ok: false, reason: 'no free character slot' };\n", to: '' },
+  { name: 'offline: delete the cap', file: 'src/core/offline.ts', from: 'Math.min(awayMs, capMs)', to: 'awayMs' },
+  { name: 'offline: delete moving lastSeenMs', file: 'src/core/offline.ts', from: '  state.lastSeenMs = nowMs;\n', to: '' },
+  { name: 'offline: catch-up counts as active', file: 'src/core/offline.ts', from: '{ active: false }', to: '{ active: true }' },
+  { name: 'rules: delete unlocks raising the offline cap', file: 'src/core/rules.ts', from: '  for (const id of state.account.unlocks) hours += UNLOCK_BY_ID[id]?.offlineHours ?? 0;\n', to: '' },
+  { name: 'rules: delete unlocks raising character slots', file: 'src/core/rules.ts', from: '  for (const id of state.account.unlocks) slots += UNLOCK_BY_ID[id]?.characterSlots ?? 0;\n', to: '' },
+  { name: 'xp: delete the growth from xpToNext', file: 'src/core/xp.ts', from: '  return XP_BASE * Math.pow(XP_GROWTH, level - 1);', to: '  return XP_BASE;' },
+  { name: 'xp: delete the upward threshold guard', file: 'src/core/xp.ts', from: '  while (totalXpForLevel(level + 1) <= xp) level++;\n', to: '' },
+  // (Deleting the closed-form estimate itself is an equivalent mutation: the guards still reach the right level,
+  // only slower. Replaced by the downward guard, which the one-ulp threshold check proves is needed.)
+  { name: 'xp: delete the downward rounding guard', file: 'src/core/xp.ts', from: '  while (level > 1 && totalXpForLevel(level) > xp) level--;\n', to: '' },
+  { name: 'save: delete refusing newer saves', file: 'src/core/save.ts', from: "  if (data.version > SAVE_VERSION) throw new Error(`save is from a newer version (${data.version})`);\n", to: '' },
+  { name: 'state: new games lose SAVE_VERSION', file: 'src/core/state.ts', from: '    version: SAVE_VERSION,', to: '    version: 0,' },
+  { name: 'ui: stop reading ACTIVE_WINDOW_SECONDS', file: 'src/ui/main.ts', from: 'ACTIVE_WINDOW_SECONDS * 1000', to: '60000' },
+  { name: 'ui: stop reading AUTOSAVE_SECONDS', file: 'src/ui/main.ts', from: 'AUTOSAVE_SECONDS * 1000', to: '10000' },
+  // --- Data without documents ---
+  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 1;', to: 'export const SAVE_VERSION = 1;\nexport const AUDIT_STRAY = 3;' },
+  { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },
+  { name: 'data: action outputs an item that does not exist', file: 'src/data/actions.ts', from: "outputs: [{ item: 'normal_logs', qty: 1 }]", to: "outputs: [{ item: 'oak_logs', qty: 1 }]" },
+  { name: 'data: action XP changed without the document', file: 'src/data/actions.ts', from: '    xp: 10,', to: '    xp: 12,' },
+  { name: 'ui: game name changed in the page title', file: 'index.html', from: '<title>Duskfall Realms</title>', to: '<title>Duskfall Realm</title>' },
+  // --- Documents drifting from the game ---
+  { name: 'docs: skill row deleted', file: 'SKILLS.md', from: '| woodcutting | Woodcutting | gathering |\n', to: '' },
+  { name: 'docs: action seconds wrong', file: 'SKILLS.md', from: '| Normal Tree | 1 | 3 | 10 |', to: '| Normal Tree | 1 | 4 | 10 |' },
+  { name: 'docs: item row deleted', file: 'ITEMS.md', from: '| normal_logs | Normal Logs | Woodcutting: Normal Tree |\n', to: '' },
+  { name: 'docs: constant row deleted', file: 'REFERENCE.md', from: '| XP_GROWTH | 1.08 | Growth of XP per level (D1) |\n', to: '' },
+  { name: 'docs: constant value wrong', file: 'REFERENCE.md', from: '| BASE_OFFLINE_HOURS | 12 |', to: '| BASE_OFFLINE_HOURS | 10 |' },
+  { name: 'docs: prose count wrong', file: 'SKILLS.md', from: 'There is 1 skill.', to: 'There are 2 skills.' },
+  { name: 'docs: citation of a decision that does not exist', file: 'README.md', from: 'as a placeholder to exercise the engine (D6)', to: 'as a placeholder to exercise the engine (D99)' },
+  { name: 'docs: retired transcription spelling', file: 'README.md', from: 'inspired by Melvor Idle', to: 'inspired by Malware Idle' },
+  { name: 'docs: section deleted', file: 'COMBAT.md', from: '## Monsters\n', to: '' },
+  { name: 'docs: decision entry heading deleted', file: 'DECISIONS.md', from: '## D3: Several characters and a shared bank\n', to: '' },
+  { name: 'docs: README title is not the game name', file: 'README.md', from: '# Duskfall Realms\n', to: '# Duskfall\n' },
+];
+
+function runAudit(): number {
+  const r = spawnSync(process.execPath, ['--import', 'tsx', 'tools/doc-audit.ts'], { cwd: ROOT, encoding: 'utf8', timeout: 120_000 });
+  return r.status ?? 1;
+}
+
+if (!process.argv.includes('--allow-dirty')) {
+  const dirty = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' }).trim();
+  if (dirty) {
+    console.log('mutate: working tree is not clean; commit first (or pass --allow-dirty).');
+    process.exit(1);
+  }
+}
+if (runAudit() !== 0) {
+  console.log('mutate: the audit fails on the unmutated tree; fix that first.');
+  process.exit(1);
+}
+
+let caught = 0;
+const problems: string[] = [];
+for (const m of M) {
+  const path = join(ROOT, m.file);
+  const original = readFileSync(path, 'utf8');
+  if (!original.includes(m.from)) {
+    problems.push(`DEAD   ${m.name} (target text not found in ${m.file})`);
+    continue;
+  }
+  try {
+    writeFileSync(path, original.replace(m.from, m.to));
+    if (runAudit() !== 0) caught++;
+    else problems.push(`MISSED ${m.name}`);
+  } finally {
+    writeFileSync(path, original);
+  }
+}
+
+console.log(`mutate: ${caught} of ${M.length} mutations caught`);
+for (const p of problems) console.log(`  ${p}`);
+process.exit(problems.length ? 1 : 0);
