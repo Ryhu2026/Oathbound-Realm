@@ -47,6 +47,8 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 | goblin | coins | 1 | 2 to 6 |
 | goblin | bronze_sword | 0.05 | 1 |
 
+A drop with a chance below `RARE_DROP_CHANCE` is rare: when it lands in the loot window the game raises a gold notice (D22). Today only the Goblin's Bronze Sword is rare.
+
 ## Active abilities
 
 Usable only in a fight and only in an active session; each has its own cooldown, which keeps running offline.

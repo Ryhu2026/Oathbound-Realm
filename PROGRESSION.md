@@ -14,6 +14,10 @@ An account starts with `BASE_CHARACTER_SLOTS` (2) character slots, plus any unlo
 
 A session is active while the game is open and visible on a screen: the browser tab is showing (even unfocused, e.g. on a second screen while the player watches something else), or later the desktop app's window is not minimized. No clicking is needed. A minimized window or a tab behind another tab is not active; that time is credited by offline catch-up instead, with the offline cap (D9). Active abilities use the flag: `useAbility` refuses to work without it (D14).
 
+## Notices and rates
+
+While the game ticks it raises notices (D22): a level reached, an action unlocked by that level, and a rare drop. They appear as pop-up notices for `TOAST_SECONDS`, and the last `NOTICE_HISTORY` stay in the Notices menu in the header; a click opens the page they are about. A tick report keeps at most `EVENT_LIMIT` notices, so a long offline stretch cannot flood it. Offline catch-up collects the same notices for the away report. The Settings page can turn pop-ups off and the loot-loss question off; both are kept in the browser, not in the save.
+
 ## Unlocks
 
 None yet. The engine already reads `offlineHours` and `characterSlots` from the unlocks table (D3).

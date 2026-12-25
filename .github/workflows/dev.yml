@@ -26,6 +26,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run sim -- --offline-check
       - run: npm run build
+      - run: npm run smoke
       - name: Deploy to /dev/ on gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:

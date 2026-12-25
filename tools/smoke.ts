@@ -1,0 +1,108 @@
+// Browser smoke test (D22): serves dist/ and drives the game in headless Chrome the way a player would.
+// Fails on any page error, a missing font, horizontal scroll, or a flow that does not work. Run: npm run smoke (after npm run build)
+import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { chromium } from 'playwright-core';
+
+const DIST = join(import.meta.dirname, '..', 'dist');
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2', '.map': 'application/json', '.txt': 'text/plain' };
+const server = createServer(async (req, res) => {
+  const asked = new URL(req.url ?? '/', 'http://x').pathname;
+  const path = asked === '/' ? '/index.html' : asked;
+  try {
+    const body = await readFile(join(DIST, path));
+    res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(body);
+  } catch {
+    res.writeHead(404).end('not found');
+  }
+});
+await new Promise<void>((r) => server.listen(0, r));
+const port = (server.address() as { port: number }).port;
+const base = `http://localhost:${port}/`;
+
+const failures: string[] = [];
+let passed = 0;
+const check = (name: string, ok: boolean, detail = ''): void => {
+  if (ok) passed++;
+  else failures.push(`${name}${detail ? `: ${detail}` : ''}`);
+};
+
+const chrome = process.env.CHROME_PATH ?? ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find((p) => existsSync(p));
+const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto(`${base}?dev`);
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForSelector('#nav .nav');
+
+  const click = async (sel: string) => { await page.locator(sel).first().click(); await page.waitForTimeout(150); };
+  const text = async (sel: string) => (await page.locator(sel).first().innerText()).trim();
+
+  // fonts are bundled and load
+  await page.evaluate(() => document.fonts.ready);
+  check('fonts: Cinzel and EB Garamond load from the bundle', await page.evaluate(() => document.fonts.check('700 20px Cinzel') && document.fonts.check('17px "EB Garamond"') && [...(document.fonts as unknown as Iterable<FontFace>)].some((f) => f.status === 'loaded')));
+
+  // a skill: start, progress, the bank count goes up
+  await click('button.nav[data-page="woodcutting"]');
+  await click('[data-card="chop_normal_tree"]');
+  await page.waitForTimeout(3600);
+  check('skill: a started action fills the bank', Number(await text('[data-bank="normal_logs"]')) >= 1);
+  check('skill page: shows XP per hour, time to next level and the next unlock', (await text('.skillhead')).includes('XP per hour') && (await text('.skillhead')).includes('Next unlock'));
+  await click('[data-milestones]');
+  check('skill page: the milestone list opens', (await page.locator('.milestones li').count()) >= 2);
+
+  // toasts: level up the skill with the developer panel
+  await click('#dev-tab');
+  await page.selectOption('#dev-skill', 'woodcutting');
+  await page.fill('#dev-xp', '35');
+  await click('#dev-add-xp');
+  await page.waitForTimeout(3600);
+  check('notices: a level-up appears in the bell menu', (await page.locator('#bell b').count()) === 1);
+  await click('#bell');
+  check('notices: the bell menu lists it', (await text('#bellmenu')).includes('Woodcutting level'));
+
+  // equipment and combat
+  await page.fill('#dev-qty', '5');
+  await page.selectOption('#dev-item', 'bronze_sword');
+  await click('#dev-give');
+  await click('#dev-tab');
+  await click('button.nav[data-page="equipment"]');
+  await click('[data-slot="weapon"]');
+  await click('button[data-equip="bronze_sword"]');
+  check('equipment: the sword is worn', (await text('.slotcell.filled')).includes('Bronze Sword'));
+  await click('button.nav[data-page="adventure"]');
+  await click('[data-area="area_1"]');
+  await click('[data-fight="rat"]');
+  await page.waitForTimeout(4500);
+  check('combat: the fight log has lines', (await page.locator('#log li').count()) >= 2);
+  page.once('dialog', (d) => d.dismiss());
+  await click('[data-collect]');
+
+  // settings
+  await click('button.nav[data-page="settings"]');
+  check('settings: reset stays locked until RESET is typed', await page.locator('#reset').isDisabled());
+  await page.fill('#reset-word', 'RESET');
+  check('settings: typing RESET unlocks the reset button', await page.locator('#reset').isEnabled());
+
+  // layout: no horizontal scroll on the desktop pages
+  for (const p of ['woodcutting', 'mining', 'smithing', 'adventure', 'bank', 'equipment', 'settings', 'attack']) {
+    await click(`button.nav[data-page="${p}"]`);
+    check(`layout: ${p} has no horizontal scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+  }
+  check('no page errors during the run', errors.length === 0, errors.join(' | '));
+} finally {
+  await browser.close();
+  server.close();
+}
+if (failures.length) {
+  console.log(`SMOKE FAILED: ${failures.length} failed, ${passed} passed`);
+  for (const f of failures) console.log(`  FAIL ${f}`);
+  process.exit(1);
+}
+console.log(`smoke: ${passed} checks passed`);

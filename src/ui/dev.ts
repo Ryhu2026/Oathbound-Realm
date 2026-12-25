@@ -10,13 +10,15 @@ import { totalXpForLevel } from '../core/xp';
 export function mountDevPanel(get: () => GameState, set: (s: GameState) => void, selected: () => string): void {
   const el = document.createElement('div');
   el.id = 'dev';
-  el.innerHTML = `<h3>Developer panel</h3>
+  el.className = 'closed';
+  el.innerHTML = `<button id="dev-tab">Developer panel</button><div id="dev-body">
     <label>Skill <select id="dev-skill">${SKILLS.map((s) => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
     <label>Level <input id="dev-level" type="number" min="1" value="10"></label><button id="dev-set-level">Set</button><br>
+    <label>Add XP <input id="dev-xp" type="number" min="0" value="45"></label><button id="dev-add-xp">Add</button><br>
     <label>Item <select id="dev-item">${ITEMS.map((i) => `<option value="${i.id}">${i.name}</option>`).join('')}</select></label>
     <label>Qty <input id="dev-qty" type="number" value="100"></label><button id="dev-give">Give</button><br>
     <label>Hours away <input id="dev-hours" type="number" value="1" step="0.5"></label><button id="dev-away">Simulate offline</button><br>
-    <button id="dev-char">Add character</button> <button id="dev-reset">Reset save</button>`;
+    <button id="dev-char">Add character</button> <button id="dev-reset">Reset save</button></div>`;
   document.body.appendChild(el);
   const val = (id: string) => (document.getElementById(id) as HTMLInputElement).value;
 
@@ -24,8 +26,14 @@ export function mountDevPanel(get: () => GameState, set: (s: GameState) => void,
     const s = get();
     const ch = s.characters.find((c) => c.id === selected())!;
     switch ((e.target as HTMLElement).id) {
+      case 'dev-tab':
+        el.classList.toggle('closed');
+        return;
       case 'dev-set-level':
         ch.skillXp[val('dev-skill')] = totalXpForLevel(Math.max(1, Number(val('dev-level'))));
+        break;
+      case 'dev-add-xp':
+        ch.skillXp[val('dev-skill')] = (ch.skillXp[val('dev-skill')] ?? 0) + Math.max(0, Number(val('dev-xp')));
         break;
       case 'dev-give':
         s.account.bank[val('dev-item')] = (s.account.bank[val('dev-item')] ?? 0) + Number(val('dev-qty'));

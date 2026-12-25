@@ -40,6 +40,7 @@ npm run serve      # serves dist/ at http://localhost:8080 (add ?dev for the dev
 | `npm run mutate` | Mutation test: breaks the game and documents on purpose; every break must be caught |
 | `npm run sim` | Fast-forward simulator; `-- --skills` per skill, `-- --offline-check` (see `PROGRESSION.md`) |
 | `npm run typecheck` | TypeScript type check |
+| `npm run smoke` | Browser smoke test: drives the built game in headless Chrome (run `npm run build` first); fails on any page error, a missing font or horizontal scroll |
 | `node --import tsx tools/release.ts status` | Release script: `status`, `dev`, `promote`, `promote --yes` |
 
 ## File map

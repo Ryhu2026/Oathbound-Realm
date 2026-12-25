@@ -26,6 +26,11 @@ Every constant, with the table that holds it. The audit checks each value here a
 | COMBAT_LOG_LINES | 8 | Lines the fight log keeps (D14) |
 | COMBAT_LEVEL_BASE_WEIGHT | 0.25 | Weight of Defence + Hitpoints in the combat level (D16) |
 | COMBAT_LEVEL_MELEE_WEIGHT | 0.325 | Weight of Attack + Strength in the combat level (D16) |
+| RARE_DROP_CHANCE | 0.1 | A drop with a chance below this is rare and raises a notice (D22) |
+| EVENT_LIMIT | 200 | Most notices one tick report keeps (D22) |
+| TOAST_SECONDS | 4 | Seconds a pop-up notice stays on screen (D22) |
+| NOTICE_HISTORY | 50 | Notices the bell menu keeps (D22) |
+| XP_RATE_WINDOW_SECONDS | 300 | XP per hour and time to the next level are measured over this many seconds of play (D22) |
 | SAVE_KEY | oathbound-save | Browser save slot of the released page (D12) |
 | DEV_SAVE_KEY | oathbound-save-dev | Browser save slot of the playtest page under /dev/ (D12) |
 

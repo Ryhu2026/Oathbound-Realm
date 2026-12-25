@@ -1,10 +1,11 @@
 // Combat (D14): a visible fight, one attack at a time, advanced event by event so the result does not
 // depend on how big a tick is. The browser (small ticks) and offline catch-up (1 s ticks) agree exactly.
 import { ABILITY_BY_ID } from '../data/abilities';
-import { COMBAT_LOG_LINES, MONSTER_RESPAWN_SECONDS, REGEN_FRACTION, REGEN_INTERVAL_SECONDS } from '../data/constants';
+import { COMBAT_LOG_LINES, MONSTER_RESPAWN_SECONDS, RARE_DROP_CHANCE, REGEN_FRACTION, REGEN_INTERVAL_SECONDS } from '../data/constants';
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { accuracyRating, defenceRating, hitChance, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
 import type { Character, GameState } from './state';
@@ -60,6 +61,7 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
     if (addLoot(ch, d.item, qty)) {
       add(report.items, d.item, qty);
       say(ch, `Loot: ${qty} ${ITEM_BY_ID[d.item].name}.`);
+      if (d.chance < RARE_DROP_CHANCE) pushEvent(report.events, { kind: 'rare', character: ch.id, text: `${ch.name}: rare drop, ${ITEM_BY_ID[d.item].name}`, page: 'adventure' });
     } else {
       add(report.lost, d.item, qty);
       say(ch, `The loot window is full: ${qty} ${ITEM_BY_ID[d.item].name} lost.`);

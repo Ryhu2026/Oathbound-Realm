@@ -6,6 +6,9 @@ An idle RPG in a medieval fantasy world with magic, inspired by Melvor Idle and 
 
 ## How to play
 
+The Notices button at the top shows your latest level-ups, unlocked actions and rare drops, and pop-ups tell you as they happen. The Settings page holds saving, export, import and reset, and the choices about pop-ups.
+
+
 - The panel on the left lists the pages: the **Bank**, **Equipment**, then sections for **Combat** (Adventure and the combat skills), **Non-combat** skills and **Planned** skills that are not playable yet. Click one to open it on the right. Sections fold, and the **« Fold** button folds the whole panel away.
 - Pick a character at the top, open a skill and press **Start** on an action. The character repeats it until stopped.
 - Everything goes into the **Bank**, which all characters share.

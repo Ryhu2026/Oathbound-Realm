@@ -160,7 +160,7 @@ function fights(): void {
         equip(g, 'c1', 'bronze_sword');
         startFight(g, 'c1', m.id);
         cfg = `weapon=${weaponOf(ch)?.id} maxHp=${maxHpOf(ch)} attack=${skillLevel(ch, 'attack')}`;
-        const rep = { completions: 0, xp: {}, items: {}, lost: {}, kills: {} as Record<string, number>, deaths: 0 };
+        const rep = { completions: 0, xp: {}, items: {}, lost: {}, kills: {} as Record<string, number>, deaths: 0, events: [] };
         for (let t = 0; t < 3600 * 1000; t += STEP_MS) tick(g, STEP_MS, { active: false }, rep);
         kills += rep.kills[m.id] ?? 0;
         deaths += rep.deaths;

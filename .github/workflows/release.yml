@@ -27,6 +27,7 @@ jobs:
       - run: npm run mutate
       - run: npm run sim -- --offline-check
       - run: npm run build
+      - run: npm run smoke
       - name: Name the release
         id: name
         run: echo "tag=v$(date -u +%Y.%m.%d)-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"

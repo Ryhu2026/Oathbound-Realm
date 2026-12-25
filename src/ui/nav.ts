@@ -17,12 +17,14 @@ export interface NavGroup {
 export const ADVENTURE_PAGE = 'adventure';
 export const BANK_PAGE = 'bank';
 export const EQUIPMENT_PAGE = 'equipment';
+export const SETTINGS_PAGE = 'settings';
 
 /** The panel: Bank and Equipment on top, then COMBAT (Adventure and the combat skills), NON-COMBAT (every other skill), PLANNED (named, no mechanics yet, D18). */
 export function navTree(): (NavItem | NavGroup)[] {
   return [
     { id: BANK_PAGE, label: 'Bank' },
     { id: EQUIPMENT_PAGE, label: 'Equipment' },
+    { id: SETTINGS_PAGE, label: 'Settings' },
     {
       id: 'combat',
       label: 'COMBAT',

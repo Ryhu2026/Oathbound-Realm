@@ -22,6 +22,11 @@ import { catchUp } from '../src/core/offline';
 import { accuracyRating, averageHit, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
 import { xpToNext, totalXpForLevel, levelForXp } from '../src/core/xp';
+import { pushEvent, type GameEvent } from '../src/core/events';
+import { formatDuration, secondsToGo, xpPerHour } from '../src/core/rate';
+import { milestones, nextMilestone } from '../src/core/milestones';
+import { COMBAT_EFFECT } from '../src/data/milestones';
+import { settingsKeyFor } from '../src/ui/settings';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
@@ -652,6 +657,79 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('save: a version-3 save gains an empty loot window', deserialize(JSON.stringify(v3)).characters.every((ch) => Array.isArray(ch.loot) && ch.loot.length === 0));
     check('save: migrating keeps the worn weapon and returns anything from the old armor slot to the bank', m3.characters[0].equipment.weapon === 'bronze_sword' && m3.account.bank.iron_sword === 2);
   }
+}
+
+
+// 10. Notices, rates, milestones, settings, fonts and the smoke test (D22)
+{
+  const ui = read('src/ui/main.ts');
+  const T = 1_700_000_000_000;
+  // a level-up raises a level notice and an unlock notice
+  const lv = newGame(T);
+  lv.characters[0].skillXp.woodcutting = totalXpForLevel(10) - 5;
+  startAction(lv, 'c1', 'chop_normal_tree');
+  const lr = tick(lv, 3000, { active: false });
+  check('notices: reaching a level raises a level notice', lr.events.some((e) => e.kind === 'level' && e.text.includes('Woodcutting level 10') && e.page === 'woodcutting'), JSON.stringify(lr.events));
+  check('notices: a level that unlocks an action raises an unlock notice', lr.events.some((e) => e.kind === 'unlock' && e.text.includes('Oak Tree')), JSON.stringify(lr.events));
+  check('notices: a tick with no level change raises none', tick(lv, 100, { active: false }).events.length === 0);
+  // rare drops: every Bronze Sword drop (chance below RARE_DROP_CHANCE) raises exactly one notice
+  const rg = newGame(T, 5);
+  rg.account.bank.bronze_sword = 1;
+  equip(rg, 'c1', 'bronze_sword');
+  startFight(rg, 'c1', 'goblin');
+  const rr = emptyReport();
+  for (let t = 0; t < 40 * 3600_000; t += 1000) tick(rg, 1000, { active: false }, rr);
+  const rareCount = rr.events.filter((e) => e.kind === 'rare').length;
+  check('notices: each rare drop raises one notice', rareCount > 0 && rareCount === Math.min(C.EVENT_LIMIT - rr.events.filter((e) => e.kind !== 'rare').length, rr.items.bronze_sword ?? 0), `rare ${rareCount}, swords ${rr.items.bronze_sword}`);
+  check('notices: a report never keeps more than EVENT_LIMIT', rr.events.length <= C.EVENT_LIMIT && rr.events.length === C.EVENT_LIMIT, `${rr.events.length}`);
+  const small: GameEvent[] = [];
+  for (let i = 0; i < C.EVENT_LIMIT + 5; i++) pushEvent(small, { kind: 'level', character: 'c1', text: 'x', page: 'mining' });
+  check('notices: pushEvent stops at EVENT_LIMIT', small.length === C.EVENT_LIMIT);
+  check('notices: common drops (chance at or above RARE_DROP_CHANCE) raise no notice', MONSTERS.flatMap((m) => m.loot).filter((d) => d.chance >= C.RARE_DROP_CHANCE).length > 0 && !rr.events.some((e) => e.kind === 'rare' && /Bones|Coins/.test(e.text)));
+
+  // XP rate helpers
+  check('rate: XP per hour from two samples a minute apart', xpPerHour([{ t: 0, xp: 0 }, { t: 60_000, xp: 100 }], 60_000, 300_000) === 6000);
+  check('rate: samples older than the window are ignored', xpPerHour([{ t: 0, xp: 0 }, { t: 400_000, xp: 100 }, { t: 460_000, xp: 200 }], 460_000, 300_000) === 6000);
+  check('rate: fewer than two samples give zero', xpPerHour([{ t: 0, xp: 5 }], 0, 300_000) === 0);
+  check('rate: seconds to go is XP left over XP per second, null when not earning', secondsToGo(50, 3600) === 50 && secondsToGo(50, 0) === null);
+  check('rate: durations read as seconds, minutes, hours', formatDuration(45) === '45 s' && formatDuration(38 * 60) === '38 min' && formatDuration(125 * 60) === '2 h 5 min');
+
+  // milestones
+  for (const sk of SKILLS.filter((x) => x.kind !== 'combat')) {
+    const list = milestones(sk.id);
+    check(`milestones: ${sk.id} lists every action in level order`, list.length === ACTIONS.filter((a) => a.skill === sk.id).length && list.every((m, i) => i === 0 || list[i - 1].level <= m.level));
+  }
+  check('milestones: the next one is the first above the level', nextMilestone('mining', 1)?.level === 15 && nextMilestone('mining', 15)?.level === 30 && nextMilestone('mining', 30) === null);
+  check('milestones: each combat skill says what a level does, with the real numbers', SKILLS.filter((x) => x.kind === 'combat').every((x) => !!COMBAT_EFFECT[x.id]) && COMBAT_EFFECT.hitpoints.includes(String(C.HP_PER_LEVEL)) && COMBAT_EFFECT.strength.includes(String(C.STRENGTH_PER_MAX_HIT)) && COMBAT_EFFECT.attack.includes(String(C.ACCURACY_PAD)));
+  check('milestones: SKILLS.md describes the Milestones panel and the combat effects', /^## Milestones/m.test(skillsDoc) && skillsDoc.includes('Hitpoints adds 5 maximum hit points per level'));
+
+  // settings and wiring (the lines that apply each rule)
+  check('settings: the browser settings sit beside the save, under their own key', settingsKeyFor(C.SAVE_KEY) === `${C.SAVE_KEY}-settings` && settingsKeyFor(C.DEV_SAVE_KEY) !== settingsKeyFor(C.SAVE_KEY));
+  check('settings: the Settings page is in the panel and rendered', navPages().includes('settings') && /else if \(page === SETTINGS_PAGE\) renderSettingsPage\(\)/.test(ui));
+  check('settings: reset needs RESET typed', /t\.id === 'reset' && \(document\.getElementById\('reset-word'\) as HTMLInputElement \| null\)\?\.value === 'RESET'/.test(ui) && /placeholder="RESET"/.test(ui));
+  check('settings: export and import live on the Settings page, not the Bank', /id="export"/.test(ui.slice(ui.indexOf('function renderSettingsPage'), ui.indexOf('// ---------- Bank')))  && !/id="export"/.test(ui.slice(ui.indexOf('function renderBankPage'), ui.indexOf('// ---------- Adventure'))));
+  check('settings: the loot-loss question can be turned off', /!settings\.confirms \|\| !ch\.combat/.test(ui) && /saveSettings\(settingsKey, settings\)/.test(ui));
+  check('notices: pop-ups expire after TOAST_SECONDS and respect the setting', /nowMs - n\.at < TOAST_SECONDS \* 1000/.test(ui) && /if \(settings\.toasts\) toasts\.push\(n\)/.test(ui));
+  check('notices: the bell menu keeps NOTICE_HISTORY notices', /notes\.length > NOTICE_HISTORY\) notes\.pop\(\)/.test(ui) && /id="bell"/.test(read('index.html')) && /id="toasts"/.test(read('index.html')));
+  check('autosave: the game saves every AUTOSAVE_SECONDS', /now - lastSaveMs > AUTOSAVE_SECONDS \* 1000/.test(ui));
+  check('notices: the UI feeds both live ticks and catch-up into the notices', /addEvents\(tick\(state, dt/.test(ui) && /addEvents\(catchUp\(state, now\)\.report\.events\)/.test(ui));
+  check('skill page: XP per hour is measured over XP_RATE_WINDOW_SECONDS', /xpPerHour\(samples\[`\$\{ch\.id\}:\$\{s\.id\}`\] \?\? \[\], nowMs, XP_RATE_WINDOW_SECONDS \* 1000\)/.test(ui));
+  check('skill page: a locked card shows what it will be', /<span class="dim small">\$\{a\.name\} · \$\{a\.xp\} XP<\/span>/.test(ui));
+  check('skill page: the empty line above pages is hidden', /#notice:empty \{ display: none; \}/.test(read('index.html')));
+  check('developer panel: starts folded in a tab', /el\.className = 'closed'/.test(read('src/ui/dev.ts')) && /#dev\.closed #dev-body \{ display: none; \}/.test(read('index.html')));
+
+  // fonts: every face in index.html is a file the build copies, and the file exists in the package
+  const html = read('index.html');
+  const build = read('tools/build.ts');
+  const faces = [...html.matchAll(/url\(\.\/fonts\/([\w.-]+\.woff2)\)/g)].map((m) => m[1]);
+  check('fonts: four faces are declared', faces.length === 4, faces.join());
+  for (const f of faces) check(`fonts: ${f} is copied by the build and exists in node_modules`, build.includes(`'${f}'`) && existsSync(join(ROOT, 'node_modules/@fontsource', f.startsWith('cinzel') ? 'cinzel' : 'eb-garamond', 'files', f)));
+  check('fonts: the licence files are copied beside them', /LICENSE-\$\{pkg\}\.txt/.test(build));
+
+  // the smoke test is part of the gate
+  check('smoke test: npm run smoke exists and the tool is present', /"smoke":/.test(read('package.json')) && existsSync(join(ROOT, 'tools/smoke.ts')));
+  for (const wf of ['.github/workflows/dev.yml', '.github/workflows/release.yml']) check(`smoke test: ${wf} runs it after the build`, /npm run build\n\s+- run: npm run smoke/.test(read(wf)));
+  check('smoke test: CLAUDE.md documents the command', read('CLAUDE.md').includes('`npm run smoke`'));
 }
 
 void emptyReport;

@@ -4,19 +4,24 @@
 import { ABILITIES } from '../data/abilities';
 import { ACTIONS, ACTION_BY_ID } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
-import { ACCURACY_PAD, AUTOSAVE_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, STRENGTH_PER_MAX_HIT } from '../data/constants';
+import { ACCURACY_PAD, AUTOSAVE_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
+import { COMBAT_EFFECT } from '../data/milestones';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS } from '../data/skills';
 import { collectLoot, createCharacter, equip, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import type { GameEvent } from '../core/events';
 import { bankCount } from '../core/loot';
+import { milestones, nextMilestone } from '../core/milestones';
+import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
 import { accuracyRating, averageHit, characterSlots, combatLevel, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
-import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, isGroup, navTree } from './nav';
+import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, SETTINGS_PAGE, isGroup, navTree } from './nav';
+import { loadSettings, saveSettings, settingsKeyFor } from './settings';
 import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
@@ -27,6 +32,20 @@ let state: GameState = load();
 let selected = state.characters[0].id;
 let lastSaveMs = Date.now();
 let notice = '';
+/** Preferences kept apart from the save (D22). */
+const settingsKey = settingsKeyFor(SAVE_SLOT);
+let settings = loadSettings(settingsKey);
+/** Notices from the engine (D22): toasts for a few seconds, and the last NOTICE_HISTORY in the bell menu. */
+interface Note { id: number; kind: string; text: string; page: string; at: number }
+const notes: Note[] = [];
+let toasts: Note[] = [];
+let unread = 0;
+let bellOpen = false;
+let noteId = 0;
+/** XP samples per character and skill, for XP per hour and time to the next level (D22). */
+const samples: Record<string, XpSample[]> = {};
+let sampledAt = 0;
+let milestonesOpen = false;
 /** The page shown in the right-hand pane, and the state of the left-hand panel (D15). */
 let page = ADVENTURE_PAGE;
 let navCollapsed = false;
@@ -63,8 +82,32 @@ function load(): GameState {
 function save(): void {
   try {
     localStorage.setItem(SAVE_SLOT, serialize(state));
+    lastSaveMs = Date.now();
   } catch {
     /* storage unavailable: progress lives in memory only */
+  }
+}
+
+function addEvents(events: readonly GameEvent[]): void {
+  for (const e of events) {
+    const n: Note = { id: ++noteId, kind: e.kind, text: e.text, page: e.page, at: performance.now() };
+    notes.unshift(n);
+    if (notes.length > NOTICE_HISTORY) notes.pop();
+    unread++;
+    if (settings.toasts) toasts.push(n);
+  }
+  toasts = toasts.slice(-4);
+}
+
+/** Once a second, remember each skill's XP for the selected character (D22). */
+function sampleXp(ch: Char): void {
+  const now = performance.now();
+  if (now - sampledAt < 1000) return;
+  sampledAt = now;
+  for (const sk of SKILLS) {
+    const list = (samples[`${ch.id}:${sk.id}`] ??= []);
+    list.push({ t: now, xp: ch.skillXp[sk.id] ?? 0 });
+    while (list.length && now - list[0].t > XP_RATE_WINDOW_SECONDS * 1000) list.shift();
   }
 }
 
@@ -123,7 +166,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
   const cards = actions
     .map((a) => {
       if (lvl < a.level) {
-        return `<div class="card locked">${iconHtml(ACTION_ICON[a.id], a.name, 84, true)}<span class="name">Locked</span><span class="chip level">Level ${a.level}</span></div>`;
+        return `<div class="card locked">${iconHtml(ACTION_ICON[a.id], a.name, 84, true)}<span class="name">Locked</span><span class="chip level">Level ${a.level}</span><span class="dim small">${a.name} · ${a.xp} XP</span></div>`;
       }
       const tag = ITEM_BY_ID[a.outputs[0].item].tag;
       const needs = a.inputs.length
@@ -145,9 +188,17 @@ function renderSkillPage(ch: Char, skillId: string): void {
     $('#page'),
     `<section class="skillhead"><h2>${sk.name}</h2>
       <span class="stat">Skill level <b data-lvl="${sk.id}"></b></span><span class="stat">Skill XP <b data-xptext="${sk.id}"></b></span>
-      <span class="bar xp wide"><span data-xp="${sk.id}"></span></span></section>${note}
+      <span class="stat">XP per hour <b data-rate="${sk.id}"></b></span><span class="stat">Next level in <b data-eta="${sk.id}"></b></span><span class="stat">Next unlock <b data-nextunlock="${sk.id}"></b></span>
+      <span class="bar xp wide"><span data-xp="${sk.id}"></span></span></section>
+    <p><button data-milestones>Milestones ${milestonesOpen ? '▴' : '▾'}</button></p>${milestonesOpen ? milestonePanel(sk.id, lvl) : ''}${note}
     <div class="grid">${cards}</div>`,
   );
+}
+
+function milestonePanel(skillId: string, lvl: number): string {
+  const rows = milestones(skillId);
+  if (!rows.length) return `<p class="milestones dim">${COMBAT_EFFECT[skillId] ?? 'No milestones yet.'}</p>`;
+  return `<ul class="milestones">${rows.map((m) => `<li class="${m.level <= lvl ? 'done' : ''}"><b>Level ${m.level}</b> ${m.text}</li>`).join('')}</ul>`;
 }
 
 function updateSkillPage(ch: Char): void {
@@ -175,6 +226,23 @@ function renderPlannedPage(id: string): void {
   );
 }
 
+// ---------- Settings (D22) ----------
+
+function renderSettingsPage(): void {
+  setHtml(
+    $('#page'),
+    `<section class="skillhead"><h2>Settings</h2><span class="dim">Preferences stay in this browser; the save is the game.</span></section>
+    <section class="panel"><h3>Save</h3><p class="dim" data-savedago></p>
+      <p><button id="save-now">Save now</button> <button id="export">Export save</button> <button id="import">Import save</button></p>
+      <p class="dim small">Export copies the whole save as text. Import replaces the current save with pasted text.</p>
+      <h3>Start over</h3><p class="dim small">This erases every character, the bank and all progress on this page. Type RESET to unlock the button.</p>
+      <p><input id="reset-word" autocomplete="off" placeholder="RESET"> <button id="reset" disabled>Reset save</button></p></section>
+    <section class="panel"><h3>Preferences</h3>
+      <label><input type="checkbox" id="set-toasts" ${settings.toasts ? 'checked' : ''}> Show pop-up notices for levels, unlocks and rare drops (the bell menu always keeps them)</label><br>
+      <label><input type="checkbox" id="set-confirms" ${settings.confirms ? 'checked' : ''}> Ask before an action that loses uncollected loot</label></section>`,
+  );
+}
+
 // ---------- Bank ----------
 
 function renderBankPage(): void {
@@ -182,7 +250,7 @@ function renderBankPage(): void {
     $('#page'),
     `<section class="skillhead"><h2>Bank</h2><span class="dim">Shared by all characters.</span></section>
     <div id="bank-grid" class="grid"></div>
-    <p><button id="export">Export save</button> <button id="import">Import save</button></p>`,
+    <p class="dim small">Export, import and reset are in Settings.</p>`,
   );
   const tiles = ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0)
     .map((i) => {
@@ -223,7 +291,7 @@ function lootText(mo: (typeof MONSTER_BY_ID)[string]): string {
 
 /** True when it is fine to end the fight: nothing to lose, or the player confirms losing the uncollected loot (D21). */
 function okToStopFighting(ch: Char): boolean {
-  if (!ch.combat || ch.loot.length === 0) return true;
+  if (!settings.confirms || !ch.combat || ch.loot.length === 0) return true;
   return confirm(`Stop fighting? The loot you have not collected (${ch.loot.length} of ${LOOT_SLOTS} slots) will be lost.`);
 }
 
@@ -380,6 +448,7 @@ function render(): void {
   if (page === ADVENTURE_PAGE) renderAdventure(ch);
   else if (page === BANK_PAGE) renderBankPage();
   else if (page === EQUIPMENT_PAGE) renderEquipmentPage(ch);
+  else if (page === SETTINGS_PAGE) renderSettingsPage();
   else if (PLANNED_SKILLS.some((x) => x.id === page)) renderPlannedPage(page);
   else renderSkillPage(ch, page);
   if (SKILLS.some((x) => x.id === page)) updateSkillPage(ch);
@@ -393,8 +462,30 @@ function render(): void {
     put(`[data-xptext="${s.id}"]`, (el) => (el.textContent = `${Math.floor(into)} / ${Math.ceil(xpToNext(lvl))}`));
   }
 
-  $('#status').textContent = `${isActive() ? 'Active' : 'Idle'} · offline cap ${offlineCapHours(state)} h`;
+  const nowMs = performance.now();
+  for (const s of SKILLS) {
+    const lvl = skillLevel(ch, s.id);
+    const into = (ch.skillXp[s.id] ?? 0) - totalXpForLevel(lvl);
+    const perHour = xpPerHour(samples[`${ch.id}:${s.id}`] ?? [], nowMs, XP_RATE_WINDOW_SECONDS * 1000);
+    const eta = secondsToGo(xpToNext(lvl) - into, perHour);
+    const next = nextMilestone(s.id, lvl);
+    put(`[data-rate="${s.id}"]`, (el) => (el.textContent = perHour > 0 ? String(Math.round(perHour)) : 'none yet'));
+    put(`[data-eta="${s.id}"]`, (el) => (el.textContent = eta === null ? 'not training' : formatDuration(eta)));
+    put(`[data-nextunlock="${s.id}"]`, (el) => (el.textContent = next ? `Level ${next.level}` : 'none'));
+  }
+  put('[data-savedago]', (el) => (el.textContent = `Saved ${Math.max(0, Math.round((Date.now() - lastSaveMs) / 1000))} s ago; the game saves every ${AUTOSAVE_SECONDS} s.`));
+  toasts = toasts.filter((n) => nowMs - n.at < TOAST_SECONDS * 1000);
+  setHtml($('#toasts'), toasts.map((n) => `<button class="toast ${n.kind}" data-page="${n.page}">${n.text}</button>`).join(''));
+  setHtml($('#bell'), `Notices${unread ? ` <b>${unread}</b>` : ''}`);
+  $('#bellmenu').hidden = !bellOpen;
+  setHtml($('#bellmenu'), notes.length ? notes.map((n) => `<button class="note ${n.kind}" data-page="${n.page}">${n.text}</button>`).join('') : '<p class="dim">Nothing yet.</p>');
+  $('#status').textContent = `${isActive() ? 'Active' : 'Idle'} · offline cap ${offlineCapHours(state)} h · saved ${Math.max(0, Math.round((Date.now() - lastSaveMs) / 1000))} s ago`;
 }
+
+document.addEventListener('input', (ev) => {
+  const el = ev.target as HTMLInputElement;
+  if (el.id === 'reset-word') (document.getElementById('reset') as HTMLButtonElement).disabled = el.value !== 'RESET';
+});
 
 document.addEventListener('click', (ev) => {
   const target = ev.target as HTMLElement;
@@ -405,6 +496,24 @@ document.addEventListener('click', (ev) => {
     if (name) createCharacter(state, name);
   }
   if (t.id === 'nav-toggle') navCollapsed = !navCollapsed;
+  if (t.id === 'bell') {
+    bellOpen = !bellOpen;
+    if (bellOpen) unread = 0;
+  } else if (!t.closest('#bellmenu') || t.dataset.page) bellOpen = false;
+  if (t.hasAttribute('data-milestones')) milestonesOpen = !milestonesOpen;
+  if (t.id === 'save-now') save();
+  if (t.id === 'set-toasts') settings.toasts = (t as HTMLInputElement).checked;
+  if (t.id === 'set-confirms') settings.confirms = (t as HTMLInputElement).checked;
+  if (t.id === 'set-toasts' || t.id === 'set-confirms') saveSettings(settingsKey, settings);
+  if (t.id === 'reset' && (document.getElementById('reset-word') as HTMLInputElement | null)?.value === 'RESET') {
+    const now = Date.now();
+    state = newGame(now, now & 0x7fffffff);
+    selected = state.characters[0].id;
+    notes.length = 0;
+    toasts = [];
+    save();
+    notice = 'Save reset.';
+  }
   if (t.dataset.page) page = t.dataset.page;
   if (t.dataset.group) {
     if (closedGroups.has(t.dataset.group)) closedGroups.delete(t.dataset.group);
@@ -456,8 +565,9 @@ function frame(t: number): void {
   const dt = Math.min(t - lastFrame, 1000); // long gaps (hidden tab) are handled by catch-up below
   lastFrame = t;
   const now = Date.now();
-  if (now - state.lastSeenMs > 5000) catchUp(state, now); // tab was asleep
-  tick(state, dt, { active: isActive() });
+  if (now - state.lastSeenMs > 5000) addEvents(catchUp(state, now).report.events); // tab was asleep
+  addEvents(tick(state, dt, { active: isActive() }).events);
+  sampleXp(state.characters.find((c) => c.id === selected)!);
   state.lastSeenMs = now;
   if (now - lastSaveMs > AUTOSAVE_SECONDS * 1000) {
     save();

@@ -1,0 +1,29 @@
+// Player preferences kept in the browser, apart from the save (D22). They change how the page behaves, never the game.
+export interface Settings {
+  /** Show toasts for levels, unlocks and rare drops. The bell menu always keeps them. */
+  toasts: boolean;
+  /** Ask before an action that loses loot. */
+  confirms: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true };
+
+export const settingsKeyFor = (saveKey: string): string => `${saveKey}-settings`;
+
+export function loadSettings(key: string): Settings {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+  } catch {
+    /* unreadable settings fall back to the defaults */
+  }
+  return { ...DEFAULT_SETTINGS };
+}
+
+export function saveSettings(key: string, s: Settings): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(s));
+  } catch {
+    /* storage unavailable */
+  }
+}

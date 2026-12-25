@@ -58,3 +58,14 @@ export const COMBAT_LEVEL_MELEE_WEIGHT = 0.325;
 
 /** Slots in a character's loot window; every item type takes one slot however many there are (D21). */
 export const LOOT_SLOTS = 20;
+
+/** A drop with a chance below this counts as rare and raises a notice (D22). */
+export const RARE_DROP_CHANCE = 0.1;
+/** Most notices one tick report keeps, so a long offline stretch cannot flood it (D22). */
+export const EVENT_LIMIT = 200;
+/** Seconds a toast stays on screen (D22). */
+export const TOAST_SECONDS = 4;
+/** Notices the bell menu keeps (D22). */
+export const NOTICE_HISTORY = 50;
+/** XP per hour and time to next level are measured over this many seconds of play (D22). */
+export const XP_RATE_WINDOW_SECONDS = 300;

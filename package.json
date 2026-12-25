@@ -9,11 +9,15 @@
     "mutate": "node --import tsx tools/audit-mutate.ts",
     "sim": "node --import tsx tools/sim.ts",
     "typecheck": "tsc --noEmit",
-    "hooks": "git config core.hooksPath tools/hooks && chmod +x tools/hooks/*"
+    "hooks": "git config core.hooksPath tools/hooks && chmod +x tools/hooks/*",
+    "smoke": "node --import tsx tools/smoke.ts"
   },
   "devDependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/eb-garamond": "^5.3.1",
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   },
