@@ -10,6 +10,14 @@ Active abilities reward active play: they work only while the game is open and v
 
 Kill XP: a monster gives its XP to each of Attack, Strength and Defence, and a third of it (rounded down) to Hitpoints.
 
+## Areas
+
+The Adventure page lists monsters by area. Every monster belongs to exactly one area (D15). "Area 1" is a placeholder name.
+
+| Id | Name | Monsters |
+|---|---|---|
+| area_1 | Area 1 | rat, goblin |
+
 ## Monsters
 
 | Id | Name | Hitpoints | Attack | Defence | Max hit | Attack seconds | XP |

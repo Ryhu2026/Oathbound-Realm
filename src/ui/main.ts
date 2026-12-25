@@ -2,6 +2,7 @@
 // It renders state and calls core commands; it never changes state itself (D2).
 import { ABILITIES } from '../data/abilities';
 import { ACTIONS } from '../data/actions';
+import { AREAS } from '../data/areas';
 import { AUTOSAVE_SECONDS, GAME_NAME } from '../data/constants';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID } from '../data/items';
 import { MONSTERS, MONSTER_BY_ID } from '../data/monsters';
@@ -12,6 +13,7 @@ import { characterSlots, maxHp, offlineCapHours, playerAttackMs, saveKeyFor, ses
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
+import { ADVENTURE_PAGE, BANK_PAGE, isGroup, navTree } from './nav';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
 const SAVE_SLOT = saveKeyFor(location.pathname);
@@ -21,6 +23,10 @@ let state: GameState = load();
 let selected = state.characters[0].id;
 let lastSaveMs = Date.now();
 let notice = '';
+/** The page shown in the right-hand pane, and the state of the left-hand panel (D15). */
+let page = ADVENTURE_PAGE;
+let navCollapsed = false;
+const closedGroups = new Set<string>();
 
 function load(): GameState {
   const now = Date.now();
@@ -67,8 +73,8 @@ function setHtml(el: HTMLElement, html: string): void {
 
 const pct = (n: number, d: number) => `${Math.max(0, Math.min(100, (100 * n) / d))}%`;
 
-/** The combat panel: equipment, monsters, the visible fight, abilities. Bars are filled in place every frame. */
-function renderCombat(ch: GameState['characters'][number]): void {
+/** The Adventure page: areas with their monsters, the visible fight, abilities, equipment, combat skills. Bars are filled in place every frame. */
+function renderAdventure(ch: GameState['characters'][number]): void {
   const c = ch.combat;
   const slots = EQUIPMENT_SLOTS.map((slot) => {
     const worn = ch.equipment[slot];
@@ -77,18 +83,26 @@ function renderCombat(ch: GameState['characters'][number]): void {
       .join('');
     return `<div>${slot[0].toUpperCase() + slot.slice(1)}: ${worn ? `${ITEM_BY_ID[worn].name} <button data-unequip="${slot}">Remove</button>` : 'empty'} ${options}</div>`;
   }).join('');
-  const monsters = MONSTERS.map(
-    (m) => `<button data-fight="${m.id}">${c?.monsterId === m.id ? 'Stop fighting' : 'Fight'} ${m.name}</button>`,
-  ).join(' ');
+  const areas = AREAS.map(
+    (a) => `<h3>${a.name}</h3><div class="cards">${a.monsters
+      .map((id) => {
+        const mo = MONSTER_BY_ID[id];
+        return `<div class="card"><b>${mo.name}</b><div class="dim">${mo.hitpoints} HP · hits up to ${mo.maxHit} · ${mo.xp} XP</div>
+        <button data-fight="${mo.id}">${c?.monsterId === mo.id ? 'Stop fighting' : 'Fight'}</button></div>`;
+      })
+      .join('')}</div>`,
+  ).join('');
   const m = c ? MONSTER_BY_ID[c.monsterId] : null;
   const abilities = ABILITIES.map(
     (a) => `<button data-ability="${a.id}" title="${a.description}" ${c ? '' : 'disabled'}>${a.name}<span class="cd" data-cd="${a.id}"></span></button>`,
   ).join(' ');
+  const combatSkills = SKILLS.filter((sk) => sk.kind === 'combat')
+    .map((sk) => `<div>${sk.name} — level ${skillLevel(ch, sk.id)}<div class="bar xp"><div data-xp="${sk.id}"></div></div></div>`)
+    .join('');
   setHtml(
-    $('#combat'),
-    `<h3>Combat</h3>
-    <div>${slots}</div>
-    <div class="row">${monsters}</div>
+    $('#page'),
+    `<h2>Adventure (Combat)</h2>
+    ${areas}
     <div class="fighters">
       <div><b>${ch.name}</b> <span data-php></span>
         <div class="bar hp"><div data-pbar></div></div><div class="bar"><div data-patk></div></div></div>
@@ -96,7 +110,9 @@ function renderCombat(ch: GameState['characters'][number]): void {
         <div class="bar hp"><div data-mbar></div></div><div class="bar"><div data-matk></div></div></div>
     </div>
     <div class="row">${abilities}</div>
-    <ul class="log" id="log"></ul>`,
+    <ul class="log" id="log"></ul>
+    <h3>Equipment</h3><div>${slots}</div>
+    <h3>Combat skills</h3>${combatSkills}`,
   );
   setHtml($('#log'), ch.log.map((l) => `<li>${l}</li>`).join('') || '<li>No fight yet.</li>');
   const set = (sel: string, fn: (el: HTMLElement) => void) => {
@@ -117,6 +133,48 @@ function renderCombat(ch: GameState['characters'][number]): void {
   }
 }
 
+/** One skill's page: its level and the actions it offers. */
+function renderSkillPage(ch: GameState['characters'][number], skillId: string): void {
+  const sk = SKILLS.find((x) => x.id === skillId)!;
+  const lvl = skillLevel(ch, sk.id);
+  const acts = ACTIONS.filter((a) => a.skill === sk.id)
+    .map((a) => {
+      const running = ch.action?.actionId === a.id;
+      return `<div class="action">
+      <button data-action="${a.id}" ${lvl < a.level ? 'disabled' : ''}>${running ? 'Stop' : 'Start'}</button>
+      ${a.name} (level ${a.level}, ${a.seconds}s, ${a.xp} XP)
+      <div class="bar"><div data-prog="${a.id}"></div></div></div>`;
+    })
+    .join('');
+  setHtml($('#page'), `<h2>${sk.name} — level ${lvl}</h2><div class="bar xp"><div data-xp="${sk.id}"></div></div>${acts}`);
+}
+
+function renderBankPage(): void {
+  setHtml(
+    $('#page'),
+    `<h2>Bank</h2><p class="dim">Shared by all characters.</p><ul>${
+      ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0)
+        .map((i) => `<li>${ITEM_BY_ID[i.id].name}: ${state.account.bank[i.id]}</li>`)
+        .join('') || '<li>Empty</li>'
+    }</ul><button id="export">Export save</button> <button id="import">Import save</button>`,
+  );
+}
+
+/** The left-hand panel: collapsible as a whole, with a collapsible group for the other skills. */
+function renderNav(): void {
+  const body = navTree()
+    .map((n) => {
+      if (!isGroup(n)) return `<button class="nav ${n.id === page ? 'sel' : ''}" data-page="${n.id}">${n.label}</button>`;
+      const open = !closedGroups.has(n.id);
+      return `<button class="nav group" data-group="${n.id}">${open ? '▾' : '▸'} ${n.label}</button>${
+        open ? n.items.map((i) => `<button class="nav sub ${i.id === page ? 'sel' : ''}" data-page="${i.id}">${i.label}</button>`).join('') : ''
+      }`;
+    })
+    .join('');
+  setHtml($('#nav'), `<button id="nav-toggle" class="nav-toggle" title="Collapse or expand the panel">${navCollapsed ? '»' : '« Skills'}</button>${navCollapsed ? '' : body}`);
+  document.body.classList.toggle('nav-collapsed', navCollapsed);
+}
+
 function render(): void {
   const ch = state.characters.find((c) => c.id === selected)!;
   document.title = GAME_NAME;
@@ -131,44 +189,22 @@ function render(): void {
       (state.characters.length < characterSlots(state) ? `<button data-new-char>+ New character</button>` : ''),
   );
 
-  renderCombat(ch);
+  renderNav();
+  if (page === ADVENTURE_PAGE) renderAdventure(ch);
+  else if (page === BANK_PAGE) renderBankPage();
+  else renderSkillPage(ch, page);
 
-  // Structure (rebuilt rarely): names, levels, buttons. Bars are filled in place below, every frame.
-  setHtml(
-    $('#skills'),
-    SKILLS.map((s) => {
-      const lvl = skillLevel(ch, s.id);
-      const acts = ACTIONS.filter((a) => a.skill === s.id)
-        .map((a) => {
-          const running = ch.action?.actionId === a.id;
-          return `<div class="action">
-          <button data-action="${a.id}" ${lvl < a.level ? 'disabled' : ''}>${running ? 'Stop' : 'Start'}</button>
-          ${a.name} (level ${a.level}, ${a.seconds}s, ${a.xp} XP)
-          <div class="bar"><div data-prog="${a.id}"></div></div></div>`;
-        })
-        .join('');
-      return `<section><h3>${s.name} — level ${lvl}</h3>
-      <div class="bar xp"><div data-xp="${s.id}"></div></div>${acts}</section>`;
-    }).join(''),
-  );
   for (const s of SKILLS) {
     const lvl = skillLevel(ch, s.id);
-    const pct = Math.min(100, (100 * ((ch.skillXp[s.id] ?? 0) - totalXpForLevel(lvl))) / xpToNext(lvl));
+    const pctXp = Math.min(100, (100 * ((ch.skillXp[s.id] ?? 0) - totalXpForLevel(lvl))) / xpToNext(lvl));
     const bar = document.querySelector<HTMLElement>(`[data-xp="${s.id}"]`);
-    if (bar) bar.style.width = `${pct}%`;
+    if (bar) bar.style.width = `${pctXp}%`;
   }
   for (const a of ACTIONS) {
     const bar = document.querySelector<HTMLElement>(`[data-prog="${a.id}"]`);
     const running = ch.action?.actionId === a.id;
     if (bar) bar.style.width = `${running ? Math.min(100, (100 * ch.action!.progressMs) / (a.seconds * 1000)) : 0}%`;
   }
-
-  setHtml(
-    $('#bank'),
-    ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0)
-      .map((i) => `<li>${ITEM_BY_ID[i.id].name}: ${state.account.bank[i.id]}</li>`)
-      .join('') || '<li>Empty</li>',
-  );
 
   $('#status').textContent = `${isActive() ? 'Active' : 'Idle'} · offline cap ${offlineCapHours(state)} h`;
 }
@@ -179,6 +215,12 @@ document.addEventListener('click', (e) => {
   if (t.hasAttribute('data-new-char')) {
     const name = prompt('Character name?', `Adventurer ${state.characters.length + 1}`);
     if (name) createCharacter(state, name);
+  }
+  if (t.id === 'nav-toggle') navCollapsed = !navCollapsed;
+  if (t.dataset.page) page = t.dataset.page;
+  if (t.dataset.group) {
+    if (closedGroups.has(t.dataset.group)) closedGroups.delete(t.dataset.group);
+    else closedGroups.add(t.dataset.group);
   }
   if (t.dataset.fight) {
     const ch = state.characters.find((c) => c.id === selected)!;

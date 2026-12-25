@@ -8,6 +8,8 @@ import { SKILLS } from '../src/data/skills';
 import { EQUIPMENT_SLOTS, ITEMS } from '../src/data/items';
 import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
 import { ABILITIES } from '../src/data/abilities';
+import { AREAS } from '../src/data/areas';
+import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE } from '../src/ui/nav';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
@@ -55,7 +57,7 @@ const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Actions'],
   'ITEMS.md': ['Item list', 'Equipment'],
-  'COMBAT.md': ['Rules', 'Monsters', 'Drop tables', 'Active abilities'],
+  'COMBAT.md': ['Rules', 'Areas', 'Monsters', 'Drop tables', 'Active abilities'],
   'PROGRESSION.md': ['Offline progress', 'Characters', 'Active play', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
   'CLAUDE.md': ['The rule that matters most', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
@@ -117,6 +119,22 @@ for (const m of MONSTERS) {
   const want = [m.id, m.name, String(m.hitpoints), String(m.attack), String(m.defence), String(m.maxHit), String(m.attackSeconds), String(m.xp)];
   want.forEach((v, i) => check(`monster ${m.id} column ${i + 1}`, row[i] === v, `doc "${row[i]}", code "${v}"`));
 }
+const areaRows = tableUnder(combatDoc, 'Areas');
+check('COMBAT.md lists every area exactly once', areaRows.length === AREAS.length);
+for (const a of AREAS) {
+  const row = areaRows.find((r) => r[0] === a.id);
+  check(`area ${a.id} documented with its monsters`, !!row && row[1] === a.name && row[2] === a.monsters.join(', '));
+}
+for (const m of MONSTERS) check(`monster ${m.id} is in exactly one area`, AREAS.filter((a) => a.monsters.includes(m.id)).length === 1);
+for (const a of AREAS) for (const id of a.monsters) check(`area ${a.id}: ${id} is a real monster`, !!MONSTER_BY_ID[id]);
+
+// The left-hand panel can reach every page (D15): combat skills through Adventure, everything else by name.
+const pages = navPages();
+check('nav: Adventure and Bank pages exist', pages.includes(ADVENTURE_PAGE) && pages.includes(BANK_PAGE));
+for (const sk of SKILLS.filter((x) => x.kind !== 'combat')) check(`nav: skill ${sk.id} has a page in the panel`, pages.includes(sk.id));
+check('nav: no page appears twice', new Set(pages).size === pages.length);
+check('nav: at least one collapsible group', navTree().some(isGroup));
+
 const dropRows = tableUnder(combatDoc, 'Drop tables');
 check('COMBAT.md lists every drop exactly once', dropRows.length === MONSTERS.reduce((n, m) => n + m.drops.length, 0));
 for (const m of MONSTERS) for (const d of m.drops) {

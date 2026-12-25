@@ -59,6 +59,11 @@ const M: Mutation[] = [
   { name: "docs: a monster's number changed in the document", file: 'COMBAT.md', from: "| goblin | Goblin | 20 | 5 | 5 | 3 | 3 | 25 |", to: "| goblin | Goblin | 20 | 5 | 5 | 3 | 3 | 30 |" },
   { name: 'docs: a drop chance changed in the document', file: 'COMBAT.md', from: "| goblin | bronze_sword | 0.05 | 1 |", to: "| goblin | bronze_sword | 0.1 | 1 |" },
   { name: "data: a monster's hit points changed without the document", file: 'src/data/monsters.ts', from: "id: 'rat', name: 'Rat', hitpoints: 10,", to: "id: 'rat', name: 'Rat', hitpoints: 12," },
+  { name: 'nav: the group of other skills is dropped from the panel', file: 'src/ui/nav.ts', from: "    { id: 'more_skills', label: 'More skills', items: others.map((s) => ({ id: s.id, label: s.name })) },\n", to: '' },
+  { name: 'nav: the Bank page is dropped from the panel', file: 'src/ui/nav.ts', from: "    { id: BANK_PAGE, label: 'Bank' },\n", to: '' },
+  { name: 'data: a monster left out of every area', file: 'src/data/areas.ts', from: "monsters: ['rat', 'goblin']", to: "monsters: ['rat']" },
+  { name: 'docs: an area lists the wrong monsters', file: 'COMBAT.md', from: '| area_1 | Area 1 | rat, goblin |', to: '| area_1 | Area 1 | rat |' },
+  { name: 'ui: the panel can no longer be folded away', file: 'src/ui/main.ts', from: "if (t.id === 'nav-toggle') navCollapsed = !navCollapsed;", to: '' },
   { name: 'ui: stop reading AUTOSAVE_SECONDS', file: 'src/ui/main.ts', from: 'AUTOSAVE_SECONDS * 1000', to: '10000' },
   // --- Data without documents ---
   { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 2;', to: 'export const SAVE_VERSION = 2;\nexport const AUDIT_STRAY = 3;' },
