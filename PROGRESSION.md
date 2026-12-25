@@ -24,7 +24,7 @@ While the game ticks it raises notices (D22): a level reached, an action unlocke
 
 ## Unlocks
 
-None yet. The engine already reads `offlineHours` and `characterSlots` from the unlocks table (D3).
+None yet. The engine already reads `offlineHours`, `characterSlots` and `bankSlots` from the unlocks table (D3, D24).
 
 ## Measurement
 

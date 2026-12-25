@@ -3,6 +3,7 @@ import { ACTIONS, ACTION_BY_ID } from '../data/actions';
 import { SKILLS } from '../data/skills';
 import { pushEvent } from './events';
 import { credit, creditCompletion, emptyReport, type TickReport } from './report';
+import { bankHasRoom } from './loot';
 import { skillLevel } from './rules';
 import { advanceCharacter } from './combat';
 import type { Character, GameState } from './state';
@@ -55,8 +56,8 @@ function stepCharacter(state: GameState, ch: Character, dtMs: number, report: Ti
   ch.action.progressMs += dtMs;
 
   while (ch.action.progressMs >= durationMs) {
-    if (!action.inputs.every((s) => (bank[s.item] ?? 0) >= s.qty)) {
-      ch.action.progressMs = durationMs; // waits, full, until inputs arrive
+    if (!action.inputs.every((s) => (bank[s.item] ?? 0) >= s.qty) || !bankHasRoom(state, action.outputs, action.inputs)) {
+      ch.action.progressMs = durationMs; // waits, full, until inputs arrive and the Bank has room (D24)
       break;
     }
     ch.action.progressMs -= durationMs;

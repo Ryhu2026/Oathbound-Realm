@@ -29,6 +29,11 @@ import { COMBAT_EFFECT } from '../src/data/milestones';
 import { settingsKeyFor } from '../src/ui/settings';
 import { activityProgress, describeActivity, activityOf } from '../src/core/activity';
 import { awaySummary } from '../src/core/away';
+import { bankView, BANK_TAGS } from '../src/core/bankview';
+import { bankHasRoom, bankUsed } from '../src/core/loot';
+import { sellItem } from '../src/core/commands';
+import { bankSlots } from '../src/core/rules';
+import { isSellable } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -67,7 +72,7 @@ const DOCS = ['README.md', 'SKILLS.md', 'ITEMS.md', 'COMBAT.md', 'PROGRESSION.md
 const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Actions'],
-  'ITEMS.md': ['Item list', 'Item card', 'Slots', 'Equipment'],
+  'ITEMS.md': ['Item list', 'Item card', 'Selling and the Bank', 'Slots', 'Equipment'],
   'COMBAT.md': ['Rules', 'Areas', 'Monsters', 'Loot tables', 'Active abilities'],
   'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
@@ -418,7 +423,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('rules: a new character has accuracy and defence rating 1 + ACCURACY_PAD', accuracyRating(base) === 1 + C.ACCURACY_PAD && defenceRating(base) === 1 + C.ACCURACY_PAD);
     const bw = ITEM_BY_ID.bronze_sword.equipment!;
     check('rules: a worn weapon adds its accuracy to the accuracy rating, not the defence rating', accuracyRating(fm.characters[0]) === 1 + C.ACCURACY_PAD + bw.stats.accuracy && defenceRating(fm.characters[0]) === 1 + C.ACCURACY_PAD);
-    ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', equipment: { slot: 'body', stats: { damage: 1, accuracy: 2, defence: 7 } } };
+    ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 1, accuracy: 2, defence: 7 } } };
     const t = newGame(T0);
     t.account.bank.test_armor = 1;
     equip(t, 'c1', 'test_armor');
@@ -445,7 +450,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     {
       // a monster's hits are rolled against YOUR defence rating (gear included): huge armor stops them, none does not
       const run = (defence: number) => {
-        ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence } } };
+        ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence } } };
         const g = newGame(T0);
         g.account.bank.test_armor = 1;
         if (defence > 0) equip(g, 'c1', 'test_armor');
@@ -529,7 +534,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   {
     // the window holds at most LOOT_SLOTS item types; more are lost and counted
     const ids = Array.from({ length: C.LOOT_SLOTS + 5 }, (_, i) => `test_item_${i}`);
-    for (const id of ids) ITEM_BY_ID[id] = { id, name: id, tag: 'Test', description: 'x' };
+    for (const id of ids) ITEM_BY_ID[id] = { id, name: id, tag: 'Test', description: 'x', value: 0 };
     MONSTER_BY_ID.test_many = { id: 'test_many', name: 'Many', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, xp: 0, loot: ids.map((item) => ({ item, chance: 1, min: 3, max: 3 })) };
     const big = armed(6);
     startFight(big, 'c1', 'test_many');
@@ -792,6 +797,83 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('away: longer than the offline cap is credited to the cap and marked capped', lc.capped && lc.creditedMs === offlineCapHours(long) * 3600_000 && lc.awayMs === 20 * 3600_000);
   check('away: the report opens after AWAY_REPORT_MIN_SECONDS and collect-and-close reaches every character', /r\.awayMs > AWAY_REPORT_MIN_SECONDS \* 1000/.test(ui) && /for \(const c of state\.characters\) collectLoot\(state, c\.id\);\n\s+away = null;/.test(ui) && /data-away-close/.test(ui));
   check('away: PROGRESSION.md describes the report', /^## Away report/m.test(read('PROGRESSION.md')));
+}
+
+// 12. Selling, the Bank slot limit, Bank tools, combat pages, ability bar (D24)
+{
+  const ui = read('src/ui/main.ts');
+  const T = 1_700_000_000_000;
+  const rowsV = tableUnder(read('ITEMS.md'), 'Item list');
+  for (const it of ITEMS) check(`item ${it.id} value matches ITEMS.md`, it.value >= 0 && rowsV.find((r) => r[0] === it.id)?.[5] === String(it.value));
+  check('selling: coins are not sellable, everything else is', !isSellable(ITEM_BY_ID.coins) && ITEMS.filter((i) => i.id !== 'coins').every(isSellable));
+  const sl = newGame(T);
+  sl.account.bank.copper_ore = 10;
+  check('selling: pays quantity times value and removes the items', sellItem(sl, 'copper_ore', 4).ok && sl.account.bank.copper_ore === 6 && sl.account.bank.coins === 4 * ITEM_BY_ID.copper_ore.value);
+  check('selling: refused for coins, for more than owned, for zero and for unknown items', !sellItem(sl, 'coins', 1).ok && !sellItem(sl, 'copper_ore', 7).ok && !sellItem(sl, 'copper_ore', 0).ok && !sellItem(sl, 'nope', 1).ok && sl.account.bank.copper_ore === 6);
+  check('selling: selling all of a kind frees its Bank slot', sellItem(sl, 'copper_ore', 6).ok && bankUsed(sl) === 1);
+
+  // the slot limit
+  const bk = newGame(T);
+  check('bank: a new account has BASE_BANK_SLOTS slots', bankSlots(bk) === C.BASE_BANK_SLOTS);
+  UNLOCK_BY_ID.__audit_bank = { id: '__audit_bank', name: 'audit', bankSlots: 7 };
+  bk.account.unlocks.push('__audit_bank');
+  check('bank: unlock rows add slots', bankSlots(bk) === C.BASE_BANK_SLOTS + 7);
+  delete UNLOCK_BY_ID.__audit_bank;
+  bk.account.unlocks.length = 0;
+  const fill = (g: GameState, n: number) => { for (let i = 0; i < n; i++) g.account.bank[`filler${i}`] = 1; };
+  fill(bk, C.BASE_BANK_SLOTS);
+  check('bank: used slots count kinds, not quantities', bankUsed(bk) === C.BASE_BANK_SLOTS && !bankHasRoom(bk, [{ item: 'copper_ore', qty: 1 }]) && bankHasRoom(bk, [{ item: 'filler3', qty: 5 }]));
+  startAction(bk, 'c1', 'mine_copper');
+  tick(bk, 10_000, { active: false });
+  check('bank: an action that needs a new kind waits when the Bank is full', (bk.account.bank.copper_ore ?? 0) === 0 && bk.characters[0].action!.progressMs >= 3000);
+  delete bk.account.bank.filler0;
+  tick(bk, 3000, { active: false });
+  check('bank: the action goes on as soon as there is room', (bk.account.bank.copper_ore ?? 0) >= 1);
+  fill(bk, C.BASE_BANK_SLOTS);
+  delete bk.account.bank.filler49;
+  const held = bk.account.bank.copper_ore;
+  tick(bk, 9000, { active: false });
+  check('bank: a kind the Bank already holds keeps being added when it is full', bk.account.bank.copper_ore > held);
+  const cr2 = newGame(T);
+  cr2.account.bank.copper_ore = 1;
+  cr2.account.bank.tin_ore = 1;
+  fill(cr2, C.BASE_BANK_SLOTS - 2);
+  startAction(cr2, 'c1', 'smelt_bronze_bar');
+  cr2.characters[0].skillXp.smithing = 0;
+  tick(cr2, 3000, { active: false });
+  check('bank: a crafting action that uses up its inputs frees their slots for the output', (cr2.account.bank.bronze_bar ?? 0) === 1 && !cr2.account.bank.copper_ore);
+  const cl = newGame(T);
+  fill(cl, C.BASE_BANK_SLOTS - 2);
+  cl.account.bank.bones = 1;
+  cl.characters[0].loot = [{ item: 'bones', qty: 5 }, { item: 'coins', qty: 3 }, { item: 'bronze_sword', qty: 1 }];
+  const rc = collectLoot(cl, 'c1');
+  check('bank: collecting moves what fits and leaves the rest in the window', rc.ok && cl.account.bank.bones === 6 && cl.account.bank.coins === 3 && !cl.account.bank.bronze_sword && cl.characters[0].loot.length === 1 && cl.characters[0].loot[0].item === 'bronze_sword');
+  check('bank: collecting with no room for anything reports it', !collectLoot(cl, 'c1').ok && cl.characters[0].loot.length === 1);
+  const eq = newGame(T);
+  fill(eq, C.BASE_BANK_SLOTS - 2);
+  eq.account.bank.bronze_sword = 1;
+  eq.account.bank.iron_sword = 1;
+  equip(eq, 'c1', 'bronze_sword');
+  check('bank: wearing a sword frees its slot, so swapping works when full', equip(eq, 'c1', 'iron_sword').ok && eq.characters[0].equipment.weapon === 'iron_sword' && eq.account.bank.bronze_sword === 1);
+  fill(eq, C.BASE_BANK_SLOTS);
+  check('bank: taking off equipment is refused when the Bank has no room for it', !unequip(eq, 'c1', 'weapon').ok && eq.characters[0].equipment.weapon === 'iron_sword');
+
+  // Bank tools
+  const bv = newGame(T);
+  bv.account.bank = { copper_ore: 5, bones: 50, bronze_sword: 1, coins: 7 };
+  const names = (q: Parameters<typeof bankView>[1]) => bankView(bv, q).map((i) => i.id).join();
+  check('bank view: sorts by name, quantity, value each and newest first', names({ search: '', tag: 'all', sort: 'name' }) === 'bones,bronze_sword,coins,copper_ore' && names({ search: '', tag: 'all', sort: 'quantity' }) === 'bones,coins,copper_ore,bronze_sword' && names({ search: '', tag: 'all', sort: 'value' }).startsWith('bronze_sword') && names({ search: '', tag: 'all', sort: 'newest' }) === 'coins,bronze_sword,bones,copper_ore');
+  check('bank view: search and kind filters narrow the list', names({ search: 'COP', tag: 'all', sort: 'name' }) === 'copper_ore' && names({ search: '', tag: 'Weapon', sort: 'name' }) === 'bronze_sword' && names({ search: 'zzz', tag: 'all', sort: 'name' }) === '' && BANK_TAGS.includes('Ore'));
+  check('bank view: items that are not in the Bank are never listed', !names({ search: '', tag: 'all', sort: 'name' }).includes('iron_sword'));
+
+  // screens
+  check('bank page: search, kind and sort controls, and the slot count', /id="bank-search"/.test(ui) && /id="bank-tag"/.test(ui) && /id="bank-sort"/.test(ui) && /data-bankcount/.test(ui) && /bankView\(state, \{ search: bankSearch, tag: settings\.bankTag, sort: settings\.bankSort as BankSort \}\)/.test(ui));
+  check('bank page: kind and sort are remembered in the settings', /settings\.bankTag = el\.value/.test(ui) && /settings\.bankSort = el\.value/.test(ui));
+  check('item card: Sell 1, 10 and all, asking at SELL_CONFIRM_VALUE', /data-sell="\$\{id\}" data-qty="all"/.test(ui) && /total < SELL_CONFIRM_VALUE/.test(ui) && /sellItem\(state, it\.id, qty\)/.test(ui));
+  check('skill cards say when the Bank is full', /Waiting: the Bank is full/.test(ui) && /bankHasRoom\(state, a\.outputs, a\.inputs\)/.test(ui));
+  check('combat skill pages: effect text, XP split and your stats', /COMBAT_EFFECT\[sk\.id\]/.test(ui) && /a third of it \(rounded down\) to Hitpoints/.test(ui) && /\$\{statsPanel\(ch\)\}<\/section>`;/.test(ui));
+  check('ability bar: keys, cooldown bars, active-only note', /data-cdbar/.test(ui) && /\/\^\[1-9\]\$\/\.test\(ev\.key\)/.test(ui) && /they never fire offline/.test(ui) && /class="abilitybar"/.test(ui));
+  check('docs: the Selling and the Bank section describes the full-Bank rules', /waits/.test(read('ITEMS.md')) && /Waiting: the Bank is full/.test(read('ITEMS.md')));
 }
 
 void emptyReport;

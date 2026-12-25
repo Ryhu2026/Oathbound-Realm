@@ -72,3 +72,8 @@ export const XP_RATE_WINDOW_SECONDS = 300;
 
 /** Time away (in seconds) after which the game shows the while-you-were-away report (D23). */
 export const AWAY_REPORT_MIN_SECONDS = 120;
+
+/** Item types the Bank holds before unlocks; one slot per type, any quantity (D24, placeholder). */
+export const BASE_BANK_SLOTS = 50;
+/** Selling stacks worth at least this many coins in total asks first (D24). */
+export const SELL_CONFIRM_VALUE = 100;

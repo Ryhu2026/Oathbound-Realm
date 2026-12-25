@@ -81,6 +81,10 @@ try {
   await click('[data-fight="rat"]');
   await page.waitForTimeout(4500);
   check('combat: the fight log has lines', (await page.locator('#log li').count()) >= 2);
+  check('ability bar: two abilities with number keys', (await page.locator('.abilitybar button').count()) === 2);
+  await page.keyboard.press('1');
+  await page.waitForTimeout(300);
+  check('ability bar: the key 1 uses Power Strike', (await text('#log')).includes('You use Power Strike'));
   page.once('dialog', (d) => d.dismiss());
   await click('[data-collect]');
 
@@ -89,6 +93,19 @@ try {
   check('settings: reset stays locked until RESET is typed', await page.locator('#reset').isDisabled());
   await page.fill('#reset-word', 'RESET');
   check('settings: typing RESET unlocks the reset button', await page.locator('#reset').isEnabled());
+
+  // Bank tools and selling
+  await click('button.nav[data-page="bank"]');
+  await page.fill('#bank-search', 'logs');
+  await page.waitForTimeout(200);
+  const shown = await page.locator('#bank-grid .tile .name').allInnerTexts();
+  check('bank: the search box narrows the list', shown.length >= 1 && shown.every((n) => n.toLowerCase().includes('logs')), shown.join());
+  await page.fill('#bank-search', '');
+  await page.selectOption('#bank-sort', 'name');
+  await click('.tile[data-info="normal_logs"]');
+  await click('[data-sell="normal_logs"][data-qty="1"]');
+  check('bank: selling from the item card pays coins', (await text('#notice')).includes('Sold 1 Normal Logs for 2 coins'), await text('#notice'));
+  await page.keyboard.press('Escape');
 
   // item card from the Bank, character chips
   await click('button.nav[data-page="bank"]');

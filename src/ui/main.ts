@@ -4,22 +4,23 @@
 import { ABILITIES } from '../data/abilities';
 import { ACTIONS, ACTION_BY_ID } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
-import { ACCURACY_PAD, AUTOSAVE_SECONDS, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
+import { ACCURACY_PAD, AUTOSAVE_SECONDS, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_CONFIRM_VALUE, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
 import { COMBAT_EFFECT } from '../data/milestones';
-import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, type EquipmentSlot } from '../data/items';
+import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, isSellable, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS } from '../data/skills';
-import { collectLoot, createCharacter, equip, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
+import { collectLoot, createCharacter, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { activityProgress, describeActivity, activityOf } from '../core/activity';
 import { awaySummary, type AwaySummary } from '../core/away';
 import type { GameEvent } from '../core/events';
 import { itemSources, itemUses } from '../core/itemfacts';
-import { bankCount } from '../core/loot';
+import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { accuracyRating, averageHit, characterSlots, combatLevel, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
@@ -54,6 +55,8 @@ let noteId = 0;
 const samples: Record<string, XpSample[]> = {};
 let sampledAt = 0;
 let milestonesOpen = false;
+/** The Bank's search box (D24); sort and tag live in the settings. */
+let bankSearch = '';
 addEvents(awayEvents, false); // what happened while away goes to the bell menu, not to pop-ups
 /** The page shown in the right-hand pane, and the state of the left-hand panel (D15). */
 let page = ADVENTURE_PAGE;
@@ -192,7 +195,11 @@ function renderSkillPage(ch: Char, skillId: string): void {
       </button>`;
     })
     .join('');
-  const note = actions.length ? '' : `<p class="dim">${sk.name} is trained by fighting. <button data-page="${ADVENTURE_PAGE}">Open Adventure</button></p>`;
+  const note = actions.length
+    ? ''
+    : `<p class="dim">${sk.name} is trained by fighting. <button data-page="${ADVENTURE_PAGE}">Open Adventure</button></p>
+      <section class="panel"><h3>What ${sk.name} does</h3><p>${COMBAT_EFFECT[sk.id]}</p>
+      <p class="dim">Each kill gives the monster's XP to Attack, Strength and Defence, and a third of it (rounded down) to Hitpoints.</p>${statsPanel(ch)}</section>`;
   setHtml(
     $('#page'),
     `<section class="skillhead"><h2>${sk.name}</h2>
@@ -215,12 +222,13 @@ function updateSkillPage(ch: Char): void {
   for (const a of ACTIONS) {
     const running = ch.action?.actionId === a.id;
     const short = !a.inputs.every((i) => bankCount(state, i.item) >= i.qty);
+    const full = !bankHasRoom(state, a.outputs, a.inputs);
     put(`[data-card="${a.id}"]`, (el) => {
       el.classList.toggle('running', running);
       el.classList.toggle('short', short);
     });
     put(`[data-prog="${a.id}"]`, (el) => (el.style.width = running ? pct(ch.action!.progressMs, a.seconds * 1000) : '0%'));
-    put(`[data-state="${a.id}"]`, (el) => (el.textContent = running ? (short ? 'Waiting for materials' : 'Click to stop') : 'Click to start'));
+    put(`[data-state="${a.id}"]`, (el) => (el.textContent = running ? (short ? 'Waiting for materials' : full ? 'Waiting: the Bank is full' : 'Click to stop') : 'Click to start'));
   }
 }
 
@@ -267,6 +275,7 @@ function itemCardHtml(ch: Char, id: string): string {
   const wear = it.equipment && bankCount(state, id) > 0 ? `<button data-equip="${id}">Wear (${ch.name})</button> ` : '';
   return `<section class="dialog small"><h2>${iconHtml(ITEM_ICON[id], it.name, 40)} ${it.name} <span class="chip">${it.tag}</span></h2><p>${it.description}</p>
     <dl class="stats wide">${row('In the bank', String(bankCount(state, id)))}${row('Comes from', src.length ? src.join('<br>') : 'nowhere yet')}${row('Used for', use.length ? use.join('<br>') : 'nothing yet')}${it.equipment ? row('Gives', gearText(it)) : ''}</dl>
+    ${isSellable(it) && bankCount(state, id) > 0 ? `<p>Worth <b>${it.value}</b> coins each. <button data-sell="${id}" data-qty="1">Sell 1</button> <button data-sell="${id}" data-qty="10"${bankCount(state, id) < 10 ? ' disabled' : ''}>Sell 10</button> <button data-sell="${id}" data-qty="all">Sell all (${bankCount(state, id)})</button></p>` : isSellable(it) ? `<p class="dim">Worth ${it.value} coins each.</p>` : '<p class="dim">Money cannot be sold.</p>'}
     <p>${wear}<button data-close>Close</button></p></section>`;
 }
 
@@ -299,17 +308,22 @@ function renderSettingsPage(): void {
 function renderBankPage(): void {
   setHtml(
     $('#page'),
-    `<section class="skillhead"><h2>Bank</h2><span class="dim">Shared by all characters.</span></section>
+    `<section class="skillhead"><h2>Bank</h2><span class="stat">Slots <b data-bankcount></b></span><span class="dim">Shared by all characters. One slot per kind of item.</span></section>
+    <div class="toolbar"><input id="bank-search" type="search" placeholder="Search items" autocomplete="off">
+      <select id="bank-tag"><option value="all">All kinds</option>${BANK_TAGS.map((t) => `<option value="${t}"${t === settings.bankTag ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <select id="bank-sort">${BANK_SORTS.map((o) => `<option value="${o.id}"${o.id === settings.bankSort ? ' selected' : ''}>${o.label}</option>`).join('')}</select></div>
     <div id="bank-grid" class="grid"></div>
-    <p class="dim small">Export, import and reset are in Settings.</p>`,
+    <p class="dim small">Click an item for details and to sell it. Export, import and reset are in Settings.</p>`,
   );
-  const tiles = ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0)
+  const box = $('#bank-search') as HTMLInputElement;
+  if (box.value !== bankSearch) box.value = bankSearch;
+  const tiles = bankView(state, { search: bankSearch, tag: settings.bankTag, sort: settings.bankSort as BankSort })
     .map((i) => {
       const inner = `${iconHtml(ITEM_ICON[i.id], i.name, 56)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span>${i.equipment ? `<span class="dim small">${gearText(i)}</span><button class="small" data-equip="${i.id}">Wear</button>` : ''}<b>${state.account.bank[i.id]}</b>`;
       return `<div class="tile${i.equipment ? ' wearable' : ''}" data-info="${i.id}" title="Click for details">${inner}</div>`;
     })
     .join('');
-  setHtml($('#bank-grid'), tiles || '<p class="dim">Empty</p>');
+  setHtml($('#bank-grid'), tiles || '<p class="dim">Nothing matches.</p>');
 }
 
 // ---------- Adventure ----------
@@ -400,8 +414,8 @@ function renderAdventure(ch: Char): void {
   if (c && m) {
     const area = areaOf(m.id)!;
     const abilities = ABILITIES.map(
-      (a) => `<button data-ability="${a.id}" title="${a.description}">${a.name}<span class="cd" data-cd="${a.id}"></span></button>`,
-    ).join(' ');
+      (a, n) => `<button data-ability="${a.id}" title="${a.description}"><span class="key">${n + 1}</span><span class="aname">${a.name}</span><span class="cd" data-cd="${a.id}"></span><span class="cdbar"><span data-cdbar="${a.id}"></span></span></button>`,
+    ).join('');
     const g = equipmentTotals(ch);
     body = `<div class="areabar"><span>${area.name} · fighting <b>${m.name}</b></span>
         <button data-picker>${pickerOpen ? 'Hide enemies ▴' : 'Change enemy ▾'}</button><button data-fight="${m.id}">Stop fighting</button></div>
@@ -410,11 +424,12 @@ function renderAdventure(ch: Char): void {
         <section class="fighter"><h3>${ch.name}</h3>${iconHtml(undefined, ch.name, 72)}
           <div><span data-php></span></div><div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div>
           <dl class="stats">${statRow('Accuracy rating', String(accuracyRating(ch)))}${statRow('Defence rating', String(defenceRating(ch)))}${statRow('Damage roll', `1 – ${playerMaxHit(ch)}`)}${statRow('Attack speed', `${playerAttackMs(ch) / 1000} s`)}${statRow('Equipment adds', `${g.damage} dmg, ${g.accuracy} acc, ${g.defence} def`)}</dl>
-          <div class="row">${abilities}</div></section>
+          </section>
         <section class="fighter foe"><h3>${m.name}</h3>${iconHtml(undefined, m.name, 72)}
           <div><span data-mhp></span></div><div class="bar hp"><span data-mbar></span></div><div class="bar"><span data-matk></span></div>
           <dl class="stats">${statRow('Defence rating', String(m.defence))}${statRow('Accuracy rating', String(m.accuracy))}${statRow('Max hit', String(m.maxHit))}${statRow('Attack speed', `${m.attackSeconds} s`)}${matchupRows(ch, m)}</dl><span class="lootlist"><b>Loot:</b> ${lootText(m)}</span></section>
       </div>
+      <div class="abilitybar"><span class="dim small">Active abilities: the game must be open and visible; they never fire offline. Keys 1 to ${ABILITIES.length}.</span>${abilities}</div>
       <div class="lootlog"><ul class="log" id="log"></ul>
         <section class="loot"><h3>Loot <span data-lootcount></span></h3><div class="lootgrid" id="lootgrid"></div>
           <button data-collect>Collect all</button><p class="dim small">Uncollected loot is lost when the fight ends.</p></section></div>`;
@@ -448,6 +463,7 @@ function renderAdventure(ch: Char): void {
   for (const a of ABILITIES) {
     const left = ch.abilityCdMs[a.id] ?? 0;
     put(`[data-cd="${a.id}"]`, (el) => (el.textContent = left > 0 ? ` ${Math.ceil(left / 1000)}s` : c?.powerStrike && a.id === 'power_strike' ? ' ready' : ''));
+    put(`[data-cdbar="${a.id}"]`, (el) => (el.style.width = pct(left, a.cooldownSeconds * 1000)));
     put(`[data-ability="${a.id}"]`, (el) => ((el as HTMLButtonElement).disabled = !c || left > 0 || !isActive()));
   }
 }
@@ -531,6 +547,7 @@ function render(): void {
     put(`[data-eta="${s.id}"]`, (el) => (el.textContent = eta === null ? 'not training' : formatDuration(eta)));
     put(`[data-nextunlock="${s.id}"]`, (el) => (el.textContent = next ? `Level ${next.level}` : 'none'));
   }
+  put('[data-bankcount]', (el) => (el.textContent = `${bankUsed(state)} / ${bankSlots(state)}`));
   put('[data-savedago]', (el) => (el.textContent = `Saved ${Math.max(0, Math.round((Date.now() - lastSaveMs) / 1000))} s ago; the game saves every ${AUTOSAVE_SECONDS} s.`));
   toasts = toasts.filter((n) => nowMs - n.at < TOAST_SECONDS * 1000);
   setHtml($('#toasts'), toasts.map((n) => `<button class="toast ${n.kind}" data-page="${n.page}">${n.text}</button>`).join(''));
@@ -545,10 +562,23 @@ addEventListener('keydown', (ev) => {
     if (itemOpen) itemOpen = null;
     else away = null;
   }
+  const typing = ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement;
+  if (!typing && page === ADVENTURE_PAGE && /^[1-9]$/.test(ev.key)) {
+    const a = ABILITIES[Number(ev.key) - 1];
+    if (a) useAbility(state, selected, a.id, isActive());
+  }
+});
+
+document.addEventListener('change', (ev) => {
+  const el = ev.target as HTMLSelectElement;
+  if (el.id === 'bank-tag') settings.bankTag = el.value;
+  if (el.id === 'bank-sort') settings.bankSort = el.value;
+  if (el.id === 'bank-tag' || el.id === 'bank-sort') saveSettings(settingsKey, settings);
 });
 
 document.addEventListener('input', (ev) => {
   const el = ev.target as HTMLInputElement;
+  if (el.id === 'bank-search') bankSearch = el.value;
   if (el.id === 'reset-word') (document.getElementById('reset') as HTMLButtonElement).disabled = el.value !== 'RESET';
 });
 
@@ -561,6 +591,15 @@ document.addEventListener('click', (ev) => {
     if (name) createCharacter(state, name);
   }
   if (t.dataset.info) itemOpen = t.dataset.info;
+  if (t.dataset.sell) {
+    const it = ITEM_BY_ID[t.dataset.sell];
+    const qty = t.dataset.qty === 'all' ? bankCount(state, it.id) : Number(t.dataset.qty);
+    const total = qty * it.value;
+    if (!settings.confirms || total < SELL_CONFIRM_VALUE || confirm(`Sell ${qty} ${it.name} for ${total} coins?`)) {
+      const r = sellItem(state, it.id, qty);
+      notice = r.ok ? `Sold ${qty} ${it.name} for ${total} coins.` : `Could not sell: ${r.reason}.`;
+    }
+  }
   if (t.hasAttribute('data-close') || target.id === 'modal') itemOpen = null;
   if (t.hasAttribute('data-away-close')) away = null;
   if (t.hasAttribute('data-away-collect')) {

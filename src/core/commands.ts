@@ -2,10 +2,10 @@
 // The UI never changes state directly; it calls these (D2).
 import { ABILITY_BY_ID } from '../data/abilities';
 import { ACTION_BY_ID } from '../data/actions';
-import { ITEM_BY_ID } from '../data/items';
+import { ITEM_BY_ID, isSellable } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { say } from './combat';
-import { collectLoot as moveLoot } from './loot';
+import { bankHasRoom, collectLoot as moveLoot } from './loot';
 import { characterSlots, maxHp, playerAttackMs, skillLevel } from './rules';
 import { newCharacter, type Character, type GameState } from './state';
 
@@ -42,7 +42,7 @@ export function collectLoot(state: GameState, charId: string): CommandResult {
   const ch = state.characters.find((c) => c.id === charId);
   if (!ch) return { ok: false, reason: 'no such character' };
   if (ch.loot.length === 0) return { ok: false, reason: 'no loot to collect' };
-  moveLoot(state, ch);
+  if (moveLoot(state, ch) === 0) return { ok: false, reason: 'the bank is full' };
   return { ok: true };
 }
 
@@ -74,6 +74,10 @@ export function equip(state: GameState, charId: string, itemId: string): Command
   if ((state.account.bank[itemId] ?? 0) < 1) return { ok: false, reason: 'not in the bank' };
   const old = ch.equipment[item.equipment.slot];
   state.account.bank[itemId] -= 1;
+  if (old && !bankHasRoom(state, [{ item: old, qty: 1 }])) {
+    state.account.bank[itemId] += 1;
+    return { ok: false, reason: 'the bank is full' };
+  }
   if (old) state.account.bank[old] = (state.account.bank[old] ?? 0) + 1;
   ch.equipment[item.equipment.slot] = itemId;
   return { ok: true };
@@ -84,8 +88,27 @@ export function unequip(state: GameState, charId: string, slot: string): Command
   if (!ch) return { ok: false, reason: 'no such character' };
   const old = ch.equipment[slot];
   if (!old) return { ok: false, reason: 'nothing worn there' };
+  if (!bankHasRoom(state, [{ item: old, qty: 1 }])) return { ok: false, reason: 'the bank is full' };
   state.account.bank[old] = (state.account.bank[old] ?? 0) + 1;
   ch.equipment[slot] = null;
+  return { ok: true };
+}
+
+/** Sell items from the shared bank for coins at their value (D24). Currency and equipment being worn cannot be sold. */
+export function sellItem(state: GameState, itemId: string, qty: number): CommandResult {
+  const item = ITEM_BY_ID[itemId];
+  if (!item) return { ok: false, reason: 'no such item' };
+  if (!isSellable(item)) return { ok: false, reason: 'cannot be sold' };
+  if (!Number.isInteger(qty) || qty < 1) return { ok: false, reason: 'nothing to sell' };
+  const bank = state.account.bank;
+  if ((bank[itemId] ?? 0) < qty) return { ok: false, reason: 'not enough in the bank' };
+  const coins = qty * item.value;
+  bank[itemId] -= qty;
+  if (coins > 0 && !bankHasRoom(state, [{ item: 'coins', qty: coins }])) {
+    bank[itemId] += qty;
+    return { ok: false, reason: 'the bank is full' };
+  }
+  if (coins > 0) bank.coins = (bank.coins ?? 0) + coins;
   return { ok: true };
 }
 

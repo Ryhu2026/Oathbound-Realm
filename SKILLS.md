@@ -42,6 +42,8 @@ There are 7 planned skills.
 
 Every skill page has a Milestones button that opens a list of what each level gives (D22). A gathering or crafting skill lists its actions in level order with their XP, time and output, taken from the Actions table below; levels already reached are greyed. A combat skill shows what one level does: Attack adds 1 to your accuracy rating per level, Strength adds 1 to your largest hit every 2 levels, Defence adds 1 to your defence rating per level, and Hitpoints adds 5 maximum hit points per level (the numbers come from `ACCURACY_PAD`, `STRENGTH_PER_MAX_HIT` and `HP_PER_LEVEL`). A locked action card shows the level it needs and what it will be (name and XP). The page header also shows XP per hour, the time to the next level and the level of the next unlock, measured over the last `XP_RATE_WINDOW_SECONDS` of play.
 
+The combat skills (Attack, Strength, Defence, Hitpoints) have no actions; their pages explain what a level does, how kill XP is split (the monster's XP to Attack, Strength and Defence, a third of it to Hitpoints), and show your current combat numbers with where each comes from (D24).
+
 ## Actions
 
 A character repeats its action until stopped. Inputs come from the shared bank; if they run out the action waits. The levels, times and XP are placeholders until balanced with the simulator (D6, D13). Smithing turns ore into bars and bars into swords; the swords are equipment for combat, which comes next.

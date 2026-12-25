@@ -8,6 +8,8 @@ export interface Unlock {
   offlineHours?: number;
   /** Extra character slots on top of BASE_CHARACTER_SLOTS. */
   characterSlots?: number;
+  /** Extra Bank slots on top of BASE_BANK_SLOTS (D24). */
+  bankSlots?: number;
 }
 
 export const UNLOCKS: readonly Unlock[] = [];

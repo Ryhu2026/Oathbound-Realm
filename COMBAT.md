@@ -51,6 +51,8 @@ A drop with a chance below `RARE_DROP_CHANCE` is rare: when it lands in the loot
 
 ## Active abilities
 
+In a fight the abilities sit in a bar under the two fighters (D24): number key, name, a cooldown bar, and a note that they need the game open and visible and never fire offline. The keys 1, 2, ... use them.
+
 Usable only in a fight and only in an active session; each has its own cooldown, which keeps running offline.
 
 | Id | Name | Effect | Cooldown seconds | Amount |

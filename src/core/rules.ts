@@ -1,5 +1,5 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
-import { ACCURACY_PAD, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
+import { ACCURACY_PAD, BASE_BANK_SLOTS, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
 import { ITEM_BY_ID, type EquipmentStats } from '../data/items';
 import type { Monster } from '../data/monsters';
 import { UNLOCK_BY_ID } from '../data/unlocks';
@@ -10,6 +10,13 @@ export function offlineCapHours(state: GameState): number {
   let hours = BASE_OFFLINE_HOURS;
   for (const id of state.account.unlocks) hours += UNLOCK_BY_ID[id]?.offlineHours ?? 0;
   return hours;
+}
+
+/** Item types the Bank can hold (D24). */
+export function bankSlots(state: GameState): number {
+  let slots = BASE_BANK_SLOTS;
+  for (const id of state.account.unlocks) slots += UNLOCK_BY_ID[id]?.bankSlots ?? 0;
+  return slots;
 }
 
 export function characterSlots(state: GameState): number {

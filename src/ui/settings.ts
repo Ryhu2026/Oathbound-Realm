@@ -4,9 +4,12 @@ export interface Settings {
   toasts: boolean;
   /** Ask before an action that loses loot. */
   confirms: boolean;
+  /** How the Bank is sorted and which tag it shows (D24). */
+  bankSort: string;
+  bankTag: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true };
+export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true, bankSort: 'newest', bankTag: 'all' };
 
 export const settingsKeyFor = (saveKey: string): string => `${saveKey}-settings`;
 
