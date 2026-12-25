@@ -85,6 +85,7 @@ try {
   await page.keyboard.press('1');
   await page.waitForTimeout(300);
   check('ability bar: the key 1 uses Power Strike', (await text('#log')).includes('You use Power Strike'));
+  await page.waitForSelector('[data-collect]:not([disabled])', { timeout: 40_000 }); // a kill needs a hit, which is random
   page.once('dialog', (d) => d.dismiss());
   await click('[data-collect]');
 
