@@ -1,4 +1,4 @@
-// Skills table (SKILLS.md). Values are placeholders until the first slice is designed (D6).
+// Skills table (SKILLS.md). Names are the first slice (D13); numbers are placeholders (D6).
 
 export type SkillKind = 'gathering' | 'crafting' | 'combat';
 
@@ -10,6 +10,8 @@ export interface Skill {
 
 export const SKILLS: readonly Skill[] = [
   { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },
+  { id: 'mining', name: 'Mining', kind: 'gathering' },
+  { id: 'smithing', name: 'Smithing', kind: 'crafting' },
 ];
 
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));

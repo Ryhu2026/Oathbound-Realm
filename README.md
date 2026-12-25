@@ -2,7 +2,7 @@
 
 An idle RPG in a medieval fantasy world with magic, inspired by Melvor Idle and Legends of Idleon. Characters train gathering skills and crafting professions, and fight enemies for materials, XP and rare loot. Combat is automatic, with active abilities that reward active play. Progress continues offline, up to a cap.
 
-**Status:** early development. For now the game has one skill, Woodcutting, as a placeholder. The first real content comes next.
+**Status:** early development. The first skills are in: Woodcutting, Mining and Smithing (ore into bars, bars into swords). Fighting comes next. All numbers are placeholders until balanced.
 
 ## How to play
 

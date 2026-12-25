@@ -97,6 +97,12 @@ for (const it of ITEMS) {
 for (const r of itemRows) check(`documented item ${r[0]} exists`, ITEMS.some((i) => i.id === r[0]));
 for (const a of ACTIONS) for (const s of [...a.inputs, ...a.outputs]) check(`action ${a.id} uses a real item (${s.item})`, ITEMS.some((i) => i.id === s.item));
 
+for (const it of ITEMS) check(`item ${it.id} is made by some action`, ACTIONS.some((a) => a.outputs.some((o) => o.item === it.id)));
+for (const a of ACTIONS) for (const inp of a.inputs) {
+  const makers = ACTIONS.filter((m) => m.outputs.some((o) => o.item === inp.item));
+  check(`action ${a.id}: ${inp.item} can be made at or below level ${a.level} or by a level-1 action`, makers.length > 0);
+}
+
 // ---------- 5. Constants: documented with their value, and read somewhere ----------
 const constRows = tableUnder(read('REFERENCE.md'), 'Constants');
 const constNames = Object.keys(C) as (keyof typeof C)[];

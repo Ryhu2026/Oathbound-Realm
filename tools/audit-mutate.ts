@@ -41,6 +41,7 @@ const M: Mutation[] = [
   { name: 'ui: active flag no longer reaches tick', file: 'src/ui/main.ts', from: 'tick(state, dt, { active: isActive() });', to: 'tick(state, dt, { active: false });' },
   { name: 'rules: the playtest page shares the released save', file: 'src/core/rules.ts', from: "return pathname.includes('/dev/') ? DEV_SAVE_KEY : SAVE_KEY;", to: 'return SAVE_KEY;' },
   { name: 'ui: the game stops using the per-page save slot', file: 'src/ui/main.ts', from: 'const SAVE_SLOT = saveKeyFor(location.pathname);', to: "const SAVE_SLOT = 'oathbound-save';" },
+  { name: 'data: coal can no longer be mined', file: 'src/data/actions.ts', from: "outputs: [{ item: 'coal', qty: 1 }]", to: "outputs: [{ item: 'copper_ore', qty: 1 }]" },
   { name: 'ui: stop reading AUTOSAVE_SECONDS', file: 'src/ui/main.ts', from: 'AUTOSAVE_SECONDS * 1000', to: '10000' },
   // --- Data without documents ---
   { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 1;', to: 'export const SAVE_VERSION = 1;\nexport const AUDIT_STRAY = 3;' },

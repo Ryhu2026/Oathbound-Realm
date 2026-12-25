@@ -3,8 +3,11 @@
 //
 //   npm run sim                         time to Woodcutting milestones, 1 character, 24 h
 //   npm run sim -- --hours 100 --characters 2 --seeds 10
+//   npm run sim -- --skills            time to levels 10..50 in every skill, best action by XP per second
 //   npm run sim -- --offline-check      offline catch-up against the same time played live
 import { ACTIONS, ACTION_BY_ID } from '../src/data/actions';
+import { ITEMS } from '../src/data/items';
+import { SKILLS } from '../src/data/skills';
 import { newGame, type GameState } from '../src/core/state';
 import { createCharacter, startAction } from '../src/core/commands';
 import { tick } from '../src/core/tick';
@@ -93,5 +96,31 @@ function milestones(): void {
   if (!identical) process.exit(1);
 }
 
+/** Per skill: one character always takes the unlocked action with the most XP per second (greedy plan). */
+function perSkill(): void {
+  const hours = opt('hours', 24);
+  const MILESTONES = [10, 20, 30, 40, 50];
+  console.log(`plan: for each skill, one idle character always takes the unlocked action with the most XP per second, ${hours} h`);
+  console.log('crafting inputs are assumed supplied (the bank starts with a huge stock); the gathering needed to feed them is NOT counted.');
+  for (const skill of SKILLS) {
+    const s = newGame(T0);
+    for (const it of ITEMS) s.account.bank[it.id] = 1e12;
+    const hit: Record<number, number | null> = Object.fromEntries(MILESTONES.map((m) => [m, null]));
+    const mine = ACTIONS.filter((a) => a.skill === skill.id);
+    const ch = s.characters[0];
+    for (let t = 0; t < hours * 3600 * 1000; t += STEP_MS) {
+      const lvl = skillLevel(ch, skill.id);
+      const best = mine.filter((a) => a.level <= lvl).sort((a, b) => b.xp / b.seconds - a.xp / a.seconds)[0];
+      if (best && ch.action?.actionId !== best.id) startAction(s, ch.id, best.id);
+      tick(s, STEP_MS, { active: false });
+      const now = skillLevel(ch, skill.id);
+      for (const m of MILESTONES) if (hit[m] === null && now >= m) hit[m] = (t + STEP_MS) / 3600000;
+    }
+    console.log(`  ${skill.name}: ` + MILESTONES.map((m) => `L${m} ${hit[m] === null ? '-' : hit[m]!.toFixed(2) + ' h'}`).join('  '));
+  }
+  console.log('not measured: real balance (placeholder numbers, D6, D13); active play; how it feels.');
+}
+
 if (args.includes('--offline-check')) offlineCheck();
+else if (args.includes('--skills')) perSkill();
 else milestones();

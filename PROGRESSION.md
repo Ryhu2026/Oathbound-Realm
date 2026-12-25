@@ -20,4 +20,4 @@ None yet. The engine already reads `offlineHours` and `characterSlots` from the 
 
 ## Measurement
 
-`npm run sim` plays the real engine without a human and reports time to skill milestones. It prints the configuration it actually ran at, read back from the running game. `npm run sim -- --offline-check` compares offline catch-up against the same time played live. It is a floor, not a verdict: it says which of two builds is faster under the same plan, never how fun or hard the game is (D5).
+`npm run sim` plays the real engine without a human and reports time to skill milestones. It prints the configuration it actually ran at, read back from the running game. `npm run sim -- --skills` plays every skill with one idle character on its best action per XP per second and reports the hours to levels 10 to 50 (crafting inputs are assumed supplied, so the time to gather them is not counted). `npm run sim -- --offline-check` compares offline catch-up against the same time played live. It is a floor, not a verdict: it says which of two builds is faster under the same plan, never how fun or hard the game is (D5).

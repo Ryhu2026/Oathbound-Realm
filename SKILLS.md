@@ -8,16 +8,30 @@ XP needed to go from level L to L+1 is `XP_BASE × XP_GROWTH^(L−1)` with `XP_B
 
 ## Skill list
 
-There is 1 skill.
+There are 3 skills.
 
 | Id | Name | Kind |
 |---|---|---|
 | woodcutting | Woodcutting | gathering |
+| mining | Mining | gathering |
+| smithing | Smithing | crafting |
 
 ## Actions
 
-A character repeats its action until stopped. Inputs come from the shared bank; if they run out the action waits. Values are placeholders (D6).
+A character repeats its action until stopped. Inputs come from the shared bank; if they run out the action waits. The levels, times and XP are placeholders until balanced with the simulator (D6, D13). Smithing turns ore into bars and bars into swords; the swords are equipment for combat, which comes next.
 
 | Id | Skill | Name | Level | Seconds | XP | Inputs | Outputs |
 |---|---|---|---|---|---|---|---|
 | chop_normal_tree | woodcutting | Normal Tree | 1 | 3 | 10 | none | 1 normal_logs |
+| chop_oak_tree | woodcutting | Oak Tree | 10 | 4 | 25 | none | 1 oak_logs |
+| chop_willow_tree | woodcutting | Willow Tree | 25 | 5 | 45 | none | 1 willow_logs |
+| mine_copper | mining | Copper Ore | 1 | 3 | 7 | none | 1 copper_ore |
+| mine_tin | mining | Tin Ore | 1 | 3 | 7 | none | 1 tin_ore |
+| mine_iron | mining | Iron Ore | 15 | 4 | 20 | none | 1 iron_ore |
+| mine_coal | mining | Coal | 30 | 5 | 30 | none | 1 coal |
+| smelt_bronze_bar | smithing | Bronze Bar | 1 | 3 | 6 | 1 copper_ore, 1 tin_ore | 1 bronze_bar |
+| smelt_iron_bar | smithing | Iron Bar | 15 | 4 | 12 | 1 iron_ore | 1 iron_bar |
+| smelt_steel_bar | smithing | Steel Bar | 30 | 5 | 22 | 1 iron_ore, 2 coal | 1 steel_bar |
+| smith_bronze_sword | smithing | Bronze Sword | 3 | 5 | 20 | 2 bronze_bar | 1 bronze_sword |
+| smith_iron_sword | smithing | Iron Sword | 18 | 6 | 45 | 2 iron_bar | 1 iron_sword |
+| smith_steel_sword | smithing | Steel Sword | 33 | 7 | 80 | 2 steel_bar | 1 steel_sword |

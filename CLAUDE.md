@@ -35,7 +35,7 @@ npm run serve      # serves dist/ at http://localhost:8080 (add ?dev for the dev
 |---|---|
 | `npm run audit` | Documentation audit: the documents against the game's data and behaviour |
 | `npm run mutate` | Mutation test: breaks the game and documents on purpose; every break must be caught |
-| `npm run sim` | Fast-forward simulator (see `PROGRESSION.md`) |
+| `npm run sim` | Fast-forward simulator; `-- --skills` per skill, `-- --offline-check` (see `PROGRESSION.md`) |
 | `npm run typecheck` | TypeScript type check |
 | `node --import tsx tools/release.ts status` | Release script: `status`, `dev`, `promote`, `promote --yes` |
 

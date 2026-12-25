@@ -99,3 +99,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** The slot is chosen by the page path, so no setting is needed. Other reading: a button to copy a save from one page to the other; the existing Export and Import save already do that.
 **Why.** A playtest build can change the save format before the released one does; a shared slot could break the live game.
 **Measured / Not measured.** The audit checks the key for both paths and that the game reads and writes through it. Not measured: a real browser on the hosted pages (checked after the push).
+
+## D13: First slice, part 1: Woodcutting, Mining, Smithing
+
+**What was asked.** "Do the playable slice": a small first slice with gathering and crafting skills (scope agreed: about two gathering skills, one crafting skill, then combat).
+**What was done.** Three skills and 13 actions in `src/data/`. Woodcutting: Normal (L1), Oak (L10), Willow (L25). Mining: Copper and Tin (L1), Iron (L15), Coal (L30). Smithing: Bronze, Iron and Steel bars (L1, L15, L30; steel needs 1 iron ore and 2 coal), and Bronze, Iron and Steel swords (L3, L18, L33; 2 bars each). 13 items. The swords are equipment for combat, not yet wearable. `npm run sim -- --skills` added to the simulator.
+**Decisions of mine.** Smithing is the crafting skill, chosen because the approved mock-up and icons already show ore and a sword. Ores and tiers follow the mock-up's Mining board (copper, tin, iron, coal first). Bars need one of each ore for bronze and one ore per bar for iron, as in Melvor. Other reading: a different first crafting skill (cooking, fletching); changing it is a table edit. All levels, times and XP are placeholders.
+**Why.** A chain gather, smelt, forge gives the shared bank a real purpose and gives combat gear to equip.
+**Measured / Not measured.** The simulator (idle, best action per XP per second, crafting inputs supplied): level 50 in Woodcutting 0.89 h, Mining 1.35 h, Smithing 0.79 h. That is far too fast; XP per action has to come down or the curve up when balancing. Not measured: the time to gather the inputs for Smithing, active play, how it feels.
