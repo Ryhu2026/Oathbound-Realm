@@ -247,6 +247,10 @@ const M: Mutation[] = [
   { name: 'shop: Buy stays enabled without coins', file: 'src/ui/main.ts', from: 'const can = !owned && !need && coins >= u.price;', to: 'const can = !owned && !need;' },
   { name: 'shop: the page is not drawn', file: 'src/ui/main.ts', from: '  else if (page === SHOP_PAGE) renderShopPage();', to: '' },
   { name: 'shop: the shop loses its key', file: 'src/ui/nav.ts', from: 'ADVENTURE_PAGE, SETTINGS_PAGE, SHOP_PAGE]', to: 'ADVENTURE_PAGE, SETTINGS_PAGE]' },
+  // --- Partial mutation runs (D33) ---
+  { name: 'mutate: the release gate stops running the full mutation test', file: 'tools/release.ts', from: "['mutation test', 'npm run -s mutate']", to: "['mutation test', 'npm run -s mutate:changed']" },
+  { name: 'mutate: the partial run is no longer documented', file: 'CLAUDE.md', from: '| `npm run mutate:changed` |', to: '| `npm run mutate:x` |' },
+  { name: 'mutate: the tag moves even when a mutation was missed', file: 'tools/audit-mutate.ts', from: "if (!problems.length && !process.argv.includes('--allow-dirty'))", to: "if (!process.argv.includes('--allow-dirty'))" },
   // --- Data without documents ---
   { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 6;', to: 'export const SAVE_VERSION = 6;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },
