@@ -5,31 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oathbound Realm</title>
 <style>
-  /* Placeholder style: the real UI style is chosen from the designer's references (IDEAS.md). */
-  body { font: 14px system-ui, sans-serif; background: #15161b; color: #ddd; margin: 0; display: grid; grid-template-columns: 220px 1fr; gap: 16px; padding: 16px; }
-  body.nav-collapsed { grid-template-columns: 56px 1fr; }
-  header { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; }
-  h1 { margin: 0; font-size: 20px; } h3 { margin: 4px 0; }
-  button { background: #2b2d36; color: #ddd; border: 1px solid #444; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
-  button.sel { border-color: #c9a24a; } button:disabled { opacity: .4; }
-  section, aside { background: #1d1f26; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
-  .bar { height: 6px; background: #2b2d36; border-radius: 3px; margin: 4px 0 8px; } .bar div { height: 100%; background: #6aa0d8; border-radius: 3px; }
-  .bar.xp div { background: #c9a24a; } .action { margin-top: 6px; }
-  .row { margin: 6px 0; display: flex; gap: 6px; flex-wrap: wrap; } .fighters { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .bar.hp div { background: #b9483f; } .cd { opacity: .7; }
-  .log { list-style: none; padding: 6px; margin: 6px 0 0; background: #15161b; border-radius: 4px; min-height: 8em; font-size: 13px; } .log li { padding: 1px 0; }
-  nav { display: flex; flex-direction: column; gap: 4px; align-self: start; background: #1d1f26; border: 1px solid #c9a24a55; border-radius: 6px; padding: 8px; }
-  nav button { text-align: left; } nav .sub { margin-left: 14px; } nav .group { opacity: .8; } .nav-toggle { text-align: center; }
-  .cards { display: flex; gap: 10px; flex-wrap: wrap; } .card { background: #15161b; border-radius: 6px; padding: 8px 12px; min-width: 150px; }
-  .dim { opacity: .65; margin: 2px 0 6px; } h2 { margin: 4px 0 8px; font-size: 18px; }
-  #notice { color: #c9a24a; } #status { margin-left: auto; opacity: .7; }
-  #dev { position: fixed; bottom: 10px; left: 10px; background: #301c1c; border: 1px solid #a44; padding: 10px; border-radius: 6px; }
+  /* Parchment & Ink (D16). System serif fonts stand in for Cinzel / EB Garamond until fonts can be bundled. */
+  :root { --bg:#efe4cc; --panel:#f8f1e0; --panel2:#e4d4b2; --ink:#2b1f14; --muted:#5f4c37; --accent:#7f5217; --accent2:#a3711f; --border:#cbb68e; --good:#3f7a3a; --danger:#9b2c2c;
+    --head: Cinzel, "Palatino Linotype", Palatino, Georgia, serif; --body: "EB Garamond", Garamond, Georgia, serif; }
+  * { box-sizing: border-box; }
+  body { font: 17px var(--body); background: var(--bg); color: var(--ink); margin: 0; display: grid; grid-template-columns: 250px minmax(0,1fr); grid-template-rows: auto 1fr; min-height: 100vh; }
+  body.nav-collapsed { grid-template-columns: 64px minmax(0,1fr); }
+  header { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; padding: 8px 16px; background: var(--ink); color: var(--panel); }
+  h1 { margin: 0; font: 700 20px var(--head); letter-spacing: .06em; } h2 { margin: 0; font: 700 26px var(--head); letter-spacing: .04em; } h3 { margin: 14px 0 6px; font: 700 18px var(--head); }
+  button { font: inherit; background: var(--panel); color: var(--ink); border: 1px solid var(--border); padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); } button:disabled { opacity: .45; cursor: default; }
+  header button { background: transparent; color: var(--panel); border-color: #6b5a44; } header button.sel { border-color: var(--accent2); background: #4a3a28; }
+  #status { margin-left: auto; opacity: .8; font-size: 15px; } #notice { color: var(--accent); margin: 0 0 8px; min-height: 1.2em; } .dim { color: var(--muted); }
+  /* Left sidebar */
+  nav { background: var(--panel); border-right: 1px solid var(--border); padding: 8px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+  .nav-toggle { text-align: center; margin-bottom: 6px; }
+  .navhead { background: none; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; margin-top: 8px; text-align: left; display: flex; justify-content: space-between; font: 700 13px var(--head); letter-spacing: .14em; color: var(--muted); }
+  button.nav { display: flex; align-items: center; gap: 8px; text-align: left; border-color: transparent; background: transparent; min-height: 36px; padding: 3px 8px; }
+  button.nav.sub { padding-left: 14px; } button.nav.sel { background: var(--panel2); border-color: var(--accent); } button.nav .label { flex: 1; } button.nav .lvl { color: var(--muted); font-size: 15px; }
+  body.nav-collapsed .label, body.nav-collapsed .lvl, body.nav-collapsed .navhead { display: none; }
+  /* Pages */
+  main { padding: 16px 20px; min-width: 0; } #page { display: block; }
+  .skillhead { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 12px 16px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; }
+  .stat { color: var(--muted); } .stat b { color: var(--accent); font-size: 19px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  @media (min-width: 1000px) { .grid { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .card.locked { background: var(--bg); color: var(--muted); justify-content: center; min-height: 230px; }
+  .card.running { border-color: var(--accent); background: var(--panel2); } .card.short { border-style: dashed; }
+  .verb { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); } .name { font: 700 19px var(--head); }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .chip { font-size: 13px; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 0 8px; } .chip.level { background: var(--danger); color: #fff; border-color: var(--danger); font-weight: 600; padding: 1px 14px; }
+  .needs { font-size: 14px; color: var(--muted); }
+  .icon { object-fit: contain; margin: 2px 0; } .icon.grey { filter: grayscale(1) opacity(.5); }
+  .icon.ph { display: inline-flex; align-items: center; justify-content: center; background: var(--panel2); border: 1px dashed var(--border); border-radius: 8px; font-family: var(--head); color: var(--muted); }
+  .bar { align-self: stretch; height: 6px; border-radius: 3px; background: var(--panel2); overflow: hidden; margin: 4px 0; } .bar > span { display: block; height: 100%; width: 0; background: var(--accent2); }
+  .bar.xp > span { background: var(--accent); } .bar.hp > span { background: var(--danger); } .bar.wide { flex-basis: 100%; height: 8px; }
+  .foot { align-self: stretch; display: flex; justify-content: space-between; gap: 6px; font-size: 14px; color: var(--muted); padding-top: 4px; }
+  .tile { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; } .tile b { color: var(--accent); font-size: 20px; }
+  /* Adventure */
+  .row { margin: 8px 0; display: flex; gap: 8px; flex-wrap: wrap; } .fighters { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 12px; }
+  .cd { color: var(--muted); }
+  .log { list-style: none; padding: 8px; margin: 6px 0 0; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; min-height: 9em; font-size: 15px; } .log li { padding: 1px 0; }
+  #dev { position: fixed; bottom: 10px; right: 10px; background: #301c1c; color: #eee; border: 1px solid #a44; padding: 10px; border-radius: 6px; z-index: 10; } #dev button { background: #4a2a2a; color: #eee; }
+  @media (max-width: 700px) { body { grid-template-columns: 64px minmax(0,1fr); } .label, .lvl, .navhead { display: none; } .grid { grid-template-columns: repeat(2, minmax(0,1fr)); } .fighters { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header><h1 id="title">Oathbound Realm</h1><span id="characters"></span><span id="status"></span></header>
 <nav id="nav"></nav>
-<main><p id="notice"></p><section id="page"></section></main>
+<main><p id="notice"></p><div id="page"></div></main>
 <script type="module" src="./main.js"></script>
 </body>
 </html>
