@@ -12,13 +12,16 @@ Kill XP: a monster gives its XP to each of Attack, Strength and Defence, and a t
 
 ## Areas
 
-The Adventure page has a row of tabs along the top; only **Combat Areas** exists. Slayer Areas, Dungeons and Strongholds are expected later and the page is built so each is one more tab (D20). Combat Areas shows one card per area with its name, difficulty badges and an "Area Info" fold listing its enemies; open an area to see its enemies, each with its stats. Every monster belongs to exactly one area (D15). When you pick an enemy the area list folds into one bar ("Change enemy" brings it back) and the fight shows you on the left and the enemy on the right. "Area 1" is a placeholder name.
+The Adventure page has a row of tabs along the top; only **Combat Areas** exists. Slayer Areas, Dungeons and Strongholds are expected later and the page is built so each is one more tab (D20). Combat Areas shows one card per area with its name, difficulty badges and an "Area Info" fold listing its enemies; open an area to see its enemies, each with its stats. Every monster belongs to exactly one area (D15). Each area has a required combat level (D27): below it the area card is greyed with "Needs combat level N", it cannot be opened, and a fight there is refused; its monsters show as "???" in Area Info until you have beaten them. The Area Info fold lists each monster's hit points, max hit, kills so far and loot. Each monster card also shows your kills; the count is stored in the save and shared by all characters. The Slayer Areas, Dungeons and Strongholds tabs exist as named empty slots. When you pick an enemy the area list folds into one bar ("Change enemy" brings it back) and the fight shows you on the left and the enemy on the right. "Area 1" is a placeholder name.
 
 Difficulty is Easy, Normal or Hard, shown as the easiest and, when different, the hardest ("Easy to Hard") in the area.
 
-| Id | Name | Difficulty | Monsters |
-|---|---|---|---|
-| area_1 | Area 1 | Easy | rat, goblin |
+| Id | Name | Difficulty | Required combat level | Monsters |
+|---|---|---|---|---|
+| area_1 | Area 1 | Easy | 1 | rat, goblin |
+| area_2 | Area 2 | Easy | 5 | wolf, bandit |
+| area_3 | Area 3 | Normal | 20 | orc, skeleton, spider |
+| area_4 | Area 4 | Hard | 40 | troll, ogre |
 
 ## Monsters
 
@@ -28,6 +31,13 @@ Accuracy and Defence are ratings (D19), not levels: a monster's accuracy against
 |---|---|---|---|---|---|---|---|
 | rat | Rat | 10 | 6 | 6 | 1 | 3 | 10 |
 | goblin | Goblin | 20 | 10 | 10 | 3 | 3 | 25 |
+| wolf | Wolf | 25 | 14 | 12 | 4 | 3 | 35 |
+| bandit | Bandit | 30 | 16 | 14 | 5 | 3 | 45 |
+| orc | Orc | 60 | 28 | 26 | 9 | 3.5 | 90 |
+| skeleton | Skeleton | 50 | 26 | 30 | 8 | 3 | 80 |
+| spider | Giant Spider | 45 | 30 | 22 | 7 | 2.5 | 75 |
+| troll | Troll | 120 | 50 | 48 | 16 | 4 | 200 |
+| ogre | Ogre | 150 | 46 | 55 | 18 | 4 | 240 |
 
 ## Loot window
 
@@ -46,8 +56,30 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 | goblin | bones | 1 | 1 |
 | goblin | coins | 1 | 2 to 6 |
 | goblin | bronze_sword | 0.05 | 1 |
+| wolf | bones | 1 | 1 |
+| wolf | coins | 1 | 3 to 8 |
+| bandit | coins | 1 | 5 to 15 |
+| bandit | iron_ore | 0.2 | 1 to 2 |
+| bandit | iron_sword | 0.02 | 1 |
+| orc | bones | 1 | 1 |
+| orc | coins | 1 | 10 to 25 |
+| orc | iron_ore | 0.3 | 1 to 3 |
+| orc | steel_bar | 0.05 | 1 |
+| skeleton | bones | 1 | 1 to 2 |
+| skeleton | coins | 1 | 8 to 20 |
+| skeleton | coal | 0.25 | 1 to 2 |
+| spider | coins | 1 | 6 to 18 |
+| spider | tin_ore | 0.2 | 1 to 2 |
+| troll | bones | 1 | 1 to 2 |
+| troll | coins | 1 | 30 to 70 |
+| troll | coal | 0.5 | 1 to 4 |
+| troll | steel_sword | 0.02 | 1 |
+| ogre | bones | 1 | 2 to 3 |
+| ogre | coins | 1 | 40 to 90 |
+| ogre | iron_bar | 0.2 | 1 to 2 |
+| ogre | steel_bar | 0.1 | 1 |
 
-A drop with a chance below `RARE_DROP_CHANCE` is rare: when it lands in the loot window the game raises a gold notice (D22). Today only the Goblin's Bronze Sword is rare.
+A drop with a chance below `RARE_DROP_CHANCE` is rare: when it lands in the loot window the game raises a gold notice (D22). Rare drops today: the Goblin's Bronze Sword, the Bandit's Iron Sword, the Orc's Steel Bar and the Troll's Steel Sword.
 
 ## Active abilities
 

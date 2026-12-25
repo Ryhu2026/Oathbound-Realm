@@ -43,6 +43,12 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 4;
     return old;
   },
+  // Version 5 adds the per-monster kill counts (D27).
+  4: (old) => {
+    old.account.kills = {};
+    old.version = 5;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

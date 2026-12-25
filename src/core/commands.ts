@@ -3,10 +3,11 @@
 import { ABILITY_BY_ID } from '../data/abilities';
 import { ACTION_BY_ID } from '../data/actions';
 import { ITEM_BY_ID, isSellable } from '../data/items';
+import { areaOfMonster } from '../data/areas';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { say } from './combat';
 import { bankHasRoom, collectLoot as moveLoot } from './loot';
-import { characterSlots, maxHp, playerAttackMs, skillLevel } from './rules';
+import { characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel } from './rules';
 import { newCharacter, type Character, type GameState } from './state';
 
 export type CommandResult = { ok: true } | { ok: false; reason: string };
@@ -59,6 +60,8 @@ export function startFight(state: GameState, charId: string, monsterId: string):
   const m = MONSTER_BY_ID[monsterId];
   if (!ch) return { ok: false, reason: 'no such character' };
   if (!m) return { ok: false, reason: 'no such monster' };
+  const need = areaOfMonster(monsterId)?.requiredCombatLevel ?? 1;
+  if (combatLevel(ch) < need) return { ok: false, reason: `combat level ${need} needed` };
   ch.action = null;
   ch.combat = { monsterId, monsterHp: m.hitpoints, playerMs: playerAttackMs(ch), monsterMs: Math.round(m.attackSeconds * 1000), respawnMs: 0, powerStrike: false };
   ch.log = [`You face a ${m.name}.`];

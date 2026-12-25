@@ -191,6 +191,18 @@ const M: Mutation[] = [
   { name: 'reduction: reduction taken off the wrong way round', file: 'src/core/rules.ts', from: '(dmg * (100 - damageReduction(ch))) / 100', to: '(dmg * (100 + damageReduction(ch))) / 100' },
   { name: 'docs: a reduction number changed', file: 'ITEMS.md', from: '| bronze_body | body | 0 | 0 | 5 | 3 | - |', to: '| bronze_body | body | 0 | 0 | 5 | 4 | - |' },
   { name: 'ui: the stats panel drops damage reduction', file: 'src/ui/main.ts', from: "${row('Damage reduction',", to: "${'' && row('Damage reduction'," },
+  // --- Batch 4c (D27): area ladder, kills ---
+  { name: 'areas: the gate is ignored', file: 'src/core/commands.ts', from: 'if (combatLevel(ch) < need)', to: 'if (false)' },
+  { name: 'areas: the gate is off by one', file: 'src/core/commands.ts', from: 'if (combatLevel(ch) < need)', to: 'if (combatLevel(ch) <= need)' },
+  { name: 'areas: Area 3 level changed without the docs', file: 'src/data/areas.ts', from: 'requiredCombatLevel: 20,', to: 'requiredCombatLevel: 21,' },
+  { name: 'kills: kills are not counted', file: 'src/core/combat.ts', from: '  state.account.kills[m.id] = (state.account.kills[m.id] ?? 0) + 1;\n', to: '' },
+  { name: 'kills: the migration forgets the counter', file: 'src/core/save.ts', from: '    old.account.kills = {};\n', to: '' },
+  { name: 'kills: new games have no counter', file: 'src/core/state.ts', from: 'unlocks: [], kills: {} }', to: 'unlocks: [] } as never' },
+  { name: 'areas: the tab list loses Dungeons', file: 'src/data/areas.ts', from: "  { id: 'dungeons', label: 'Dungeons' },\n", to: '' },
+  { name: 'areas: unseen monsters are shown in a locked area', file: 'src/ui/main.ts', from: 'const seen = (id: string) => !locked || (state.account.kills[id] ?? 0) > 0;', to: 'const seen = (id: string) => true;' },
+  { name: 'areas: locked area buttons stay enabled', file: 'src/ui/main.ts', from: `\${locked ? ' disabled' : ''}>\${iconHtml(undefined, a.name, 56)}`, to: `>\${iconHtml(undefined, a.name, 56)}` },
+  { name: 'docs: a monster stat changed in the document', file: 'COMBAT.md', from: '| troll | Troll | 120 | 50 | 48 | 16 | 4 | 200 |', to: '| troll | Troll | 120 | 50 | 48 | 17 | 4 | 200 |' },
+  { name: 'docs: a loot chance changed in the document', file: 'COMBAT.md', from: '| ogre | steel_bar | 0.1 | 1 |', to: '| ogre | steel_bar | 0.2 | 1 |' },
   // --- Data without documents ---
   { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 4;', to: 'export const SAVE_VERSION = 4;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },

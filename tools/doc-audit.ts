@@ -168,7 +168,7 @@ const areaRows = tableUnder(combatDoc, 'Areas');
 check('COMBAT.md lists every area exactly once', areaRows.length === AREAS.length);
 for (const a of AREAS) {
   const row = areaRows.find((r) => r[0] === a.id);
-  check(`area ${a.id} documented with its monsters`, !!row && row[1] === a.name && row[2] === a.difficulty.join(' to ') && row[3] === a.monsters.join(', '), `doc "${row?.slice(1).join('/')}"`);
+  check(`area ${a.id} documented with its monsters`, !!row && row[1] === a.name && row[2] === a.difficulty.join(' to ') && row[3] === String(a.requiredCombatLevel) && row[4] === a.monsters.join(', '), `doc "${row?.slice(1).join('/')}"`);
 }
 check('COMBAT.md names every Adventure tab (D20)', COMBAT_TABS.every((t) => combatDoc.includes(t.label)));
 {
@@ -934,6 +934,40 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('combat: a monster hit goes through reducedDamage', /const dmg = reducedDamage\(ch, rollInt\(state, 1, m\.maxHit\)\);/.test(src));
   check('UI: the stats panel shows damage reduction', /\$\{row\('Damage reduction'/.test(read('src/ui/main.ts')));
 }
+// 15. Area ladder, kill counts and the save v5 migration (D27)
+{
+  const T = 1_700_000_000_000;
+  const ui = read('src/ui/main.ts');
+  const g = newGame(T);
+  check('areas: every area states a required combat level, rising with difficulty', AREAS.every((a, i) => a.requiredCombatLevel >= 1 && (i === 0 || a.requiredCombatLevel > AREAS[i - 1].requiredCombatLevel)) && AREAS[0].requiredCombatLevel === 1);
+  check('areas: the level gate refuses a fight in a locked area and leaves the character idle', !startFight(g, 'c1', 'wolf').ok && g.characters[0].combat === null);
+  check('areas: the first area is open to a new character', startFight(g, 'c1', 'rat').ok);
+  const hi = newGame(T);
+  hi.characters[0].skillXp.defence = totalXpForLevel(30);
+  hi.characters[0].skillXp.hitpoints = totalXpForLevel(30);
+  check('areas: raising the combat level opens the next area', combatLevel(hi.characters[0]) >= 5 && startFight(hi, 'c1', 'wolf').ok);
+  check('areas: the locked fight is refused with the reason', (() => { const r = startFight(newGame(T), 'c1', 'troll'); return !r.ok && r.reason === 'combat level 40 needed'; })());
+  const kg = newGame(T);
+  check('kills: a new game has no kills', Object.keys(kg.account.kills).length === 0);
+  startFight(kg, 'c1', 'rat');
+  tick(kg, 120_000, { active: false });
+  const reported = kg.account.kills.rat ?? 0;
+  check('kills: each kill is counted per monster', reported > 0 && !kg.account.kills.goblin);
+  const kc = newGame(T);
+  startFight(kc, 'c1', 'rat');
+  const rep = tick(kc, 120_000, { active: false });
+  check('kills: the account count equals the kills in the tick report', kc.account.kills.rat === (rep.by.c1?.kills.rat ?? 0) && (rep.by.c1?.kills.rat ?? 0) > 0);
+  const v4 = JSON.parse(serialize(newGame(T)));
+  v4.version = 4;
+  delete v4.account.kills;
+  const m5 = deserialize(JSON.stringify(v4));
+  check('save: a version-4 save gains an empty kill count', m5.version === C.SAVE_VERSION && Object.keys(m5.account.kills).length === 0);
+  check('areas: the Slayer, Dungeons and Strongholds tabs are named slots', ['slayer_areas', 'dungeons', 'strongholds'].every((id) => COMBAT_TABS.some((t) => t.id === id)));
+  check('areas screen: locked cards are disabled and show the level needed', /Needs combat level \$\{a\.requiredCombatLevel\}/.test(ui) && /locked \? ' disabled' : ''/.test(ui) && /\? `<li><b>\$\{mo\.name\}<\/b>/.test(ui) && /<b>\?\?\?<\/b>/.test(ui));
+  check('areas screen: Area Info shows kills and loot, monster cards show kills', /kills \$\{state\.account\.kills\[id\] \?\? 0\}/.test(ui) && /Loot: \$\{lootText\(mo\)\}<\/span><\/li>/.test(ui) && /data-mkills="\$\{mo\.id\}"/.test(ui));
+  check('areas screen: a refused fight is reported', /Cannot fight: \$\{res\.reason\}/.test(ui));
+}
+
 void emptyReport;
 
 // ---------- Report ----------

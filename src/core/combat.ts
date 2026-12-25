@@ -48,6 +48,7 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
 
   say(ch, `The ${m.name} dies.`);
   credit(report, ch.id, 'kills', m.id, 1);
+  state.account.kills[m.id] = (state.account.kills[m.id] ?? 0) + 1;
   for (const id of ['attack', 'strength', 'defence']) {
     ch.skillXp[id] = (ch.skillXp[id] ?? 0) + m.xp;
     credit(report, ch.id, 'xp', id, m.xp);

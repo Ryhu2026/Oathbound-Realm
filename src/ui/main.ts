@@ -378,20 +378,30 @@ function monsterCard(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
     <dl class="stats">${statRow('Defence rating', String(mo.defence))}${statRow('Accuracy rating', String(mo.accuracy))}${statRow('Max hit', String(mo.maxHit))}${statRow('Attack speed', `${mo.attackSeconds} s`)}
     ${matchupRows(ch, mo)}${statRow('Damage/s you deal', playerDps(ch, mo).toFixed(2))}${statRow('Damage/s it deals', monsterDps(ch, mo).toFixed(2))}</dl>
     <span class="lootlist"><b>Loot:</b> ${lootText(mo)}</span>
-    <span class="foot"><span data-fightstate="${mo.id}"></span></span></button>`;
+    <span class="foot"><span>Kills: <b data-mkills="${mo.id}"></b></span> <span data-fightstate="${mo.id}"></span></span></button>`;
 }
 
 const diffBadges = (a: (typeof AREAS)[number]) => a.difficulty.map((d) => `<span class="chip diff ${d.toLowerCase()}">${d}</span>`).join(' – ');
 
 /** The Combat Areas tab: area cards (like Melvor); an "Area Info" fold on each shows its enemies (D20). */
-function renderAreaCards(): string {
+function renderAreaCards(ch: Char): string {
   return `<div class="grid areas">${AREAS.map((a) => {
     const open = openInfo.has(a.id);
+    const locked = combatLevel(ch) < a.requiredCombatLevel;
+    // Monsters of a locked area you have never beaten show as silhouettes (D27).
+    const seen = (id: string) => !locked || (state.account.kills[id] ?? 0) > 0;
     const info = open
-      ? `<ul class="areainfo">${a.monsters.map((id) => `<li>${MONSTER_BY_ID[id].name} <span class="dim">${MONSTER_BY_ID[id].hitpoints} HP, max hit ${MONSTER_BY_ID[id].maxHit}</span></li>`).join('')}</ul>`
+      ? `<ul class="areainfo">${a.monsters
+          .map((id) => {
+            const mo = MONSTER_BY_ID[id];
+            return seen(id)
+              ? `<li><b>${mo.name}</b> <span class="dim">${mo.hitpoints} HP, max hit ${mo.maxHit}, kills ${state.account.kills[id] ?? 0}</span><br><span class="lootlist">Loot: ${lootText(mo)}</span></li>`
+              : `<li><b>???</b> <span class="dim">unknown until you reach combat level ${a.requiredCombatLevel}</span></li>`;
+          })
+          .join('')}</ul>`
       : '';
-    return `<div class="card area"><button class="info" data-areainfo="${a.id}">Area Info ${open ? '▴' : '▾'}</button>
-      <button class="areabtn" data-area="${a.id}">${iconHtml(undefined, a.name, 56)}<span class="name">${a.name}</span>${diffBadges(a)}</button>${info}</div>`;
+    return `<div class="card area${locked ? ' locked' : ''}" data-areacard="${a.id}"><button class="info" data-areainfo="${a.id}">Area Info ${open ? '▴' : '▾'}</button>
+      <button class="areabtn" data-area="${a.id}"${locked ? ' disabled' : ''}>${iconHtml(undefined, a.name, 56)}<span class="name">${a.name}</span>${diffBadges(a)}<span class="chip lock" data-arealock="${a.id}">Needs combat level ${a.requiredCombatLevel}</span></button>${info}</div>`;
   }).join('')}</div>`;
 }
 
@@ -399,7 +409,7 @@ function renderAreaCards(): string {
 function renderCombatTab(ch: Char, tab: string): string {
   if (tab === 'combat_areas') {
     const area = selectedArea ? AREA_BY_ID[selectedArea] : null;
-    if (!area) return renderAreaCards();
+    if (!area) return renderAreaCards(ch);
     return `<div class="areabar"><button data-back>‹ Areas</button><span><b>${area.name}</b> ${diffBadges(area)}</span></div>
       <div class="grid">${area.monsters.map((id) => monsterCard(ch, MONSTER_BY_ID[id])).join('')}</div>`;
   }
@@ -457,7 +467,13 @@ function renderAdventure(ch: Char): void {
   const waiting = !!c && c.respawnMs > 0;
   put('[data-patk]', (el) => (el.style.width = c && !waiting ? pct(playerAttackMs(ch) - c.playerMs, playerAttackMs(ch)) : '0%'));
   put('[data-matk]', (el) => (el.style.width = c && m && !waiting ? pct(m.attackSeconds * 1000 - c.monsterMs, m.attackSeconds * 1000) : '0%'));
+  for (const a of AREAS) {
+    const locked = combatLevel(ch) < a.requiredCombatLevel;
+    put(`[data-area="${a.id}"]`, (el) => ((el as HTMLButtonElement).disabled = locked));
+    put(`[data-arealock="${a.id}"]`, (el) => (el.hidden = !locked));
+  }
   for (const mo of Object.values(MONSTER_BY_ID)) {
+    put(`[data-mkills="${mo.id}"]`, (el) => (el.textContent = String(state.account.kills[mo.id] ?? 0)));
     put(`[data-fightstate="${mo.id}"]`, (el) => (el.textContent = c?.monsterId === mo.id ? 'Click to stop' : 'Click to fight'));
     put(`[data-fight="${mo.id}"]`, (el) => el.classList.toggle('running', c?.monsterId === mo.id));
   }
@@ -633,7 +649,7 @@ document.addEventListener('click', (ev) => {
   }
   if (t.dataset.slot) equipSlot = equipSlot === t.dataset.slot ? null : (t.dataset.slot as EquipmentSlot);
   if (t.dataset.tab) combatTab = t.dataset.tab;
-  if (t.dataset.area) selectedArea = t.dataset.area;
+  if (t.dataset.area && combatLevel(state.characters.find((c) => c.id === selected)!) >= (AREA_BY_ID[t.dataset.area]?.requiredCombatLevel ?? 1)) selectedArea = t.dataset.area;
   if (t.hasAttribute('data-back')) selectedArea = null;
   if (t.hasAttribute('data-picker')) pickerOpen = !pickerOpen;
   if (t.dataset.areainfo) {
@@ -647,7 +663,10 @@ document.addEventListener('click', (ev) => {
     const ch = state.characters.find((c) => c.id === selected)!;
     if (ch.combat?.monsterId === t.dataset.fight) {
       if (okToStopFighting(ch)) stopAction(state, selected);
-    } else startFight(state, selected, t.dataset.fight); // switching enemy keeps the loot window
+    } else {
+      const res = startFight(state, selected, t.dataset.fight); // switching enemy keeps the loot window
+      if (!res.ok) notice = `Cannot fight: ${res.reason}.`;
+    }
   }
   if (t.dataset.equip) equip(state, selected, t.dataset.equip);
   if (t.dataset.unequip) unequip(state, selected, t.dataset.unequip);
