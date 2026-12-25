@@ -12,6 +12,9 @@ export function offlineCapHours(state: GameState): number {
   return hours;
 }
 
+/** How many times the account bought a row (D41). */
+export const ownedCount = (state: GameState, id: string): number => state.account.unlocks.filter((u) => u === id).length;
+
 /** Item types the Bank can hold (D24). */
 export function bankSlots(state: GameState): number {
   let slots = BASE_BANK_SLOTS;

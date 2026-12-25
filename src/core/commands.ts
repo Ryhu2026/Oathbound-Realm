@@ -5,12 +5,12 @@ import { ABILITY_BY_ID } from '../data/abilities';
 import { ACTION_BY_ID } from '../data/actions';
 import { ITEM_BY_ID, isSellable } from '../data/items';
 import { eatOne } from './food';
-import { UNLOCK_BY_ID } from '../data/unlocks';
+import { UNLOCK_BY_ID, unlockPrice } from '../data/unlocks';
 import { areaOfMonster } from '../data/areas';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { say } from './combat';
 import { bankHasRoom, collectLoot as moveLoot } from './loot';
-import { characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel } from './rules';
+import { ownedCount, characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel } from './rules';
 import { newCharacter, type Character, type GameState } from './state';
 
 export type CommandResult = { ok: true } | { ok: false; reason: string };
@@ -154,10 +154,12 @@ export function sellItem(state: GameState, itemId: string, qty: number): Command
 export function buyUnlock(state: GameState, unlockId: string): CommandResult {
   const u = UNLOCK_BY_ID[unlockId];
   if (!u) return { ok: false, reason: 'no such upgrade' };
-  if (state.account.unlocks.includes(u.id)) return { ok: false, reason: 'already bought' };
+  const owned = ownedCount(state, u.id);
+  if (owned > 0 && u.priceGrowth === undefined) return { ok: false, reason: 'already bought' };
   if (u.requires && !state.account.unlocks.includes(u.requires)) return { ok: false, reason: `needs ${UNLOCK_BY_ID[u.requires]?.name ?? u.requires} first` };
-  if ((state.account.bank.coins ?? 0) < u.price) return { ok: false, reason: 'not enough coins' };
-  state.account.bank.coins -= u.price;
+  const price = unlockPrice(u, owned);
+  if ((state.account.bank.coins ?? 0) < price) return { ok: false, reason: 'not enough coins' };
+  state.account.bank.coins -= price;
   state.account.unlocks.push(u.id);
   return { ok: true };
 }

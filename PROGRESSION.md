@@ -53,13 +53,13 @@ Upgrades are rows in `src/data/unlocks.ts`, sold in the Shop for coins (D32). A 
 
 | Id | Name | Effect | Price | Needs |
 |---|---|---|---|---|
-| bank_1 | Bigger Bank I | +10 Bank slots | 500 | - |
-| bank_2 | Bigger Bank II | +10 Bank slots | 2000 | bank_1 |
-| bank_3 | Bigger Bank III | +20 Bank slots | 8000 | bank_2 |
+| bank_slot | Bank Slot | +1 Bank slot | 40 | - |
 | rest_1 | Longer Rest I | +4 offline hours | 3000 | - |
 | rest_2 | Longer Rest II | +8 offline hours | 15000 | rest_1 |
 | auto_eat | Auto-eat | auto-eat below 50% HP | 20000 | - |
 | character_1 | Extra Character Slot | +1 character slot | 5000 | - |
+
+The Bank Slot row is repeatable (D41): it gives one Bank slot each time and stays on sale. The price column is the first purchase; each one after costs 1.08 times the last, rounded (`priceGrowth` in `src/data/unlocks.ts`, placeholder numbers). Every other row is bought once. A new account has `BASE_BANK_SLOTS` (25) slots.
 
 ## Measurement
 

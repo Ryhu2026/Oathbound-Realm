@@ -11,7 +11,7 @@ import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
 import { ABILITIES } from '../src/data/abilities';
 import { AREAS, COMBAT_TABS, areaOfMonster } from '../src/data/areas';
 import { GOALS } from '../src/data/goals';
-import { UNLOCKS, effectText } from '../src/data/unlocks';
+import { UNLOCKS, effectText, unlockPrice } from '../src/data/unlocks';
 import { buyUnlock } from '../src/core/commands';
 import { METALS, metalOf } from '../src/data/actions';
 import { SHOP_PAGE } from '../src/ui/nav';
@@ -39,7 +39,7 @@ import { awaySummary } from '../src/core/away';
 import { bankView, BANK_TAGS } from '../src/core/bankview';
 import { bankHasRoom, bankUsed } from '../src/core/loot';
 import { sellItem } from '../src/core/commands';
-import { bankSlots, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
+import { bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
 import { isSellable } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
 
@@ -1288,15 +1288,15 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check(`shop row ${u.id} gives something, costs something, needs a real row`, effectText(u) !== '' && u.price > 0 && (!u.requires || !!UNLOCK_BY_ID[u.requires]));
   }
   check('shop: ids are unique and no row needs itself', new Set(UNLOCKS.map((u) => u.id)).size === UNLOCKS.length && UNLOCKS.every((u) => u.requires !== u.id));
-  const first = UNLOCKS.find((u) => !u.requires && u.bankSlots)!;
+  const first = UNLOCKS.find((u) => !u.requires && u.offlineHours)!;
   const second = UNLOCKS.find((u) => u.requires === first.id)!;
   const sh = newGame(T);
   check('shop: an unknown row is refused', !buyUnlock(sh, 'nope').ok);
   check('shop: not enough coins is refused and nothing changes', !buyUnlock(sh, first.id).ok && sh.account.unlocks.length === 0);
   sh.account.bank.coins = first.price + second.price + 5;
   check('shop: a row that needs another is refused with its name', (() => { const r = buyUnlock(sh, second.id); return !r.ok && r.reason.includes(UNLOCK_BY_ID[first.id].name); })() && sh.account.unlocks.length === 0);
-  const before = bankSlots(sh);
-  check('shop: buying takes exactly the price and applies the effect', buyUnlock(sh, first.id).ok && sh.account.bank.coins === second.price + 5 && bankSlots(sh) === before + first.bankSlots! && sh.account.unlocks.includes(first.id));
+  const before = offlineCapHours(sh);
+  check('shop: buying takes exactly the price and applies the effect', buyUnlock(sh, first.id).ok && sh.account.bank.coins === second.price + 5 && offlineCapHours(sh) === before + first.offlineHours! && sh.account.unlocks.includes(first.id));
   check('shop: a row can only be bought once', !buyUnlock(sh, first.id).ok && sh.account.bank.coins === second.price + 5);
   check('shop: the next row opens once the first is owned', buyUnlock(sh, second.id).ok && sh.account.bank.coins === 5);
   const ex = newGame(T);
@@ -1306,7 +1306,31 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   buyUnlock(ex, rest.id); buyUnlock(ex, slot.id);
   check('shop: rest and character rows change the offline cap and the character slots', offlineCapHours(ex) === C.BASE_OFFLINE_HOURS + rest.offlineHours! && characterSlots(ex) === C.BASE_CHARACTER_SLOTS + slot.characterSlots!);
   check('shop: exactly the price in coins is spent when the Bank holds exactly that', (() => { const e = newGame(T); e.account.bank.coins = first.price; return buyUnlock(e, first.id).ok && (e.account.bank.coins ?? 0) === 0; })());
-  check('shop page: rows, prices, Buy buttons that disable, owned and needs states', /data-shoprow="\$\{u\.id\}"/.test(ui) && /data-buy="\$\{u\.id\}"\$\{can \? '' : ' disabled'\}/.test(ui) && /const can = !owned && !need && coins >= u\.price;/.test(ui) && /Needs \$\{need\} first/.test(ui) && /Owned/.test(ui) && /buyUnlock\(state, u\.id\)/.test(ui) && /page === SHOP_PAGE\) renderShopPage\(\)/.test(ui));
+  check('shop page: rows, prices, Buy buttons that disable, owned and needs states', /data-shoprow="\$\{u\.id\}"/.test(ui) && /data-buy="\$\{u\.id\}"\$\{can \? '' : ' disabled'\}/.test(ui) && /const can = !owned && !need && coins >= price;/.test(ui) && /Needs \$\{need\} first/.test(ui) && /Owned/.test(ui) && /buyUnlock\(state, u\.id\)/.test(ui) && /page === SHOP_PAGE\) renderShopPage\(\)/.test(ui));
+  // the repeatable Bank Slot row (D41)
+  const bs = UNLOCK_BY_ID.bank_slot;
+  const rb = newGame(T);
+  rb.account.bank.coins = 100_000;
+  const prices: number[] = [];
+  for (let i = 0; i < 30; i++) {
+    const c0 = rb.account.bank.coins;
+    const ok = buyUnlock(rb, 'bank_slot').ok;
+    prices.push(c0 - rb.account.bank.coins);
+    if (!ok) break;
+  }
+  check('shop: the Bank Slot row is the only Bank row and gives one slot', UNLOCKS.filter((u) => u.bankSlots).length === 1 && bs.bankSlots === 1 && bs.priceGrowth! > 1 && !bs.requires);
+  check('shop: a new account has 25 Bank slots and each Bank Slot bought adds exactly one', C.BASE_BANK_SLOTS === 25 && bankSlots(rb) === C.BASE_BANK_SLOTS + 30);
+  check('shop: the Bank Slot row can be bought again and again', ownedCount(rb, 'bank_slot') === 30);
+  check('shop: each purchase costs the scaled price, rising and rounded', prices.every((p, i) => p === Math.round(bs.price * Math.pow(bs.priceGrowth!, i))) && prices.every((p, i) => i === 0 || p >= prices[i - 1]) && prices[0] === bs.price && prices[29] > prices[0]);
+  check('shop: unlockPrice is the base price for a fresh row and grows with the count', unlockPrice(bs, 0) === bs.price && unlockPrice(bs, 10) === Math.round(bs.price * Math.pow(bs.priceGrowth!, 10)) && unlockPrice(UNLOCK_BY_ID.rest_1, 5) === UNLOCK_BY_ID.rest_1.price);
+  const poor = newGame(T);
+  poor.account.bank.coins = bs.price - 1;
+  check('shop: one coin short buys nothing', !buyUnlock(poor, 'bank_slot').ok && poor.account.unlocks.length === 0 && poor.account.bank.coins === bs.price - 1);
+  const m9 = JSON.parse(serialize(newGame(T)));
+  m9.version = 9;
+  m9.account.unlocks = ['bank_1', 'bank_3', 'rest_1'];
+  const mm = deserialize(JSON.stringify(m9));
+  check('save: a version-9 save turns its Bank upgrades into the same number of Bank Slots', ownedCount(mm, 'bank_slot') === 30 && mm.account.unlocks.includes('rest_1') && !mm.account.unlocks.some((id) => id.startsWith('bank_') && id !== 'bank_slot') && bankSlots(mm) === C.BASE_BANK_SLOTS + 30);
   check('shop: in the panel, with the coin icon, and key 6', navPages().includes(SHOP_PAGE) && PAGE_ICON[SHOP_PAGE] === 'coin' && shortcutKey(SHOP_PAGE) === 6);
   check('panel: the counts beside the rows are the right ones', /\[SHOP_PAGE\]: `\$\{bankCount\(state, 'coins'\)\}`/.test(ui) && /\[GOALS_PAGE\]: `\$\{state\.account\.goals\.length\}\/\$\{GOALS\.length\}`/.test(ui));
 }

@@ -74,6 +74,20 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 9;
     return old;
   },
+  // Version 10 replaces the three Bank upgrades with one repeatable Bank Slot row, keeping the same number of slots (D41).
+  9: (old) => {
+    const slots: Record<string, number> = { bank_1: 10, bank_2: 10, bank_3: 20 };
+    const kept: string[] = [];
+    let extra = 0;
+    for (const id of old.account.unlocks as string[]) {
+      if (id in slots) extra += slots[id];
+      else kept.push(id);
+    }
+    for (let i = 0; i < extra; i++) kept.push('bank_slot');
+    old.account.unlocks = kept;
+    old.version = 10;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

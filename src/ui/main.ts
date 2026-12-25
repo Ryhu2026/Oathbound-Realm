@@ -11,7 +11,7 @@ import { MONSTER_BY_ID } from '../data/monsters';
 import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS } from '../data/skills';
 import { GOALS } from '../data/goals';
-import { UNLOCKS, UNLOCK_BY_ID, effectText } from '../data/unlocks';
+import { UNLOCKS, UNLOCK_BY_ID, effectText, unlockPrice } from '../data/unlocks';
 import { goalDone, goalProgress, goalText } from '../core/goals';
 import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
 import { buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
@@ -23,7 +23,7 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
@@ -327,14 +327,16 @@ function renderModal(): void {
 function renderShopPage(): void {
   const coins = bankCount(state, 'coins');
   const rows = UNLOCKS.map((u) => {
-    const owned = state.account.unlocks.includes(u.id);
+    const count = ownedCount(state, u.id);
+    const owned = count > 0 && u.priceGrowth === undefined;
+    const price = unlockPrice(u, count);
     const need = u.requires && !state.account.unlocks.includes(u.requires) ? UNLOCK_BY_ID[u.requires].name : '';
-    const can = !owned && !need && coins >= u.price;
+    const can = !owned && !need && coins >= price;
     const state_ = owned ? '<span class="chip">Owned</span>' : need ? `<span class="dim">Needs ${need} first</span>` : `<button data-buy="${u.id}"${can ? '' : ' disabled'}>Buy</button>`;
-    return `<div class="goalrow${owned ? ' done' : ''}" data-shoprow="${u.id}"><span><b>${u.name}</b><br><span class="dim">${effectText(u)}</span></span><span class="chip price">${iconHtml(ITEM_ICON.coins, 'Coins', 16)} ${u.price}</span>${state_}</div>`;
+    return `<div class="goalrow${owned ? ' done' : ''}" data-shoprow="${u.id}"><span><b>${u.name}</b><br><span class="dim">${effectText(u)}${u.priceGrowth === undefined ? '' : ` · bought ${count} so far`}</span></span><span class="chip price">${iconHtml(ITEM_ICON.coins, 'Coins', 16)} ${price}</span>${state_}</div>`;
   }).join('');
   setHtml($('#page'), `<section class="skillhead"><h2>Shop</h2><span class="stat">Coins <b>${coins}</b></span><span class="stat">Bank slots <b>${bankSlots(state)}</b></span><span class="stat">Offline cap <b>${offlineCapHours(state)} h</b></span><span class="stat">Character slots <b>${characterSlots(state)}</b></span></section>
-    <p class="dim">Coins come from selling items and from fights. You choose what to buy; every upgrade is bought once.</p><section class="panel">${rows}</section>`);
+    <p class="dim">Coins come from selling items and from fights. You choose what to buy. Most upgrades are bought once; a Bank slot can be bought again and again, each one a little dearer.</p><section class="panel">${rows}</section>`);
 }
 
 /** Goals page (P24, D28): one row per goal with its progress; done goals stay listed, dimmed. */
@@ -743,7 +745,7 @@ document.addEventListener('click', (ev) => {
   if (t.dataset.setFood !== undefined) setFood(state, selected, t.dataset.setFood || null);
   if (t.dataset.buy) {
     const u = UNLOCK_BY_ID[t.dataset.buy];
-    if (!settings.confirms || confirm(`Buy ${u.name} (${effectText(u)}) for ${u.price} coins?`)) {
+    if (!settings.confirms || confirm(`Buy ${u.name} (${effectText(u)}) for ${unlockPrice(u, ownedCount(state, u.id))} coins?`)) {
       const r = buyUnlock(state, u.id);
       notice = r.ok ? `Bought ${u.name}.` : `Could not buy: ${r.reason}.`;
     }

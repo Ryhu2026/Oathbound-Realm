@@ -323,3 +323,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** (1) The totals are for the account, not per character, so deleting a character loses nothing. (2) Two time figures: game time (includes catch-up while away) and time playing with the game open. (3) "Coins earned" counts drops and sales, not coins moved or spent. (4) The page has no per-character split yet; the away report already shows that for one absence.
 **Why.** A place to see progress over days and real numbers to balance against.
 **Measured / Not measured.** The audit checks each counter against a known run, that offline catch-up counts, that selling counts, the migration, and the page wiring. Not measured: how the page reads after weeks of play.
+
+## D41: One repeatable Bank Slot row, 25 starting slots
+
+**What was asked.** The Bank starts with 25 slots, and the Shop sells Bank slots one at a time at a rising price, as a single row instead of three.
+**What was done.** `BASE_BANK_SLOTS` is 25. The three rows Bigger Bank I to III are replaced by one row, Bank Slot (+1 slot, first price 40, each purchase costs 1.08 times the last, rounded). A row with `priceGrowth` is repeatable: it stays on sale and each purchase is another entry in the account's unlock list, so the number owned is a count. `unlockPrice` gives the next price; the Shop shows how many were bought. Save version 10 turns old Bank upgrades into the same number of Bank Slots (10, 10 and 20), so nobody loses slots.
+**Decisions of mine.** (1) The count lives in the existing unlock list, so there is no new save field. (2) Price 40 and growth 1.08 are placeholders: the 100th slot costs about 90,000 coins. (3) Only this row is repeatable; the rest are unchanged. (4) The game already has 37 item types, so with 25 slots a new character will hit the Bank limit early; that is the pressure you asked for, and the first slots are cheap.
+**Why.** One line is cleaner than a ladder, and the price now rises smoothly with no step to design.
+**Measured / Not measured.** The audit checks the price of each of 30 purchases, the +1 slot each time, the rounding, being one coin short, the migration and the document row. Not measured: whether 40 and 1.08 feel right against how fast coins arrive.

@@ -16,7 +16,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | BASE_CHARACTER_SLOTS | 2 | Character slots before unlocks (D3) |
 | CATCH_UP_STEP_MS | 1000 | Offline catch-up step (D2) |
 | AUTOSAVE_SECONDS | 10 | Browser autosave interval (D2) |
-| SAVE_VERSION | 9 | Save format version; 2 added combat (D2, D14), 3 the full equipment slot list (D20), 4 the loot window (D21), 5 per-monster kill counts (D27), 6 the goals reached (D28), 7 each character's food slot (D34), 8 the loot log (D37), 9 the statistics (D40) |
+| SAVE_VERSION | 10 | Save format version; 2 added combat (D2, D14), 3 the full equipment slot list (D20), 4 the loot window (D21), 5 per-monster kill counts (D27), 6 the goals reached (D28), 7 each character's food slot (D34), 8 the loot log (D37), 9 the statistics (D40), 10 one repeatable Bank Slot row (D41) |
 | LOOT_SLOTS | 20 | Slots in the loot window; one slot per item type, any quantity (D21) |
 | START_HITPOINTS_LEVEL | 10 | A new character's Hitpoints level (D14) |
 | HP_PER_LEVEL | 5 | Maximum hit points per Hitpoints level (D14) |
@@ -40,7 +40,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | NOTICE_HISTORY | 50 | Notices the bell menu keeps (D22) |
 | XP_RATE_WINDOW_SECONDS | 300 | XP per hour and time to the next level are measured over this many seconds of play (D22) |
 | AWAY_REPORT_MIN_SECONDS | 120 | Time away after which the while-you-were-away report opens (D23) |
-| BASE_BANK_SLOTS | 50 | Item types the Bank holds before unlocks; one slot per type, any quantity (D24, placeholder) |
+| BASE_BANK_SLOTS | 25 | Item types the Bank holds before unlocks; one slot per type, any quantity (D24, placeholder) |
 | SELL_CONFIRM_VALUE | 100 | Selling stacks worth at least this many coins in total asks first (D24) |
 | SAVE_KEY | oathbound-save | Browser save slot of the released page (D12) |
 | DEV_SAVE_KEY | oathbound-save-dev | Browser save slot of the playtest page under /dev/ (D12) |

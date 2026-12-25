@@ -122,7 +122,7 @@ try {
   // Shop
   await page.keyboard.press('6');
   await page.waitForTimeout(200);
-  check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]').count()) === 7 && (await page.locator('[data-buy][disabled]').count()) >= 1);
+  check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]').count()) === 5 && (await page.locator('[data-buy][disabled]').count()) >= 1);
 
   // Goals page
   await click('button.nav[data-page="goals"]');
