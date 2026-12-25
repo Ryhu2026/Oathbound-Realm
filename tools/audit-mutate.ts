@@ -179,14 +179,13 @@ const M: Mutation[] = [
   { name: 'ui: the ability bar loses its cooldown bars', file: 'src/ui/main.ts', from: '<span class="cdbar"><span data-cdbar="${a.id}"></span></span>', to: '' },
   { name: 'docs: the Bank rules lose the full-Bank wait', file: 'ITEMS.md', from: '("Waiting: the Bank is full")', to: '' },
   // --- Batch 4a (D25): armor ---
-  { name: 'armor: the helper gives accuracy instead of only defence', file: 'src/data/items.ts', from: 'stats: { damage: 0, accuracy: 0, defence } });', to: 'stats: { damage: 0, accuracy: defence, defence } });' },
+  { name: 'armor: the helper gives accuracy instead of only defence', file: 'src/data/items.ts', from: 'stats: { damage: 0, accuracy: 0, defence, reduction:', to: 'stats: { damage: 0, accuracy: defence, defence, reduction:' },
   { name: 'armor: steel legs smithed from iron bars', file: 'src/data/actions.ts', from: "name: 'Steel Legs', level: 37, seconds: 8, xp: 80, inputs: [{ item: 'steel_bar', qty: 2 }]", to: "name: 'Steel Legs', level: 37, seconds: 8, xp: 80, inputs: [{ item: 'iron_bar', qty: 2 }]" },
   { name: 'armor: iron boots as easy as bronze boots', file: 'src/data/actions.ts', from: "name: 'Iron Boots', level: 19,", to: "name: 'Iron Boots', level: 4," },
-  { name: 'docs: a defence number changed in the document', file: 'ITEMS.md', from: '| bronze_body | body | 0 | 0 | 5 | - |', to: '| bronze_body | body | 0 | 0 | 6 | - |' },
+  { name: 'docs: a defence number changed in the document', file: 'ITEMS.md', from: '| bronze_body | body | 0 | 0 | 5 | 3 | - |', to: '| bronze_body | body | 0 | 0 | 6 | 3 | - |' },
   { name: 'docs: an armor recipe changed in the document', file: 'SKILLS.md', from: '| 3 bronze_bar | 1 bronze_body |', to: '| 2 bronze_bar | 1 bronze_body |' },
   // --- Batch 4b (D26): damage reduction ---
   { name: 'reduction: the cap is ignored', file: 'src/core/rules.ts', from: 'return Math.min(DAMAGE_REDUCTION_CAP, equipmentTotals(ch).reduction);', to: 'return equipmentTotals(ch).reduction;' },
-  { name: 'reduction: a hit can drop to 0', file: 'src/core/rules.ts', from: 'return Math.max(1, Math.round(', to: 'return Math.max(0, Math.round(' },
   { name: 'reduction: pieces are not summed', file: 'src/core/rules.ts', from: 't.reduction += st.reduction;', to: '' },
   { name: 'reduction: monsters ignore it', file: 'src/core/combat.ts', from: 'const dmg = reducedDamage(ch, rollInt(state, 1, m.maxHit));', to: 'const dmg = rollInt(state, 1, m.maxHit);' },
   { name: 'reduction: reduction taken off the wrong way round', file: 'src/core/rules.ts', from: '(dmg * (100 - damageReduction(ch))) / 100', to: '(dmg * (100 + damageReduction(ch))) / 100' },

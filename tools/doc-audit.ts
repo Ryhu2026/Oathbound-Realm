@@ -932,7 +932,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('reduction: a full steel set gives its pieces added up', damageReduction(full.characters[0]) === ['helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].reduce((a, s) => a + ITEM_BY_ID[`steel_${s}`].equipment!.stats.reduction, 0) && damageReduction(full.characters[0]) > 0);
   const src = read('src/core/combat.ts');
   check('combat: a monster hit goes through reducedDamage', /const dmg = reducedDamage\(ch, rollInt\(state, 1, m\.maxHit\)\);/.test(src));
-  check('UI: the stats panel shows damage reduction', /row\('Damage reduction'/.test(read('src/ui/main.ts')));
+  check('UI: the stats panel shows damage reduction', /\$\{row\('Damage reduction'/.test(read('src/ui/main.ts')));
 }
 void emptyReport;
 
