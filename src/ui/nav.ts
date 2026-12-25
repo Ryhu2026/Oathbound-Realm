@@ -1,5 +1,6 @@
 // The left-hand navigation (D15, D16): sections like Melvor's sidebar. Pure data, so the audit can check that
 // every skill can be reached. Combat skills are listed under COMBAT; every other skill under NON-COMBAT.
+import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS } from '../data/skills';
 
 export interface NavItem {
@@ -16,7 +17,7 @@ export interface NavGroup {
 export const ADVENTURE_PAGE = 'adventure';
 export const BANK_PAGE = 'bank';
 
-/** The panel: Bank on top, then COMBAT (Adventure and the combat skills), then NON-COMBAT (every other skill). */
+/** The panel: Bank on top, then COMBAT (Adventure and the combat skills), NON-COMBAT (every other skill), PLANNED (named, no mechanics yet, D18). */
 export function navTree(): (NavItem | NavGroup)[] {
   return [
     { id: BANK_PAGE, label: 'Bank' },
@@ -26,6 +27,7 @@ export function navTree(): (NavItem | NavGroup)[] {
       items: [{ id: ADVENTURE_PAGE, label: 'Adventure (Combat)' }, ...SKILLS.filter((s) => s.kind === 'combat').map((s) => ({ id: s.id, label: s.name }))],
     },
     { id: 'non_combat', label: 'NON-COMBAT', items: SKILLS.filter((s) => s.kind !== 'combat').map((s) => ({ id: s.id, label: s.name })) },
+    { id: 'planned', label: 'PLANNED', items: PLANNED_SKILLS.map((s) => ({ id: s.id, label: s.name })) },
   ];
 }
 

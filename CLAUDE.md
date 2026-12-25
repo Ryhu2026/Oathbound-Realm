@@ -6,6 +6,9 @@ Read `PLAYBOOK.md` first, then this file, then `README.md`.
 Every change to the code must be reflected in the documentation, in the same commit.
 A change in the game that is not in the documents is an unfinished change. The pre-commit hook refuses one.
 
+## Framework first
+The designer's priority for this project is to build every framework (UI, navigation, data tables, documents, checks) before the mechanics, so a mechanic is easy to add later. When a skill or system is named but not designed, give it its place now (a table row, a sidebar entry, a placeholder page, a document section, an audit check) and leave the mechanics empty. Do not invent mechanics to fill the frame (D18).
+
 ## Release
 All work on `DEV`. `main` only moves by fast-forward to a commit already on `DEV` that passed every gate,
 and only when the designer asks: `node --import tsx tools/release.ts promote --yes`. Never `--no-verify`.
@@ -43,7 +46,7 @@ npm run serve      # serves dist/ at http://localhost:8080 (add ?dev for the dev
 
 | Path | What it holds |
 |---|---|
-| `src/data/` | The tables the audit reads: constants, skills, actions, items, unlocks |
+| `src/data/` | The tables the audit reads: constants, skills, planned skills, actions, items, unlocks |
 | `src/core/` | The simulation: state, tick, commands, XP curve, offline catch-up, saves. No drawing |
 | `src/ui/` | The browser front end and the developer panel |
 | `tools/` | Audit, mutation test, release, simulator, build, git hooks |

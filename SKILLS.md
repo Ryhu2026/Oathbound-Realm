@@ -22,6 +22,22 @@ There are 7 skills.
 
 Combat skills have no actions of their own; they are trained by fighting (COMBAT.md). Attack raises the chance to hit, Strength the largest hit, Defence lowers the chance to be hit, and Hitpoints the maximum hit points. A new character starts with Hitpoints at level 10 and everything else at level 1 (D14).
 
+## Planned skills
+
+Skills the designer has named that have no mechanics yet (D18). Each has a place in the sidebar under PLANNED and a placeholder page; none can be trained, none is saved, none counts in the skill list above. This is not the full list; more will follow. When one gets mechanics it moves to `src/data/skills.ts` with its actions.
+
+There are 7 planned skills.
+
+| Id | Name | What it will do |
+|---|---|---|
+| fishing | Fishing | Fish to get food. |
+| cooking | Cooking | Cook different resources to make them edible. |
+| farming | Farming | Plant seeds to get the resulting plants. |
+| archaeology | Archaeology | Search for long-lost relics. |
+| prayer | Prayer | Activate prayers to get beneficial effects. |
+| runecrafting | Runecrafting | Craft your own magical runes. |
+| thieving | Thieving | Pickpocket and open chests to get additional gold or materials. |
+
 ## Actions
 
 A character repeats its action until stopped. Inputs come from the shared bank; if they run out the action waits. The levels, times and XP are placeholders until balanced with the simulator (D6, D13). Smithing turns ore into bars and bars into swords; the swords are equipment for combat, which comes next.

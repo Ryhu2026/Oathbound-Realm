@@ -7,6 +7,7 @@ import { AREAS } from '../data/areas';
 import { AUTOSAVE_SECONDS, GAME_NAME } from '../data/constants';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
+import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS } from '../data/skills';
 import { createCharacter, equip, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { catchUp } from '../core/offline';
@@ -97,7 +98,7 @@ function renderNav(ch: Char): void {
       if (!isGroup(n)) return row(n.id, n.label, `${kinds}`, false);
       const open = !closedGroups.has(n.id);
       return `<button class="navhead" data-group="${n.id}">${n.label} <span>${open ? '▾' : '▸'}</span></button>${
-        open ? n.items.map((i) => row(i.id, i.label, i.id === ADVENTURE_PAGE ? `CL ${combatLevel(ch)}` : levelOf(i.id), true)).join('') : ''
+        open ? n.items.map((i) => row(i.id, i.label, i.id === ADVENTURE_PAGE ? `CL ${combatLevel(ch)}` : n.id === 'planned' ? 'soon' : levelOf(i.id), true)).join('') : ''
       }`;
     })
     .join('');
@@ -152,6 +153,17 @@ function updateSkillPage(ch: Char): void {
     put(`[data-prog="${a.id}"]`, (el) => (el.style.width = running ? pct(ch.action!.progressMs, a.seconds * 1000) : '0%'));
     put(`[data-state="${a.id}"]`, (el) => (el.textContent = running ? (short ? 'Waiting for materials' : 'Click to stop') : 'Click to start'));
   }
+}
+
+// ---------- Planned skills: a placeholder page (D18) ----------
+
+function renderPlannedPage(id: string): void {
+  const sk = PLANNED_SKILLS.find((x) => x.id === id)!;
+  setHtml(
+    $('#page'),
+    `<section class="skillhead"><h2>${sk.name}</h2><span class="chip">Planned</span></section>
+    <div class="soon"><p><b>${sk.summary}</b></p><p class="dim">This skill is not in the game yet. The page is a placeholder so it already has its place in the sidebar.</p></div>`,
+  );
 }
 
 // ---------- Bank ----------
@@ -250,6 +262,7 @@ function render(): void {
   renderNav(ch);
   if (page === ADVENTURE_PAGE) renderAdventure(ch);
   else if (page === BANK_PAGE) renderBankPage();
+  else if (PLANNED_SKILLS.some((x) => x.id === page)) renderPlannedPage(page);
   else renderSkillPage(ch, page);
   if (SKILLS.some((x) => x.id === page)) updateSkillPage(ch);
 

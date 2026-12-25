@@ -5,6 +5,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import * as C from '../src/data/constants';
 import { SKILLS } from '../src/data/skills';
+import { PLANNED_SKILLS } from '../src/data/planned-skills';
 import { EQUIPMENT_SLOTS, ITEMS } from '../src/data/items';
 import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
 import { ABILITIES } from '../src/data/abilities';
@@ -56,12 +57,12 @@ const DOCS = ['README.md', 'SKILLS.md', 'ITEMS.md', 'COMBAT.md', 'PROGRESSION.md
 // ---------- 1. The document set and its sections ----------
 const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
-  'SKILLS.md': ['XP curve', 'Skill list', 'Actions'],
+  'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Actions'],
   'ITEMS.md': ['Item list', 'Equipment'],
   'COMBAT.md': ['Rules', 'Areas', 'Monsters', 'Drop tables', 'Active abilities'],
   'PROGRESSION.md': ['Offline progress', 'Characters', 'Active play', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
-  'CLAUDE.md': ['The rule that matters most', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
+  'CLAUDE.md': ['The rule that matters most', 'Framework first', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
 };
 for (const doc of DOCS) check(`document exists: ${doc}`, existsSync(join(ROOT, doc)));
 for (const [doc, heads] of Object.entries(REQUIRED_HEADINGS)) {
@@ -79,6 +80,18 @@ for (const s of SKILLS) {
   if (row) check(`skill ${s.id} name and kind`, row[1] === s.name && row[2] === s.kind, `doc "${row[1]}/${row[2]}"`);
 }
 for (const r of skillRows) check(`documented skill ${r[0]} exists`, SKILLS.some((s) => s.id === r[0]));
+
+// ---------- 2b. Planned skills (D18) ----------
+const plannedRows = tableUnder(skillsDoc, 'Planned skills');
+check('SKILLS.md lists every planned skill exactly once', plannedRows.length === PLANNED_SKILLS.length, `${plannedRows.length} rows, ${PLANNED_SKILLS.length} planned`);
+check('SKILLS.md states the planned skill count', new RegExp(`There (?:is|are) ${PLANNED_SKILLS.length} planned skills?`).test(skillsDoc));
+for (const p of PLANNED_SKILLS) {
+  const row = plannedRows.find((r) => r[0] === p.id);
+  check(`planned skill ${p.id} documented with name and summary`, !!row && row[1] === p.name && row[2] === p.summary, `doc "${row?.[1]}/${row?.[2]}"`);
+  check(`planned skill ${p.id} is not also a real skill`, !SKILLS.some((s) => s.id === p.id));
+  check(`planned skill ${p.id} has a page in the panel`, navPages().includes(p.id));
+}
+check('planned skills render a placeholder page', /renderPlannedPage\(page\)/.test(read('src/ui/main.ts')));
 
 // ---------- 3. Actions ----------
 const stacks = (xs: readonly { item: string; qty: number }[]) => (xs.length ? xs.map((s) => `${s.qty} ${s.item}`).join(', ') : 'none');
