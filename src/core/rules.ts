@@ -1,5 +1,5 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
-import { ACCURACY_PAD, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
+import { ACCURACY_PAD, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
 import { ITEM_BY_ID } from '../data/items';
 import { UNLOCK_BY_ID } from '../data/unlocks';
 import { levelForXp } from './xp';
@@ -55,4 +55,10 @@ export function playerMaxHit(ch: Character): number {
 
 export function playerAttackMs(ch: Character): number {
   return Math.round((weaponOf(ch)?.speedSeconds ?? UNARMED_SPEED_SECONDS) * 1000);
+}
+
+export function combatLevel(ch: Character): number {
+  const base = COMBAT_LEVEL_BASE_WEIGHT * (skillLevel(ch, 'defence') + skillLevel(ch, 'hitpoints'));
+  const melee = COMBAT_LEVEL_MELEE_WEIGHT * (skillLevel(ch, 'attack') + skillLevel(ch, 'strength'));
+  return Math.floor(base + melee);
 }

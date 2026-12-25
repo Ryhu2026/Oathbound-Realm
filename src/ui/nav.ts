@@ -1,5 +1,5 @@
-// The left-hand navigation (D15): which pages exist and where each skill sits. Pure data, so the audit can check
-// that every skill can be reached. Combat skills are reached through Adventure.
+// The left-hand navigation (D15, D16): sections like Melvor's sidebar. Pure data, so the audit can check that
+// every skill can be reached. Combat skills are listed under COMBAT; every other skill under NON-COMBAT.
 import { SKILLS } from '../data/skills';
 
 export interface NavItem {
@@ -13,21 +13,19 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** Skills with their own entry at the top of the panel, in this order (the designer's whiteboard). */
-export const TOP_SKILLS = ['mining', 'woodcutting'];
-
 export const ADVENTURE_PAGE = 'adventure';
 export const BANK_PAGE = 'bank';
 
-/** The panel: Adventure, the top skills, a collapsible group with every other skill, then the Bank. */
+/** The panel: Bank on top, then COMBAT (Adventure and the combat skills), then NON-COMBAT (every other skill). */
 export function navTree(): (NavItem | NavGroup)[] {
-  const byId = (id: string) => SKILLS.find((s) => s.id === id)!;
-  const others = SKILLS.filter((s) => s.kind !== 'combat' && !TOP_SKILLS.includes(s.id));
   return [
-    { id: ADVENTURE_PAGE, label: 'Adventure (Combat)' },
-    ...TOP_SKILLS.map((id) => ({ id, label: byId(id).name })),
-    { id: 'more_skills', label: 'More skills', items: others.map((s) => ({ id: s.id, label: s.name })) },
     { id: BANK_PAGE, label: 'Bank' },
+    {
+      id: 'combat',
+      label: 'COMBAT',
+      items: [{ id: ADVENTURE_PAGE, label: 'Adventure (Combat)' }, ...SKILLS.filter((s) => s.kind === 'combat').map((s) => ({ id: s.id, label: s.name }))],
+    },
+    { id: 'non_combat', label: 'NON-COMBAT', items: SKILLS.filter((s) => s.kind !== 'combat').map((s) => ({ id: s.id, label: s.name })) },
   ];
 }
 

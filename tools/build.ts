@@ -1,6 +1,6 @@
 // Builds the browser game into dist/. The developer panel is a separate chunk, loaded only with ?dev.
 import { build } from 'esbuild';
-import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -20,4 +20,5 @@ await build({
   logLevel: 'warning',
 });
 copyFileSync(join(ROOT, 'index.html'), join(OUT, 'index.html'));
+cpSync(join(ROOT, 'src/assets/icons'), join(OUT, 'icons'), { recursive: true });
 console.log('build: dist/ ready');

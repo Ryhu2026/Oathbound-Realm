@@ -1,0 +1,38 @@
+// How things look (D16): verbs on cards, which flat icon belongs to which action, item or skill.
+// Icons are flat images made once from small 3D models (src/assets/icons). Anything without one yet
+// shows a plain placeholder tile, so a missing icon is visible rather than broken.
+
+/** The small word above an action's name on its card. */
+export const VERB: Record<string, string> = { woodcutting: 'Chop', mining: 'Mine', smithing: 'Smith' };
+
+/** Icon file (without .png) by action id. */
+export const ACTION_ICON: Record<string, string> = {
+  chop_normal_tree: 'tree',
+  mine_copper: 'copper',
+  mine_tin: 'tin',
+  mine_iron: 'iron',
+  mine_coal: 'coal',
+  smith_bronze_sword: 'sword',
+};
+
+/** Icon file by item id. */
+export const ITEM_ICON: Record<string, string> = {
+  copper_ore: 'copper',
+  tin_ore: 'tin',
+  iron_ore: 'iron',
+  coal: 'coal',
+  bronze_sword: 'sword',
+};
+
+/** Icon file by skill id (sidebar). */
+export const SKILL_ICON: Record<string, string> = { woodcutting: 'tree', mining: 'copper', smithing: 'sword', attack: 'sword' };
+
+/** Every icon file the game refers to, so the audit can check each exists. */
+export const ALL_ICONS = [...new Set([...Object.values(ACTION_ICON), ...Object.values(ITEM_ICON), ...Object.values(SKILL_ICON)])];
+
+/** An icon as HTML: the flat image, or a placeholder tile with the first letter when there is none yet. */
+export function iconHtml(file: string | undefined, label: string, size: number, grey = false): string {
+  const style = `width:${size}px;height:${size}px`;
+  if (file) return `<img class="icon${grey ? ' grey' : ''}" src="icons/${file}.png" alt="" style="${style}">`;
+  return `<span class="icon ph${grey ? ' grey' : ''}" style="${style};font-size:${Math.round(size * 0.5)}px">${label.slice(0, 1)}</span>`;
+}

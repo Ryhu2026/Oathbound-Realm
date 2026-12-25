@@ -51,3 +51,7 @@ export const REGEN_FRACTION = 0.05;
 
 /** The fight log keeps this many lines (D14). */
 export const COMBAT_LOG_LINES = 8;
+
+/** Combat level = floor(WEIGHT_BASE × (Defence + Hitpoints) + WEIGHT_MELEE × (Attack + Strength)) (D16, from Melvor's shape). */
+export const COMBAT_LEVEL_BASE_WEIGHT = 0.25;
+export const COMBAT_LEVEL_MELEE_WEIGHT = 0.325;

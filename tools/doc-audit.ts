@@ -10,13 +10,14 @@ import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
 import { ABILITIES } from '../src/data/abilities';
 import { AREAS } from '../src/data/areas';
 import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE } from '../src/ui/nav';
+import { ALL_ICONS, VERB } from '../src/ui/look';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
 import { tick, emptyReport } from '../src/core/tick';
 import { startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility } from '../src/core/commands';
 import { catchUp } from '../src/core/offline';
-import { offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
+import { combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
 import { xpToNext, totalXpForLevel, levelForXp } from '../src/core/xp';
 
@@ -91,12 +92,25 @@ for (const a of ACTIONS) {
   want.forEach((v, i) => check(`action ${a.id} column ${i + 1}`, row[i] === v, `doc "${row[i]}", code "${v}"`));
 }
 
+// ---------- 3b. Look (D16) ----------
+for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, existsSync(join(ROOT, 'src/assets/icons', `${f}.png`)));
+for (const sk of SKILLS.filter((x) => ACTIONS.some((a) => a.skill === x.id))) check(`skill ${sk.id} has a card verb`, !!VERB[sk.id]);
+check('build copies the icons into dist', /src\/assets\/icons/.test(read('tools/build.ts')));
+{
+  const probe = newGame(0, 1).characters[0];
+  check('a new character is combat level 3', combatLevel(probe) === 3, `got ${combatLevel(probe)}`);
+  probe.skillXp.attack = totalXpForLevel(40);
+  probe.skillXp.strength = totalXpForLevel(40);
+  check('combat level follows the formula (attack 40, strength 40 gives 28)', combatLevel(probe) === 28, `got ${combatLevel(probe)}`);
+}
+
 // ---------- 4. Items ----------
 const itemRows = tableUnder(read('ITEMS.md'), 'Item list');
 check('ITEMS.md lists every item exactly once', itemRows.length === ITEMS.length);
 for (const it of ITEMS) {
   const row = itemRows.find((r) => r[0] === it.id);
   check(`item ${it.id} documented with its name`, !!row && row[1] === it.name);
+  check(`item ${it.id} has its tag documented (D16)`, !!it.tag && !!row && row[2] === it.tag, `doc "${row?.[2]}", code "${it.tag}"`);
 }
 for (const r of itemRows) check(`documented item ${r[0]} exists`, ITEMS.some((i) => i.id === r[0]));
 for (const a of ACTIONS) for (const s of [...a.inputs, ...a.outputs]) check(`action ${a.id} uses a real item (${s.item})`, ITEMS.some((i) => i.id === s.item));

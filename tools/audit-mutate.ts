@@ -16,6 +16,11 @@ interface Mutation {
 
 const M: Mutation[] = [
   // --- Engine behaviour: delete the line that applies a rule ---
+  { name: 'look: remove the Mine verb', file: 'src/ui/look.ts', from: "mining: 'Mine'", to: "mining: ''" },
+  { name: 'look: point the tin icon at a missing file', file: 'src/ui/look.ts', from: "mine_tin: 'tin'", to: "mine_tin: 'tinn'" },
+  { name: 'rules: combat level ignores Attack and Strength', file: 'src/core/rules.ts', from: 'const melee = COMBAT_LEVEL_MELEE_WEIGHT * (skillLevel(ch, \'attack\') + skillLevel(ch, \'strength\'));', to: 'const melee = 0;' },
+  { name: 'build: stop copying the icons', file: 'tools/build.ts', from: "cpSync(join(ROOT, 'src/assets/icons'), join(OUT, 'icons'), { recursive: true });", to: '' },
+  { name: 'items: change a tag without the docs', file: 'src/data/items.ts', from: "name: 'Copper Ore', tag: 'Ore'", to: "name: 'Copper Ore', tag: 'Metal'" },
   { name: 'tick: delete the XP grant', file: 'src/core/tick.ts', from: '      add(ch.skillXp, action.skill, action.xp);\n', to: '' },
   { name: 'tick: delete outputs into the bank', file: 'src/core/tick.ts', from: '        add(bank, s.item, s.qty);\n', to: '' },
   { name: 'tick: delete input consumption', file: 'src/core/tick.ts', from: '      for (const s of action.inputs) bank[s.item] -= s.qty;\n', to: '' },
@@ -59,7 +64,7 @@ const M: Mutation[] = [
   { name: "docs: a monster's number changed in the document", file: 'COMBAT.md', from: "| goblin | Goblin | 20 | 5 | 5 | 3 | 3 | 25 |", to: "| goblin | Goblin | 20 | 5 | 5 | 3 | 3 | 30 |" },
   { name: 'docs: a drop chance changed in the document', file: 'COMBAT.md', from: "| goblin | bronze_sword | 0.05 | 1 |", to: "| goblin | bronze_sword | 0.1 | 1 |" },
   { name: "data: a monster's hit points changed without the document", file: 'src/data/monsters.ts', from: "id: 'rat', name: 'Rat', hitpoints: 10,", to: "id: 'rat', name: 'Rat', hitpoints: 12," },
-  { name: 'nav: the group of other skills is dropped from the panel', file: 'src/ui/nav.ts', from: "    { id: 'more_skills', label: 'More skills', items: others.map((s) => ({ id: s.id, label: s.name })) },\n", to: '' },
+  { name: 'nav: the non-combat group is dropped from the panel', file: 'src/ui/nav.ts', from: "    { id: 'non_combat', label: 'NON-COMBAT', items: SKILLS.filter((s) => s.kind !== 'combat').map((s) => ({ id: s.id, label: s.name })) },\n", to: '' },
   { name: 'nav: the Bank page is dropped from the panel', file: 'src/ui/nav.ts', from: "    { id: BANK_PAGE, label: 'Bank' },\n", to: '' },
   { name: 'data: a monster left out of every area', file: 'src/data/areas.ts', from: "monsters: ['rat', 'goblin']", to: "monsters: ['rat']" },
   { name: 'docs: an area lists the wrong monsters', file: 'COMBAT.md', from: '| area_1 | Area 1 | rat, goblin |', to: '| area_1 | Area 1 | rat |' },
@@ -74,7 +79,7 @@ const M: Mutation[] = [
   // --- Documents drifting from the game ---
   { name: 'docs: skill row deleted', file: 'SKILLS.md', from: '| woodcutting | Woodcutting | gathering |\n', to: '' },
   { name: 'docs: action seconds wrong', file: 'SKILLS.md', from: '| Normal Tree | 1 | 3 | 10 |', to: '| Normal Tree | 1 | 4 | 10 |' },
-  { name: 'docs: item row deleted', file: 'ITEMS.md', from: '| normal_logs | Normal Logs | Woodcutting: Normal Tree |\n', to: '' },
+  { name: 'docs: item row deleted', file: 'ITEMS.md', from: '| normal_logs | Normal Logs | Logs | Woodcutting: Normal Tree |\n', to: '' },
   { name: 'docs: constant row deleted', file: 'REFERENCE.md', from: '| XP_GROWTH | 1.08 | Growth of XP per level (D1) |\n', to: '' },
   { name: 'docs: constant value wrong', file: 'REFERENCE.md', from: '| BASE_OFFLINE_HOURS | 12 |', to: '| BASE_OFFLINE_HOURS | 10 |' },
   { name: 'docs: prose count wrong', file: 'SKILLS.md', from: 'There are 7 skills.', to: 'There are 2 skills.' },
