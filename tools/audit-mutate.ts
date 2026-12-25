@@ -38,7 +38,7 @@ const M: Mutation[] = [
   { name: 'items: a slot is dropped from the slot list', file: 'src/data/items.ts', from: "'legs', 'gloves', 'boots', 'ring'];", to: "'legs', 'gloves', 'boots'];" },
   { name: 'save: the old armor slot item is lost in migration', file: 'src/core/save.ts', from: "if (worn) old.account.bank[worn] = (old.account.bank[worn] ?? 0) + 1;", to: '' },
   { name: 'areas: the difficulty changed without the docs', file: 'src/data/areas.ts', from: "difficulty: ['Easy']", to: "difficulty: ['Hard']" },
-  { name: 'areas: the tab list loses Combat Areas', file: 'src/data/areas.ts', from: "label: 'Combat Areas' }];", to: "label: 'Fights' }];" },
+  { name: 'areas: the tab list loses Combat Areas', file: 'src/data/areas.ts', from: "label: 'Combat Areas' }," , to: "label: 'Fights' }," },
   { name: 'ui: the enemy list stays open after choosing an enemy', file: 'src/ui/main.ts', from: "pickerOpen = false; // the area list folds away", to: "pickerOpen = true; // the area list folds away" },
   { name: 'loot: drops skip the loot window and go to the bank', file: 'src/core/combat.ts', from: 'if (addLoot(ch, d.item, qty)) {', to: 'if (((state.account.bank[d.item] = (state.account.bank[d.item] ?? 0) + qty), true)) {' },
   { name: 'loot: stacks never merge', file: 'src/core/loot.ts', from: 'if (stack) {', to: 'if (false && stack) {' },
@@ -98,7 +98,7 @@ const M: Mutation[] = [
   { name: 'nav: the non-combat group is dropped from the panel', file: 'src/ui/nav.ts', from: "    { id: 'non_combat', label: 'NON-COMBAT', items: SKILLS.filter((s) => s.kind !== 'combat').map((s) => ({ id: s.id, label: s.name })) },\n", to: '' },
   { name: 'nav: the Bank page is dropped from the panel', file: 'src/ui/nav.ts', from: "    { id: BANK_PAGE, label: 'Bank' },\n", to: '' },
   { name: 'data: a monster left out of every area', file: 'src/data/areas.ts', from: "monsters: ['rat', 'goblin']", to: "monsters: ['rat']" },
-  { name: 'docs: an area lists the wrong monsters', file: 'COMBAT.md', from: '| area_1 | Area 1 | Easy | rat, goblin |', to: '| area_1 | Area 1 | Easy | rat |' },
+  { name: 'docs: an area lists the wrong monsters', file: 'COMBAT.md', from: '| area_1 | Area 1 | Easy | 1 | rat, goblin |', to: '| area_1 | Area 1 | Easy | 1 | rat |' },
   { name: 'ui: the panel can no longer be folded away', file: 'src/ui/main.ts', from: "if (t.id === 'nav-toggle') navCollapsed = !navCollapsed;", to: '' },
   { name: 'ui: stop reading AUTOSAVE_SECONDS', file: 'src/ui/main.ts', from: 'AUTOSAVE_SECONDS * 1000', to: '10000' },
   // --- Batch 1 (D22): notices, rates, milestones, settings, fonts, smoke test ---
@@ -204,7 +204,7 @@ const M: Mutation[] = [
   { name: 'docs: a monster stat changed in the document', file: 'COMBAT.md', from: '| troll | Troll | 120 | 50 | 48 | 16 | 4 | 200 |', to: '| troll | Troll | 120 | 50 | 48 | 17 | 4 | 200 |' },
   { name: 'docs: a loot chance changed in the document', file: 'COMBAT.md', from: '| ogre | steel_bar | 0.1 | 1 |', to: '| ogre | steel_bar | 0.2 | 1 |' },
   // --- Data without documents ---
-  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 4;', to: 'export const SAVE_VERSION = 4;\nexport const AUDIT_STRAY = 3;' },
+  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 5;', to: 'export const SAVE_VERSION = 5;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },
   { name: 'data: action outputs an item that does not exist', file: 'src/data/actions.ts', from: "outputs: [{ item: 'normal_logs', qty: 1 }]", to: "outputs: [{ item: 'oak_logs', qty: 1 }]" },
   { name: 'data: action XP changed without the document', file: 'src/data/actions.ts', from: "name: 'Normal Tree', level: 1, seconds: 3, xp: 10,", to: "name: 'Normal Tree', level: 1, seconds: 3, xp: 12," },

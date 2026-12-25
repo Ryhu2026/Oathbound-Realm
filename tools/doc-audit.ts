@@ -947,6 +947,22 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   hi.characters[0].skillXp.hitpoints = totalXpForLevel(30);
   check('areas: raising the combat level opens the next area', combatLevel(hi.characters[0]) >= 5 && startFight(hi, 'c1', 'wolf').ok);
   check('areas: the locked fight is refused with the reason', (() => { const r = startFight(newGame(T), 'c1', 'troll'); return !r.ok && r.reason === 'combat level 40 needed'; })());
+  for (const a of AREAS.filter((x) => x.requiredCombatLevel > 1)) {
+    const at = (lvl: number) => {
+      const t = newGame(T);
+      for (let d = 1; d < 200; d++) {
+        t.characters[0].skillXp.defence = totalXpForLevel(d);
+        t.characters[0].skillXp.hitpoints = totalXpForLevel(Math.max(10, d));
+        if (combatLevel(t.characters[0]) >= lvl) break;
+      }
+      return t;
+    };
+    const exact = at(a.requiredCombatLevel);
+    const lvl = combatLevel(exact.characters[0]);
+    const below = at(a.requiredCombatLevel - 1);
+    check(`areas: ${a.id} opens at exactly its level and not one below`, lvl >= a.requiredCombatLevel && startFight(exact, 'c1', a.monsters[0]).ok && combatLevel(below.characters[0]) < a.requiredCombatLevel && !startFight(below, 'c1', a.monsters[0]).ok, `exact ${lvl}, below ${combatLevel(below.characters[0])}`);
+  }
+  check('areas screen: unseen monsters of a locked area are silhouettes', /const seen = \(id: string\) => !locked \|\| \(state\.account\.kills\[id\] \?\? 0\) > 0;/.test(ui));
   const kg = newGame(T);
   check('kills: a new game has no kills', Object.keys(kg.account.kills).length === 0);
   startFight(kg, 'c1', 'rat');
