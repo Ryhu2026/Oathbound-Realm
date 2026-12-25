@@ -91,3 +91,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** Decision numbers are dropped from the README because a player cannot follow them; the log still holds the reasoning. Other reading: keep a short "for developers" link; not done, since the designer asked for human-only text.
 **Why.** One audience per document.
 **Measured / Not measured.** The audit and mutation test run on the committed tree. Not measured: how the README reads on the GitHub page.
+
+## D12: The playtest page has its own save slot
+
+**What was asked.** Keep the playtest page (/dev/) and the released page from sharing one save.
+**What was done.** Both pages are on one site, so they shared the browser save `oathbound-save` (seen on 2026-12-25: a level-2 save made on /dev/ appeared on the live page). `saveKeyFor(pathname)` in `src/core/rules.ts` returns `DEV_SAVE_KEY` (`oathbound-save-dev`) for a path under `/dev/`, otherwise `SAVE_KEY`. The browser game uses it for reading and writing.
+**Decisions of mine.** The slot is chosen by the page path, so no setting is needed. Other reading: a button to copy a save from one page to the other; the existing Export and Import save already do that.
+**Why.** A playtest build can change the save format before the released one does; a shared slot could break the live game.
+**Measured / Not measured.** The audit checks the key for both paths and that the game reads and writes through it. Not measured: a real browser on the hosted pages (checked after the push).

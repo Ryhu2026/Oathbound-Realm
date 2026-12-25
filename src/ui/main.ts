@@ -6,13 +6,13 @@ import { ITEMS, ITEM_BY_ID } from '../data/items';
 import { SKILLS } from '../data/skills';
 import { createCharacter, startAction, stopAction } from '../core/commands';
 import { catchUp } from '../core/offline';
-import { characterSlots, offlineCapHours, sessionActive, skillLevel } from '../core/rules';
+import { characterSlots, offlineCapHours, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
-const SAVE_KEY = 'oathbound-save';
+const SAVE_SLOT = saveKeyFor(location.pathname);
 const devMode = new URLSearchParams(location.search).has('dev');
 
 let state: GameState = load();
@@ -23,7 +23,7 @@ let notice = '';
 function load(): GameState {
   const now = Date.now();
   try {
-    const text = localStorage.getItem(SAVE_KEY);
+    const text = localStorage.getItem(SAVE_SLOT);
     if (text) {
       const s = deserialize(text);
       const r = catchUp(s, now);
@@ -42,7 +42,7 @@ function load(): GameState {
 
 function save(): void {
   try {
-    localStorage.setItem(SAVE_KEY, serialize(state));
+    localStorage.setItem(SAVE_SLOT, serialize(state));
   } catch {
     /* storage unavailable: progress lives in memory only */
   }

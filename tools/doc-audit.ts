@@ -12,7 +12,7 @@ import { newGame } from '../src/core/state';
 import { tick, emptyReport } from '../src/core/tick';
 import { startAction, createCharacter } from '../src/core/commands';
 import { catchUp } from '../src/core/offline';
-import { offlineCapHours, characterSlots, sessionActive } from '../src/core/rules';
+import { offlineCapHours, characterSlots, sessionActive, saveKeyFor } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
 import { xpToNext, totalXpForLevel, levelForXp } from '../src/core/xp';
 
@@ -216,6 +216,9 @@ const chop = ACTIONS[0];
 }
 
 // 9d2. Active session = open and visible, never recent input (D9).
+check('saves: the released page uses SAVE_KEY', saveKeyFor('/Oathbound-Realm/') === C.SAVE_KEY);
+check('saves: the playtest page uses its own key', saveKeyFor('/Oathbound-Realm/dev/') === C.DEV_SAVE_KEY && String(C.DEV_SAVE_KEY) !== String(C.SAVE_KEY));
+check('saves: the browser game reads and writes the slot from saveKeyFor(location.pathname)', /saveKeyFor\(location\.pathname\)/.test(read('src/ui/main.ts')) && (read('src/ui/main.ts').match(/localStorage\.(get|set)Item\(SAVE_SLOT/g) ?? []).length === 2);
 check('active: a visible page is an active session', sessionActive('visible'));
 check('active: a hidden page is not an active session', !sessionActive('hidden'));
 check('active: the game passes sessionActive(document.visibilityState) to tick', /sessionActive\(document\.visibilityState\)/.test(read('src/ui/main.ts')) && /tick\(state, dt, \{ active: isActive\(\) \}\)/.test(read('src/ui/main.ts')));

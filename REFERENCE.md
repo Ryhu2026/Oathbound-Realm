@@ -14,12 +14,15 @@ Every constant, with the table that holds it. The audit checks each value here a
 | CATCH_UP_STEP_MS | 1000 | Offline catch-up step (D2) |
 | AUTOSAVE_SECONDS | 10 | Browser autosave interval (D2) |
 | SAVE_VERSION | 1 | Save format version (D2) |
+| SAVE_KEY | oathbound-save | Browser save slot of the released page (D12) |
+| DEV_SAVE_KEY | oathbound-save-dev | Browser save slot of the playtest page under /dev/ (D12) |
 
 ## Formulas
 
 - XP to next level: `XP_BASE × XP_GROWTH^(L−1)` (`src/core/xp.ts`).
 - Total XP for level L: `XP_BASE × (XP_GROWTH^(L−1) − 1) / (XP_GROWTH − 1)`.
 - Active session: the page or app is open and visible on a screen (`sessionActive` in `src/core/rules.ts`, D9).
+- Browser save slot: `saveKeyFor(pathname)` in `src/core/rules.ts` gives `DEV_SAVE_KEY` for a path containing `/dev/`, otherwise `SAVE_KEY` (D12).
 - Offline credited time: `min(time away, offline cap)` (`src/core/offline.ts`).
 
 ## Data tables
