@@ -12,7 +12,7 @@ import { newGame } from '../src/core/state';
 import { tick, emptyReport } from '../src/core/tick';
 import { startAction, createCharacter } from '../src/core/commands';
 import { catchUp } from '../src/core/offline';
-import { offlineCapHours, characterSlots } from '../src/core/rules';
+import { offlineCapHours, characterSlots, sessionActive } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
 import { xpToNext, totalXpForLevel, levelForXp } from '../src/core/xp';
 
@@ -214,6 +214,12 @@ const chop = ACTIONS[0];
   check('rules: an unlock raises the character slots', characterSlots(s) === C.BASE_CHARACTER_SLOTS + 1);
   delete UNLOCK_BY_ID.__audit_unlock;
 }
+
+// 9d2. Active session = open and visible, never recent input (D9).
+check('active: a visible page is an active session', sessionActive('visible'));
+check('active: a hidden page is not an active session', !sessionActive('hidden'));
+check('active: the game passes sessionActive(document.visibilityState) to tick', /sessionActive\(document\.visibilityState\)/.test(read('src/ui/main.ts')) && /tick\(state, dt, \{ active: isActive\(\) \}\)/.test(read('src/ui/main.ts')));
+check('active: no input-timer rule is left in the game', !/lastInputMs|pointerdown/.test(read('src/ui/main.ts')));
 
 // 9e. Characters: slot limit, and both characters fill one shared bank.
 {

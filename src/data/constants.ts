@@ -14,9 +14,6 @@ export const BASE_OFFLINE_HOURS = 12;
 /** Character slots an account starts with (D3, placeholder). */
 export const BASE_CHARACTER_SLOTS = 2;
 
-/** A session counts as active while the last input was at most this many seconds ago (D7). */
-export const ACTIVE_WINDOW_SECONDS = 60;
-
 /** Offline catch-up advances the simulation in steps of this many milliseconds (D2). */
 export const CATCH_UP_STEP_MS = 1000;
 

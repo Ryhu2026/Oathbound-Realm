@@ -11,7 +11,6 @@ Every constant, with the table that holds it. The audit checks each value here a
 | XP_GROWTH | 1.08 | Growth of XP per level (D1) |
 | BASE_OFFLINE_HOURS | 12 | Offline cap before unlocks (D1) |
 | BASE_CHARACTER_SLOTS | 2 | Character slots before unlocks (D3) |
-| ACTIVE_WINDOW_SECONDS | 60 | Seconds since last input that still count as active (D7) |
 | CATCH_UP_STEP_MS | 1000 | Offline catch-up step (D2) |
 | AUTOSAVE_SECONDS | 10 | Browser autosave interval (D2) |
 | SAVE_VERSION | 1 | Save format version (D2) |
@@ -20,6 +19,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 
 - XP to next level: `XP_BASE × XP_GROWTH^(L−1)` (`src/core/xp.ts`).
 - Total XP for level L: `XP_BASE × (XP_GROWTH^(L−1) − 1) / (XP_GROWTH − 1)`.
+- Active session: the page or app is open and visible on a screen (`sessionActive` in `src/core/rules.ts`, D9).
 - Offline credited time: `min(time away, offline cap)` (`src/core/offline.ts`).
 
 ## Data tables

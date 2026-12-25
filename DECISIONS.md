@@ -58,6 +58,8 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Why.** A visible, focused tab alone does not mean someone is playing.
 **Measured / Not measured.** Nothing uses the flag yet.
 
+*Reversed by D9: active now means the game is open and visible, not recent input.*
+
 ## D8: Panels rebuild only when they change
 
 **What was asked.** Nothing; found by playing the built game in a headless browser.
@@ -65,3 +67,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** No UI framework yet; the real UI style is still to be chosen, and the choice may bring one.
 **Why.** A start button that misses clicks makes the game feel broken.
 **Measured / Not measured.** After the fix the headless run started an action, simulated 20 h away (credited 12.00 h, 14,400 completions, level 71) and added a character, with no page errors. Not measured: the audit does not check the UI; a browser smoke test is a candidate check (IDEAS.md).
+
+## D9: Active means open and visible, not recent clicks
+
+**What was asked.** An active session is when the web tab or the application is open, not when the last click was some seconds ago: an idle player may keep the game open and watch a series on a second screen without clicking.
+**What was done.** Reverses D7. `sessionActive(visibility)` in `src/core/rules.ts` returns true when the page is visible (`document.visibilityState === 'visible'`); the browser game passes it to `tick()` every frame. `ACTIVE_WINDOW_SECONDS` and the input listeners are removed.
+**Decisions of mine.** "Open" is read as open and visible on a screen. A tab open but behind another tab, or a minimized window, is not active: browsers pause pages that are not showing, so that time is credited by offline catch-up, never active, and capped at the offline cap. *Other reading:* any open tab counts, even hidden. Rejected for now because a forgotten background tab would then skip the offline cap and collect every active-play bonus forever; switching is one line in `sessionActive` plus crediting hidden time as active in `src/ui/main.ts`.
+**Why.** The designer's rule; visibility is what the browser can report reliably.
+**Measured / Not measured.** The audit checks the rule and that the game uses it. Not measured: some browsers on some systems also report a page as hidden when another window fully covers it on the same screen; not tested in a real browser yet.

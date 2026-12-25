@@ -35,7 +35,10 @@ const M: Mutation[] = [
   { name: 'xp: delete the downward rounding guard', file: 'src/core/xp.ts', from: '  while (level > 1 && totalXpForLevel(level) > xp) level--;\n', to: '' },
   { name: 'save: delete refusing newer saves', file: 'src/core/save.ts', from: "  if (data.version > SAVE_VERSION) throw new Error(`save is from a newer version (${data.version})`);\n", to: '' },
   { name: 'state: new games lose SAVE_VERSION', file: 'src/core/state.ts', from: '    version: SAVE_VERSION,', to: '    version: 0,' },
-  { name: 'ui: stop reading ACTIVE_WINDOW_SECONDS', file: 'src/ui/main.ts', from: 'ACTIVE_WINDOW_SECONDS * 1000', to: '60000' },
+  { name: 'rules: every session counts as active', file: 'src/core/rules.ts', from: "  return visibility === 'visible';", to: '  return true;' },
+  { name: 'ui: stop asking the browser whether the page is visible', file: 'src/ui/main.ts', from: 'return sessionActive(document.visibilityState);', to: 'return true;' },
+  { name: 'ui: a click timer creeps back in', file: 'src/ui/main.ts', from: 'function isActive(): boolean {', to: "addEventListener('pointerdown', () => 0);\nfunction isActive(): boolean {" },
+  { name: 'ui: active flag no longer reaches tick', file: 'src/ui/main.ts', from: 'tick(state, dt, { active: isActive() });', to: 'tick(state, dt, { active: false });' },
   { name: 'ui: stop reading AUTOSAVE_SECONDS', file: 'src/ui/main.ts', from: 'AUTOSAVE_SECONDS * 1000', to: '10000' },
   // --- Data without documents ---
   { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 1;', to: 'export const SAVE_VERSION = 1;\nexport const AUDIT_STRAY = 3;' },

@@ -12,7 +12,7 @@ An account starts with `BASE_CHARACTER_SLOTS` (2) character slots, plus any unlo
 
 ## Active play
 
-A session is active while the last click or key press was at most `ACTIVE_WINDOW_SECONDS` (60) seconds ago (D7). Nothing uses it yet.
+A session is active while the game is open and visible on a screen: the browser tab is showing (even unfocused, e.g. on a second screen while the player watches something else), or later the desktop app's window is not minimized. No clicking is needed. A minimized window or a tab behind another tab is not active; that time is credited by offline catch-up instead, with the offline cap (D9). Nothing uses the flag yet.
 
 ## Unlocks
 

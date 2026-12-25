@@ -1,12 +1,12 @@
 // Browser front end. Deliberately plain until the UI style is chosen (IDEAS.md).
 // It renders state and calls core commands; it never changes state itself (D2).
 import { ACTIONS } from '../data/actions';
-import { ACTIVE_WINDOW_SECONDS, AUTOSAVE_SECONDS, GAME_NAME } from '../data/constants';
+import { AUTOSAVE_SECONDS, GAME_NAME } from '../data/constants';
 import { ITEMS, ITEM_BY_ID } from '../data/items';
 import { SKILLS } from '../data/skills';
 import { createCharacter, startAction, stopAction } from '../core/commands';
 import { catchUp } from '../core/offline';
-import { characterSlots, offlineCapHours, skillLevel } from '../core/rules';
+import { characterSlots, offlineCapHours, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
@@ -17,7 +17,6 @@ const devMode = new URLSearchParams(location.search).has('dev');
 
 let state: GameState = load();
 let selected = state.characters[0].id;
-let lastInputMs = Date.now();
 let lastSaveMs = Date.now();
 let notice = '';
 
@@ -49,11 +48,9 @@ function save(): void {
   }
 }
 
-function isActive(now: number): boolean {
-  return now - lastInputMs <= ACTIVE_WINDOW_SECONDS * 1000;
+function isActive(): boolean {
+  return sessionActive(document.visibilityState);
 }
-
-for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => (lastInputMs = Date.now()));
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 
@@ -116,7 +113,7 @@ function render(): void {
       .join('') || '<li>Empty</li>',
   );
 
-  $('#status').textContent = `${isActive(Date.now()) ? 'Active' : 'Idle'} · offline cap ${offlineCapHours(state)} h`;
+  $('#status').textContent = `${isActive() ? 'Active' : 'Idle'} · offline cap ${offlineCapHours(state)} h`;
 }
 
 document.addEventListener('click', (e) => {
@@ -152,7 +149,7 @@ function frame(t: number): void {
   lastFrame = t;
   const now = Date.now();
   if (now - state.lastSeenMs > 5000) catchUp(state, now); // tab was asleep
-  tick(state, dt, { active: isActive(now) });
+  tick(state, dt, { active: isActive() });
   state.lastSeenMs = now;
   if (now - lastSaveMs > AUTOSAVE_SECONDS * 1000) {
     save();

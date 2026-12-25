@@ -16,6 +16,14 @@ export function characterSlots(state: GameState): number {
   return slots;
 }
 
+/**
+ * A session is active while the game is open and visible on a screen, whether or not the player clicks (D9).
+ * `visibility` is the browser's document.visibilityState (the desktop app will pass the same for its window).
+ */
+export function sessionActive(visibility: string): boolean {
+  return visibility === 'visible';
+}
+
 export function skillLevel(ch: Character, skillId: string): number {
   return levelForXp(ch.skillXp[skillId] ?? 0);
 }
