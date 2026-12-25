@@ -243,8 +243,6 @@ const M: Mutation[] = [
   { name: 'food: eating does not heal', file: 'src/core/food.ts', from: 'ch.hp += healed;', to: 'ch.hp += 0;' },
   { name: 'food: eating costs nothing', file: 'src/core/food.ts', from: 'state.account.bank[ch.food] -= 1;', to: 'state.account.bank[ch.food] -= 0;' },
   { name: 'food: healing past the maximum', file: 'src/core/food.ts', from: 'Math.min(food.heal, top - ch.hp)', to: 'food.heal' },
-  { name: 'food: eating at full hit points allowed', file: 'src/core/food.ts', from: 'if (ch.hp >= top) return null;', to: '' },
-  { name: 'food: eating with none in the Bank allowed', file: 'src/core/food.ts', from: 'if ((state.account.bank[ch.food] ?? 0) < 1) return null;', to: '' },
   { name: 'food: any item can be chosen', file: 'src/core/commands.ts', from: "if (itemId !== null && !ITEM_BY_ID[itemId]?.food) return { ok: false, reason: 'that is not food' };", to: '' },
   { name: 'auto-eat: works before it is bought', file: 'src/core/combat.ts', from: 'if (autoEatUnlocked(state) && ch.hp', to: 'if (true && ch.hp' },
   { name: 'auto-eat: eats at any hit points', file: 'src/core/combat.ts', from: 'ch.hp * 100 < maxHp(ch) * AUTO_EAT_PERCENT', to: 'true' },

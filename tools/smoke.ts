@@ -81,7 +81,7 @@ try {
   await click('[data-fight="rat"]');
   await page.waitForTimeout(4500);
   check('combat: the fight log has lines', (await page.locator('#log li').count()) >= 2);
-  check('ability bar: two abilities with number keys', (await page.locator('.abilitybar button').count()) === 2);
+  check('ability bar: two abilities with number keys', (await page.locator('.abilitybar button[data-ability]').count()) === 2);
   await page.keyboard.press('1');
   await page.waitForTimeout(300);
   check('ability bar: the key 1 uses Power Strike', (await text('#log')).includes('You use Power Strike'));
@@ -103,10 +103,22 @@ try {
   check('smithing: the steel tab shows steel only', /Steel/.test(await text('.grid')) && !/Bronze|Iron/.test(await text('.grid')), await text('.grid'));
   await click('[data-metal="bronze"]');
 
+  // Characters (D35): a dialog, not a prompt box
+  await page.keyboard.press('5');
+  await page.waitForTimeout(200);
+  check('characters: Settings lists characters, delete is disabled for the only one', (await page.locator('[data-rename-char]').count()) === 1 && (await page.locator('[data-delete-char][disabled]').count()) === 1);
+  await click('[data-rename-char]');
+  await page.fill('#char-name', 'Smoke Hero');
+  await click('#char-save');
+  check('characters: renaming through the dialog works', (await page.locator('.charchip b').first().textContent()) === 'Smoke Hero');
+  // Food (D34)
+  await page.keyboard.press('2');
+  await page.waitForTimeout(200);
+  check('food: the Equipment page has the food panel', (await page.locator('text=Auto-eat is sold in the Shop.').count()) === 1);
   // Shop
   await page.keyboard.press('6');
   await page.waitForTimeout(200);
-  check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]').count()) === 6 && (await page.locator('[data-buy][disabled]').count()) >= 1);
+  check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]').count()) === 7 && (await page.locator('[data-buy][disabled]').count()) >= 1);
 
   // Goals page
   await click('button.nav[data-page="goals"]');

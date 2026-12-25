@@ -528,7 +528,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     };
     const lock = mk(false);
     lock.characters[0].hp = 3;
-    run(lock, 3000);
+    run(lock, 60_000);
     check('auto-eat: not eating before it is bought', lock.account.bank.bread === 50);
     const own = mk(true);
     own.characters[0].hp = Math.ceil((maxHp(own.characters[0]) * C.AUTO_EAT_PERCENT) / 100);
@@ -1109,6 +1109,11 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   delete v5.account.goals;
   const m6 = deserialize(JSON.stringify(v5));
   check('save: a version-5 save gains an empty goals list', m6.version === C.SAVE_VERSION && m6.account.goals.length === 0);
+  const v6 = JSON.parse(serialize(newGame(T)));
+  v6.version = 6;
+  for (const c of v6.characters) delete c.food;
+  const m7 = deserialize(JSON.stringify(v6));
+  check('save: a version-6 save gains an empty food slot on every character', m7.version === C.SAVE_VERSION && m7.characters.every((c) => c.food === null));
   check('goals: the Goals page is in the panel and is drawn', navPages().includes(GOALS_PAGE) && /page === GOALS_PAGE\) renderGoalsPage\(\)/.test(ui) && /data-goal="\$\{g\.id\}"/.test(ui));
   check('goals: a goal notice is styled like a rare one', /button\.note\.goal, button\.toast\.goal/.test(read('index.html')));
   check('goals: the tick checks goals', /checkGoals\(state, report\);/.test(read('src/core/tick.ts')));
