@@ -25,6 +25,37 @@ export const ITEM_ICON: Record<string, string> = {
   coal: 'coal',
   bronze_sword: 'sword',
   coins: 'coin',
+  normal_logs: 'logs',
+  oak_logs: 'logs_oak',
+  willow_logs: 'logs_willow',
+  bones: 'bones',
+  rat_meat: 'rat_meat',
+  bread: 'bread',
+  wolf_meat: 'wolf_meat',
+  roast_boar: 'roast_boar',
+  iron_sword: 'iron_sword',
+  steel_sword: 'steel_sword',
+  bronze_bar: 'bronze_bar',
+  bronze_helmet: 'bronze_helmet',
+  bronze_boots: 'bronze_boots',
+  bronze_gloves: 'bronze_gloves',
+  bronze_shield: 'bronze_shield',
+  bronze_legs: 'bronze_legs',
+  bronze_body: 'bronze_body',
+  iron_bar: 'iron_bar',
+  iron_helmet: 'iron_helmet',
+  iron_boots: 'iron_boots',
+  iron_gloves: 'iron_gloves',
+  iron_shield: 'iron_shield',
+  iron_legs: 'iron_legs',
+  iron_body: 'iron_body',
+  steel_bar: 'steel_bar',
+  steel_helmet: 'steel_helmet',
+  steel_boots: 'steel_boots',
+  steel_gloves: 'steel_gloves',
+  steel_shield: 'steel_shield',
+  steel_legs: 'steel_legs',
+  steel_body: 'steel_body',
 };
 
 /** Icon file by skill id (sidebar). */
@@ -41,8 +72,18 @@ export const SKILL_ICON: Record<string, string> = {
 /** Icon file by page id, for pages that are not skills (D30). The Shop page does not exist yet; its icon is ready. */
 export const PAGE_ICON: Record<string, string> = { bank: 'chest', shop: 'coin' };
 
+/** Icon file by monster id (D38). */
+export const MONSTER_ICON: Record<string, string> = {
+  rat: 'rat', goblin: 'goblin', wolf: 'wolf', bandit: 'bandit', orc: 'orc', skeleton: 'skeleton', spider: 'spider', troll: 'troll', ogre: 'ogre',
+};
+
+/** Icon file by equipment slot: a plain silhouette shown while the slot is empty (D38). */
+export const SLOT_ICON: Record<string, string> = {
+  weapon: 'slot_weapon', shield: 'slot_shield', helmet: 'slot_helmet', body: 'slot_body', legs: 'slot_legs', boots: 'slot_boots', gloves: 'slot_gloves', cape: 'slot_cape', amulet: 'slot_amulet', ring: 'slot_ring',
+};
+
 /** Every icon file the game refers to, so the audit can check each exists. */
-export const ALL_ICONS = [...new Set([...Object.values(ACTION_ICON), ...Object.values(ITEM_ICON), ...Object.values(SKILL_ICON), ...Object.values(PAGE_ICON)])];
+export const ALL_ICONS = [...new Set([...Object.values(ACTION_ICON), ...Object.values(ITEM_ICON), ...Object.values(SKILL_ICON), ...Object.values(PAGE_ICON), ...Object.values(MONSTER_ICON), ...Object.values(SLOT_ICON)])];
 
 /** An icon as HTML: the flat image, or a placeholder tile with the first letter when there is none yet. */
 export function iconHtml(file: string | undefined, label: string, size: number, grey = false): string {

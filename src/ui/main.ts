@@ -29,7 +29,7 @@ import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
 import { loadSettings, saveSettings, settingsKeyFor } from './settings';
-import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
+import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
 const SAVE_SLOT = saveKeyFor(location.pathname);
@@ -441,7 +441,7 @@ function matchupRows(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
 function monsterCard(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
   return `<button class="card" data-fight="${mo.id}"><span class="verb">Fight</span><span class="name">${mo.name}</span>
     <span class="chips"><span class="chip">${mo.hitpoints} HP</span><span class="chip">${mo.xp} XP</span>${mo.boss ? `<span class="chip boss">Boss</span>${needsActivePlay(state, mo.id) ? '<span class="chip boss" title="Fights only while the game is open and visible, until you have beaten it enough times">Active play</span>' : ''}` : ''}</span>
-    ${iconHtml(undefined, mo.name, 72)}
+    ${iconHtml(MONSTER_ICON[mo.id], mo.name, 72)}
     <dl class="stats">${statRow('Defence rating', String(mo.defence))}${statRow('Accuracy rating', String(mo.accuracy))}${statRow('Max hit', String(mo.maxHit))}${statRow('Attack speed', `${mo.attackSeconds} s`)}
     ${matchupRows(ch, mo)}${statRow('Damage/s you deal', playerDps(ch, mo).toFixed(2))}${statRow('Damage/s it deals', monsterDps(ch, mo).toFixed(2))}</dl>
     <span class="lootlist"><b>Loot:</b> ${lootText(mo)}</span>
@@ -503,7 +503,7 @@ function renderAdventure(ch: Char): void {
           <div><span data-php></span></div><div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div>
           <dl class="stats">${statRow('Accuracy rating', String(accuracyRating(ch)))}${statRow('Defence rating', String(defenceRating(ch)))}${statRow('Damage roll', `1 – ${playerMaxHit(ch)}`)}${statRow('Attack speed', `${playerAttackMs(ch) / 1000} s`)}${statRow('Equipment adds', `${g.damage} dmg, ${g.accuracy} acc, ${g.defence} def`)}</dl>
           </section>
-        <section class="fighter foe"><h3>${m.name}</h3>${iconHtml(undefined, m.name, 72)}
+        <section class="fighter foe"><h3>${m.name}</h3>${iconHtml(MONSTER_ICON[m.id], m.name, 72)}
           <div><span data-mhp></span></div><div class="bar hp"><span data-mbar></span></div><div class="bar"><span data-matk></span></div>
           <dl class="stats">${statRow('Defence rating', String(m.defence))}${statRow('Accuracy rating', String(m.accuracy))}${statRow('Max hit', String(m.maxHit))}${statRow('Attack speed', `${m.attackSeconds} s`)}${matchupRows(ch, m)}</dl><span class="lootlist"><b>Loot:</b> ${lootText(m)}</span></section>
       </div>
@@ -572,7 +572,7 @@ function renderEquipmentPage(ch: Char): void {
     if (!slot) return '<div></div>';
     const worn = ch.equipment[slot];
     const sel = slot === equipSlot ? ' sel' : '';
-    if (!worn) return `<button class="slotcell${sel}" data-slot="${slot}" title="Click to choose an item">${iconHtml(undefined, SLOT_NAME[slot], 48, true)}<span>${SLOT_NAME[slot]}</span><small class="dim">empty</small></button>`;
+    if (!worn) return `<button class="slotcell${sel}" data-slot="${slot}" title="Click to choose an item">${iconHtml(SLOT_ICON[slot], SLOT_NAME[slot], 48, true)}<span>${SLOT_NAME[slot]}</span><small class="dim">empty</small></button>`;
     const it = ITEM_BY_ID[worn];
     return `<button class="slotcell filled${sel}" data-slot="${slot}" title="Click to change or remove">${iconHtml(ITEM_ICON[worn], it.name, 48)}<span>${SLOT_NAME[slot]}</span><small>${it.name}</small></button>`;
   };

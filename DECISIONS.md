@@ -299,3 +299,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** (1) The "Keep collecting" toggle from the proposal is not built, because Q8 says no auto-collect from the start; it comes back as a Shop row once its mechanic is designed. (2) The log is per character and survives the fight ending, so it can be read after a stop. (3) "Rare" uses the same chance threshold as the rare-drop notice.
 **Why.** Long idle fights drop things the player never saw; the log shows them without changing the lose-on-stop rule.
 **Measured / Not measured.** The audit checks the size cap, newest-last order, the rare and lost flags, fill while idle, the away report count and the v7 migration. Not measured: how the log reads in a very long fight.
+
+## D38: Icon set for items, monsters and equipment slots (P26)
+
+**What was asked.** Finish the flat icons for items, monsters and slots so no first-letter tile shows for them, and make a missing icon a failure for any new row. Flat style kept (Q9).
+**What was done.** `tools/icons/make-set.py` draws 52 new 256 by 256 PNGs in the same flat style: three log types, bones, four foods, a bar, a sword (iron, steel) and six armor pieces for each of bronze, iron and steel, nine monster heads and ten equipment-slot silhouettes. `ITEM_ICON` now covers every item, with new `MONSTER_ICON` and `SLOT_ICON` tables; monster cards, the fight view and empty equipment slots use them. The audit fails for an item, monster or slot without an icon, and checks every icon file's size.
+**Decisions of mine.** (1) One drawing per piece shape, recoloured for each metal, so a new metal costs one colour entry. (2) Empty slots show a mid-grey silhouette of what goes there. (3) Area cards, the player's own portrait and the planned skills still use letter tiles: no art exists for them and they are not rows of items, monsters or slots. (4) Art is my own simple drawing and is meant to be replaced if you commission better; the table keeps the file names stable.
+**Why.** The Bank, Equipment and fight screens read at a glance when things have pictures.
+**Measured / Not measured.** The audit checks that every row has an icon and that each file exists at the right size. Not measured: how the icons look at small sizes in the Bank grid.

@@ -18,7 +18,7 @@ import { SHOP_PAGE } from '../src/ui/nav';
 import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
 import { GOALS_PAGE, SHORTCUT_PAGES, shortcutKey } from '../src/ui/nav';
 import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE } from '../src/ui/nav';
-import { ALL_ICONS, EQUIPMENT_LAYOUT, ITEM_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB } from '../src/ui/look';
+import { ALL_ICONS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, SLOT_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB } from '../src/ui/look';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
@@ -143,6 +143,13 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
   const png = (f: string) => readFileSync(join(ROOT, 'src/assets/icons', `${f}.png`));
   check('icons: the silver sword is a different picture from the bronze one', !png('sword').equals(png('sword_silver')));
   check('icons: new icons are 256 by 256 PNGs', ['heart', 'arm', 'shield', 'sword_silver', 'chest', 'coin'].every((f) => png(f).readUInt32BE(16) === 256 && png(f).readUInt32BE(20) === 256));
+  // D38: no placeholder letter tiles for items, monsters or equipment slots; a new row without an icon fails
+  for (const i of ITEMS) check(`icons: item ${i.id} has an icon`, !!ITEM_ICON[i.id]);
+  for (const m of MONSTERS) check(`icons: monster ${m.id} has an icon`, !!MONSTER_ICON[m.id]);
+  for (const sl of EQUIPMENT_SLOTS) check(`icons: slot ${sl} has an icon`, !!SLOT_ICON[sl]);
+  check('icons: every icon file is a 256 by 256 PNG', ALL_ICONS.every((f) => png(f).readUInt32BE(16) === 256 && png(f).readUInt32BE(20) === 256));
+  check('icons: the pages draw monsters and empty slots with their icons', /MONSTER_ICON\[mo\.id\]/.test(read('src/ui/main.ts')) && /MONSTER_ICON\[m\.id\]/.test(read('src/ui/main.ts')) && /SLOT_ICON\[slot\]/.test(read('src/ui/main.ts')));
+  check('icons: the second drawing script is kept in tools/icons', existsSync(join(ROOT, 'tools/icons/make-set.py')));
   check('icons: the drawing script is kept in tools/icons', existsSync(join(ROOT, 'tools/icons/make-icons.py')));
 }
 for (const sk of SKILLS.filter((x) => ACTIONS.some((a) => a.skill === x.id))) check(`skill ${sk.id} has a card verb`, !!VERB[sk.id]);
