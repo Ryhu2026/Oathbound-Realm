@@ -370,7 +370,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   startFight(d, 'c1', 'goblin');
   d.characters[0].hp = 1;
   d.characters[0].combat!.monsterHp = 1e9;
-  const dr = run(d, 600_000);
+  const dr = emptyReport();
+  for (let t = 0; t < 600_000 && dr.deaths === 0; t += 1000) tick(d, 1000, { active: false }, dr);
   check('combat: defeat ends the fight, restores hit points and is counted', dr.deaths === 1 && d.characters[0].combat === null && d.characters[0].hp === maxHp(d.characters[0]), `deaths ${dr.deaths}`);
 
   // regeneration
@@ -408,8 +409,10 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   for (let t = 0; t < 300_000 && !tripled; t += 100) {
     if (a.characters[0].combat && !a.characters[0].combat.powerStrike && (a.characters[0].abilityCdMs.power_strike ?? 0) <= 0) useAbility(a, 'c1', 'power_strike', true);
     tick(a, 100, { active: true });
-    const hit = a.characters[0].log.find((l) => l.startsWith('Power Strike! You hit'));
-    if (hit) tripled = Number(/for (\d+)\./.exec(hit)![1]) % 3 === 0;
+    for (const l of a.characters[0].log.filter((x) => x.startsWith('Power Strike! You hit'))) {
+      const dmg = Number(/for (\d+)\./.exec(l)![1]);
+      if (dmg % 3 === 0 && dmg > playerMaxHit(a.characters[0])) tripled = true;
+    }
   }
   check('abilities: Power Strike triples the next hit and is then used up', tripled);
   const w = armed();

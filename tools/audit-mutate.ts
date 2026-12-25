@@ -61,7 +61,7 @@ const M: Mutation[] = [
   { name: "data: a monster's hit points changed without the document", file: 'src/data/monsters.ts', from: "id: 'rat', name: 'Rat', hitpoints: 10,", to: "id: 'rat', name: 'Rat', hitpoints: 12," },
   { name: 'ui: stop reading AUTOSAVE_SECONDS', file: 'src/ui/main.ts', from: 'AUTOSAVE_SECONDS * 1000', to: '10000' },
   // --- Data without documents ---
-  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 1;', to: 'export const SAVE_VERSION = 1;\nexport const AUDIT_STRAY = 3;' },
+  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 2;', to: 'export const SAVE_VERSION = 2;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },
   { name: 'data: action outputs an item that does not exist', file: 'src/data/actions.ts', from: "outputs: [{ item: 'normal_logs', qty: 1 }]", to: "outputs: [{ item: 'oak_logs', qty: 1 }]" },
   { name: 'data: action XP changed without the document', file: 'src/data/actions.ts', from: "name: 'Normal Tree', level: 1, seconds: 3, xp: 10,", to: "name: 'Normal Tree', level: 1, seconds: 3, xp: 12," },
@@ -72,7 +72,7 @@ const M: Mutation[] = [
   { name: 'docs: item row deleted', file: 'ITEMS.md', from: '| normal_logs | Normal Logs | Woodcutting: Normal Tree |\n', to: '' },
   { name: 'docs: constant row deleted', file: 'REFERENCE.md', from: '| XP_GROWTH | 1.08 | Growth of XP per level (D1) |\n', to: '' },
   { name: 'docs: constant value wrong', file: 'REFERENCE.md', from: '| BASE_OFFLINE_HOURS | 12 |', to: '| BASE_OFFLINE_HOURS | 10 |' },
-  { name: 'docs: prose count wrong', file: 'SKILLS.md', from: 'There are 3 skills.', to: 'There are 2 skills.' },
+  { name: 'docs: prose count wrong', file: 'SKILLS.md', from: 'There are 7 skills.', to: 'There are 2 skills.' },
   { name: 'docs: citation of a decision that does not exist', file: 'SKILLS.md', from: 'placeholders until balanced with the simulator (D6, D13)', to: 'placeholders until balanced with the simulator (D6, D99)' },
   { name: 'docs: retired transcription spelling', file: 'README.md', from: 'inspired by Melvor Idle', to: 'inspired by Malware Idle' },
   { name: 'docs: section deleted', file: 'COMBAT.md', from: '## Monsters\n', to: '' },
