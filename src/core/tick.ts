@@ -1,4 +1,5 @@
 // The one simulation step (D2). The browser game, the simulator and offline catch-up all call this.
+import { checkGoals } from './goals';
 import { ACTIONS, ACTION_BY_ID } from '../data/actions';
 import { SKILLS } from '../data/skills';
 import { pushEvent } from './events';
@@ -40,6 +41,7 @@ export function tick(state: GameState, dtMs: number, _ctx: TickContext, report: 
     stepCharacter(state, ch, dtMs, report);
     announce(report, ch, before);
   }
+  checkGoals(state, report);
   return report;
 }
 

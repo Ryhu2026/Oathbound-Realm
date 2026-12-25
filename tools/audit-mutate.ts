@@ -203,6 +203,16 @@ const M: Mutation[] = [
   { name: 'areas: locked area buttons stay enabled', file: 'src/ui/main.ts', from: `\${locked ? ' disabled' : ''}>\${iconHtml(undefined, a.name, 56)}`, to: `>\${iconHtml(undefined, a.name, 56)}` },
   { name: 'docs: a monster stat changed in the document', file: 'COMBAT.md', from: '| troll | Troll | 120 | 50 | 48 | 16 | 4 | 200 |', to: '| troll | Troll | 120 | 50 | 48 | 17 | 4 | 200 |' },
   { name: 'docs: a loot chance changed in the document', file: 'COMBAT.md', from: '| ogre | steel_bar | 0.1 | 1 |', to: '| ogre | steel_bar | 0.2 | 1 |' },
+  // --- Batch 4d (D28): goals ---
+  { name: 'goals: reached one short of the amount', file: 'src/core/goals.ts', from: 'if (p.have < p.need) continue;', to: 'if (p.have < p.need - 1) continue;' },
+  { name: 'goals: a goal can be completed twice', file: 'src/core/goals.ts', from: 'if (goalDone(state, g)) continue;', to: '' },
+  { name: 'goals: skills use the first character, not the best', file: 'src/core/goals.ts', from: 'Math.max(0, ...state.characters.map((ch) => skillLevel(ch, c.skill)))', to: 'skillLevel(state.characters[0], c.skill)' },
+  { name: 'goals: worn items are not counted', file: 'src/core/goals.ts', from: 'have: (state.account.bank[c.item] ?? 0) + worn,', to: 'have: state.account.bank[c.item] ?? 0,' },
+  { name: 'goals: the tick never checks them', file: 'src/core/tick.ts', from: '  checkGoals(state, report);\n', to: '' },
+  { name: 'goals: the migration forgets the list', file: 'src/core/save.ts', from: '    old.account.goals = [];\n', to: '' },
+  { name: 'goals: a goal target changed without the docs', file: 'src/data/goals.ts', from: "condition: { type: 'kills', monster: 'troll', count: 10 }", to: "condition: { type: 'kills', monster: 'troll', count: 12 }" },
+  { name: 'docs: a goal amount changed in the document', file: 'PROGRESSION.md', from: '| trolls_10 | Troll hunter | kills | troll | 10 |', to: '| trolls_10 | Troll hunter | kills | troll | 11 |' },
+  { name: 'goals: the page is not drawn', file: 'src/ui/main.ts', from: '  else if (page === GOALS_PAGE) renderGoalsPage();', to: '' },
   // --- Data without documents ---
   { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 5;', to: 'export const SAVE_VERSION = 5;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },

@@ -22,6 +22,25 @@ A session is active while the game is open and visible on a screen: the browser 
 
 While the game ticks it raises notices (D22): a level reached, an action unlocked by that level, and a rare drop. They appear as pop-up notices for `TOAST_SECONDS`, and the last `NOTICE_HISTORY` stay in the Notices menu in the header; a click opens the page they are about. A tick report keeps at most `EVENT_LIMIT` notices, so a long offline stretch cannot flood it. Offline catch-up collects the same notices for the away report. The Settings page can turn pop-ups off and the loot-loss question off; both are kept in the browser, not in the save.
 
+## Goals
+
+The Goals page (D28) lists short targets between levels, each a row in `src/data/goals.ts` with a name, a condition and a reward text. A condition is one of three kinds: `skillLevel` (the best of your characters reaches the level), `kills` (the account's total kills of a monster) or `ownItem` (the Bank plus everything worn holds that many). A goal is checked every tick, including offline, and stays done once reached; reaching one raises a gold notice and appears in the away report. Rewards are text only and empty for now; nothing is granted. All numbers are placeholders.
+
+| Id | Name | Kind | Target | Amount |
+|---|---|---|---|---|
+| first_logs | Timber! | ownItem | normal_logs | 10 |
+| woodcutting_5 | Lumberjack | skillLevel | woodcutting | 5 |
+| mining_10 | Prospector | skillLevel | mining | 10 |
+| first_bar | First bar | ownItem | bronze_bar | 1 |
+| smithing_15 | Journeyman smith | skillLevel | smithing | 15 |
+| rats_25 | Pest control | kills | rat | 25 |
+| goblins_25 | Goblin hunter | kills | goblin | 25 |
+| sword_owned | Armed | ownItem | bronze_sword | 1 |
+| wolves_25 | Wolf slayer | kills | wolf | 25 |
+| attack_20 | Swordsman | skillLevel | attack | 20 |
+| steel_set | Steel body | ownItem | steel_body | 1 |
+| trolls_10 | Troll hunter | kills | troll | 10 |
+
 ## Unlocks
 
 None yet. The engine already reads `offlineHours`, `characterSlots` and `bankSlots` from the unlocks table (D3, D24).

@@ -10,6 +10,9 @@ import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID } from '../src/data/items';
 import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
 import { ABILITIES } from '../src/data/abilities';
 import { AREAS, COMBAT_TABS } from '../src/data/areas';
+import { GOALS } from '../src/data/goals';
+import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
+import { GOALS_PAGE } from '../src/ui/nav';
 import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE } from '../src/ui/nav';
 import { ALL_ICONS, EQUIPMENT_LAYOUT, SLOT_NAME, VERB } from '../src/ui/look';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
@@ -74,7 +77,7 @@ const REQUIRED_HEADINGS: Record<string, string[]> = {
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Actions'],
   'ITEMS.md': ['Item list', 'Item card', 'Selling and the Bank', 'Slots', 'Equipment'],
   'COMBAT.md': ['Rules', 'Areas', 'Monsters', 'Loot tables', 'Active abilities'],
-  'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Unlocks', 'Measurement'],
+  'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Goals', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
   'CLAUDE.md': ['The rule that matters most', 'Framework first', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
 };
@@ -982,6 +985,57 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('areas screen: locked cards are disabled and show the level needed', /Needs combat level \$\{a\.requiredCombatLevel\}/.test(ui) && /locked \? ' disabled' : ''/.test(ui) && /\? `<li><b>\$\{mo\.name\}<\/b>/.test(ui) && /<b>\?\?\?<\/b>/.test(ui));
   check('areas screen: Area Info shows kills and loot, monster cards show kills', /kills \$\{state\.account\.kills\[id\] \?\? 0\}/.test(ui) && /Loot: \$\{lootText\(mo\)\}<\/span><\/li>/.test(ui) && /data-mkills="\$\{mo\.id\}"/.test(ui));
   check('areas screen: a refused fight is reported', /Cannot fight: \$\{res\.reason\}/.test(ui));
+}
+
+// 16. Goals (D28)
+{
+  const T = 1_700_000_000_000;
+  const ui = read('src/ui/main.ts');
+  const rows = tableUnder(read('PROGRESSION.md'), 'Goals');
+  check('PROGRESSION.md lists every goal exactly once', rows.length === GOALS.length);
+  for (const g of GOALS) {
+    const c = g.condition;
+    const target = c.type === 'skillLevel' ? c.skill : c.type === 'kills' ? c.monster : c.item;
+    const amount = c.type === 'skillLevel' ? c.level : c.type === 'kills' ? c.count : c.qty;
+    const row = rows.find((r) => r[0] === g.id);
+    check(`goal ${g.id} documented (name, kind, target, amount)`, !!row && row[1] === g.name && row[2] === c.type && row[3] === target && row[4] === String(amount));
+    const real = c.type === 'skillLevel' ? SKILLS.some((s) => s.id === c.skill) : c.type === 'kills' ? !!MONSTER_BY_ID[c.monster] : !!ITEM_BY_ID[c.item];
+    check(`goal ${g.id} names a real skill, monster or item and asks for at least 1`, real && amount >= 1);
+  }
+  check('goals: ids are unique', new Set(GOALS.map((g) => g.id)).size === GOALS.length);
+  const lg = GOALS.find((g) => g.id === 'first_logs')!;
+  const kg = GOALS.find((g) => g.id === 'rats_25')!;
+  const sg = GOALS.find((g) => g.id === 'attack_20')!;
+  const g = newGame(T);
+  check('goals: a new game has none done and zero progress', g.account.goals.length === 0 && goalProgress(g, lg).have === 0 && goalProgress(g, kg).have === 0);
+  g.account.bank.normal_logs = 9;
+  let rep = tick(g, 1, { active: false });
+  check('goals: one short of the amount does not complete', !goalDone(g, lg) && goalProgress(g, lg).have === 9 && !rep.events.some((e) => e.kind === 'goal'));
+  g.account.bank.normal_logs = 10;
+  rep = tick(g, 1, { active: false });
+  check('goals: reaching the amount completes it with exactly one notice', goalDone(g, lg) && rep.events.filter((e) => e.kind === 'goal' && e.text.includes(lg.name)).length === 1 && rep.events.find((e) => e.kind === 'goal')!.page === GOALS_PAGE);
+  g.account.bank.normal_logs = 0;
+  rep = tick(g, 1, { active: false });
+  check('goals: a goal stays done and raises no second notice', goalDone(g, lg) && !rep.events.some((e) => e.kind === 'goal'));
+  g.account.kills.rat = 25;
+  check('goals: kills use the account total', goalProgress(g, kg).have === 25 && (checkGoals(g, emptyReport()), goalDone(g, kg)));
+  const two = newGame(T);
+  createCharacter(two, 'Second');
+  two.characters[1].skillXp.attack = totalXpForLevel(20);
+  check('goals: a skill level counts the best character', goalProgress(two, sg).have === 20 && (checkGoals(two, emptyReport()), goalDone(two, sg)));
+  const worn = newGame(T);
+  worn.account.bank.bronze_sword = 1;
+  equip(worn, 'c1', 'bronze_sword');
+  check('goals: a worn item still counts as owned', goalProgress(worn, GOALS.find((x) => x.id === 'sword_owned')!).have === 1);
+  check('goals: text names the skill, monster and item', goalText(sg, (i) => i.toUpperCase(), (i) => i) === 'Reach ATTACK level 20' && goalText(kg, (i) => i, (i) => 'Rat') === 'Defeat 25 Rat' && goalText(lg, (i) => i, (i) => i) === 'Own 10 Normal Logs');
+  const v5 = JSON.parse(serialize(newGame(T)));
+  v5.version = 5;
+  delete v5.account.goals;
+  const m6 = deserialize(JSON.stringify(v5));
+  check('save: a version-5 save gains an empty goals list', m6.version === C.SAVE_VERSION && m6.account.goals.length === 0);
+  check('goals: the Goals page is in the panel and is drawn', navPages().includes(GOALS_PAGE) && /page === GOALS_PAGE\) renderGoalsPage\(\)/.test(ui) && /data-goal="\$\{g\.id\}"/.test(ui));
+  check('goals: a goal notice is styled like a rare one', /button\.note\.goal, button\.toast\.goal/.test(read('index.html')));
+  check('goals: the tick checks goals', /checkGoals\(state, report\);/.test(read('src/core/tick.ts')));
 }
 
 void emptyReport;

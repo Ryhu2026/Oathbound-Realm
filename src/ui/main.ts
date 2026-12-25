@@ -10,6 +10,8 @@ import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, isSellable, type EquipmentSlot } fr
 import { MONSTER_BY_ID } from '../data/monsters';
 import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS } from '../data/skills';
+import { GOALS } from '../data/goals';
+import { goalDone, goalProgress, goalText } from '../core/goals';
 import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
 import { collectLoot, createCharacter, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { activityProgress, describeActivity, activityOf } from '../core/activity';
@@ -24,7 +26,7 @@ import { accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, dam
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
-import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, SETTINGS_PAGE, isGroup, navTree } from './nav';
+import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, isGroup, navTree } from './nav';
 import { loadSettings, saveSettings, settingsKeyFor } from './settings';
 import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
@@ -288,6 +290,19 @@ function renderModal(): void {
 
 // ---------- Settings (D22) ----------
 
+/** Goals page (P24, D28): one row per goal with its progress; done goals stay listed, dimmed. */
+function renderGoalsPage(): void {
+  const skillName = (id: string) => SKILLS.find((x) => x.id === id)?.name ?? id;
+  const done = GOALS.filter((g) => goalDone(state, g)).length;
+  const rows = GOALS.map((g) => {
+    const p = goalProgress(state, g);
+    const ok = goalDone(state, g);
+    return `<div class="goalrow${ok ? ' done' : ''}" data-goal="${g.id}"><span>${ok ? '✔' : '○'}</span><span><b>${g.name}</b><br><span class="dim">${goalText(g, skillName, (id) => MONSTER_BY_ID[id]?.name ?? id)}</span></span>
+      <div class="bar"><span style="width:${pct(Math.min(p.have, p.need), p.need)}"></span></div><span class="dim">${Math.min(p.have, p.need)} / ${p.need}</span>${g.reward ? `<span class="chip">${g.reward}</span>` : ''}</div>`;
+  }).join('');
+  setHtml($('#page'), `<section class="skillhead"><h2>Goals</h2><span class="stat">Reached <b>${done}</b> of ${GOALS.length}</span></section><section class="panel">${rows}</section>`);
+}
+
 function renderSettingsPage(): void {
   setHtml(
     $('#page'),
@@ -540,6 +555,7 @@ function render(): void {
   else if (page === BANK_PAGE) renderBankPage();
   else if (page === EQUIPMENT_PAGE) renderEquipmentPage(ch);
   else if (page === SETTINGS_PAGE) renderSettingsPage();
+  else if (page === GOALS_PAGE) renderGoalsPage();
   else if (PLANNED_SKILLS.some((x) => x.id === page)) renderPlannedPage(page);
   else renderSkillPage(ch, page);
   if (SKILLS.some((x) => x.id === page)) updateSkillPage(ch);

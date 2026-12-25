@@ -49,6 +49,12 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 5;
     return old;
   },
+  // Version 6 adds the goals reached (D28).
+  5: (old) => {
+    old.account.goals = [];
+    old.version = 6;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

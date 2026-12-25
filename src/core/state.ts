@@ -51,6 +51,8 @@ export interface Account {
   unlocks: string[];
   /** Kills per monster id, all characters together (D27). */
   kills: Record<string, number>;
+  /** Ids of the goals reached (data/goals.ts, D28). */
+  goals: string[];
 }
 
 export interface GameState {
@@ -80,7 +82,7 @@ export function newGame(nowMs: number, seed = 1): GameState {
     rng: seed,
     simMs: 0,
     lastSeenMs: nowMs,
-    account: { bank: {}, unlocks: [], kills: {} },
+    account: { bank: {}, unlocks: [], kills: {}, goals: [] },
     characters: [newCharacter('c1', 'Adventurer')],
   };
 }

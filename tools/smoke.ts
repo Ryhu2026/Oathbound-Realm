@@ -94,6 +94,10 @@ try {
   await page.fill('#reset-word', 'RESET');
   check('settings: typing RESET unlocks the reset button', await page.locator('#reset').isEnabled());
 
+  // Goals page
+  await click('button.nav[data-page="goals"]');
+  check('goals: the page lists the goals', (await page.locator('[data-goal]').count()) >= 10 && (await text('#page')).includes('Reached'));
+
   // Bank tools and selling
   await click('button.nav[data-page="bank"]');
   await page.fill('#bank-search', 'logs');

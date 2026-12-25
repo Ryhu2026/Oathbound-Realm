@@ -1,8 +1,8 @@
-// Notices the engine raises while it ticks (D22): a level reached, an action unlocked, a rare drop.
+// Notices the engine raises while it ticks (D22): a level reached, an action unlocked, a rare drop, a goal reached.
 // The UI shows them as toasts and keeps them in the bell menu; offline catch-up collects them for the away report.
 import { EVENT_LIMIT } from '../data/constants';
 
-export type EventKind = 'level' | 'unlock' | 'rare';
+export type EventKind = 'level' | 'unlock' | 'rare' | 'goal';
 
 export interface GameEvent {
   kind: EventKind;
