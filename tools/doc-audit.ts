@@ -27,6 +27,9 @@ import { formatDuration, secondsToGo, xpPerHour } from '../src/core/rate';
 import { milestones, nextMilestone } from '../src/core/milestones';
 import { COMBAT_EFFECT } from '../src/data/milestones';
 import { settingsKeyFor } from '../src/ui/settings';
+import { activityProgress, describeActivity, activityOf } from '../src/core/activity';
+import { awaySummary } from '../src/core/away';
+import { itemSources, itemUses } from '../src/core/itemfacts';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
@@ -64,9 +67,9 @@ const DOCS = ['README.md', 'SKILLS.md', 'ITEMS.md', 'COMBAT.md', 'PROGRESSION.md
 const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Actions'],
-  'ITEMS.md': ['Item list', 'Slots', 'Equipment'],
+  'ITEMS.md': ['Item list', 'Item card', 'Slots', 'Equipment'],
   'COMBAT.md': ['Rules', 'Areas', 'Monsters', 'Loot tables', 'Active abilities'],
-  'PROGRESSION.md': ['Offline progress', 'Characters', 'Active play', 'Unlocks', 'Measurement'],
+  'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
   'CLAUDE.md': ['The rule that matters most', 'Framework first', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
 };
@@ -168,7 +171,7 @@ check('COMBAT.md names every Adventure tab (D20)', COMBAT_TABS.every((t) => comb
   check('Equipment page layout places every slot exactly once (D20)', placed.length === EQUIPMENT_SLOTS.length && EQUIPMENT_SLOTS.every((sl) => placed.filter((x) => x === sl).length === 1));
   const slotRows = tableUnder(read('ITEMS.md'), 'Slots');
   check('ITEMS.md lists every equipment slot exactly once, with its name', slotRows.length === EQUIPMENT_SLOTS.length && EQUIPMENT_SLOTS.every((sl) => slotRows.some((r) => r[0] === sl && r[1] === SLOT_NAME[sl])));
-  check('Equipment page: every slot is clickable and lists the wearable items for it; Bank equipment tiles equip on click (D21)', (read('src/ui/main.ts').match(/data-slot="\$\{slot\}"/g) ?? []).length >= 2 && /i\.equipment\.slot === slot|i\.equipment\.slot === equipSlot/.test(read('src/ui/main.ts')) && /class="tile wearable" data-equip=/.test(read('src/ui/main.ts')));
+  check('Equipment page: every slot is clickable and lists the wearable items for it; Bank equipment tiles equip on click (D21)', (read('src/ui/main.ts').match(/data-slot="\$\{slot\}"/g) ?? []).length >= 2 && /i\.equipment\.slot === slot|i\.equipment\.slot === equipSlot/.test(read('src/ui/main.ts')) && /<button class="small" data-equip="\$\{i\.id\}">Wear<\/button>/.test(read('src/ui/main.ts')) && /class="tile\$\{i\.equipment \? ' wearable' : ''\}" data-info=/.test(read('src/ui/main.ts')));
 check('the loot window has a Collect all button and stopping a fight asks first (D21)', /data-collect/.test(read('src/ui/main.ts')) && (read('src/ui/main.ts').match(/okToStopFighting\(ch\)/g) ?? []).length >= 2 && /confirm\(`Stop fighting\?/.test(read('src/ui/main.ts')));
 check('every skill card asks the bank how much of its output there is (D21)', /data-bank="\$\{o\.item\}"/.test(read('src/ui/main.ts')) && /bankCount\(state, el\.dataset\.bank!\)/.test(read('src/ui/main.ts')));
 check('the Adventure page lists tabs from COMBAT_TABS and hides the area list during a fight (D20)', /COMBAT_TABS\.map/.test(read('src/ui/main.ts')) && /pickerOpen = false; \/\/ the area list folds away/.test(read('src/ui/main.ts')));
@@ -415,7 +418,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('rules: a new character has accuracy and defence rating 1 + ACCURACY_PAD', accuracyRating(base) === 1 + C.ACCURACY_PAD && defenceRating(base) === 1 + C.ACCURACY_PAD);
     const bw = ITEM_BY_ID.bronze_sword.equipment!;
     check('rules: a worn weapon adds its accuracy to the accuracy rating, not the defence rating', accuracyRating(fm.characters[0]) === 1 + C.ACCURACY_PAD + bw.stats.accuracy && defenceRating(fm.characters[0]) === 1 + C.ACCURACY_PAD);
-    ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', equipment: { slot: 'body', stats: { damage: 1, accuracy: 2, defence: 7 } } };
+    ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', equipment: { slot: 'body', stats: { damage: 1, accuracy: 2, defence: 7 } } };
     const t = newGame(T0);
     t.account.bank.test_armor = 1;
     equip(t, 'c1', 'test_armor');
@@ -442,7 +445,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     {
       // a monster's hits are rolled against YOUR defence rating (gear included): huge armor stops them, none does not
       const run = (defence: number) => {
-        ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence } } };
+        ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence } } };
         const g = newGame(T0);
         g.account.bank.test_armor = 1;
         if (defence > 0) equip(g, 'c1', 'test_armor');
@@ -526,7 +529,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   {
     // the window holds at most LOOT_SLOTS item types; more are lost and counted
     const ids = Array.from({ length: C.LOOT_SLOTS + 5 }, (_, i) => `test_item_${i}`);
-    for (const id of ids) ITEM_BY_ID[id] = { id, name: id, tag: 'Test' };
+    for (const id of ids) ITEM_BY_ID[id] = { id, name: id, tag: 'Test', description: 'x' };
     MONSTER_BY_ID.test_many = { id: 'test_many', name: 'Many', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, xp: 0, loot: ids.map((item) => ({ item, chance: 1, min: 3, max: 3 })) };
     const big = armed(6);
     startFight(big, 'c1', 'test_many');
@@ -709,7 +712,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('settings: reset needs RESET typed', /t\.id === 'reset' && \(document\.getElementById\('reset-word'\) as HTMLInputElement \| null\)\?\.value === 'RESET'/.test(ui) && /placeholder="RESET"/.test(ui));
   check('settings: export and import live on the Settings page, not the Bank', /id="export"/.test(ui.slice(ui.indexOf('function renderSettingsPage'), ui.indexOf('// ---------- Bank')))  && !/id="export"/.test(ui.slice(ui.indexOf('function renderBankPage'), ui.indexOf('// ---------- Adventure'))));
   check('settings: the loot-loss question can be turned off', /!settings\.confirms \|\| !ch\.combat/.test(ui) && /saveSettings\(settingsKey, settings\)/.test(ui));
-  check('notices: pop-ups expire after TOAST_SECONDS and respect the setting', /nowMs - n\.at < TOAST_SECONDS \* 1000/.test(ui) && /if \(settings\.toasts\) toasts\.push\(n\)/.test(ui));
+  check('notices: pop-ups expire after TOAST_SECONDS and respect the setting', /nowMs - n\.at < TOAST_SECONDS \* 1000/.test(ui) && /if \(popup && settings\.toasts\) toasts\.push\(n\)/.test(ui));
   check('notices: the bell menu keeps NOTICE_HISTORY notices', /notes\.length > NOTICE_HISTORY\) notes\.pop\(\)/.test(ui) && /id="bell"/.test(read('index.html')) && /id="toasts"/.test(read('index.html')));
   check('autosave: the game saves every AUTOSAVE_SECONDS', /now - lastSaveMs > AUTOSAVE_SECONDS \* 1000/.test(ui));
   check('notices: the UI feeds both live ticks and catch-up into the notices', /addEvents\(tick\(state, dt/.test(ui) && /addEvents\(catchUp\(state, now\)\.report\.events\)/.test(ui));
@@ -730,6 +733,57 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('smoke test: npm run smoke exists and the tool is present', /"smoke":/.test(read('package.json')) && existsSync(join(ROOT, 'tools/smoke.ts')));
   for (const wf of ['.github/workflows/dev.yml', '.github/workflows/release.yml']) check(`smoke test: ${wf} runs it after the build`, /npm run build\n\s+- run: npm run smoke/.test(read(wf)));
   check('smoke test: CLAUDE.md documents the command', read('CLAUDE.md').includes('`npm run smoke`'));
+}
+
+// 11. Away report, character chips, item card (D23)
+{
+  const ui = read('src/ui/main.ts');
+  const T = 1_700_000_000_000;
+  const itemsDoc = read('ITEMS.md');
+  const itemRows = tableUnder(itemsDoc, 'Item list');
+  for (const it of ITEMS) {
+    check(`item ${it.id} has a description that matches ITEMS.md`, it.description.length > 10 && itemRows.find((r) => r[0] === it.id)?.[4] === it.description);
+  }
+  check('item card: sources are read from the tables (actions and monster drops)', itemSources('copper_ore').includes('Mining: Copper Ore') && itemSources('bones').includes('Rat drop (100%)') && itemSources('bronze_sword').includes('Goblin drop (5%)') && itemSources('bronze_sword').includes('Smithing: Bronze Sword'), JSON.stringify([itemSources('bones'), itemSources('bronze_sword')]));
+  check('item card: uses are read from the tables (crafting inputs, the slot an item is worn in)', itemUses('copper_ore').includes('Smithing: Bronze Bar') && itemUses('bronze_sword').includes('Worn in the weapon slot') && itemUses('bones').length === 0);
+  check('item card: Bank tiles and loot cells open it; the card has a Wear button and closes on Escape', /data-info="\$\{i\.id\}"/.test(ui) && /data-info="\$\{l\.item\}"/.test(ui) && /Wear \(\$\{ch\.name\}\)/.test(ui) && /ev\.key === 'Escape'/.test(ui));
+  check('item card: a "Needs" line carries a tooltip for each input', /data-needs="\$\{a\.id\}" title="/.test(ui));
+  check('item card: ITEMS.md describes it', /^## Item card/m.test(itemsDoc));
+
+  // activity words and progress
+  const act = newGame(T);
+  check('activity: an idle character is Idle with no progress', describeActivity(activityOf(act.characters[0])) === 'Idle' && activityProgress(act.characters[0]) === 0);
+  startAction(act, 'c1', 'chop_normal_tree');
+  act.characters[0].action!.progressMs = 1500;
+  check('activity: an action reads "Skill: Action" and progress is the fraction done', describeActivity(activityOf(act.characters[0])) === 'Woodcutting: Normal Tree' && activityProgress(act.characters[0]) === 0.5);
+  startFight(act, 'c1', 'goblin');
+  act.characters[0].combat!.monsterHp = MONSTER_BY_ID.goblin.hitpoints / 2;
+  check('activity: a fight reads "Fighting Name" and progress is the enemy health gone', describeActivity(activityOf(act.characters[0])) === 'Fighting Goblin' && activityProgress(act.characters[0]) === 0.5);
+  check('chips: the header shows what each character is doing, with an idle marker', /describeActivity\(activityOf\(c\)\)/.test(ui) && /classList\.toggle\('idle', doing === 'Idle'\)/.test(ui) && /activityProgress\(c\)/.test(ui));
+
+  // per-character counts and the away report
+  const aw = newGame(T);
+  createCharacter(aw, 'Second');
+  aw.lastSeenMs = T;
+  startAction(aw, 'c1', 'mine_copper');
+  aw.account.bank.bronze_sword = 1;
+  equip(aw, 'c2', 'bronze_sword');
+  startFight(aw, 'c2', 'goblin');
+  const cr = catchUp(aw, T + 3 * 3600_000);
+  const sum = awaySummary(aw, cr);
+  const [one, two] = sum.characters;
+  check('away: every character is reported, with what they were doing when they left', sum.characters.length === 2 && one.doing === 'Mining: Copper Ore' && two.doing === 'Fighting Goblin');
+  check('away: actions and XP are the character\'s own', one.completions === 3600 && one.xp.find((x) => x.name === 'Mining')?.amount === 3600 * 7 && two.completions === 0, JSON.stringify(one.xp));
+  check('away: kills, items and levels are the fighter\'s own', two.kills.some((k) => k.name === 'Goblin' && k.count > 100) && two.items.some((i) => i.name === 'Bones') && two.levels.some((l) => l.name === 'Attack' && l.to > l.from) && one.levels.some((l) => l.name === 'Mining' && l.to > 1) && one.kills.length === 0);
+  check('away: the per-character counts add up to the totals', cr.report.completions === Object.values(cr.report.by).reduce((n, c) => n + c.completions, 0) && cr.report.xp.mining === cr.report.by.c1.xp.mining && Object.values(cr.report.kills).reduce((a, b) => a + b, 0) === Object.values(cr.report.by.c2.kills).reduce((a, b) => a + b, 0));
+  check('away: loot waiting in the window is counted', two.waiting === aw.characters[1].loot.length && two.waiting > 0);
+  check('away: within the cap the time is not marked capped', !sum.capped && sum.creditedMs === 3 * 3600_000 && sum.capHours === offlineCapHours(aw));
+  const long = newGame(T);
+  long.lastSeenMs = T;
+  const lc = awaySummary(long, catchUp(long, T + 20 * 3600_000));
+  check('away: longer than the offline cap is credited to the cap and marked capped', lc.capped && lc.creditedMs === offlineCapHours(long) * 3600_000 && lc.awayMs === 20 * 3600_000);
+  check('away: the report opens after AWAY_REPORT_MIN_SECONDS and collect-and-close reaches every character', /r\.awayMs > AWAY_REPORT_MIN_SECONDS \* 1000/.test(ui) && /for \(const c of state\.characters\) collectLoot\(state, c\.id\);\n\s+away = null;/.test(ui) && /data-away-close/.test(ui));
+  check('away: PROGRESSION.md describes the report', /^## Away report/m.test(read('PROGRESSION.md')));
 }
 
 void emptyReport;

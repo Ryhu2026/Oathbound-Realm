@@ -6,6 +6,10 @@ What paces the player: offline progress, character slots, active play, unlocks, 
 
 On return, the game runs the same simulation over the time away, in steps of `CATCH_UP_STEP_MS`, capped at the offline cap: `BASE_OFFLINE_HOURS` (12) plus any unlocks (D1, D2). Offline catch-up is never active, so active abilities and active-only bonuses never apply to it (D7).
 
+## Away report
+
+When the game opens after more than `AWAY_REPORT_MIN_SECONDS` away, a dialog shows what the time credited by offline catch-up did (D23). It states the progress credited and, when you were away longer than the cap, how long you were away and the cap. Then one block per character: what they were doing when you left, actions completed, monsters killed, defeats, XP, levels gained (from, to), items gained, loot lost because the 20-slot window was full, and how many loot slots are waiting. The counts are kept per character while ticking, and they add up to the totals. Collect loot and close moves every character's loot window into the bank; Close leaves it waiting; Escape closes. The notices from the same time go to the Notices menu without pop-ups.
+
 ## Characters
 
 An account starts with `BASE_CHARACTER_SLOTS` (2) character slots, plus any unlocks (D3). All characters share one bank. Creating a second character is optional.

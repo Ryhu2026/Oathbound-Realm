@@ -11,7 +11,7 @@ import { ITEMS } from '../src/data/items';
 import { SKILLS } from '../src/data/skills';
 import { newGame, type GameState } from '../src/core/state';
 import { createCharacter, equip, startAction, startFight } from '../src/core/commands';
-import { tick } from '../src/core/tick';
+import { emptyReport, tick } from '../src/core/tick';
 import { catchUp } from '../src/core/offline';
 import { characterSlots, maxHp as maxHpOf, offlineCapHours, skillLevel, weaponOf } from '../src/core/rules';
 import { totalXpForLevel, xpToNext } from '../src/core/xp';
@@ -160,7 +160,7 @@ function fights(): void {
         equip(g, 'c1', 'bronze_sword');
         startFight(g, 'c1', m.id);
         cfg = `weapon=${weaponOf(ch)?.id} maxHp=${maxHpOf(ch)} attack=${skillLevel(ch, 'attack')}`;
-        const rep = { completions: 0, xp: {}, items: {}, lost: {}, kills: {} as Record<string, number>, deaths: 0, events: [] };
+        const rep = emptyReport();
         for (let t = 0; t < 3600 * 1000; t += STEP_MS) tick(g, STEP_MS, { active: false }, rep);
         kills += rep.kills[m.id] ?? 0;
         deaths += rep.deaths;

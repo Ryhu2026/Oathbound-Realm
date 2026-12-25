@@ -1,7 +1,8 @@
 // The one simulation step (D2). The browser game, the simulator and offline catch-up all call this.
 import { ACTIONS, ACTION_BY_ID } from '../data/actions';
 import { SKILLS } from '../data/skills';
-import { pushEvent, type GameEvent } from './events';
+import { pushEvent } from './events';
+import { credit, creditCompletion, emptyReport, type TickReport } from './report';
 import { skillLevel } from './rules';
 import { advanceCharacter } from './combat';
 import type { Character, GameState } from './state';
@@ -11,23 +12,7 @@ export interface TickContext {
   active: boolean;
 }
 
-export interface TickReport {
-  completions: number;
-  xp: Record<string, number>;
-  /** Items that went into a loot window or the bank. */
-  items: Record<string, number>;
-  /** Loot that did not fit in a full loot window (D21). */
-  lost: Record<string, number>;
-  /** Monsters killed, by monster id. */
-  kills: Record<string, number>;
-  deaths: number;
-  /** Notices raised while ticking: levels, unlocks, rare drops (D22). */
-  events: GameEvent[];
-}
-
-export function emptyReport(): TickReport {
-  return { completions: 0, xp: {}, items: {}, lost: {}, kills: {}, deaths: 0, events: [] };
-}
+export { emptyReport, type TickReport } from './report';
 
 function add(map: Record<string, number>, key: string, n: number): void {
   map[key] = (map[key] ?? 0) + n;
@@ -78,10 +63,10 @@ function stepCharacter(state: GameState, ch: Character, dtMs: number, report: Ti
     for (const s of action.inputs) bank[s.item] -= s.qty;
     for (const s of action.outputs) {
       add(bank, s.item, s.qty);
-      add(report.items, s.item, s.qty);
+      credit(report, ch.id, 'items', s.item, s.qty);
     }
     add(ch.skillXp, action.skill, action.xp);
-    add(report.xp, action.skill, action.xp);
-    report.completions++;
+    credit(report, ch.id, 'xp', action.skill, action.xp);
+    creditCompletion(report, ch.id);
   }
 }

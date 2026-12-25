@@ -1,6 +1,9 @@
 // Offline catch-up (D1, D2): run the same tick() over the time away, capped, never active.
 import { CATCH_UP_STEP_MS } from '../data/constants';
 import { offlineCapHours } from './rules';
+import { activityOf, type Activity } from './activity';
+import { SKILLS } from '../data/skills';
+import { levelForXp } from './xp';
 import { emptyReport, tick, type TickReport } from './tick';
 import type { GameState } from './state';
 
@@ -8,6 +11,8 @@ export interface CatchUpResult {
   awayMs: number;
   creditedMs: number;
   report: TickReport;
+  /** How each character stood when they left (D23): what they were doing and their level in every skill. */
+  before: Record<string, { activity: Activity; levels: Record<string, number> }>;
 }
 
 export function catchUp(state: GameState, nowMs: number): CatchUpResult {
@@ -15,6 +20,9 @@ export function catchUp(state: GameState, nowMs: number): CatchUpResult {
   const capMs = offlineCapHours(state) * 3600 * 1000;
   const creditedMs = Math.min(awayMs, capMs);
   const report = emptyReport();
+  const before = Object.fromEntries(
+    state.characters.map((ch) => [ch.id, { activity: activityOf(ch), levels: Object.fromEntries(SKILLS.map((sk) => [sk.id, levelForXp(ch.skillXp[sk.id] ?? 0)])) }]),
+  );
   let left = creditedMs;
   while (left > 0) {
     const step = Math.min(CATCH_UP_STEP_MS, left);
@@ -22,5 +30,5 @@ export function catchUp(state: GameState, nowMs: number): CatchUpResult {
     left -= step;
   }
   state.lastSeenMs = nowMs;
-  return { awayMs, creditedMs, report };
+  return { awayMs, creditedMs, report, before };
 }

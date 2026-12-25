@@ -31,6 +31,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | TOAST_SECONDS | 4 | Seconds a pop-up notice stays on screen (D22) |
 | NOTICE_HISTORY | 50 | Notices the bell menu keeps (D22) |
 | XP_RATE_WINDOW_SECONDS | 300 | XP per hour and time to the next level are measured over this many seconds of play (D22) |
+| AWAY_REPORT_MIN_SECONDS | 120 | Time away after which the while-you-were-away report opens (D23) |
 | SAVE_KEY | oathbound-save | Browser save slot of the released page (D12) |
 | DEV_SAVE_KEY | oathbound-save-dev | Browser save slot of the playtest page under /dev/ (D12) |
 

@@ -4,14 +4,17 @@
 import { ABILITIES } from '../data/abilities';
 import { ACTIONS, ACTION_BY_ID } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
-import { ACCURACY_PAD, AUTOSAVE_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
+import { ACCURACY_PAD, AUTOSAVE_SECONDS, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
 import { COMBAT_EFFECT } from '../data/milestones';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS } from '../data/skills';
 import { collectLoot, createCharacter, equip, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { activityProgress, describeActivity, activityOf } from '../core/activity';
+import { awaySummary, type AwaySummary } from '../core/away';
 import type { GameEvent } from '../core/events';
+import { itemSources, itemUses } from '../core/itemfacts';
 import { bankCount } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
@@ -28,6 +31,11 @@ import { totalXpForLevel, xpToNext } from '../core/xp';
 const SAVE_SLOT = saveKeyFor(location.pathname);
 const devMode = new URLSearchParams(location.search).has('dev');
 
+/** The while-you-were-away report shown on return, and the notices that came with it (D23). */
+let away: AwaySummary | null = null;
+let awayEvents: GameEvent[] = [];
+/** The item whose card is open (D23). */
+let itemOpen: string | null = null;
 let state: GameState = load();
 let selected = state.characters[0].id;
 let lastSaveMs = Date.now();
@@ -46,6 +54,7 @@ let noteId = 0;
 const samples: Record<string, XpSample[]> = {};
 let sampledAt = 0;
 let milestonesOpen = false;
+addEvents(awayEvents, false); // what happened while away goes to the bell menu, not to pop-ups
 /** The page shown in the right-hand pane, and the state of the left-hand panel (D15). */
 let page = ADVENTURE_PAGE;
 let navCollapsed = false;
@@ -65,11 +74,9 @@ function load(): GameState {
     if (text) {
       const s = deserialize(text);
       const r = catchUp(s, now);
-      if (r.creditedMs > 60_000) {
-        const mins = Math.round(r.creditedMs / 60000);
-        const capped = r.awayMs > r.creditedMs ? ` (capped at ${offlineCapHours(s)} h)` : '';
-        const kills = Object.values(r.report.kills).reduce((a, b) => a + b, 0);
-        notice = `While you were away: ${mins} min of progress${capped}, ${r.report.completions} actions completed, ${kills} monsters killed${r.report.deaths ? `, ${r.report.deaths} defeats` : ''}.`;
+      if (r.awayMs > AWAY_REPORT_MIN_SECONDS * 1000) {
+        away = awaySummary(s, r);
+        awayEvents = r.report.events;
       }
       return s;
     }
@@ -88,13 +95,13 @@ function save(): void {
   }
 }
 
-function addEvents(events: readonly GameEvent[]): void {
+function addEvents(events: readonly GameEvent[], popup = true): void {
   for (const e of events) {
     const n: Note = { id: ++noteId, kind: e.kind, text: e.text, page: e.page, at: performance.now() };
     notes.unshift(n);
     if (notes.length > NOTICE_HISTORY) notes.pop();
     unread++;
-    if (settings.toasts) toasts.push(n);
+    if (popup && settings.toasts) toasts.push(n);
   }
   toasts = toasts.slice(-4);
 }
@@ -133,6 +140,8 @@ function put(sel: string, fn: (el: HTMLElement) => void): void {
   document.querySelectorAll<HTMLElement>(sel).forEach((el) => fn(el));
 }
 
+const itemTip = (id: string) => `${ITEM_BY_ID[id].name}: ${ITEM_BY_ID[id].description}`;
+
 function stacksText(stacks: readonly { item: string; qty: number }[]): string {
   return stacks.map((s) => `${s.qty} ${ITEM_BY_ID[s.item].name}`).join(', ');
 }
@@ -170,7 +179,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
       }
       const tag = ITEM_BY_ID[a.outputs[0].item].tag;
       const needs = a.inputs.length
-        ? `<span class="needs" data-needs="${a.id}">Needs ${a.inputs.map((i) => `${i.qty} ${ITEM_BY_ID[i.item].name} (have <b data-bank="${i.item}"></b>)`).join(', ')}</span>`
+        ? `<span class="needs" data-needs="${a.id}" title="${a.inputs.map((i) => itemTip(i.item)).join(' | ')}">Needs ${a.inputs.map((i) => `${i.qty} ${ITEM_BY_ID[i.item].name} (have <b data-bank="${i.item}"></b>)`).join(', ')}</span>`
         : '';
       return `<button class="card" data-action="${a.id}" data-card="${a.id}">
         <span class="verb">${VERB[sk.id] ?? ''}</span><span class="name">${a.name}</span>
@@ -226,6 +235,48 @@ function renderPlannedPage(id: string): void {
   );
 }
 
+// ---------- Away report and item card (D23) ----------
+
+const list = (xs: string[]) => xs.join(', ');
+
+function awayHtml(a: AwaySummary): string {
+  const capNote = a.capped ? ` You were away ${formatDuration(a.awayMs / 1000)}; the offline cap is ${a.capHours} h.` : '';
+  const blocks = a.characters
+    .map((c) => {
+      const lines: string[] = [];
+      if (c.completions) lines.push(`${c.completions} actions completed`);
+      if (c.kills.length) lines.push(`Killed ${list(c.kills.map((k) => `${k.count} ${k.name}`))}`);
+      if (c.deaths) lines.push(`<b class="bad">${c.deaths} defeats</b>`);
+      if (c.xp.length) lines.push(`XP: ${list(c.xp.map((x) => `${x.name} +${x.amount}`))}`);
+      if (c.levels.length) lines.push(`Levels: ${list(c.levels.map((l) => `${l.name} ${l.from} → ${l.to}`))}`);
+      if (c.items.length) lines.push(`Gained: ${list(c.items.map((i) => `${i.qty} ${i.name}`))}`);
+      if (c.lost.length) lines.push(`<b class="bad">Lost, no room in the loot window: ${list(c.lost.map((i) => `${i.qty} ${i.name}`))}</b>`);
+      if (c.waiting) lines.push(`${c.waiting} of ${LOOT_SLOTS} loot slots waiting to be collected`);
+      return `<article><h3>${c.name} <span class="dim">was: ${c.doing}</span></h3>${lines.length ? `<ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : '<p class="dim">Nothing happened.</p>'}</article>`;
+    })
+    .join('');
+  return `<section class="dialog"><h2>While you were away</h2><p class="dim">${formatDuration(a.creditedMs / 1000)} of progress.${capNote}</p>${blocks}
+    <p><button data-away-collect>Collect loot and close</button> <button data-away-close>Close</button></p></section>`;
+}
+
+function itemCardHtml(ch: Char, id: string): string {
+  const it = ITEM_BY_ID[id];
+  const src = itemSources(id);
+  const use = itemUses(id);
+  const row = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const wear = it.equipment && bankCount(state, id) > 0 ? `<button data-equip="${id}">Wear (${ch.name})</button> ` : '';
+  return `<section class="dialog small"><h2>${iconHtml(ITEM_ICON[id], it.name, 40)} ${it.name} <span class="chip">${it.tag}</span></h2><p>${it.description}</p>
+    <dl class="stats wide">${row('In the bank', String(bankCount(state, id)))}${row('Comes from', src.length ? src.join('<br>') : 'nowhere yet')}${row('Used for', use.length ? use.join('<br>') : 'nothing yet')}${it.equipment ? row('Gives', gearText(it)) : ''}</dl>
+    <p>${wear}<button data-close>Close</button></p></section>`;
+}
+
+function renderModal(): void {
+  const ch = state.characters.find((c) => c.id === selected)!;
+  const html = away ? awayHtml(away) : itemOpen ? itemCardHtml(ch, itemOpen) : '';
+  $('#modal').hidden = !html;
+  setHtml($('#modal'), html);
+}
+
 // ---------- Settings (D22) ----------
 
 function renderSettingsPage(): void {
@@ -254,8 +305,8 @@ function renderBankPage(): void {
   );
   const tiles = ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0)
     .map((i) => {
-      const inner = `${iconHtml(ITEM_ICON[i.id], i.name, 56)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span>${i.equipment ? `<span class="dim small">${gearText(i)}</span><span class="small">Click to wear</span>` : ''}<b>${state.account.bank[i.id]}</b>`;
-      return i.equipment ? `<button class="tile wearable" data-equip="${i.id}" title="Click to wear">${inner}</button>` : `<div class="tile">${inner}</div>`;
+      const inner = `${iconHtml(ITEM_ICON[i.id], i.name, 56)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span>${i.equipment ? `<span class="dim small">${gearText(i)}</span><button class="small" data-equip="${i.id}">Wear</button>` : ''}<b>${state.account.bank[i.id]}</b>`;
+      return `<div class="tile${i.equipment ? ' wearable' : ''}" data-info="${i.id}" title="Click for details">${inner}</div>`;
     })
     .join('');
   setHtml($('#bank-grid'), tiles || '<p class="dim">Empty</p>');
@@ -376,7 +427,7 @@ function renderAdventure(ch: Char): void {
   if (logEl) setHtml(logEl, ch.log.map((l) => `<li>${l}</li>`).join('') || '<li>No fight yet.</li>');
   const gridEl = document.getElementById('lootgrid');
   if (gridEl) {
-    const cells: string[] = ch.loot.map((l) => `<div class="lootcell" title="${ITEM_BY_ID[l.item].name}">${iconHtml(ITEM_ICON[l.item], ITEM_BY_ID[l.item].name, 32)}<b class="qty">${l.qty}</b></div>`);
+    const cells: string[] = ch.loot.map((l) => `<div class="lootcell" data-info="${l.item}" title="${itemTip(l.item)}">${iconHtml(ITEM_ICON[l.item], ITEM_BY_ID[l.item].name, 32)}<b class="qty">${l.qty}</b></div>`);
     while (cells.length < LOOT_SLOTS) cells.push('<div class="lootcell empty"></div>');
     setHtml(gridEl, cells.join(''));
   }
@@ -439,11 +490,18 @@ function render(): void {
   setHtml(
     $('#characters'),
     state.characters
-      .map((c) => `<button data-char="${c.id}" class="${c.id === selected ? 'sel' : ''}">${c.name}</button>`)
+      .map((c) => `<button data-char="${c.id}" class="charchip ${c.id === selected ? 'sel' : ''}"><i class="dot" data-cdot="${c.id}"></i><b>${c.name}</b> <small>CL ${combatLevel(c)}</small><span class="doing" data-cdoing="${c.id}"></span><span class="bar thin"><span data-cprog="${c.id}"></span></span></button>`)
       .join('') +
       (state.characters.length < characterSlots(state) ? `<button data-new-char>+ New character</button>` : ''),
   );
 
+  for (const c of state.characters) {
+    const doing = describeActivity(activityOf(c));
+    put(`[data-cdoing="${c.id}"]`, (el) => (el.textContent = doing));
+    put(`[data-cdot="${c.id}"]`, (el) => el.classList.toggle('idle', doing === 'Idle'));
+    put(`[data-cprog="${c.id}"]`, (el) => (el.style.width = `${Math.round(100 * activityProgress(c))}%`));
+  }
+  renderModal();
   renderNav(ch);
   if (page === ADVENTURE_PAGE) renderAdventure(ch);
   else if (page === BANK_PAGE) renderBankPage();
@@ -482,6 +540,13 @@ function render(): void {
   $('#status').textContent = `${isActive() ? 'Active' : 'Idle'} · offline cap ${offlineCapHours(state)} h · saved ${Math.max(0, Math.round((Date.now() - lastSaveMs) / 1000))} s ago`;
 }
 
+addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') {
+    if (itemOpen) itemOpen = null;
+    else away = null;
+  }
+});
+
 document.addEventListener('input', (ev) => {
   const el = ev.target as HTMLInputElement;
   if (el.id === 'reset-word') (document.getElementById('reset') as HTMLButtonElement).disabled = el.value !== 'RESET';
@@ -489,11 +554,18 @@ document.addEventListener('input', (ev) => {
 
 document.addEventListener('click', (ev) => {
   const target = ev.target as HTMLElement;
-  const t = target.closest<HTMLElement>('button') ?? target; // a card is one button; clicks land on its children
+  const t = target.closest<HTMLElement>('button') ?? target.closest<HTMLElement>('[data-info]') ?? target; // a card is one button; clicks land on its children
   if (t.dataset.char) selected = t.dataset.char;
   if (t.hasAttribute('data-new-char')) {
     const name = prompt('Character name?', `Adventurer ${state.characters.length + 1}`);
     if (name) createCharacter(state, name);
+  }
+  if (t.dataset.info) itemOpen = t.dataset.info;
+  if (t.hasAttribute('data-close') || target.id === 'modal') itemOpen = null;
+  if (t.hasAttribute('data-away-close')) away = null;
+  if (t.hasAttribute('data-away-collect')) {
+    for (const c of state.characters) collectLoot(state, c.id);
+    away = null;
   }
   if (t.id === 'nav-toggle') navCollapsed = !navCollapsed;
   if (t.id === 'bell') {

@@ -9,7 +9,7 @@ import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
 import type { Character, GameState } from './state';
-import type { TickReport } from './tick';
+import { credit, creditDeath, type TickReport } from './report';
 
 function roll(state: GameState): number {
   const [v, next] = nextRandom(state.rng);
@@ -47,23 +47,23 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
   if (c.monsterHp > 0) return;
 
   say(ch, `The ${m.name} dies.`);
-  add(report.kills, m.id, 1);
+  credit(report, ch.id, 'kills', m.id, 1);
   for (const id of ['attack', 'strength', 'defence']) {
     ch.skillXp[id] = (ch.skillXp[id] ?? 0) + m.xp;
-    add(report.xp, id, m.xp);
+    credit(report, ch.id, 'xp', id, m.xp);
   }
   const hpXp = Math.floor(m.xp / 3);
   ch.skillXp.hitpoints = (ch.skillXp.hitpoints ?? 0) + hpXp;
-  add(report.xp, 'hitpoints', hpXp);
+  credit(report, ch.id, 'xp', 'hitpoints', hpXp);
   for (const d of m.loot) {
     if (roll(state) >= d.chance) continue;
     const qty = rollInt(state, d.min, d.max);
     if (addLoot(ch, d.item, qty)) {
-      add(report.items, d.item, qty);
+      credit(report, ch.id, 'items', d.item, qty);
       say(ch, `Loot: ${qty} ${ITEM_BY_ID[d.item].name}.`);
       if (d.chance < RARE_DROP_CHANCE) pushEvent(report.events, { kind: 'rare', character: ch.id, text: `${ch.name}: rare drop, ${ITEM_BY_ID[d.item].name}`, page: 'adventure' });
     } else {
-      add(report.lost, d.item, qty);
+      credit(report, ch.id, 'lost', d.item, qty);
       say(ch, `The loot window is full: ${qty} ${ITEM_BY_ID[d.item].name} lost.`);
     }
   }
@@ -85,7 +85,7 @@ function monsterAttack(state: GameState, ch: Character, report: TickReport): voi
   // Defeat: the fight ends and the character recovers fully; nothing is lost (placeholder, D14).
   say(ch, ch.loot.length ? 'You are defeated and retreat to recover. The loot you had not collected is lost.' : 'You are defeated and retreat to recover.');
   ch.loot = [];
-  report.deaths++;
+  creditDeath(report, ch.id);
   ch.combat = null;
   ch.hp = maxHp(ch);
   ch.regenMs = 0;

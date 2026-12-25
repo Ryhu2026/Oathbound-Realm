@@ -8,23 +8,27 @@ The tag is the kind label shown on cards and in the Bank (D16).
 
 There are 15 items.
 
-| Id | Name | Tag | Comes from |
-|---|---|---|---|
-| normal_logs | Normal Logs | Logs | Woodcutting: Normal Tree |
-| oak_logs | Oak Logs | Logs | Woodcutting: Oak Tree |
-| willow_logs | Willow Logs | Logs | Woodcutting: Willow Tree |
-| copper_ore | Copper Ore | Ore | Mining: Copper Ore |
-| tin_ore | Tin Ore | Ore | Mining: Tin Ore |
-| iron_ore | Iron Ore | Ore | Mining: Iron Ore |
-| coal | Coal | Ore | Mining: Coal |
-| bronze_bar | Bronze Bar | Bar | Smithing: Bronze Bar |
-| iron_bar | Iron Bar | Bar | Smithing: Iron Bar |
-| steel_bar | Steel Bar | Bar | Smithing: Steel Bar |
-| bronze_sword | Bronze Sword | Weapon | Smithing: Bronze Sword; Goblin drop |
-| iron_sword | Iron Sword | Weapon | Smithing: Iron Sword |
-| steel_sword | Steel Sword | Weapon | Smithing: Steel Sword |
-| coins | Coins | Currency | Monster loot |
-| bones | Bones | Bones | Monster loot |
+| Id | Name | Tag | Comes from | Description |
+|---|---|---|---|---|
+| normal_logs | Normal Logs | Logs | Woodcutting: Normal Tree | Plain timber from an ordinary tree. |
+| oak_logs | Oak Logs | Logs | Woodcutting: Oak Tree | Hard, dense wood from an oak. |
+| willow_logs | Willow Logs | Logs | Woodcutting: Willow Tree | Pale, flexible wood from a willow. |
+| copper_ore | Copper Ore | Ore | Mining: Copper Ore | Soft reddish ore. Smelted with tin it makes bronze. |
+| tin_ore | Tin Ore | Ore | Mining: Tin Ore | Pale grey ore. Smelted with copper it makes bronze. |
+| iron_ore | Iron Ore | Ore | Mining: Iron Ore | Heavy ore that smelts into iron. |
+| coal | Coal | Ore | Mining: Coal | Black fuel and the second ingredient of steel. |
+| bronze_bar | Bronze Bar | Bar | Smithing: Bronze Bar | A bar of bronze, the first metal a smith works. |
+| iron_bar | Iron Bar | Bar | Smithing: Iron Bar | A bar of iron, stronger than bronze. |
+| steel_bar | Steel Bar | Bar | Smithing: Steel Bar | A bar of steel, iron hardened with coal. |
+| bronze_sword | Bronze Sword | Weapon | Smithing: Bronze Sword; Goblin drop | A plain bronze blade. A weapon for beginners. |
+| iron_sword | Iron Sword | Weapon | Smithing: Iron Sword | An iron blade that hits harder and truer than bronze. |
+| steel_sword | Steel Sword | Weapon | Smithing: Steel Sword | A steel blade, the best sword so far. |
+| coins | Coins | Currency | Monster loot | The common currency of the realm. |
+| bones | Bones | Bones | Monster loot | Bones left by a fallen monster. |
+
+## Item card
+
+Clicking an item in the Bank, or a loot cell, opens its card (D23): name and tag, the description above, how many are in the bank, where it comes from (the actions that make it and the monsters that drop it, with the chance), what it is used for (crafting actions that need it, the slot it is worn in), what equipment gives, and a Wear button for equipment. The sources and uses are read from the tables, never typed. Hovering the "Needs" line on a crafting card shows each input's name and description. Bank tiles for equipment also keep a Wear button.
 
 ## Slots
 

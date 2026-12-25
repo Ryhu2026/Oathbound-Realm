@@ -69,3 +69,6 @@ export const TOAST_SECONDS = 4;
 export const NOTICE_HISTORY = 50;
 /** XP per hour and time to next level are measured over this many seconds of play (D22). */
 export const XP_RATE_WINDOW_SECONDS = 300;
+
+/** Time away (in seconds) after which the game shows the while-you-were-away report (D23). */
+export const AWAY_REPORT_MIN_SECONDS = 120;

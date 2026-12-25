@@ -35,7 +35,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('console', (m) => m.type() === 'error' && !page.url().endsWith('/nothing') && errors.push(m.text()));
   await page.goto(`${base}?dev`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -89,6 +89,29 @@ try {
   check('settings: reset stays locked until RESET is typed', await page.locator('#reset').isDisabled());
   await page.fill('#reset-word', 'RESET');
   check('settings: typing RESET unlocks the reset button', await page.locator('#reset').isEnabled());
+
+  // item card from the Bank, character chips
+  await click('button.nav[data-page="bank"]');
+  await click('.tile[data-info]');
+  check('item card: clicking a Bank tile opens it with sources and uses', (await text('#modal')).includes('Comes from') && (await text('#modal')).includes('Used for'));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+  check('item card: Escape closes it', await page.locator('#modal').isHidden());
+  check('chips: the header shows what the character is doing', (await text('.charchip .doing')).length > 3);
+
+  // away report: leave, pretend three hours passed, come back
+  await page.goto(`${base}nothing`);
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => k.startsWith('oathbound-save') && !k.endsWith('-settings'))!;
+    const s = JSON.parse(localStorage.getItem(key)!);
+    s.lastSeenMs -= 3 * 3600 * 1000;
+    localStorage.setItem(key, JSON.stringify(s));
+  });
+  await page.goto(`${base}?dev`);
+  await page.waitForSelector('#modal:not([hidden])');
+  check('away: the report opens after a long absence and names what the character was doing', (await text('#modal')).includes('While you were away') && (await text('#modal')).includes('was:'));
+  await click('[data-away-collect]');
+  check('away: collect and close shuts the dialog', await page.locator('#modal').isHidden());
 
   // layout: no horizontal scroll on the desktop pages
   for (const p of ['woodcutting', 'mining', 'smithing', 'adventure', 'bank', 'equipment', 'settings', 'attack']) {
