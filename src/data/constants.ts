@@ -86,3 +86,6 @@ export const AUTO_EAT_PERCENT = 50;
 
 /** Longest character name (D35). */
 export const NAME_MAX_LENGTH = 20;
+
+/** A progress boss needs an active session until the account has beaten it this many times (D36). Placeholder (D6). */
+export const BOSS_ACTIVE_KILLS = 2;

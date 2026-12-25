@@ -11,6 +11,8 @@ export interface Area {
   /** Combat level a character needs to fight here (D27). Fights already begun are not interrupted. */
   requiredCombatLevel: number;
   monsters: readonly string[];
+  /** The area's boss slot: id of a monster with a `boss` flag, listed apart from the ordinary monsters (D36). No area has one yet. */
+  boss?: string;
 }
 
 export const AREAS: readonly Area[] = [
@@ -21,7 +23,7 @@ export const AREAS: readonly Area[] = [
 ];
 
 /** The area a monster lives in (every monster is in exactly one, D15). */
-export const areaOfMonster = (monsterId: string): Area | undefined => AREAS.find((a) => a.monsters.includes(monsterId));
+export const areaOfMonster = (monsterId: string): Area | undefined => AREAS.find((a) => a.monsters.includes(monsterId) || a.boss === monsterId);
 
 export const AREA_BY_ID: Record<string, Area> = Object.fromEntries(AREAS.map((a) => [a.id, a]));
 

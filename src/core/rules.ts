@@ -1,7 +1,7 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
-import { ACCURACY_PAD, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
+import { ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
 import { ITEM_BY_ID, type EquipmentStats } from '../data/items';
-import type { Monster } from '../data/monsters';
+import { MONSTER_BY_ID, type Monster } from '../data/monsters';
 import { UNLOCK_BY_ID } from '../data/unlocks';
 import { levelForXp } from './xp';
 import type { Character, GameState } from './state';
@@ -124,4 +124,10 @@ export function combatLevel(ch: Character): number {
 /** Whether the account has bought auto-eat (D34). */
 export function autoEatUnlocked(state: GameState): boolean {
   return state.account.unlocks.some((id) => UNLOCK_BY_ID[id]?.autoEat);
+}
+
+/** Whether fighting this monster needs an active session: only a progress boss, and only until the account has beaten it BOSS_ACTIVE_KILLS times (D36, D4, D9). */
+export function needsActivePlay(state: GameState, monsterId: string): boolean {
+  const m = MONSTER_BY_ID[monsterId];
+  return !!m?.boss?.progress && (state.account.kills[monsterId] ?? 0) < BOSS_ACTIVE_KILLS;
 }

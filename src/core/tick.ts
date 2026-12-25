@@ -34,20 +34,20 @@ function announce(report: TickReport, ch: Character, before: Record<string, numb
 }
 
 /** Advance the state by `dtMs` of game time. Mutates `state`; adds what happened to `report`. */
-export function tick(state: GameState, dtMs: number, _ctx: TickContext, report: TickReport = emptyReport()): TickReport {
+export function tick(state: GameState, dtMs: number, ctx: TickContext, report: TickReport = emptyReport()): TickReport {
   state.simMs += dtMs;
   for (const ch of state.characters) {
     const before = Object.fromEntries(SKILLS.map((s) => [s.id, skillLevel(ch, s.id)]));
-    stepCharacter(state, ch, dtMs, report);
+    stepCharacter(state, ch, dtMs, report, ctx.active);
     announce(report, ch, before);
   }
   checkGoals(state, report);
   return report;
 }
 
-function stepCharacter(state: GameState, ch: Character, dtMs: number, report: TickReport): void {
+function stepCharacter(state: GameState, ch: Character, dtMs: number, report: TickReport, active: boolean): void {
   const bank = state.account.bank;
-  advanceCharacter(state, ch, dtMs, report);
+  advanceCharacter(state, ch, dtMs, report, active);
   if (!ch.action) return;
   const action = ACTION_BY_ID[ch.action.actionId];
   if (!action) {

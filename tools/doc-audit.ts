@@ -39,7 +39,7 @@ import { awaySummary } from '../src/core/away';
 import { bankView, BANK_TAGS } from '../src/core/bankview';
 import { bankHasRoom, bankUsed } from '../src/core/loot';
 import { sellItem } from '../src/core/commands';
-import { bankSlots, autoEatUnlocked } from '../src/core/rules';
+import { bankSlots, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
 import { isSellable } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
 
@@ -80,7 +80,7 @@ const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Milestones', 'Smithing by metal', 'Actions'],
   'ITEMS.md': ['Item list', 'Item card', 'Food', 'Selling and the Bank', 'Slots', 'Equipment'],
-  'COMBAT.md': ['Rules', 'Areas', 'Monsters', 'Loot tables', 'Active abilities'],
+  'COMBAT.md': ['Rules', 'Areas', 'Bosses', 'Monsters', 'Loot tables', 'Active abilities'],
   'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Goals', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
   'CLAUDE.md': ['The rule that matters most', 'Framework first', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
@@ -500,6 +500,42 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   unequip(e, 'c1', 'weapon');
   check('unequip: the weapon goes back to the bank', e.characters[0].equipment.weapon === null && e.account.bank.iron_sword === 1);
 
+  // boss framework (D36), tested with a made-up boss since none exists
+  {
+    const addBoss = (id: string, progress: boolean) => {
+      (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>)[id] = { ...MONSTER_BY_ID.rat, id, name: id, boss: { progress } };
+    };
+    addBoss('t_boss', true);
+    addBoss('t_boss_idle', false);
+    const mk = (monster: string) => {
+      const h = armed();
+      h.characters[0].combat = { monsterId: monster, monsterHp: 5, playerMs: 500, monsterMs: 500, respawnMs: 0, powerStrike: false };
+      return h;
+    };
+    const off = mk('t_boss');
+    run(off, 30_000, 1000, false);
+    check('boss: a progress boss waits while nobody is playing (no kills, no damage taken)', (off.account.kills.t_boss ?? 0) === 0 && off.characters[0].combat?.monsterHp === 5 && off.characters[0].hp === maxHp(off.characters[0]));
+    const on = mk('t_boss');
+    run(on, 30_000, 1000, true);
+    check('boss: a progress boss fights while the player is active', (on.account.kills.t_boss ?? 0) > 0);
+    const after = mk('t_boss');
+    after.account.kills.t_boss = C.BOSS_ACTIVE_KILLS;
+    run(after, 30_000, 1000, false);
+    check('boss: after enough kills a progress boss is fought idle', (after.account.kills.t_boss ?? 0) > C.BOSS_ACTIVE_KILLS);
+    const almost = mk('t_boss');
+    almost.account.kills.t_boss = C.BOSS_ACTIVE_KILLS - 1;
+    check('boss: one kill short is still active only', needsActivePlay(almost, 't_boss') && !needsActivePlay(after, 't_boss'));
+    const free = mk('t_boss_idle');
+    run(free, 30_000, 1000, false);
+    check('boss: a boss that is not a progress boss is always idle', (free.account.kills.t_boss_idle ?? 0) > 0 && !needsActivePlay(free, 't_boss_idle'));
+    check('boss: an ordinary monster is never gated', !needsActivePlay(free, 'rat') && !needsActivePlay(free, 'nothing'));
+    delete (MONSTER_BY_ID as Record<string, unknown>).t_boss;
+    delete (MONSTER_BY_ID as Record<string, unknown>).t_boss_idle;
+  }
+  for (const m of MONSTERS.filter((x) => x.boss)) check(`boss ${m.id} sits in exactly one area's boss slot and not in a monster list`, AREAS.filter((a) => a.boss === m.id).length === 1 && AREAS.every((a) => !a.monsters.includes(m.id)));
+  for (const a of AREAS.filter((x) => x.boss)) check(`area ${a.id}: its boss slot names a boss monster`, !!MONSTER_BY_ID[a.boss!]?.boss);
+  check('boss UI: badges on the card and the area lists use the boss slot', /class="chip boss">Boss/.test(mainSrc) && /\.\.\.\(a\.boss \? \[a\.boss\] : \[\]\)/.test(mainSrc) && /\.chip\.boss/.test(read('index.html')));
+  check('boss: the tick hands the active flag to the fight step', /advanceCharacter\(state, ch, dtMs, report, active\)/.test(read('src/core/tick.ts')) && /stepCharacter\(state, ch, dtMs, report, ctx\.active\)/.test(read('src/core/tick.ts')));
   // food and auto-eat (D34)
   {
     const g = armed();

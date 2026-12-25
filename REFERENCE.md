@@ -18,6 +18,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | START_HITPOINTS_LEVEL | 10 | A new character's Hitpoints level (D14) |
 | HP_PER_LEVEL | 5 | Maximum hit points per Hitpoints level (D14) |
 | NAME_MAX_LENGTH | 20 | Longest character name (D35) |
+| BOSS_ACTIVE_KILLS | 2 | A progress boss needs an active session until the account has beaten it this many times (D36) |
 | AUTO_EAT_PERCENT | 50 | Auto-eat eats when hit points fall below this percent of the maximum (D34) |
 | DAMAGE_REDUCTION_CAP | 50 | Most percent damage reduction worn equipment can give (D26) |
 | ACCURACY_PAD | 5 | Added to Attack and Defence level to make your accuracy and defence ratings (D14, D19) |

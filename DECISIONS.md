@@ -283,3 +283,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** (1) The last character cannot be deleted. (2) Worn gear is lost with a deleted character; the dialog says so. (3) Names need not be unique.
 **Why.** Deleting is permanent, so it asks for the name as Reset asks for RESET.
 **Measured / Not measured.** The audit checks the name rules, the id rule, rename, and each delete refusal. Not measured: the dialogs on a small screen.
+
+## D36: Boss framework (P20)
+
+**What was asked.** A boss flag on monsters and a boss slot in areas; a boss marked progress may need an active session (D4, D9). Data, rule, badge and audit only; no boss is designed. Q7: a progress boss is fully active for the first couple of kills.
+**What was done.** `Monster.boss?: { progress }`, `Area.boss?` (listed after the ordinary monsters), `needsActivePlay(state, monsterId)` and the constant `BOSS_ACTIVE_KILLS` (2). `tick` now passes its `active` flag on to the fight step: a fight against a progress boss that still needs active play waits while nobody is playing, and the character only heals. Boss and Active play badges on the monster card and a line in the fight view. No monster has the flag yet.
+**Decisions of mine.** (1) "The first couple of kills" is the account's kill count of that boss, so once any character has beaten it twice, every character can fight it idle. (2) Waiting freezes the fight rather than ending it, so offline time never loses progress or kills a character. (3) A boss that is not a progress boss is never gated. (4) A boss is listed apart from an area's ordinary monsters so the ladder and bestiary can treat it separately later.
+**Why.** The idle promise (D4) is enforced in code before any boss exists.
+**Measured / Not measured.** The audit uses a made-up boss to check that it waits without active play, fights with it, is idle after two kills, and that a non-progress boss is never gated; it also checks that every boss in the data sits in exactly one area slot. Not measured: any real boss design or its tuning.

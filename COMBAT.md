@@ -23,6 +23,10 @@ Difficulty is Easy, Normal or Hard, shown as the easiest and, when different, th
 | area_3 | Area 3 | Normal | 20 | orc, skeleton, spider |
 | area_4 | Area 4 | Hard | 40 | troll, ogre |
 
+## Bosses
+
+A monster can carry a `boss` flag and an area can name it in its `boss` slot (D36). No boss exists yet; the rule is built first (D18) so none can break the idle promise by accident (D4). A boss marked **progress** (the one that stands between the player and the next area) needs an active session, as defined in D9, until the account has beaten it `BOSS_ACTIVE_KILLS` (2) times: while nobody is playing the fight waits, nothing is lost and the character only heals. After that it is as idle-friendly as any monster. A boss that is not marked progress is always idle. Boss cards carry a Boss badge, and an Active play badge while the rule applies.
+
 ## Monsters
 
 Accuracy and Defence are ratings (D19), not levels: a monster's accuracy against your defence rating sets its chance to hit you, and your accuracy rating against its defence sets your chance to hit it. A tougher monster has a higher defence rating, so you need more accuracy (Attack level and gear) to hit it as often. Every monster states all of: hitpoints, accuracy, defence, max hit and attack seconds.

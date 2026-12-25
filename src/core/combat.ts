@@ -5,7 +5,7 @@ import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, MONSTER_RESPAWN_SECONDS, RARE_DROP_
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { eatOne } from './food';
-import { autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { needsActivePlay, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
@@ -108,12 +108,13 @@ function regen(ch: Character): void {
 }
 
 /** Advance one character's fight, regeneration and ability cooldowns by `dtMs`, event by event. */
-export function advanceCharacter(state: GameState, ch: Character, dtMs: number, report: TickReport): void {
+export function advanceCharacter(state: GameState, ch: Character, dtMs: number, report: TickReport, active: boolean): void {
   for (const id of Object.keys(ch.abilityCdMs)) ch.abilityCdMs[id] = Math.max(0, ch.abilityCdMs[id] - dtMs);
 
   let left = dtMs;
   while (left > 0) {
-    const c = ch.combat;
+    // A progress boss waits while nobody is playing (D36); the character only heals.
+    const c = ch.combat && !active && needsActivePlay(state, ch.combat.monsterId) ? null : ch.combat;
     const top = maxHp(ch);
     if (ch.hp > top) ch.hp = top;
     const healing = ch.hp < top;

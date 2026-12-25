@@ -23,7 +23,7 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { autoEatUnlocked, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
@@ -426,7 +426,9 @@ function okToStopFighting(ch: Char): boolean {
   return confirm(`Stop fighting? The loot you have not collected (${ch.loot.length} of ${LOOT_SLOTS} slots) will be lost.`);
 }
 
-const areaOf = (monsterId: string) => AREAS.find((a) => a.monsters.includes(monsterId));
+const areaOf = (monsterId: string) => AREAS.find((a) => a.monsters.includes(monsterId) || a.boss === monsterId);
+/** An area's monsters with its boss slot last (D36). */
+const foesOf = (a: (typeof AREAS)[number]): string[] => [...a.monsters, ...(a.boss ? [a.boss] : [])];
 const statRow = (k: string, v: string, cls = '') => `<dt>${k}</dt><dd class="${cls}">${v}</dd>`;
 
 /** What you and the monster would do to each other, as rows (D19). */
@@ -438,7 +440,7 @@ function matchupRows(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
 
 function monsterCard(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
   return `<button class="card" data-fight="${mo.id}"><span class="verb">Fight</span><span class="name">${mo.name}</span>
-    <span class="chips"><span class="chip">${mo.hitpoints} HP</span><span class="chip">${mo.xp} XP</span></span>
+    <span class="chips"><span class="chip">${mo.hitpoints} HP</span><span class="chip">${mo.xp} XP</span>${mo.boss ? `<span class="chip boss">Boss</span>${needsActivePlay(state, mo.id) ? '<span class="chip boss" title="Fights only while the game is open and visible, until you have beaten it enough times">Active play</span>' : ''}` : ''}</span>
     ${iconHtml(undefined, mo.name, 72)}
     <dl class="stats">${statRow('Defence rating', String(mo.defence))}${statRow('Accuracy rating', String(mo.accuracy))}${statRow('Max hit', String(mo.maxHit))}${statRow('Attack speed', `${mo.attackSeconds} s`)}
     ${matchupRows(ch, mo)}${statRow('Damage/s you deal', playerDps(ch, mo).toFixed(2))}${statRow('Damage/s it deals', monsterDps(ch, mo).toFixed(2))}</dl>
@@ -476,7 +478,7 @@ function renderCombatTab(ch: Char, tab: string): string {
     const area = selectedArea ? AREA_BY_ID[selectedArea] : null;
     if (!area) return renderAreaCards(ch);
     return `<div class="areabar"><button data-back>‹ Areas</button><span><b>${area.name}</b> ${diffBadges(area)}</span></div>
-      <div class="grid">${area.monsters.map((id) => monsterCard(ch, MONSTER_BY_ID[id])).join('')}</div>`;
+      <div class="grid">${foesOf(area).map((id) => monsterCard(ch, MONSTER_BY_ID[id])).join('')}</div>`;
   }
   return `<div class="soon"><p class="dim">This tab is not in the game yet.</p></div>`;
 }
@@ -495,7 +497,7 @@ function renderAdventure(ch: Char): void {
     const g = equipmentTotals(ch);
     body = `<div class="areabar"><span>${area.name} · fighting <b>${m.name}</b></span>
         <button data-picker>${pickerOpen ? 'Hide enemies ▴' : 'Change enemy ▾'}</button><button data-fight="${m.id}">Stop fighting</button></div>
-      ${pickerOpen ? `<div class="grid">${area.monsters.map((id) => monsterCard(ch, MONSTER_BY_ID[id])).join('')}</div>` : ''}
+      ${pickerOpen ? `<div class="grid">${foesOf(area).map((id) => monsterCard(ch, MONSTER_BY_ID[id])).join('')}</div>` : ''}
       <div class="versus">
         <section class="fighter"><h3>${ch.name}</h3>${iconHtml(undefined, ch.name, 72)}
           <div><span data-php></span></div><div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div>
@@ -505,7 +507,7 @@ function renderAdventure(ch: Char): void {
           <div><span data-mhp></span></div><div class="bar hp"><span data-mbar></span></div><div class="bar"><span data-matk></span></div>
           <dl class="stats">${statRow('Defence rating', String(m.defence))}${statRow('Accuracy rating', String(m.accuracy))}${statRow('Max hit', String(m.maxHit))}${statRow('Attack speed', `${m.attackSeconds} s`)}${matchupRows(ch, m)}</dl><span class="lootlist"><b>Loot:</b> ${lootText(m)}</span></section>
       </div>
-      <div class="abilitybar"><span class="dim small">Active abilities: the game must be open and visible; they never fire offline. Keys 1 to ${ABILITIES.length}.</span>${abilities}<button data-eat title="Eat your chosen food (set on the Equipment page)">Eat${ch.food ? ` ${ITEM_BY_ID[ch.food].name}` : ''}</button></div>
+      ${needsActivePlay(state, m.id) ? '<p class="dim">Progress boss: this fight only advances while the game is open and visible.</p>' : ''}<div class="abilitybar"><span class="dim small">Active abilities: the game must be open and visible; they never fire offline. Keys 1 to ${ABILITIES.length}.</span>${abilities}<button data-eat title="Eat your chosen food (set on the Equipment page)">Eat${ch.food ? ` ${ITEM_BY_ID[ch.food].name}` : ''}</button></div>
       <div class="lootlog"><ul class="log" id="log"></ul>
         <section class="loot"><h3>Loot <span data-lootcount></span></h3><div class="lootgrid" id="lootgrid"></div>
           <button data-collect>Collect all</button><p class="dim small">Uncollected loot is lost when the fight ends.</p></section></div>`;

@@ -23,6 +23,8 @@ export interface Monster {
   xp: number;
   /** The loot table (D21). Required on every monster; an empty list is allowed for a monster whose loot is not designed yet. */
   loot: readonly Drop[];
+  /** Present on a boss (D36). A progress boss is the one that stands between the player and the next area; it may need an active session. No boss is designed yet. */
+  boss?: { progress: boolean };
 }
 
 export const MONSTERS: readonly Monster[] = [
