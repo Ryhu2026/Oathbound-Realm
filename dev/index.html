@@ -44,6 +44,10 @@
   .foot { align-self: stretch; display: flex; justify-content: space-between; gap: 6px; font-size: 14px; color: var(--muted); padding-top: 4px; }
   .tile { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; } .tile b { color: var(--accent); font-size: 20px; }
   .soon { background: var(--panel); border: 1px dashed var(--border); border-radius: 4px; padding: 16px 20px; font-size: 19px; }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; margin: 4px 0; align-self: stretch; text-align: left; font-size: 15px; } .stats dt { color: var(--muted); } .stats dd { margin: 0; text-align: right; font-weight: 600; }
+  .stats dd.good { color: var(--good); } .stats dd.bad { color: var(--danger); }
+  .stats.wide { grid-template-columns: max-content 1fr; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 10px 14px; font-size: 16px; gap: 3px 18px; } .stats.wide dd { text-align: left; font-weight: 400; } .stats.wide dd b { color: var(--accent); font-size: 18px; margin-right: 6px; }
+  .small { font-size: 13px; } .gear, .slot { margin: 4px 0; }
   /* Adventure */
   .row { margin: 8px 0; display: flex; gap: 8px; flex-wrap: wrap; } .fighters { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 12px; }
   .cd { color: var(--muted); }
@@ -56,6 +60,6 @@
 <header><h1 id="title">Oathbound Realm</h1><span id="characters"></span><span id="status"></span></header>
 <nav id="nav"></nav>
 <main><p id="notice"></p><div id="page"></div></main>
-<script type="module" src="./main.js?v=1798201740685"></script>
+<script type="module" src="./main.js?v=1798202711078"></script>
 </body>
 </html>
