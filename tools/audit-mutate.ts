@@ -1,6 +1,10 @@
 // Mutation test (PLAYBOOK 3.3). Breaks the game and the documents the way a careless edit would and
 // checks that the audit notices every one. MISSED = a hole in the gate. DEAD (target text gone) = failure.
 // Restores every file it touched. Run on a committed tree: npm run mutate
+//   npm run mutate                 every mutation (the gate for main: release and CI always run this)
+//   npm run mutate:changed         only mutations on files changed since the git tag mutate-green, plus new mutations (D33)
+//   node --import tsx tools/audit-mutate.ts --check-targets   only check that every mutation's target text still exists (seconds)
+// A passing run on a clean tree moves the tag mutate-green to HEAD: everything up to it has been mutation-tested.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync, execSync } from 'node:child_process';
@@ -267,9 +271,45 @@ function runAudit(): number {
   const r = spawnSync(process.execPath, ['--import', 'tsx', 'tools/doc-audit.ts'], { cwd: ROOT, encoding: 'utf8', timeout: 120_000 });
   return r.status ?? 1;
 }
+const git = (cmd: string): string => execSync(`git ${cmd}`, { cwd: ROOT, encoding: 'utf8' });
+const TAG = 'mutate-green';
+
+// 1. Dead targets first: a mutation whose text is gone is a failure, and finding out takes seconds, not ten minutes.
+const dead = M.filter((m) => !readFileSync(join(ROOT, m.file), 'utf8').includes(m.from));
+for (const m of dead) console.log(`  DEAD   ${m.name} (target text not found in ${m.file})`);
+if (dead.length || process.argv.includes('--check-targets')) {
+  console.log(`mutate: ${dead.length ? `${dead.length} dead target(s)` : `all ${M.length} targets found`}`);
+  process.exit(dead.length ? 1 : 0);
+}
+
+// 2. Which mutations to run.
+let selected = M;
+let mode = 'all';
+if (process.argv.includes('--changed')) {
+  let base = '';
+  try {
+    base = git(`rev-parse --verify -q ${TAG}`).trim();
+  } catch {
+    /* no tag yet */
+  }
+  if (!base) {
+    console.log(`mutate: no ${TAG} tag yet, so running everything.`);
+  } else {
+    const changed = new Set([...git(`diff --name-only ${base}`).split('\n'), ...git('ls-files --others --exclude-standard').split('\n')].filter(Boolean));
+    const removedChecks = git(`diff ${base} -- tools/doc-audit.ts`).split('\n').filter((l) => /^-\s*(check|for \(const .* check)\(?/.test(l) || (l.startsWith('-') && !l.startsWith('---') && l.includes('check('))).length;
+    if (removedChecks > 0) {
+      console.log(`mutate: ${removedChecks} audit check line(s) were removed or changed since ${TAG}, so running everything.`);
+    } else {
+      const oldText = changed.has('tools/audit-mutate.ts') ? git(`show ${base}:tools/audit-mutate.ts`) : '';
+      selected = M.filter((m) => changed.has(m.file) || (changed.has('tools/audit-mutate.ts') && !oldText.includes(m.name)));
+      mode = `changed since ${TAG} (${base.slice(0, 7)}): ${changed.size} file(s)`;
+    }
+  }
+}
+console.log(`mutate: running ${selected.length} of ${M.length} mutations (${mode})`);
 
 if (!process.argv.includes('--allow-dirty')) {
-  const dirty = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' }).trim();
+  const dirty = git('status --porcelain').trim();
   if (dirty) {
     console.log('mutate: working tree is not clean; commit first (or pass --allow-dirty).');
     process.exit(1);
@@ -282,13 +322,9 @@ if (runAudit() !== 0) {
 
 let caught = 0;
 const problems: string[] = [];
-for (const m of M) {
+for (const m of selected) {
   const path = join(ROOT, m.file);
   const original = readFileSync(path, 'utf8');
-  if (!original.includes(m.from)) {
-    problems.push(`DEAD   ${m.name} (target text not found in ${m.file})`);
-    continue;
-  }
   try {
     writeFileSync(path, original.replace(m.from, m.to));
     if (runAudit() !== 0) caught++;
@@ -298,6 +334,10 @@ for (const m of M) {
   }
 }
 
-console.log(`mutate: ${caught} of ${M.length} mutations caught`);
+console.log(`mutate: ${caught} of ${selected.length} mutations caught${selected.length < M.length ? ` (${M.length - selected.length} untouched code skipped)` : ''}`);
 for (const p of problems) console.log(`  ${p}`);
+if (!problems.length && !process.argv.includes('--allow-dirty')) {
+  git(`tag -f ${TAG}`);
+  console.log(`mutate: tag ${TAG} moved to ${git('rev-parse --short HEAD').trim()}`);
+}
 process.exit(problems.length ? 1 : 0);

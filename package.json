@@ -7,6 +7,7 @@
     "serve": "npx --yes http-server dist -p 8080 -c-1",
     "audit": "node --import tsx tools/doc-audit.ts",
     "mutate": "node --import tsx tools/audit-mutate.ts",
+    "mutate:changed": "node --import tsx tools/audit-mutate.ts --changed",
     "sim": "node --import tsx tools/sim.ts",
     "typecheck": "tsc --noEmit",
     "hooks": "git config core.hooksPath tools/hooks && chmod +x tools/hooks/*",

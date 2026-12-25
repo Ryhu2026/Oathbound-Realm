@@ -37,7 +37,8 @@ npm run serve      # serves dist/ at http://localhost:8080 (add ?dev for the dev
 | Command | What it does |
 |---|---|
 | `npm run audit` | Documentation audit: the documents against the game's data and behaviour |
-| `npm run mutate` | Mutation test: breaks the game and documents on purpose; every break must be caught |
+| `npm run mutate` | Mutation test: breaks the game and documents on purpose; every break must be caught. The full run; release and CI always use it |
+| `npm run mutate:changed` | The same, only for files changed since the git tag `mutate-green`, plus new mutations; a passing run moves the tag (D33). Add `-- --check-targets` to just check that every mutation's target text still exists (seconds) |
 | `npm run sim` | Fast-forward simulator; `-- --skills` per skill, `-- --offline-check` (see `PROGRESSION.md`) |
 | `npm run typecheck` | TypeScript type check |
 | `npm run smoke` | Browser smoke test: drives the built game in headless Chrome (run `npm run build` first); fails on any page error, a missing font or horizontal scroll |
@@ -61,7 +62,8 @@ npm run serve      # serves dist/ at http://localhost:8080 (add ?dev for the dev
 
 ## Before committing
 npm run audit                  # must pass
-npm run mutate                 # on a committed tree; every mutation must be caught
+npm run mutate:changed         # on a committed tree: during the work, only what was touched
+npm run mutate                 # before a promote (release and CI run it): every mutation must be caught
 When you add a check, add the mutation that deletes the behaviour, in the same commit.
 Check the line that USES a constant, not the constant.
 

@@ -1128,6 +1128,14 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('panel: the counts beside the rows are the right ones', /\[SHOP_PAGE\]: `\$\{bankCount\(state, 'coins'\)\}`/.test(ui) && /\[GOALS_PAGE\]: `\$\{state\.account\.goals\.length\}\/\$\{GOALS\.length\}`/.test(ui));
 }
 
+// 19. The mutation test's partial mode keeps main safe (D33)
+{
+  const pkg = JSON.parse(read('package.json')).scripts;
+  const rel = read('tools/release.ts');
+  check('mutate: the partial run is a script and documented', /--changed/.test(pkg['mutate:changed'] ?? '') && /`npm run mutate:changed`/.test(read('CLAUDE.md')));
+  check('mutate: promoting to main and CI still run the full mutation test', /npm run -s mutate'\]/.test(rel) && /- run: npm run mutate\n/.test(read('.github/workflows/release.yml')));
+  check('mutate: the partial run falls back to everything when a check was removed, and moves the tag only on success', /were removed or changed since/.test(read('tools/audit-mutate.ts')) && /if \(!problems\.length && !process\.argv\.includes\('--allow-dirty'\)\)/.test(read('tools/audit-mutate.ts')));
+}
 void emptyReport;
 
 // ---------- Report ----------
