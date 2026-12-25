@@ -12,7 +12,7 @@ import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
-const SAVE_KEY = 'duskfall-save';
+const SAVE_KEY = 'oathbound-save';
 const devMode = new URLSearchParams(location.search).has('dev');
 
 let state: GameState = load();

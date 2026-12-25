@@ -31,14 +31,14 @@ jobs:
         id: name
         run: echo "tag=v$(date -u +%Y.%m.%d)-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
       - name: Package the web build
-        run: cd dist && zip -r "../duskfall-realms-web-${{ steps.name.outputs.tag }}.zip" .
+        run: cd dist && zip -r "../oathbound-realm-web-${{ steps.name.outputs.tag }}.zip" .
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.name.outputs.tag }}
           name: ${{ steps.name.outputs.tag }}
           generate_release_notes: true
-          files: duskfall-realms-web-*.zip
+          files: oathbound-realm-web-*.zip
       - name: Deploy the live page (keeps /dev/)
         uses: peaceiris/actions-gh-pages@v4
         with:

@@ -75,3 +75,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** "Open" is read as open and visible on a screen. A tab open but behind another tab, or a minimized window, is not active: browsers pause pages that are not showing, so that time is credited by offline catch-up, never active, and capped at the offline cap. *Other reading:* any open tab counts, even hidden. Rejected for now because a forgotten background tab would then skip the offline cap and collect every active-play bonus forever; switching is one line in `sessionActive` plus crediting hidden time as active in `src/ui/main.ts`.
 **Why.** The designer's rule; visibility is what the browser can report reliably.
 **Measured / Not measured.** The audit checks the rule and that the game uses it. Not measured: some browsers on some systems also report a page as hidden when another window fully covers it on the same screen; not tested in a real browser yet.
+
+## D10: The game is named Oathbound Realm
+
+**What was asked.** Use the name of the GitHub repository (Oathbound-Realm); "Duskfall Realms" was only a working title.
+**What was done.** `GAME_NAME` is now "Oathbound Realm" (one line in `src/data/constants.ts`); the page title, heading, README, CLAUDE.md, package name, release zip name and the audit's mutation text follow. The browser save key changed from `duskfall-save` to `oathbound-save`; no player had a save under the old key.
+**Decisions of mine.** D1 is left as written, as the log is append-only; it records the working title. Other reading: keep the old save key so an early save would survive; not needed, since nothing was ever played on a hosted page.
+**Why.** One name per thing, in the game and in the documents.
+**Measured / Not measured.** The audit checks that the page title, heading, README and CLAUDE.md use `GAME_NAME`. Not measured: how the name looks in the final UI style, which is still undecided.

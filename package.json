@@ -1,7 +1,7 @@
 {
-  "name": "duskfall-realms",
+  "name": "oathbound-realm",
   "version": "1.0.0",
-  "description": "Duskfall Realms (working title): an idle RPG",
+  "description": "Oathbound Realm: an idle RPG",
   "scripts": {
     "build": "node --import tsx tools/build.ts",
     "serve": "npx --yes http-server dist -p 8080 -c-1",

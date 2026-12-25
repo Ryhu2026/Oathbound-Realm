@@ -6,7 +6,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 
 | Constant | Value | Meaning |
 |---|---|---|
-| GAME_NAME | Duskfall Realms | Working title (D1) |
+| GAME_NAME | Oathbound Realm | Name of the game, from the GitHub repository (D1, D10) |
 | XP_BASE | 50 | XP from level 1 to 2 (D1) |
 | XP_GROWTH | 1.08 | Growth of XP per level (D1) |
 | BASE_OFFLINE_HOURS | 12 | Offline cap before unlocks (D1) |

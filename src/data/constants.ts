@@ -2,7 +2,7 @@
 // Every constant here must be documented in REFERENCE.md and read somewhere in src/ (the audit checks both).
 
 /** Working title (D1). One value, so renaming the game is one line. */
-export const GAME_NAME = 'Duskfall Realms';
+export const GAME_NAME = 'Oathbound Realm';
 
 /** XP needed to go from level L to L+1 is XP_BASE × XP_GROWTH^(L−1) (D1). Open-ended: no level cap. */
 export const XP_BASE = 50;

@@ -1,6 +1,6 @@
-# Duskfall Realms
+# Oathbound Realm
 
-Working title. An idle RPG in a medieval fantasy world with magic, inspired by Melvor Idle and Legends of Idleon. Characters train gathering skills and crafting professions, and fight enemies for materials, XP and rare loot. Combat is automatic, with active abilities that reward active play. Progress continues offline, up to a cap.
+An idle RPG in a medieval fantasy world with magic, inspired by Melvor Idle and Legends of Idleon. Characters train gathering skills and crafting professions, and fight enemies for materials, XP and rare loot. Combat is automatic, with active abilities that reward active play. Progress continues offline, up to a cap.
 
 **Status:** framework only. The game has one skill, Woodcutting, as a placeholder to exercise the engine (D6). The first playable slice comes next.
 

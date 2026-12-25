@@ -45,7 +45,7 @@ const M: Mutation[] = [
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },
   { name: 'data: action outputs an item that does not exist', file: 'src/data/actions.ts', from: "outputs: [{ item: 'normal_logs', qty: 1 }]", to: "outputs: [{ item: 'oak_logs', qty: 1 }]" },
   { name: 'data: action XP changed without the document', file: 'src/data/actions.ts', from: '    xp: 10,', to: '    xp: 12,' },
-  { name: 'ui: game name changed in the page title', file: 'index.html', from: '<title>Duskfall Realms</title>', to: '<title>Duskfall Realm</title>' },
+  { name: 'ui: game name changed in the page title', file: 'index.html', from: '<title>Oathbound Realm</title>', to: '<title>Duskfall Realm</title>' },
   // --- Documents drifting from the game ---
   { name: 'docs: skill row deleted', file: 'SKILLS.md', from: '| woodcutting | Woodcutting | gathering |\n', to: '' },
   { name: 'docs: action seconds wrong', file: 'SKILLS.md', from: '| Normal Tree | 1 | 3 | 10 |', to: '| Normal Tree | 1 | 4 | 10 |' },
@@ -57,7 +57,7 @@ const M: Mutation[] = [
   { name: 'docs: retired transcription spelling', file: 'README.md', from: 'inspired by Melvor Idle', to: 'inspired by Malware Idle' },
   { name: 'docs: section deleted', file: 'COMBAT.md', from: '## Monsters\n', to: '' },
   { name: 'docs: decision entry heading deleted', file: 'DECISIONS.md', from: '## D3: Several characters and a shared bank\n', to: '' },
-  { name: 'docs: README title is not the game name', file: 'README.md', from: '# Duskfall Realms\n', to: '# Duskfall\n' },
+  { name: 'docs: README title is not the game name', file: 'README.md', from: '# Oathbound Realm\n', to: '# Oathbound\n' },
 ];
 
 function runAudit(): number {
