@@ -28,10 +28,18 @@ There are 15 items.
 
 ## Equipment
 
-A character has two slots, a weapon and armor (D14). Equipping takes the item from the shared bank, and what was worn goes back to the bank. There is no armor yet; the armor slot is empty until some exists. Damage is added to the largest hit.
+A character has two slots, a weapon and armor (D14). Equipping takes the item from the shared bank, and what was worn goes back to the bank. There is no armor yet; the armor slot is empty until some exists.
 
-| Id | Slot | Damage | Speed seconds |
-|---|---|---|---|
-| bronze_sword | weapon | 2 | 2.4 |
-| iron_sword | weapon | 4 | 2.4 |
-| steel_sword | weapon | 6 | 2.4 |
+Every piece of equipment must state all three stats, even when one is 0 (D19; the code refuses a piece that leaves one out, and a weapon also needs an attack speed):
+
+- **Damage** is added to the largest hit you can deal.
+- **Accuracy** is added to your accuracy rating, which sets your chance to hit a monster (formula in `REFERENCE.md`).
+- **Defence** is added to your defence rating, which lowers a monster's chance to hit you.
+
+The stats of everything worn add up. Armor has no attack speed (written `-`). All numbers are placeholders until balanced.
+
+| Id | Slot | Damage | Accuracy | Defence | Speed seconds |
+|---|---|---|---|---|---|
+| bronze_sword | weapon | 2 | 4 | 0 | 2.4 |
+| iron_sword | weapon | 4 | 8 | 0 | 2.4 |
+| steel_sword | weapon | 6 | 12 | 0 | 2.4 |

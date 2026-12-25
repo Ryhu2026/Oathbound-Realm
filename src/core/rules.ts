@@ -1,6 +1,7 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
 import { ACCURACY_PAD, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
-import { ITEM_BY_ID } from '../data/items';
+import { ITEM_BY_ID, type EquipmentStats } from '../data/items';
+import type { Monster } from '../data/monsters';
 import { UNLOCK_BY_ID } from '../data/unlocks';
 import { levelForXp } from './xp';
 import type { Character, GameState } from './state';
@@ -38,9 +39,32 @@ export function maxHp(ch: Character): number {
   return skillLevel(ch, 'hitpoints') * HP_PER_LEVEL;
 }
 
-/** Chance to hit: (attacker + pad) / (attacker + pad + defender + pad) (D14). */
-export function hitChance(attackerLevel: number, defenderLevel: number): number {
-  return (attackerLevel + ACCURACY_PAD) / (attackerLevel + ACCURACY_PAD + defenderLevel + ACCURACY_PAD);
+/** What the character's worn equipment adds up to (D19). */
+export function equipmentTotals(ch: Character): EquipmentStats {
+  const t: EquipmentStats = { damage: 0, accuracy: 0, defence: 0 };
+  for (const id of Object.values(ch.equipment)) {
+    const st = id ? ITEM_BY_ID[id]?.equipment?.stats : undefined;
+    if (!st) continue;
+    t.damage += st.damage;
+    t.accuracy += st.accuracy;
+    t.defence += st.defence;
+  }
+  return t;
+}
+
+/** Accuracy rating: Attack level + ACCURACY_PAD + the accuracy of worn equipment (D19). */
+export function accuracyRating(ch: Character): number {
+  return skillLevel(ch, 'attack') + ACCURACY_PAD + equipmentTotals(ch).accuracy;
+}
+
+/** Defence rating: Defence level + ACCURACY_PAD + the defence of worn equipment (D19). */
+export function defenceRating(ch: Character): number {
+  return skillLevel(ch, 'defence') + ACCURACY_PAD + equipmentTotals(ch).defence;
+}
+
+/** Chance to hit: attacker's accuracy rating / (accuracy rating + defender's defence rating) (D14, D19). */
+export function hitChance(accuracy: number, defence: number): number {
+  return accuracy / (accuracy + defence);
 }
 
 export function weaponOf(ch: Character) {
@@ -48,13 +72,29 @@ export function weaponOf(ch: Character) {
   return id ? ITEM_BY_ID[id] : undefined;
 }
 
-/** Largest hit: 1, plus one per STRENGTH_PER_MAX_HIT Strength levels, plus the weapon's damage (D14). */
+/** Largest hit: 1, plus one per STRENGTH_PER_MAX_HIT Strength levels, plus the damage of worn equipment (D14, D19). */
 export function playerMaxHit(ch: Character): number {
-  return 1 + Math.floor(skillLevel(ch, 'strength') / STRENGTH_PER_MAX_HIT) + (weaponOf(ch)?.damage ?? 0);
+  return 1 + Math.floor(skillLevel(ch, 'strength') / STRENGTH_PER_MAX_HIT) + equipmentTotals(ch).damage;
 }
 
 export function playerAttackMs(ch: Character): number {
-  return Math.round((weaponOf(ch)?.speedSeconds ?? UNARMED_SPEED_SECONDS) * 1000);
+  const w = weaponOf(ch)?.equipment;
+  return Math.round((w?.slot === 'weapon' ? w.speedSeconds : UNARMED_SPEED_SECONDS) * 1000);
+}
+
+/** A hit rolls 1 to the largest hit, so it averages (1 + largest) / 2. */
+export function averageHit(maxHit: number): number {
+  return (1 + maxHit) / 2;
+}
+
+/** Expected damage per second the character deals to a monster (hits and misses averaged, no abilities). */
+export function playerDps(ch: Character, m: Monster): number {
+  return (hitChance(accuracyRating(ch), m.defence) * averageHit(playerMaxHit(ch))) / (playerAttackMs(ch) / 1000);
+}
+
+/** Expected damage per second a monster deals to the character. */
+export function monsterDps(ch: Character, m: Monster): number {
+  return (hitChance(m.accuracy, defenceRating(ch)) * averageHit(m.maxHit)) / m.attackSeconds;
 }
 
 export function combatLevel(ch: Character): number {

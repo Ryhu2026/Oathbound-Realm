@@ -53,12 +53,12 @@ export function equip(state: GameState, charId: string, itemId: string): Command
   const ch = state.characters.find((c) => c.id === charId);
   const item = ITEM_BY_ID[itemId];
   if (!ch) return { ok: false, reason: 'no such character' };
-  if (!item?.slot) return { ok: false, reason: 'not equipment' };
+  if (!item?.equipment) return { ok: false, reason: 'not equipment' };
   if ((state.account.bank[itemId] ?? 0) < 1) return { ok: false, reason: 'not in the bank' };
-  const old = ch.equipment[item.slot];
+  const old = ch.equipment[item.equipment.slot];
   state.account.bank[itemId] -= 1;
   if (old) state.account.bank[old] = (state.account.bank[old] ?? 0) + 1;
-  ch.equipment[item.slot] = itemId;
+  ch.equipment[item.equipment.slot] = itemId;
   return { ok: true };
 }
 

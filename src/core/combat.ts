@@ -4,7 +4,7 @@ import { ABILITY_BY_ID } from '../data/abilities';
 import { COMBAT_LOG_LINES, MONSTER_RESPAWN_SECONDS, REGEN_FRACTION, REGEN_INTERVAL_SECONDS } from '../data/constants';
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
-import { hitChance, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { accuracyRating, defenceRating, hitChance, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
 import { nextRandom } from './rng';
 import type { Character, GameState } from './state';
 import type { TickReport } from './tick';
@@ -35,7 +35,7 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
   const strike = c.powerStrike;
   c.powerStrike = false;
   c.playerMs = playerAttackMs(ch);
-  if (roll(state) >= hitChance(skillLevel(ch, 'attack'), m.defence)) {
+  if (roll(state) >= hitChance(accuracyRating(ch), m.defence)) {
     say(ch, `You miss the ${m.name}.`);
     return;
   }
@@ -67,7 +67,7 @@ function monsterAttack(state: GameState, ch: Character, report: TickReport): voi
   const c = ch.combat!;
   const m = MONSTER_BY_ID[c.monsterId];
   c.monsterMs = Math.round(m.attackSeconds * 1000);
-  if (roll(state) >= hitChance(m.attack, skillLevel(ch, 'defence'))) {
+  if (roll(state) >= hitChance(m.accuracy, defenceRating(ch))) {
     say(ch, `The ${m.name} misses you.`);
     return;
   }

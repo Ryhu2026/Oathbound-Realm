@@ -5,18 +5,34 @@ export type EquipmentSlot = 'weapon' | 'armor';
 /** Both slots exist from the start; only the weapon slot has items in the first slice (D14). */
 export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = ['weapon', 'armor'];
 
+/**
+ * What a piece of equipment adds to its wearer (D19). Every piece must state all three, even when one is 0,
+ * so a new weapon or armor cannot be added without thinking about each of them:
+ * - damage: added to the largest hit (weapons mostly);
+ * - accuracy: added to the accuracy rating, which sets the chance to hit;
+ * - defence: added to the defence rating, which lowers the enemy's chance to hit.
+ */
+export interface EquipmentStats {
+  damage: number;
+  accuracy: number;
+  defence: number;
+}
+
+/** A weapon also has an attack speed; armor does not. The union makes a weapon without a speed a type error. */
+export type Equipment =
+  | { slot: 'weapon'; stats: EquipmentStats; speedSeconds: number }
+  | { slot: 'armor'; stats: EquipmentStats };
+
 export interface Item {
   id: string;
   name: string;
   /** Kind label shown on cards and in the Bank (D16). */
   tag: string;
-  /** Present on equipment: where it is worn. */
-  slot?: EquipmentSlot;
-  /** Weapons: added to the maximum hit. */
-  damage?: number;
-  /** Weapons: seconds between attacks. */
-  speedSeconds?: number;
+  /** Present on equipment: where it is worn and what it gives (D19). */
+  equipment?: Equipment;
 }
+
+const sword = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0 }, speedSeconds: 2.4 });
 
 export const ITEMS: readonly Item[] = [
   { id: 'normal_logs', name: 'Normal Logs', tag: 'Logs' },
@@ -29,9 +45,9 @@ export const ITEMS: readonly Item[] = [
   { id: 'bronze_bar', name: 'Bronze Bar', tag: 'Bar' },
   { id: 'iron_bar', name: 'Iron Bar', tag: 'Bar' },
   { id: 'steel_bar', name: 'Steel Bar', tag: 'Bar' },
-  { id: 'bronze_sword', name: 'Bronze Sword', tag: 'Weapon', slot: 'weapon', damage: 2, speedSeconds: 2.4 },
-  { id: 'iron_sword', name: 'Iron Sword', tag: 'Weapon', slot: 'weapon', damage: 4, speedSeconds: 2.4 },
-  { id: 'steel_sword', name: 'Steel Sword', tag: 'Weapon', slot: 'weapon', damage: 6, speedSeconds: 2.4 },
+  { id: 'bronze_sword', name: 'Bronze Sword', tag: 'Weapon', equipment: sword(2, 4) },
+  { id: 'iron_sword', name: 'Iron Sword', tag: 'Weapon', equipment: sword(4, 8) },
+  { id: 'steel_sword', name: 'Steel Sword', tag: 'Weapon', equipment: sword(6, 12) },
   { id: 'coins', name: 'Coins', tag: 'Currency' },
   { id: 'bones', name: 'Bones', tag: 'Bones' },
 ];

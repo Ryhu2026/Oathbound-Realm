@@ -1,3 +1,5 @@
+import type { Item } from '../data/items';
+
 // How things look (D16): verbs on cards, which flat icon belongs to which action, item or skill.
 // Icons are flat images made once from small 3D models (src/assets/icons). Anything without one yet
 // shows a plain placeholder tile, so a missing icon is visible rather than broken.
@@ -35,4 +37,12 @@ export function iconHtml(file: string | undefined, label: string, size: number, 
   const style = `width:${size}px;height:${size}px`;
   if (file) return `<img class="icon${grey ? ' grey' : ''}" src="icons/${file}.png" alt="" style="${style}">`;
   return `<span class="icon ph${grey ? ' grey' : ''}" style="${style};font-size:${Math.round(size * 0.5)}px">${label.slice(0, 1)}</span>`;
+}
+
+/** Equipment stats as text, always all three so nothing is hidden (D19): "damage +2 · accuracy +4 · defence +0 · 2.4 s". */
+export function gearText(it: Item): string {
+  const e = it.equipment;
+  if (!e) return '';
+  const st = e.stats;
+  return `damage +${st.damage} · accuracy +${st.accuracy} · defence +${st.defence}${e.slot === 'weapon' ? ` · ${e.speedSeconds} s` : ''}`;
 }

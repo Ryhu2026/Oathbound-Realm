@@ -12,3 +12,4 @@ What is not built yet. Items leave when built; the reasoning moves to DECISIONS.
 - **Big numbers** (`break_eternity.js`) when values approach 10^15 (D2).
 - **Ways to earn character slots and offline hours** (D3).
 - **Thornfall skills** ported in changed form.
+- **More combat stats, not built yet (D19):** damage reduction from armor (a percentage off each hit), critical hit chance and multiplier, attack-speed bonus on gear, extra maximum hit points on gear, a minimum hit above 1, damage types and resistances (melee, ranged, magic, with each enemy having a weakness), a monster level shown on its card, accuracy and defence from skills other than Attack and Defence (potions, prayers). Each would be one more field in `EquipmentStats` or a monster row, one more line in the rating formulas, and one more row in the stats panel.

@@ -4,7 +4,7 @@ What is true now about combat, monsters, drop tables and active abilities.
 
 ## Rules
 
-A character does one thing at a time: a skill action or a fight. A fight is automatic and visible, one attack at a time. The character attacks every weapon-speed seconds (3 seconds with no weapon), the monster every `attackSeconds`; each attack either hits or misses (chance in `REFERENCE.md`), and a hit takes 1 up to the largest hit. When a monster dies you get XP, its drops go to the shared bank, and the next monster appears after `MONSTER_RESPAWN_SECONDS`. Hit points regenerate slowly during and between fights. If you are defeated, the fight ends, you recover to full hit points and lose nothing (placeholder, D14). The fight log shows the last lines, and the same fight plays out offline, in the same order, up to the offline cap (D14).
+A character does one thing at a time: a skill action or a fight. A fight is automatic and visible, one attack at a time. The character attacks every weapon-speed seconds (3 seconds with no weapon), the monster every `attackSeconds`; each attack either hits or misses (accuracy rating against the other side's defence rating, formula in `REFERENCE.md`), and a hit takes 1 up to the largest hit. The Adventure page shows your accuracy rating, defence rating and damage roll with where each comes from, and for each monster its defence, accuracy, max hit and speed, both hit chances and the expected damage per second each way (D19). When a monster dies you get XP, its drops go to the shared bank, and the next monster appears after `MONSTER_RESPAWN_SECONDS`. Hit points regenerate slowly during and between fights. If you are defeated, the fight ends, you recover to full hit points and lose nothing (placeholder, D14). The fight log shows the last lines, and the same fight plays out offline, in the same order, up to the offline cap (D14).
 
 Active abilities reward active play: they work only while the game is open and visible, and never fire offline (D7, D9). Ordinary monsters are always beatable idle at their intended level; a boss may need active abilities while it is a progress boss, and is beatable idle once outgeared (D4). Both monsters here are ordinary and beatable idle from level 1 with a Bronze Sword.
 
@@ -20,10 +20,12 @@ The Adventure page lists monsters by area. Every monster belongs to exactly one 
 
 ## Monsters
 
-| Id | Name | Hitpoints | Attack | Defence | Max hit | Attack seconds | XP |
+Accuracy and Defence are ratings (D19), not levels: a monster's accuracy against your defence rating sets its chance to hit you, and your accuracy rating against its defence sets your chance to hit it. A tougher monster has a higher defence rating, so you need more accuracy (Attack level and gear) to hit it as often. Every monster states all of: hitpoints, accuracy, defence, max hit and attack seconds.
+
+| Id | Name | Hitpoints | Accuracy | Defence | Max hit | Attack seconds | XP |
 |---|---|---|---|---|---|---|---|
-| rat | Rat | 10 | 1 | 1 | 1 | 3 | 10 |
-| goblin | Goblin | 20 | 5 | 5 | 3 | 3 | 25 |
+| rat | Rat | 10 | 6 | 6 | 1 | 3 | 10 |
+| goblin | Goblin | 20 | 10 | 10 | 3 | 3 | 25 |
 
 ## Drop tables
 

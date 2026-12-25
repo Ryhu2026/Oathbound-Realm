@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import * as C from '../src/data/constants';
 import { SKILLS } from '../src/data/skills';
 import { PLANNED_SKILLS } from '../src/data/planned-skills';
-import { EQUIPMENT_SLOTS, ITEMS } from '../src/data/items';
+import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID } from '../src/data/items';
 import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
 import { ABILITIES } from '../src/data/abilities';
 import { AREAS } from '../src/data/areas';
@@ -18,7 +18,7 @@ import { newGame, type GameState } from '../src/core/state';
 import { tick, emptyReport } from '../src/core/tick';
 import { startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility } from '../src/core/commands';
 import { catchUp } from '../src/core/offline';
-import { combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
+import { accuracyRating, averageHit, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
 import { xpToNext, totalXpForLevel, levelForXp } from '../src/core/xp';
 
@@ -91,6 +91,9 @@ for (const p of PLANNED_SKILLS) {
   check(`planned skill ${p.id} is not also a real skill`, !SKILLS.some((s) => s.id === p.id));
   check(`planned skill ${p.id} has a page in the panel`, navPages().includes(p.id));
 }
+const mainSrc = read('src/ui/main.ts');
+check('UI: each monster card shows its defence rating, accuracy rating and max hit (D19)', /row\('Defence rating', String\(mo\.defence\)\)/.test(mainSrc) && /row\('Accuracy rating', String\(mo\.accuracy\)\)/.test(mainSrc) && /row\('Max hit', String\(mo\.maxHit\)\)/.test(mainSrc));
+for (const label of ['Defence rating', 'Accuracy rating', 'Max hit', 'You hit it', 'It hits you', 'Damage roll', 'Average hit', 'Attack speed']) check(`UI shows "${label}" (D19)`, mainSrc.includes(`'${label}'`));
 check('planned skills render a placeholder page', /renderPlannedPage\(page\)/.test(read('src/ui/main.ts')));
 
 // ---------- 3. Actions ----------
@@ -144,7 +147,7 @@ for (const m of MONSTERS) {
   const row = monsterRows.find((r) => r[0] === m.id);
   check(`monster ${m.id} documented`, !!row);
   if (!row) continue;
-  const want = [m.id, m.name, String(m.hitpoints), String(m.attack), String(m.defence), String(m.maxHit), String(m.attackSeconds), String(m.xp)];
+  const want = [m.id, m.name, String(m.hitpoints), String(m.accuracy), String(m.defence), String(m.maxHit), String(m.attackSeconds), String(m.xp)];
   want.forEach((v, i) => check(`monster ${m.id} column ${i + 1}`, row[i] === v, `doc "${row[i]}", code "${v}"`));
 }
 const areaRows = tableUnder(combatDoc, 'Areas');
@@ -179,13 +182,19 @@ for (const a of ABILITIES) {
   check(`ability ${a.id} documented`, !!row && row[1] === a.name && row[2] === a.effect && row[3] === String(a.cooldownSeconds) && row[4] === String(a.amount));
 }
 const gearRows = tableUnder(read('ITEMS.md'), 'Equipment');
-const gear = ITEMS.filter((i) => i.slot);
+const gear = ITEMS.filter((i) => i.equipment);
 check('ITEMS.md lists every piece of equipment exactly once', gearRows.length === gear.length);
 for (const g of gear) {
   const row = gearRows.find((r) => r[0] === g.id);
-  check(`equipment ${g.id} documented`, !!row && row[1] === g.slot && row[2] === String(g.damage) && row[3] === String(g.speedSeconds));
-  check(`equipment ${g.id} uses a real slot`, EQUIPMENT_SLOTS.includes(g.slot!));
+  const e = g.equipment!;
+  const speed = e.slot === 'weapon' ? String(e.speedSeconds) : '-';
+  check(`equipment ${g.id} documented (slot, damage, accuracy, defence, speed)`, !!row && row[1] === e.slot && row[2] === String(e.stats.damage) && row[3] === String(e.stats.accuracy) && row[4] === String(e.stats.defence) && row[5] === speed, `doc "${row?.slice(1).join('/')}"`);
+  check(`equipment ${g.id} uses a real slot`, EQUIPMENT_SLOTS.includes(e.slot));
+  check(`equipment ${g.id} states damage, accuracy and defence as numbers >= 0 (D19)`, [e.stats.damage, e.stats.accuracy, e.stats.defence].every((v) => Number.isFinite(v) && v >= 0));
+  if (e.slot === 'weapon') check(`weapon ${g.id} has an attack speed above 0`, e.speedSeconds > 0);
 }
+for (const m of MONSTERS) check(`monster ${m.id} has accuracy, defence and max hit above 0 (D19)`, m.accuracy > 0 && m.defence > 0 && m.maxHit > 0);
+{}
 check('every equipment slot exists on a new character', Object.keys(newGame(0).characters[0].equipment).join() === EQUIPMENT_SLOTS.join());
 
 // ---------- 5. Constants: documented with their value, and read somewhere ----------
@@ -381,7 +390,55 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const fm = armed();
   fm.characters[0].skillXp.strength = totalXpForLevel(10);
   check('rules: largest hit = 1 + Strength / STRENGTH_PER_MAX_HIT + weapon damage', playerMaxHit(fm.characters[0]) === 1 + 5 + 2 && playerMaxHit(newGame(T0).characters[0]) === 1);
-  check('rules: hit chance = (attacker + pad) / (attacker + pad + defender + pad)', Math.abs(hitChance(5, 15) - 10 / 30) < 1e-12);
+  check('rules: hit chance = accuracy rating / (accuracy rating + defence rating)', Math.abs(hitChance(10, 20) - 10 / 30) < 1e-12);
+  check('rules: more accuracy raises, more defence lowers the hit chance, always between 0 and 1', hitChance(11, 20) > hitChance(10, 20) && hitChance(10, 21) < hitChance(10, 20) && hitChance(1, 1000) > 0 && hitChance(1000, 1) < 1);
+  {
+    // ratings include the equipment (D19); a made-up armor proves the armor path works for any future piece
+    const base = newGame(T0).characters[0];
+    check('rules: a new character has accuracy and defence rating 1 + ACCURACY_PAD', accuracyRating(base) === 1 + C.ACCURACY_PAD && defenceRating(base) === 1 + C.ACCURACY_PAD);
+    const bw = ITEM_BY_ID.bronze_sword.equipment!;
+    check('rules: a worn weapon adds its accuracy to the accuracy rating, not the defence rating', accuracyRating(fm.characters[0]) === 1 + C.ACCURACY_PAD + bw.stats.accuracy && defenceRating(fm.characters[0]) === 1 + C.ACCURACY_PAD);
+    ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', equipment: { slot: 'armor', stats: { damage: 1, accuracy: 2, defence: 7 } } };
+    const t = newGame(T0);
+    t.account.bank.test_armor = 1;
+    equip(t, 'c1', 'test_armor');
+    const tc = t.characters[0];
+    check('rules: worn armor adds its defence to the defence rating and lowers a monster\'s chance to hit', defenceRating(tc) === 1 + C.ACCURACY_PAD + 7 && hitChance(MONSTER_BY_ID.goblin.accuracy, defenceRating(tc)) < hitChance(MONSTER_BY_ID.goblin.accuracy, defenceRating(base)));
+    check('rules: every worn piece adds its damage, accuracy and defence', playerMaxHit(tc) === 1 + 1 && accuracyRating(tc) === 1 + C.ACCURACY_PAD + 2 && equipmentTotals(tc).defence === 7);
+    delete ITEM_BY_ID.test_armor;
+    const gm = MONSTER_BY_ID.goblin;
+    check('rules: expected damage per second uses hit chance, average hit and speed', Math.abs(playerDps(fm.characters[0], gm) - (hitChance(accuracyRating(fm.characters[0]), gm.defence) * averageHit(playerMaxHit(fm.characters[0]))) / 2.4) < 1e-12 && Math.abs(monsterDps(base, gm) - (hitChance(gm.accuracy, defenceRating(base)) * averageHit(gm.maxHit)) / gm.attackSeconds) < 1e-12);
+  }
+  {
+    // the hit rate seen in play matches the formula (accuracy rating against defence rating)
+    const trial = armed();
+    const ch = trial.characters[0];
+    ch.hp = 1e12;
+    startFight(trial, 'c1', 'goblin');
+    ch.combat!.monsterHp = 1e12;
+    const hours = 100;
+    tick(trial, hours * 3_600_000, { active: false });
+    const dealt = 1e12 - ch.combat!.monsterHp;
+    const attacks = (hours * 3600) / 2.4;
+    const seen = dealt / attacks;
+    const expect = hitChance(accuracyRating(ch), MONSTER_BY_ID.goblin.defence) * averageHit(playerMaxHit(ch));
+    {
+      // a monster's hits are rolled against YOUR defence rating (gear included): huge armor stops them, none does not
+      const run = (defence: number) => {
+        ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', equipment: { slot: 'armor', stats: { damage: 0, accuracy: 0, defence } } };
+        const g = newGame(T0);
+        g.account.bank.test_armor = 1;
+        if (defence > 0) equip(g, 'c1', 'test_armor');
+        startFight(g, 'c1', 'goblin');
+        g.characters[0].combat!.monsterHp = 1e12;
+        tick(g, 3_600_000, { active: false });
+        delete ITEM_BY_ID.test_armor;
+        return g.characters[0].log.some((l) => l.includes('hits you')) || g.characters[0].hp < maxHp(g.characters[0]);
+      };
+      check('combat: a monster hits you with no armor but not with enormous armor defence (rated against your defence rating)', run(0) && !run(1_000_000));
+    }
+    check('combat: damage seen in play matches hit chance × average hit (within 3%)', Math.abs(seen - expect) / expect < 0.03, `seen ${seen.toFixed(3)}, expected ${expect.toFixed(3)} per attack`);
+  }
   check('rules: attacks come every weapon-speed seconds, or UNARMED_SPEED_SECONDS with no weapon', playerAttackMs(fm.characters[0]) === 2400 && playerAttackMs(newGame(T0).characters[0]) === C.UNARMED_SPEED_SECONDS * 1000);
 
   // equipping moves the item between bank and slot

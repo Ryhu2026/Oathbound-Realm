@@ -16,7 +16,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | SAVE_VERSION | 2 | Save format version; 2 added combat (D2, D14) |
 | START_HITPOINTS_LEVEL | 10 | A new character's Hitpoints level (D14) |
 | HP_PER_LEVEL | 5 | Maximum hit points per Hitpoints level (D14) |
-| ACCURACY_PAD | 5 | Added to both levels in the hit chance (D14) |
+| ACCURACY_PAD | 5 | Added to Attack and Defence level to make your accuracy and defence ratings (D14, D19) |
 | STRENGTH_PER_MAX_HIT | 2 | Strength levels per extra maximum hit (D14) |
 | UNARMED_SPEED_SECONDS | 3 | Seconds between attacks with no weapon (D14) |
 | MONSTER_RESPAWN_SECONDS | 1.5 | Pause before the next monster after a kill (D14) |
@@ -34,8 +34,10 @@ Every constant, with the table that holds it. The audit checks each value here a
 - Total XP for level L: `XP_BASE × (XP_GROWTH^(L−1) − 1) / (XP_GROWTH − 1)`.
 - Active session: the page or app is open and visible on a screen (`sessionActive` in `src/core/rules.ts`, D9).
 - Browser save slot: `saveKeyFor(pathname)` in `src/core/rules.ts` gives `DEV_SAVE_KEY` for a path containing `/dev/`, otherwise `SAVE_KEY` (D12).
-- Hit chance: `(attacker + ACCURACY_PAD) / (attacker + ACCURACY_PAD + defender + ACCURACY_PAD)`, using Attack against the monster's defence and the monster's attack against your Defence (`hitChance` in `src/core/rules.ts`).
-- Largest hit you deal: `1 + floor(Strength / STRENGTH_PER_MAX_HIT) + weapon damage`; a hit rolls 1 to that (`playerMaxHit`). A monster's hit rolls 1 to its maximum hit.
+- Accuracy rating (you): `Attack level + ACCURACY_PAD + accuracy of worn equipment` (`accuracyRating`, D19). Defence rating (you): `Defence level + ACCURACY_PAD + defence of worn equipment` (`defenceRating`). A monster's ratings are the numbers in its table row.
+- Hit chance: `accuracy rating / (accuracy rating + defence rating)` of attacker and defender (`hitChance` in `src/core/rules.ts`); your attacks use your accuracy against the monster's defence, its attacks use its accuracy against your defence rating.
+- Largest hit you deal: `1 + floor(Strength / STRENGTH_PER_MAX_HIT) + damage of worn equipment`; a hit rolls 1 to that (`playerMaxHit`). A monster's hit rolls 1 to its maximum hit.
+- Average hit: `(1 + largest hit) / 2` (`averageHit`). Expected damage per second: `hit chance × average hit / seconds between attacks`, for you (`playerDps`) and for a monster (`monsterDps`); abilities are not counted.
 - Combat level: `floor(COMBAT_LEVEL_BASE_WEIGHT × (Defence + Hitpoints) + COMBAT_LEVEL_MELEE_WEIGHT × (Attack + Strength))` (`combatLevel` in `src/core/rules.ts`, D16); a new character is level 3.
 - Maximum hit points: `Hitpoints level × HP_PER_LEVEL` (`maxHp`).
 - Offline credited time: `min(time away, offline cap)` (`src/core/offline.ts`).

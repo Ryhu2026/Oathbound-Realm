@@ -4,19 +4,19 @@
 import { ABILITIES } from '../data/abilities';
 import { ACTIONS, ACTION_BY_ID } from '../data/actions';
 import { AREAS } from '../data/areas';
-import { AUTOSAVE_SECONDS, GAME_NAME } from '../data/constants';
+import { ACCURACY_PAD, AUTOSAVE_SECONDS, GAME_NAME, HP_PER_LEVEL, STRENGTH_PER_MAX_HIT } from '../data/constants';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS } from '../data/skills';
 import { createCharacter, equip, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { catchUp } from '../core/offline';
-import { characterSlots, combatLevel, maxHp, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { accuracyRating, averageHit, characterSlots, combatLevel, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { ADVENTURE_PAGE, BANK_PAGE, isGroup, navTree } from './nav';
-import { ACTION_ICON, ITEM_ICON, SKILL_ICON, VERB, iconHtml } from './look';
+import { ACTION_ICON, ITEM_ICON, SKILL_ICON, VERB, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
 const SAVE_SLOT = saveKeyFor(location.pathname);
@@ -176,30 +176,56 @@ function renderBankPage(): void {
     <p><button id="export">Export save</button> <button id="import">Import save</button></p>`,
   );
   const tiles = ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0)
-    .map((i) => `<div class="tile">${iconHtml(ITEM_ICON[i.id], i.name, 56)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span><b>${state.account.bank[i.id]}</b></div>`)
+    .map((i) => `<div class="tile">${iconHtml(ITEM_ICON[i.id], i.name, 56)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span>${i.equipment ? `<span class="dim small">${gearText(i)}</span>` : ''}<b>${state.account.bank[i.id]}</b></div>`)
     .join('');
   setHtml($('#bank-grid'), tiles || '<p class="dim">Empty</p>');
 }
 
 // ---------- Adventure ----------
 
+/** The player's own combat numbers with where each comes from (D19). */
+function statsPanel(ch: Char): string {
+  const g = equipmentTotals(ch);
+  const atk = skillLevel(ch, 'attack');
+  const def = skillLevel(ch, 'defence');
+  const str = skillLevel(ch, 'strength');
+  const max = playerMaxHit(ch);
+  const row = (k: string, v: string, why: string) => `<dt>${k}</dt><dd><b>${v}</b> <span class="dim">${why}</span></dd>`;
+  return `<h3>Your combat stats</h3><dl class="stats wide">
+    ${row('Accuracy rating', String(accuracyRating(ch)), `Attack ${atk} + ${ACCURACY_PAD} base + ${g.accuracy} equipment`)}
+    ${row('Defence rating', String(defenceRating(ch)), `Defence ${def} + ${ACCURACY_PAD} base + ${g.defence} equipment`)}
+    ${row('Damage roll', `1 – ${max}`, `1 + ${Math.floor(str / STRENGTH_PER_MAX_HIT)} from Strength ${str} + ${g.damage} equipment`)}
+    ${row('Average hit', averageHit(max).toFixed(1), 'when a hit lands')}
+    ${row('Attack speed', `${playerAttackMs(ch) / 1000} s`, ch.equipment.weapon ? 'weapon' : 'no weapon')}
+    ${row('Hit points', `${maxHp(ch)}`, `Hitpoints level ${skillLevel(ch, 'hitpoints')} × ${HP_PER_LEVEL}`)}
+  </dl>`;
+}
+
 /** The Adventure page: areas with their monsters, the visible fight, abilities, equipment, combat skills. */
 function renderAdventure(ch: Char): void {
   const c = ch.combat;
   const slots = EQUIPMENT_SLOTS.map((slot) => {
     const worn = ch.equipment[slot];
-    const options = ITEMS.filter((i) => i.slot === slot && (state.account.bank[i.id] ?? 0) > 0)
-      .map((i) => `<button data-equip="${i.id}">Wear ${i.name}</button>`)
+    const options = ITEMS.filter((i) => i.equipment?.slot === slot && (state.account.bank[i.id] ?? 0) > 0)
+      .map((i) => `<div class="gear"><button data-equip="${i.id}">Wear ${i.name}</button> <span class="dim">${gearText(i)}</span></div>`)
       .join('');
-    return `<div>${slot[0].toUpperCase() + slot.slice(1)}: ${worn ? `${ITEM_BY_ID[worn].name} <button data-unequip="${slot}">Remove</button>` : 'empty'} ${options}</div>`;
+    const wornText = worn ? `<b>${ITEM_BY_ID[worn].name}</b> <button data-unequip="${slot}">Remove</button> <span class="dim">${gearText(ITEM_BY_ID[worn])}</span>` : '<span class="dim">empty</span>';
+    return `<div class="slot"><b>${slot[0].toUpperCase() + slot.slice(1)}:</b> ${wornText}${options}</div>`;
   }).join('');
   const areas = AREAS.map(
     (a) => `<h3>${a.name}</h3><div class="grid">${a.monsters
       .map((id) => {
         const mo = MONSTER_BY_ID[id];
+        const youHit = Math.round(100 * hitChance(accuracyRating(ch), mo.defence));
+        const itHits = Math.round(100 * hitChance(mo.accuracy, defenceRating(ch)));
+        const row = (k: string, v: string, cls = '') => `<dt>${k}</dt><dd class="${cls}">${v}</dd>`;
         return `<button class="card" data-fight="${mo.id}"><span class="verb">Fight</span><span class="name">${mo.name}</span>
-        <span class="chips"><span class="chip">${mo.hitpoints} HP</span><span class="chip">hits up to ${mo.maxHit}</span><span class="chip">${mo.xp} XP</span></span>
-        ${iconHtml(undefined, mo.name, 84)}<span class="foot"><span data-fightstate="${mo.id}"></span></span></button>`;
+        <span class="chips"><span class="chip">${mo.hitpoints} HP</span><span class="chip">${mo.xp} XP</span></span>
+        ${iconHtml(undefined, mo.name, 72)}
+        <dl class="stats">${row('Defence rating', String(mo.defence))}${row('Accuracy rating', String(mo.accuracy))}${row('Max hit', String(mo.maxHit))}${row('Attack speed', `${mo.attackSeconds} s`)}
+        ${row('You hit it', `${youHit}%`, youHit >= 50 ? 'good' : 'bad')}${row('It hits you', `${itHits}%`, itHits <= 50 ? 'good' : 'bad')}
+        ${row('Damage/s you deal', playerDps(ch, mo).toFixed(2))}${row('Damage/s it deals', monsterDps(ch, mo).toFixed(2))}</dl>
+        <span class="foot"><span data-fightstate="${mo.id}"></span></span></button>`;
       })
       .join('')}</div>`,
   ).join('');
@@ -214,6 +240,7 @@ function renderAdventure(ch: Char): void {
     $('#page'),
     `<section class="skillhead"><h2>Adventure (Combat)</h2><span class="stat">Combat level <b data-combatlevel></b></span></section>
     ${areas}
+    ${statsPanel(ch)}
     <div class="fighters">
       <div><b>${ch.name}</b> <span data-php></span>
         <div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div></div>
