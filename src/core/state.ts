@@ -2,6 +2,7 @@
 // Account-wide: shared bank, unlocks, clock. Per character: skills and current action.
 import { HP_PER_LEVEL, SAVE_VERSION, START_HITPOINTS_LEVEL } from '../data/constants';
 import { EQUIPMENT_SLOTS } from '../data/items';
+import { emptyStats, type Stats } from './stats';
 import { SKILLS } from '../data/skills';
 import { totalXpForLevel } from './xp';
 
@@ -64,6 +65,8 @@ export interface Account {
   kills: Record<string, number>;
   /** Ids of the goals reached (data/goals.ts, D28). */
   goals: string[];
+  /** Lifetime totals (D40). */
+  stats: Stats;
 }
 
 export interface GameState {
@@ -93,7 +96,7 @@ export function newGame(nowMs: number, seed = 1): GameState {
     rng: seed,
     simMs: 0,
     lastSeenMs: nowMs,
-    account: { bank: {}, unlocks: [], kills: {}, goals: [] },
+    account: { bank: {}, unlocks: [], kills: {}, goals: [], stats: emptyStats() },
     characters: [newCharacter('c1', 'Adventurer')],
   };
 }

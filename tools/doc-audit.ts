@@ -16,7 +16,7 @@ import { buyUnlock } from '../src/core/commands';
 import { METALS, metalOf } from '../src/data/actions';
 import { SHOP_PAGE } from '../src/ui/nav';
 import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
-import { GOALS_PAGE, SHORTCUT_PAGES, shortcutKey } from '../src/ui/nav';
+import { GOALS_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey } from '../src/ui/nav';
 import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE } from '../src/ui/nav';
 import { ALL_ICONS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, SLOT_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB } from '../src/ui/look';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
@@ -81,7 +81,7 @@ const REQUIRED_HEADINGS: Record<string, string[]> = {
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Milestones', 'Smithing by metal', 'Actions'],
   'ITEMS.md': ['Item list', 'Item card', 'Food', 'Selling and the Bank', 'Slots', 'Equipment'],
   'COMBAT.md': ['Rules', 'Areas', 'Bosses', 'Monsters', 'Loot tables', 'Active abilities'],
-  'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Goals', 'Unlocks', 'Measurement'],
+  'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Statistics', 'Goals', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
   'CLAUDE.md': ['The rule that matters most', 'Framework first', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
 };
@@ -569,6 +569,39 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('loot log: a drop with no room is logged as lost and counted in the report', full === C.LOOT_SLOTS && sw.characters[0].lootLog.some((e) => e.lost) && Object.keys(rr.lost).length > 0);
     check('loot log: an entry that fits is not marked lost', g.characters[0].lootLog.every((e) => !e.lost));
   }
+  // statistics (D40)
+  {
+    const g = armed();
+    startFight(g, 'c1', 'rat');
+    const r = run(g, 600_000, 1000, true);
+    const st = g.account.stats;
+    check('stats: active time counts only active ticks', st.activeMs === 600_000 && run(armed(), 5000, 1000, false) !== null && armed().account.stats.activeMs === 0);
+    check('stats: XP per skill adds up to the report', Object.entries(r.xp).every(([k, v]) => st.xp[k] === v) && (st.xp.attack ?? 0) > 0);
+    check('stats: deaths and lost items follow the report', st.deaths === r.deaths && st.itemsLost === Object.values(r.lost).reduce((a, b) => a + b, 0));
+    check('stats: coins from drops count', st.coinsEarned === (r.items.coins ?? 0) && st.coinsEarned > 0);
+    const w = armed();
+    w.account.bank.copper_ore = 1;
+    startAction(w, 'c1', 'mine_copper');
+    const rw = run(w, 60_000, 1000, false);
+    check('stats: finished actions count, also with nobody playing', w.account.stats.actions === rw.completions && rw.completions > 0);
+    const sold = armed();
+    sold.account.bank.bones = 10;
+    sellItem(sold, 'bones', 10);
+    check('stats: selling counts as coins earned', sold.account.stats.coinsEarned === 10 * ITEM_BY_ID.bones.value);
+    const shared = emptyReport();
+    const s2 = armed();
+    startAction(s2, 'c1', 'mine_copper');
+    tick(s2, 10_000, { active: false }, shared);
+    tick(s2, 10_000, { active: false }, shared);
+    check('stats: a report reused across ticks is not counted twice', s2.account.stats.actions === shared.completions);
+    const old = JSON.parse(serialize(newGame(T0)));
+    old.version = 8;
+    old.characters[0].skillXp.mining = 500;
+    delete old.account.stats;
+    const mig = deserialize(JSON.stringify(old));
+    check('stats: a version-8 save starts its XP totals from the characters, hitpoints start excluded', mig.account.stats.xp.mining === 500 && !mig.account.stats.xp.hitpoints && mig.account.stats.deaths === 0);
+  }
+  check('stats UI: the page is in the panel, has a shortcut key and is drawn', navPages().includes(STATS_PAGE) && shortcutKey(STATS_PAGE) === 7 && /page === STATS_PAGE\) renderStatsPage\(\)/.test(mainSrc) && /\(1 Bank, 2 Equipment, 3 Goals, 4 Adventure, 5 Settings, 6 Shop, 7 Statistics\)/.test(read('README.md')));
   // food and auto-eat (D34)
   {
     const g = armed();

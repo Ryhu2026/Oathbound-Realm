@@ -315,3 +315,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** (1) The numbers were fitted to the best action available in each skill, so the targets hold only for the content that exists; faster late actions will shorten level 99 and are the lever for the 60 h target. (2) The step from level 9 to 10 is cheap and from 10 to 11 about six times dearer; that cliff is the price of both a fast start and a 10 h level 50, and the main-curve base is the one number to change if it feels bad. (3) Kill XP was doubled rather than changing the combat skills' curve, so every skill keeps one curve.
 **Why.** The old curve gave level 50 in about one hour, far from the target.
 **Measured / Not measured.** Measured with the simulator on the real engine (idle, best action): see the numbers in the progress message. Combat is measured with a Bronze Sword and no armor, so real play is faster. Not measured: how the cliff at level 10 feels, active play, Smithing input gathering (inputs are assumed supplied), and the pace of Shop prices, goals and drops against the new XP pace.
+
+## D40: Statistics page (P25)
+
+**What was asked.** Totals per save: time played, actions done, XP per skill, kills, deaths, coins earned, items lost.
+**What was done.** `account.stats` (active time, actions, XP per skill, deaths, coins earned, items lost) filled by `recordStats` from the numbers each tick adds to its report, plus coins from selling. Kills reuse the existing per-monster counts and game time reuses `simMs`. A Statistics page in the panel, key 7. Save version 9; an older save starts its XP totals from the characters' current XP.
+**Decisions of mine.** (1) The totals are for the account, not per character, so deleting a character loses nothing. (2) Two time figures: game time (includes catch-up while away) and time playing with the game open. (3) "Coins earned" counts drops and sales, not coins moved or spent. (4) The page has no per-character split yet; the away report already shows that for one absence.
+**Why.** A place to see progress over days and real numbers to balance against.
+**Measured / Not measured.** The audit checks each counter against a known run, that offline catch-up counts, that selling counts, the migration, and the page wiring. Not measured: how the page reads after weeks of play.

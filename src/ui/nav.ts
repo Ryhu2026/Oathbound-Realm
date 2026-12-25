@@ -20,9 +20,10 @@ export const EQUIPMENT_PAGE = 'equipment';
 export const SETTINGS_PAGE = 'settings';
 export const GOALS_PAGE = 'goals';
 export const SHOP_PAGE = 'shop';
+export const STATS_PAGE = 'stats';
 
 /** Pages the number keys open, in key order: key 1 is the first (D29). On the Adventure page the digits use abilities instead, so Alt+digit works everywhere. */
-export const SHORTCUT_PAGES: readonly string[] = [BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, ADVENTURE_PAGE, SETTINGS_PAGE, SHOP_PAGE];
+export const SHORTCUT_PAGES: readonly string[] = [BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, ADVENTURE_PAGE, SETTINGS_PAGE, SHOP_PAGE, STATS_PAGE];
 
 /** The key that opens a page, or undefined (D29). */
 export const shortcutKey = (id: string): number | undefined => (SHORTCUT_PAGES.includes(id) ? SHORTCUT_PAGES.indexOf(id) + 1 : undefined);
@@ -34,6 +35,7 @@ export function navTree(): (NavItem | NavGroup)[] {
     { id: SHOP_PAGE, label: 'Shop' },
     { id: EQUIPMENT_PAGE, label: 'Equipment' },
     { id: GOALS_PAGE, label: 'Goals' },
+    { id: STATS_PAGE, label: 'Statistics' },
     { id: SETTINGS_PAGE, label: 'Settings' },
     {
       id: 'combat',

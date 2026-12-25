@@ -146,6 +146,7 @@ export function sellItem(state: GameState, itemId: string, qty: number): Command
     return { ok: false, reason: 'the bank is full' };
   }
   if (coins > 0) bank.coins = (bank.coins ?? 0) + coins;
+  state.account.stats.coinsEarned += coins;
   return { ok: true };
 }
 

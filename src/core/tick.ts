@@ -1,4 +1,5 @@
 // The one simulation step (D2). The browser game, the simulator and offline catch-up all call this.
+import { markReport, recordStats } from './stats';
 import { checkGoals } from './goals';
 import { ACTIONS, ACTION_BY_ID } from '../data/actions';
 import { SKILLS } from '../data/skills';
@@ -36,12 +37,14 @@ function announce(report: TickReport, ch: Character, before: Record<string, numb
 /** Advance the state by `dtMs` of game time. Mutates `state`; adds what happened to `report`. */
 export function tick(state: GameState, dtMs: number, ctx: TickContext, report: TickReport = emptyReport()): TickReport {
   state.simMs += dtMs;
+  const mark = markReport(report);
   for (const ch of state.characters) {
     const before = Object.fromEntries(SKILLS.map((s) => [s.id, skillLevel(ch, s.id)]));
     stepCharacter(state, ch, dtMs, report, ctx.active);
     announce(report, ch, before);
   }
   checkGoals(state, report);
+  recordStats(state, mark, report, dtMs, ctx.active);
   return report;
 }
 

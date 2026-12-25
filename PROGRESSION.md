@@ -24,6 +24,10 @@ A session is active while the game is open and visible on a screen: the browser 
 
 While the game ticks it raises notices (D22): a level reached, an action unlocked by that level, and a rare drop. They appear as pop-up notices for `TOAST_SECONDS`, and the last `NOTICE_HISTORY` stay in the Notices menu in the header; a click opens the page they are about. A tick report keeps at most `EVENT_LIMIT` notices, so a long offline stretch cannot flood it. Offline catch-up collects the same notices for the away report. The Settings page can turn pop-ups off and the loot-loss question off; both are kept in the browser, not in the save.
 
+## Statistics
+
+The Statistics page (key 7, D40) shows lifetime totals for the account: game time (including time away), game time spent playing with the game open (D9), actions finished, monsters defeated, times defeated, coins earned (from drops and sales), items lost to a full loot window, XP earned per skill, and kills per monster. The totals are collected from what each tick reports, so offline progress counts too, and they belong to the account: deleting a character does not remove their share. A save from before the page starts its XP totals from the characters' current XP and everything else from zero.
+
 ## Goals
 
 The Goals page (D28) lists short targets between levels, each a row in `src/data/goals.ts` with a name, a condition and a reward text. A condition is one of three kinds: `skillLevel` (the best of your characters reaches the level), `kills` (the account's total kills of a monster) or `ownItem` (the Bank plus everything worn holds that many). A goal is checked every tick, including offline, and stays done once reached; reaching one raises a gold notice and appears in the away report. Rewards are text only and empty for now; nothing is granted. All numbers are placeholders.

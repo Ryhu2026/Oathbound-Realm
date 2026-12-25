@@ -27,7 +27,7 @@ import { autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
-import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
+import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
 import { loadSettings, saveSettings, settingsKeyFor } from './settings';
 import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
@@ -338,6 +338,22 @@ function renderShopPage(): void {
 }
 
 /** Goals page (P24, D28): one row per goal with its progress; done goals stay listed, dimmed. */
+/** Statistics page (P25, D40): lifetime totals for the account. */
+function renderStatsPage(): void {
+  const st = state.account.stats;
+  const row = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const n = (v: number) => Math.round(v).toLocaleString('en');
+  const kills = Object.entries(state.account.kills).filter(([, v]) => v > 0);
+  setHtml(
+    $('#page'),
+    `<section class="skillhead"><h2>Statistics</h2><span class="dim">Totals for the whole account since the save began; deleted characters still count.</span></section>
+    <section class="panel"><h3>Time</h3><dl class="stats wide">${row('Game time', formatDuration(state.simMs / 1000))}${row('Playing with the game open', formatDuration(st.activeMs / 1000))}</dl></section>
+    <section class="panel"><h3>Totals</h3><dl class="stats wide">${row('Actions finished', n(st.actions))}${row('Monsters defeated', n(kills.reduce((a, [, v]) => a + v, 0)))}${row('Times defeated', n(st.deaths))}${row('Coins earned', n(st.coinsEarned))}${row('Items lost to a full loot window', n(st.itemsLost))}</dl></section>
+    <section class="panel"><h3>XP earned</h3><dl class="stats wide">${SKILLS.map((sk) => row(sk.name, n(st.xp[sk.id] ?? 0))).join('')}</dl></section>
+    <section class="panel"><h3>Kills</h3><dl class="stats wide">${kills.map(([id, v]) => row(MONSTER_BY_ID[id]?.name ?? id, n(v))).join('') || '<dt class="dim">None yet</dt><dd></dd>'}</dl></section>`,
+  );
+}
+
 function renderGoalsPage(): void {
   const skillName = (id: string) => SKILLS.find((x) => x.id === id)?.name ?? id;
   const done = GOALS.filter((g) => goalDone(state, g)).length;
@@ -622,6 +638,7 @@ function render(): void {
   else if (page === SETTINGS_PAGE) renderSettingsPage();
   else if (page === GOALS_PAGE) renderGoalsPage();
   else if (page === SHOP_PAGE) renderShopPage();
+  else if (page === STATS_PAGE) renderStatsPage();
   else if (PLANNED_SKILLS.some((x) => x.id === page)) renderPlannedPage(page);
   else renderSkillPage(ch, page);
   if (SKILLS.some((x) => x.id === page)) updateSkillPage(ch);

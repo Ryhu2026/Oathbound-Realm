@@ -115,6 +115,10 @@ try {
   await page.keyboard.press('2');
   await page.waitForTimeout(200);
   check('food: the Equipment page has the food panel', (await page.locator('text=Auto-eat is sold in the Shop.').count()) === 1);
+  // Statistics (D40)
+  await page.keyboard.press('7');
+  await page.waitForTimeout(200);
+  check('stats: key 7 opens the Statistics page with the totals', (await page.locator('h2:text("Statistics")').count()) === 1 && (await page.locator('text=Actions finished').count()) === 1);
   // Shop
   await page.keyboard.press('6');
   await page.waitForTimeout(200);

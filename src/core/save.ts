@@ -1,5 +1,6 @@
 // Saving and loading (D2). Versioned JSON; each migration lifts a save one version.
 // The export string doubles as the run export the designer can paste back (PLAYBOOK 3.7).
+import { statsFromCharacters } from './stats';
 import { HP_PER_LEVEL, SAVE_VERSION, START_HITPOINTS_LEVEL } from '../data/constants';
 import { EQUIPMENT_SLOTS } from '../data/items';
 import { totalXpForLevel } from './xp';
@@ -65,6 +66,12 @@ const MIGRATIONS: Record<number, Migration> = {
   7: (old) => {
     for (const c of old.characters) c.lootLog = [];
     old.version = 8;
+    return old;
+  },
+  // Version 9 adds the statistics, started from the characters' XP (D40).
+  8: (old) => {
+    old.account.stats = statsFromCharacters(old);
+    old.version = 9;
     return old;
   },
 };
