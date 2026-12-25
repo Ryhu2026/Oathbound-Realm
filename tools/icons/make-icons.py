@@ -27,22 +27,28 @@ im = shade(im, half(lambda m: m.polygon([(512, 120), (1000, 120), (1000, 1000), 
 hl = Image.new('RGBA', (S, S), (0, 0, 0, 0)); ImageDraw.Draw(hl).ellipse([190, 230, 330, 370], fill=(255, 190, 190, 210))
 im = Image.alpha_composite(im, hl); save(im, 'heart')
 
-# ---- flexing arm (skin tone): upper arm, forearm, biceps bump, fist
-im, d = canvas()
-K = (236, 170, 110, 255); K2 = (200, 120, 70, 255)
-def limb(a, b, w, col):
-    d.line([a, b], fill=col, width=w); 
-    for p in (a, b): d.ellipse([p[0]-w//2, p[1]-w//2, p[0]+w//2, p[1]+w//2], fill=col)
-limb((150, 790), (560, 800), 190, K)        # upper arm, shoulder side to elbow
-limb((560, 800), (700, 330), 180, K)        # forearm rising
-d.ellipse([210, 420, 640, 760], fill=K)     # big biceps bulge on top of the upper arm
-d.ellipse([560, 110, 880, 430], fill=K)     # fist
-d.rounded_rectangle([600, 200, 840, 250], 25, fill=K2)  # finger lines
-d.rounded_rectangle([600, 290, 840, 340], 25, fill=K2)
-sh = Image.new('RGBA', (S, S), (0, 0, 0, 0)); ImageDraw.Draw(sh).polygon([(60, 860), (900, 860), (900, 800), (60, 800)], fill=(150, 80, 40, 120))
-im = shade(im, half(lambda m: m.polygon([(60, 810), (900, 810), (900, 1000), (60, 1000)], fill=(255,))), (180, 100, 55, 255))
-hl = Image.new('RGBA', (S, S), (0, 0, 0, 0)); ImageDraw.Draw(hl).ellipse([300, 500, 440, 610], fill=(255, 225, 190, 200))
-im = Image.alpha_composite(im, hl); save(im, 'arm')
+# ---- flexing arm: one smooth skin-tone silhouette (a closed spline through hand-placed points) with two crease lines
+OUTLINE = [(155,45),(170,22),(200,12),(225,25),(240,55),(246,88),(266,118),(280,160),(285,215),(280,250),(250,262),(205,268),(150,262),(95,250),(65,225),(58,190),(70,160),(100,148),(130,152),(160,165),(190,150),(205,110),(205,88),(185,82),(160,62)]
+def fit(pt, sc=3.5, ox=-40, oy=40): return (pt[0] * sc + ox, pt[1] * sc + oy)
+def spline(pts, n=14):
+    out = []; N = len(pts)
+    for i in range(N):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % N], pts[(i + 2) % N]
+        for k in range(n):
+            t = k / n
+            out.append(tuple(0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in (0, 1)))
+    return out
+im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+SKIN = (253, 187, 146, 255); LINE = (222, 112, 88, 255)
+d.polygon(spline([fit(q) for q in OUTLINE]), fill=SKIN)
+def stroke(pts, w=24):
+    d.line(pts, fill=LINE, width=w, joint='curve')
+    for q in (pts[0], pts[-1]): d.ellipse([q[0]-w//2, q[1]-w//2, q[0]+w//2, q[1]+w//2], fill=LINE)
+stroke(spline([fit(q) for q in [(125,188),(150,178),(180,180),(208,198)]], 10)[:-10] if False else [fit((125 + t * 8.4, 190 - 16 * math.sin(t / 10 * math.pi) - 0.4 * t)) for t in range(0, 11)])   # bicep crease
+stroke([fit((262 - 4 * math.sin(t / 10 * math.pi), 150 + t * 8)) for t in range(0, 11)])           # forearm crease
+for k in (0, 1):  # finger lines on the fist
+    stroke([fit((178 + k * 16 + 3 * math.sin(t / 4 * math.pi), 38 + k * 6 + t * 5)) for t in range(0, 5)], 16)
+save(im, 'arm')
 
 # ---- white shield
 im, d = canvas()
