@@ -95,6 +95,7 @@ for (const a of ACTIONS) {
 // ---------- 3b. Look (D16) ----------
 for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, existsSync(join(ROOT, 'src/assets/icons', `${f}.png`)));
 for (const sk of SKILLS.filter((x) => ACTIONS.some((a) => a.skill === x.id))) check(`skill ${sk.id} has a card verb`, !!VERB[sk.id]);
+check('build stamps the script address with a version (D17)', /main\.js\?v=/.test(read('tools/build.ts')));
 check('build copies the icons into dist', /src\/assets\/icons/.test(read('tools/build.ts')));
 {
   const probe = newGame(0, 1).characters[0];

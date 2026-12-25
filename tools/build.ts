@@ -1,6 +1,6 @@
 // Builds the browser game into dist/. The developer panel is a separate chunk, loaded only with ?dev.
 import { build } from 'esbuild';
-import { copyFileSync, cpSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -19,6 +19,7 @@ await build({
   outdir: OUT,
   logLevel: 'warning',
 });
-copyFileSync(join(ROOT, 'index.html'), join(OUT, 'index.html'));
+// The script address carries the build time, so a browser never pairs a new page with an old cached script (D17).
+writeFileSync(join(OUT, 'index.html'), readFileSync(join(ROOT, 'index.html'), 'utf8').replace('./main.js', `./main.js?v=${Date.now()}`));
 cpSync(join(ROOT, 'src/assets/icons'), join(OUT, 'icons'), { recursive: true });
 console.log('build: dist/ ready');
