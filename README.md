@@ -13,7 +13,9 @@ When you come back after a while, a report tells you what each character did whi
 - Pick a character at the top, open a skill and press **Start** on an action. The character repeats it until stopped.
 - Sell items from their card in the Bank for coins, then spend coins in the **Shop** on a bigger Bank, longer offline rest or an extra character slot. You choose what to buy.
 - Everything goes into the **Bank**, which all characters share.
-- Use **+ New character** to add a character while a slot is free. A second character is optional.
+- Use **+ New character** to add a character while a slot is free. Rename or delete characters on the Settings page; deleting asks you to type the name.
+- Monsters sometimes drop food. Pick a food on the Equipment page and press **Eat** when you are hurt; **Auto-eat** (Shop) does it for you in fights, even when you are away.
+- Use **+ New character** is above. A second character is optional.
 - On the **Equipment** page, click a slot to see what you can wear there; you can also click a weapon in the **Bank** to wear it. On the **Adventure** page, open an area and press **Fight** on an enemy; the area list folds away, you stand on the left and the enemy on the right. What enemies drop lands in the **loot window** beside the fight log (20 slots, stackable); press **Collect all** to move it to your Bank. Loot you leave uncollected is lost when the fight ends. The fight plays out attack by attack, and your hit points regenerate slowly. **Power Strike** and **Second Wind** work only while the game is open and visible.
 - Close the game and come back: progress continues while you are away, for up to 12 hours.
 - **Export save** copies the whole game as one string; **Import save** restores it.

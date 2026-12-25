@@ -23,7 +23,7 @@ import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
 import { tick, emptyReport } from '../src/core/tick';
-import { startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility, collectLoot } from '../src/core/commands';
+import { eat, setFood, renameCharacter, deleteCharacter, startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility, collectLoot } from '../src/core/commands';
 import { bankCount } from '../src/core/loot';
 import { catchUp } from '../src/core/offline';
 import { accuracyRating, averageHit, damageReduction, reducedDamage, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
@@ -39,7 +39,7 @@ import { awaySummary } from '../src/core/away';
 import { bankView, BANK_TAGS } from '../src/core/bankview';
 import { bankHasRoom, bankUsed } from '../src/core/loot';
 import { sellItem } from '../src/core/commands';
-import { bankSlots } from '../src/core/rules';
+import { bankSlots, autoEatUnlocked } from '../src/core/rules';
 import { isSellable } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
 
@@ -79,7 +79,7 @@ const DOCS = ['README.md', 'SKILLS.md', 'ITEMS.md', 'COMBAT.md', 'PROGRESSION.md
 const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Milestones', 'Smithing by metal', 'Actions'],
-  'ITEMS.md': ['Item list', 'Item card', 'Selling and the Bank', 'Slots', 'Equipment'],
+  'ITEMS.md': ['Item list', 'Item card', 'Food', 'Selling and the Bank', 'Slots', 'Equipment'],
   'COMBAT.md': ['Rules', 'Areas', 'Monsters', 'Loot tables', 'Active abilities'],
   'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Goals', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
@@ -113,6 +113,9 @@ for (const p of PLANNED_SKILLS) {
   check(`planned skill ${p.id} has a page in the panel`, navPages().includes(p.id));
 }
 const mainSrc = read('src/ui/main.ts');
+check('characters UI: create is a dialog, not a browser prompt', /charDialog = \{ kind: 'create' \}/.test(mainSrc) && !/prompt\('Character name/.test(mainSrc));
+check('characters UI: delete stays locked until the exact name is typed', /disabled = !target_ \|\| el\.value !== target_\.name/.test(mainSrc) && /id="char-delete"[^>]* disabled>/.test(mainSrc));
+check('food UI: Equipment page has the food panel, Adventure has an Eat button, both use the commands', /\$\{foodPanel\(ch\)\}/.test(mainSrc) && /<button data-eat /.test(mainSrc) && /eat\(state, selected\)/.test(mainSrc) && /setFood\(state, selected/.test(mainSrc));
 check('UI: each monster card shows its defence rating, accuracy rating and max hit (D19)', /statRow\('Defence rating', String\(mo\.defence\)\)/.test(mainSrc) && /statRow\('Accuracy rating', String\(mo\.accuracy\)\)/.test(mainSrc) && /statRow\('Max hit', String\(mo\.maxHit\)\)/.test(mainSrc));
 for (const label of ['Defence rating', 'Accuracy rating', 'Max hit', 'You hit it', 'It hits you', 'Damage roll', 'Average hit', 'Attack speed']) check(`UI shows "${label}" (D19)`, mainSrc.includes(`'${label}'`));
 check('planned skills render a placeholder page', /renderPlannedPage\(page\)/.test(read('src/ui/main.ts')));
@@ -497,6 +500,64 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   unequip(e, 'c1', 'weapon');
   check('unequip: the weapon goes back to the bank', e.characters[0].equipment.weapon === null && e.account.bank.iron_sword === 1);
 
+  // food and auto-eat (D34)
+  {
+    const g = armed();
+    const ch = g.characters[0];
+    ch.hp = 5;
+    check('food: eating with no food chosen is refused', !eat(g, 'c1').ok);
+    check('food: only food can be chosen', !setFood(g, 'c1', 'bones').ok && setFood(g, 'c1', 'bread').ok && ch.food === 'bread');
+    check('food: no food in the Bank is refused', !eat(g, 'c1').ok);
+    g.account.bank.bread = 3;
+    check('food: eating heals and takes one from the Bank', eat(g, 'c1').ok && ch.hp === 5 + ITEM_BY_ID.bread.food!.heal && g.account.bank.bread === 2);
+    ch.hp = maxHp(ch);
+    check('food: eating at full hit points is refused and costs nothing', !eat(g, 'c1').ok && g.account.bank.bread === 2);
+    ch.hp = maxHp(ch) - 1;
+    eat(g, 'c1');
+    check('food: healing stops at the maximum', ch.hp === maxHp(ch));
+    check('food: every food has a heal and a value, and the drops exist', ITEMS.filter((i) => i.food).length === 4 && ITEMS.filter((i) => i.food).every((i) => i.food!.heal > 0 && MONSTERS.some((m) => m.loot.some((d) => d.item === i.id))));
+    // auto-eat only once bought, only below the threshold
+    const mk = (own: boolean) => {
+      const h = armed();
+      h.account.bank.bread = 50;
+      h.characters[0].food = 'bread';
+      if (own) h.account.unlocks.push('auto_eat');
+      h.characters[0].combat = { monsterId: 'rat', monsterHp: 99, playerMs: 99999, monsterMs: 1, respawnMs: 0, powerStrike: false };
+      h.characters[0].hp = maxHp(h.characters[0]);
+      return h;
+    };
+    const lock = mk(false);
+    lock.characters[0].hp = 3;
+    run(lock, 3000);
+    check('auto-eat: not eating before it is bought', lock.account.bank.bread === 50);
+    const own = mk(true);
+    own.characters[0].hp = Math.ceil((maxHp(own.characters[0]) * C.AUTO_EAT_PERCENT) / 100);
+    run(own, 60_000);
+    check('auto-eat: eats once hit points fall below the threshold', own.account.bank.bread < 50);
+    const full = mk(true);
+    run(full, 5000);
+    check('auto-eat: does not eat while above the threshold', full.account.bank.bread === 50);
+    const dry = mk(true);
+    dry.account.bank.bread = 0;
+    dry.characters[0].hp = 3;
+    run(dry, 3000);
+    check('auto-eat: an empty Bank eats nothing and does not break the fight', (dry.account.bank.bread ?? 0) === 0);
+    check('auto-eat: a Shop row sells it', UNLOCK_BY_ID.auto_eat?.autoEat === true && autoEatUnlocked(own) && !autoEatUnlocked(lock));
+  }
+  // character management (D35)
+  {
+    const g = newGame(0);
+    check('characters: an empty or blank name is refused', !createCharacter(g, '   ').ok && !renameCharacter(g, 'c1', '').ok);
+    check('characters: a name over the limit is refused', !renameCharacter(g, 'c1', 'x'.repeat(C.NAME_MAX_LENGTH + 1)).ok && renameCharacter(g, 'c1', 'x'.repeat(C.NAME_MAX_LENGTH)).ok);
+    check('characters: names are trimmed', renameCharacter(g, 'c1', '  Ada   Lee ').ok && g.characters[0].name === 'Ada Lee');
+    check('characters: the last character cannot be deleted', !deleteCharacter(g, 'c1', 'Ada Lee').ok && g.characters.length === 1);
+    createCharacter(g, 'Bob');
+    check('characters: delete needs the exact name', !deleteCharacter(g, 'c2', 'bob').ok && g.characters.length === 2);
+    check('characters: delete removes only that character', deleteCharacter(g, 'c1', 'Ada Lee').ok && g.characters.length === 1 && g.characters[0].name === 'Bob');
+    createCharacter(g, 'Cy');
+    check('characters: a new id never repeats an id in use', new Set(g.characters.map((c) => c.id)).size === 2);
+    check('characters: unknown id is refused', !renameCharacter(g, 'zz', 'A').ok && !deleteCharacter(g, 'zz', 'A').ok);
+  }
   // a fight kills monsters, gives XP and drops, and the monster hits back
   const f = armed();
   startFight(f, 'c1', 'rat');
@@ -506,7 +567,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('combat: each kill gives the monster XP to Attack, Strength and Defence', f.characters[0].skillXp.attack === kills * MONSTER_BY_ID.rat.xp && f.characters[0].skillXp.strength === kills * MONSTER_BY_ID.rat.xp && f.characters[0].skillXp.defence === kills * MONSTER_BY_ID.rat.xp);
   check('combat: each kill gives a third of the XP to Hitpoints', f.characters[0].skillXp.hitpoints === totalXpForLevel(C.START_HITPOINTS_LEVEL) + kills * Math.floor(MONSTER_BY_ID.rat.xp / 3));
   check('combat: a certain drop arrives in the loot window once per kill, not in the bank', f.characters[0].loot.find((l) => l.item === 'bones')?.qty === kills && !f.account.bank.bones);
-  check('loot: one slot per item type however many there are (bones and coins = 2 slots)', f.characters[0].loot.length === 2 && (f.characters[0].loot.find((l) => l.item === 'bones')?.qty ?? 0) > 20);
+  check('loot: one slot per item type however many there are', new Set(f.characters[0].loot.map((l) => l.item)).size === f.characters[0].loot.length && f.characters[0].loot.length <= 4 && (f.characters[0].loot.find((l) => l.item === 'bones')?.qty ?? 0) > 20);
   {
     // collecting moves everything to the bank and empties the window
     const c = armed(1);

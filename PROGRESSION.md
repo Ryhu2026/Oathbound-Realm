@@ -14,6 +14,8 @@ When the game opens after more than `AWAY_REPORT_MIN_SECONDS` away, a dialog sho
 
 An account starts with `BASE_CHARACTER_SLOTS` (2) character slots, plus any unlocks (D3). All characters share one bank. Creating a second character is optional.
 
+Characters are made in a small form (name of 1 to `NAME_MAX_LENGTH` letters), renamed and deleted from the Settings page (D35). Deleting needs the exact name typed, removes the character with their skills and worn gear, leaves the shared Bank alone, and is refused for the last character. Characters act at the same time (Q3).
+
 ## Active play
 
 A session is active while the game is open and visible on a screen: the browser tab is showing (even unfocused, e.g. on a second screen while the player watches something else), or later the desktop app's window is not minimized. No clicking is needed. A minimized window or a tab behind another tab is not active; that time is credited by offline catch-up instead, with the offline cap (D9). Active abilities use the flag: `useAbility` refuses to work without it (D14).
@@ -52,6 +54,7 @@ Upgrades are rows in `src/data/unlocks.ts`, sold in the Shop for coins (D32). A 
 | bank_3 | Bigger Bank III | +20 Bank slots | 8000 | bank_2 |
 | rest_1 | Longer Rest I | +4 offline hours | 3000 | - |
 | rest_2 | Longer Rest II | +8 offline hours | 15000 | rest_1 |
+| auto_eat | Auto-eat | auto-eat below 50% HP | 20000 | - |
 | character_1 | Extra Character Slot | +1 character slot | 5000 | - |
 
 ## Measurement

@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 33 items.
+There are 37 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -41,12 +41,27 @@ There are 33 items.
 | steel_shield | Steel Shield | Armor | Smithing: Steel Shield | A steel shield held in the off hand. | 80 |
 | steel_legs | Steel Legs | Armor | Smithing: Steel Legs | A pair of steel greaves that guard the legs. | 80 |
 | steel_body | Steel Body | Armor | Smithing: Steel Body | A steel breastplate, the sturdiest piece of the set. | 120 |
+| rat_meat | Rat Meat | Food | Monster drop | A scrap of rat meat. Not tasty, but it fills you up. | 3 |
+| bread | Bread | Food | Monster drop | A rough loaf a goblin was carrying. | 4 |
+| wolf_meat | Wolf Meat | Food | Monster drop | Dark, tough meat from a wolf. | 8 |
+| roast_boar | Roast Boar | Food | Monster drop | A hot joint of roast boar, taken from an orc. | 15 |
 | coins | Coins | Currency | Monster loot | The common currency of the realm. | 1 |
 | bones | Bones | Bones | Monster loot | Bones left by a fallen monster. | 2 |
 
 ## Item card
 
 Clicking an item in the Bank, or a loot cell, opens its card (D23): name and tag, the description above, how many are in the bank, where it comes from (the actions that make it and the monsters that drop it, with the chance), what it is used for (crafting actions that need it, the slot it is worn in), what equipment gives, and a Wear button for equipment. The sources and uses are read from the tables, never typed. Hovering the "Needs" line on a crafting card shows each input's name and description. Bank tiles for equipment also keep a Wear button.
+
+## Food
+
+Food (D34) is an item with a `heal` value: eating one piece heals that many hit points, up to your maximum. Each character has one **food slot** that names which food they eat; the food itself is taken from the shared Bank, one piece per bite, so there is no separate stack to fill. Set the slot on the Equipment page or from a food's item card. Eating by hand (the Eat button on the Adventure page, or the Eat now button on the Equipment page) works any time you are playing and is refused at full hit points or when the Bank has none. **Auto-eat** is not on from the start: the player buys it in the Shop (D34). Once owned, a character in a fight eats their food slot's food whenever a monster hit leaves them below `AUTO_EAT_PERCENT` of their maximum, so it works offline too. Fights never need food (D4); it only makes idle fights safer. There is no Cooking yet: the first foods are monster drops, and the Cooking skill stays a placeholder (D18).
+
+| Id | Heal |
+|---|---|
+| rat_meat | 4 |
+| bread | 6 |
+| wolf_meat | 12 |
+| roast_boar | 25 |
 
 ## Selling and the Bank
 

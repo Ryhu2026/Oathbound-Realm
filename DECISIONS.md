@@ -267,3 +267,19 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** (1) If any audit check line was removed or changed since the tag the run falls back to everything, because a weakened check could otherwise hide behind skipped mutations. (2) A mutation counts as new when its name is not in the tagged version of the file. (3) The tag is local only; it is not pushed. (4) Skipping rests on the designer's assumption that untouched code is not affected; a change in one file can still break a check that reads another, which only the full run at promote time proves.
 **Why.** About ten minutes per run was the largest single cost per batch, with up to three runs when mutation texts went stale.
 **Measured / Not measured.** The saving is measured on the next batch. Not measured: how often the full run at promote time finds something the partial runs missed.
+
+## D34: Food and auto-eat (P14)
+
+**What was asked.** The food framework: food items that heal, a food slot on the Equipment page, eating in fights; Cooking stays a placeholder; no auto-eat from the start, the player unlocks it (Q4).
+**What was done.** Item field `food: { heal }`; four foods (Rat Meat, Bread, Wolf Meat, Roast Boar) dropped by the rat, goblin, wolf and orc. Each character has a `food` slot naming what they eat; the food is taken from the shared Bank, one piece per bite. `eat` and `setFood` commands; an Eat button on the Adventure ability bar and on the Equipment page. Auto-eat is a Shop row (`auto_eat`, 20000 coins): once owned, a character in a fight eats after a monster hit leaves them below `AUTO_EAT_PERCENT` (50). Save version 7 adds the slot.
+**Decisions of mine.** (1) A slot names a food rather than holding a stack, so there is no moving items in and out and no separate stock to lose. (2) Auto-eat works offline because it lives in the fight step, and eating never needs active play (D4). (3) Hand eating is refused at full hit points so a bite is never wasted. (4) Heal values, drop chances, threshold and price are placeholders (D6).
+**Why.** Idle fights at higher areas need a way to survive longer; food also gives drops a use besides selling.
+**Measured / Not measured.** The audit checks the heal, the Bank cost, the refusals, the auto-eat rules (locked, unlocked, threshold, empty Bank), the drops and the migration. Not measured: whether the food values make areas survivable, which the balance pass (P31) decides.
+
+## D35: Character creation and management (P23)
+
+**What was asked.** A proper create dialog instead of the browser prompt box, rename, and a delete with typed confirmation; characters share the bank and act at the same time.
+**What was done.** A form dialog for create and rename (name 1 to 20 letters, trimmed). Delete needs the exact name typed. Rename and delete sit on the Settings page. New ids skip ids in use, so deleting then creating never duplicates an id.
+**Decisions of mine.** (1) The last character cannot be deleted. (2) Worn gear is lost with a deleted character; the dialog says so. (3) Names need not be unique.
+**Why.** Deleting is permanent, so it asks for the name as Reset asks for RESET.
+**Measured / Not measured.** The audit checks the name rules, the id rule, rename, and each delete refusal. Not measured: the dialogs on a small screen.

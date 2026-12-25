@@ -1,10 +1,11 @@
 // Combat (D14): a visible fight, one attack at a time, advanced event by event so the result does not
 // depend on how big a tick is. The browser (small ticks) and offline catch-up (1 s ticks) agree exactly.
 import { ABILITY_BY_ID } from '../data/abilities';
-import { COMBAT_LOG_LINES, MONSTER_RESPAWN_SECONDS, RARE_DROP_CHANCE, REGEN_FRACTION, REGEN_INTERVAL_SECONDS } from '../data/constants';
+import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, MONSTER_RESPAWN_SECONDS, RARE_DROP_CHANCE, REGEN_FRACTION, REGEN_INTERVAL_SECONDS } from '../data/constants';
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
-import { accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { eatOne } from './food';
+import { autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
@@ -82,7 +83,15 @@ function monsterAttack(state: GameState, ch: Character, report: TickReport): voi
   const dmg = reducedDamage(ch, rollInt(state, 1, m.maxHit));
   ch.hp -= dmg;
   say(ch, `The ${m.name} hits you for ${dmg}.`);
-  if (ch.hp > 0) return;
+  if (ch.hp > 0) {
+    // Auto-eat (D34): only once bought, only below the threshold, and it needs no active play.
+    if (autoEatUnlocked(state) && ch.hp * 100 < maxHp(ch) * AUTO_EAT_PERCENT) {
+      const name = ch.food ? ITEM_BY_ID[ch.food]?.name : '';
+      const healed = eatOne(state, ch);
+      if (healed !== null) say(ch, `You eat ${name} and heal ${healed}.`);
+    }
+    return;
+  }
   // Defeat: the fight ends and the character recovers fully; nothing is lost (placeholder, D14).
   say(ch, ch.loot.length ? 'You are defeated and retreat to recover. The loot you had not collected is lost.' : 'You are defeated and retreat to recover.');
   ch.loot = [];

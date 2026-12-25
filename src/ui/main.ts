@@ -4,7 +4,7 @@
 import { ABILITIES } from '../data/abilities';
 import { ACTIONS, ACTION_BY_ID, METALS, metalOf } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
-import { ACCURACY_PAD, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_CONFIRM_VALUE, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
+import { ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_CONFIRM_VALUE, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
 import { COMBAT_EFFECT } from '../data/milestones';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, isSellable, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
@@ -14,7 +14,7 @@ import { GOALS } from '../data/goals';
 import { UNLOCKS, UNLOCK_BY_ID, effectText } from '../data/unlocks';
 import { goalDone, goalProgress, goalText } from '../core/goals';
 import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
-import { buyUnlock, collectLoot, createCharacter, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { activityProgress, describeActivity, activityOf } from '../core/activity';
 import { awaySummary, type AwaySummary } from '../core/away';
 import type { GameEvent } from '../core/events';
@@ -23,7 +23,7 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { autoEatUnlocked, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
@@ -40,6 +40,8 @@ let away: AwaySummary | null = null;
 let awayEvents: GameEvent[] = [];
 /** The item whose card is open (D23). */
 let itemOpen: string | null = null;
+/** The character dialog that is open: create, rename or delete (D35). */
+let charDialog: { kind: 'create' | 'rename' | 'delete'; id?: string } | null = null;
 let state: GameState = load();
 let selected = state.characters[0].id;
 let lastSaveMs = Date.now();
@@ -297,9 +299,24 @@ function itemCardHtml(ch: Char, id: string): string {
     <p>${wear}<button data-close>Close</button></p></section>`;
 }
 
+/** Create, rename and delete dialogs (D35): a real form, no browser prompt box. */
+function charDialogHtml(d: NonNullable<typeof charDialog>): string {
+  const ch = state.characters.find((c) => c.id === d.id);
+  if (d.kind === 'delete') {
+    if (!ch) return '';
+    return `<section class="dialog small"><h2>Delete ${ch.name}?</h2><p>This removes ${ch.name} for good: their skills, gear and progress. The shared Bank is not touched. Worn gear is lost with them, so take it off first if you want to keep it.</p>
+      <p class="dim small">Type the name <b>${ch.name}</b> to unlock the button.</p>
+      <p><input id="char-confirm" autocomplete="off" placeholder="${ch.name}"> <button id="char-delete" data-id="${ch.id}" disabled>Delete for good</button> <button data-close>Cancel</button></p></section>`;
+  }
+  const title = d.kind === 'create' ? 'New character' : `Rename ${ch?.name ?? ''}`;
+  const value = d.kind === 'create' ? `Adventurer ${state.characters.length + 1}` : (ch?.name ?? '');
+  return `<section class="dialog small"><h2>${title}</h2><p class="dim small">A name of 1 to ${NAME_MAX_LENGTH} letters.</p>
+    <p><input id="char-name" autocomplete="off" maxlength="${NAME_MAX_LENGTH}" value="${value}"> <button id="char-save" data-id="${d.id ?? ''}">${d.kind === 'create' ? 'Create' : 'Rename'}</button> <button data-close>Cancel</button></p></section>`;
+}
+
 function renderModal(): void {
   const ch = state.characters.find((c) => c.id === selected)!;
-  const html = away ? awayHtml(away) : itemOpen ? itemCardHtml(ch, itemOpen) : '';
+  const html = charDialog ? charDialogHtml(charDialog) : away ? awayHtml(away) : itemOpen ? itemCardHtml(ch, itemOpen) : '';
   $('#modal').hidden = !html;
   setHtml($('#modal'), html);
 }
@@ -342,6 +359,9 @@ function renderSettingsPage(): void {
       <p class="dim small">Export copies the whole save as text. Import replaces the current save with pasted text.</p>
       <h3>Start over</h3><p class="dim small">This erases every character, the bank and all progress on this page. Type RESET to unlock the button.</p>
       <p><input id="reset-word" autocomplete="off" placeholder="RESET"> <button id="reset" disabled>Reset save</button></p></section>
+    <section class="panel"><h3>Characters</h3>
+      ${state.characters.map((c) => `<p><b>${c.name}</b> <span class="dim">Combat level ${combatLevel(c)}</span> <button data-rename-char="${c.id}">Rename</button> <button data-delete-char="${c.id}"${state.characters.length <= 1 ? ' disabled title="The last character cannot be deleted"' : ''}>Delete</button></p>`).join('')}
+      <p class="dim small">${state.characters.length} of ${characterSlots(state)} character slots used. More slots are sold in the Shop.</p></section>
     <section class="panel"><h3>Preferences</h3>
       <label><input type="checkbox" id="set-toasts" ${settings.toasts ? 'checked' : ''}> Show pop-up notices for levels, unlocks and rare drops (the bell menu always keeps them)</label><br>
       <label><input type="checkbox" id="set-confirms" ${settings.confirms ? 'checked' : ''}> Ask before an action that loses uncollected loot</label></section>`,
@@ -485,7 +505,7 @@ function renderAdventure(ch: Char): void {
           <div><span data-mhp></span></div><div class="bar hp"><span data-mbar></span></div><div class="bar"><span data-matk></span></div>
           <dl class="stats">${statRow('Defence rating', String(m.defence))}${statRow('Accuracy rating', String(m.accuracy))}${statRow('Max hit', String(m.maxHit))}${statRow('Attack speed', `${m.attackSeconds} s`)}${matchupRows(ch, m)}</dl><span class="lootlist"><b>Loot:</b> ${lootText(m)}</span></section>
       </div>
-      <div class="abilitybar"><span class="dim small">Active abilities: the game must be open and visible; they never fire offline. Keys 1 to ${ABILITIES.length}.</span>${abilities}</div>
+      <div class="abilitybar"><span class="dim small">Active abilities: the game must be open and visible; they never fire offline. Keys 1 to ${ABILITIES.length}.</span>${abilities}<button data-eat title="Eat your chosen food (set on the Equipment page)">Eat${ch.food ? ` ${ITEM_BY_ID[ch.food].name}` : ''}</button></div>
       <div class="lootlog"><ul class="log" id="log"></ul>
         <section class="loot"><h3>Loot <span data-lootcount></span></h3><div class="lootgrid" id="lootgrid"></div>
           <button data-collect>Collect all</button><p class="dim small">Uncollected loot is lost when the fight ends.</p></section></div>`;
@@ -532,6 +552,16 @@ function renderAdventure(ch: Char): void {
 
 // ---------- Equipment page (D20) ----------
 
+/** The food slot (D34): which food this character eats, taken from the shared Bank. */
+function foodPanel(ch: Char): string {
+  const foods = ITEMS.filter((i) => i.food && bankCount(state, i.id) > 0);
+  const cur = ch.food ? ITEM_BY_ID[ch.food] : null;
+  const auto = autoEatUnlocked(state) ? `Auto-eat is on: eats below ${AUTO_EAT_PERCENT}% hit points.` : 'Auto-eat is sold in the Shop.';
+  return `<h3>Food</h3><div class="gear">${cur ? `Eats <b>${cur.name}</b> <span class="dim">heals ${cur.food!.heal} · you have ${bankCount(state, cur.id)}</span> <button data-eat>Eat now</button> <button data-set-food="">Clear</button>` : '<span class="dim">No food chosen.</span>'}</div>
+    ${foods.filter((f) => f.id !== ch.food).map((f) => `<div class="gear"><button data-set-food="${f.id}">Eat ${f.name}</button> <span class="dim">heals ${f.food!.heal} · you have ${bankCount(state, f.id)}</span></div>`).join('')}
+    <p class="dim small">${auto}</p>`;
+}
+
 function renderEquipmentPage(ch: Char): void {
   const cell = (slot: EquipmentSlot | null): string => {
     if (!slot) return '<div></div>';
@@ -555,7 +585,7 @@ function renderEquipmentPage(ch: Char): void {
     $('#page'),
     `<section class="skillhead"><h2>Equipment</h2><span class="dim">${ch.name}. Click a slot to see what you can wear there.</span></section>
     <div class="equipwrap"><div class="slotgrid">${grid}</div>
-    <div>${picker}${statsPanel(ch)}</div></div>`,
+    <div>${foodPanel(ch)}${picker}${statsPanel(ch)}</div></div>`,
   );
 }
 
@@ -623,7 +653,8 @@ function render(): void {
 
 addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') {
-    if (itemOpen) itemOpen = null;
+    if (charDialog) charDialog = null;
+    else if (itemOpen) itemOpen = null;
     else if (away) away = null;
     else bellOpen = false;
   }
@@ -650,6 +681,10 @@ document.addEventListener('change', (ev) => {
 document.addEventListener('input', (ev) => {
   const el = ev.target as HTMLInputElement;
   if (el.id === 'bank-search') bankSearch = el.value;
+  if (el.id === 'char-confirm') {
+    const target_ = state.characters.find((c) => c.id === charDialog?.id);
+    (document.getElementById('char-delete') as HTMLButtonElement).disabled = !target_ || el.value !== target_.name;
+  }
   if (el.id === 'reset-word') (document.getElementById('reset') as HTMLButtonElement).disabled = el.value !== 'RESET';
 });
 
@@ -658,9 +693,32 @@ document.addEventListener('click', (ev) => {
   const t = target.closest<HTMLElement>('button') ?? target.closest<HTMLElement>('[data-info]') ?? target; // a card is one button; clicks land on its children
   if (t.dataset.char) selected = t.dataset.char;
   if (t.hasAttribute('data-new-char')) {
-    const name = prompt('Character name?', `Adventurer ${state.characters.length + 1}`);
-    if (name) createCharacter(state, name);
+    charDialog = { kind: 'create' };
   }
+  if (t.dataset.renameChar) charDialog = { kind: 'rename', id: t.dataset.renameChar };
+  if (t.dataset.deleteChar) charDialog = { kind: 'delete', id: t.dataset.deleteChar };
+  if (t.id === 'char-save') {
+    const name = (document.getElementById('char-name') as HTMLInputElement).value;
+    const r = charDialog?.kind === 'create' ? createCharacter(state, name) : renameCharacter(state, t.dataset.id ?? '', name);
+    notice = r.ok ? '' : `Could not save the name: ${r.reason}.`;
+    if (r.ok) {
+      if (charDialog?.kind === 'create') selected = state.characters[state.characters.length - 1].id;
+      charDialog = null;
+    }
+  }
+  if (t.id === 'char-delete') {
+    const r = deleteCharacter(state, t.dataset.id ?? '', (document.getElementById('char-confirm') as HTMLInputElement).value);
+    notice = r.ok ? 'Character deleted.' : `Could not delete: ${r.reason}.`;
+    if (r.ok) {
+      charDialog = null;
+      if (!state.characters.some((c) => c.id === selected)) selected = state.characters[0].id;
+    }
+  }
+  if (t.dataset.eat !== undefined) {
+    const r = eat(state, selected);
+    notice = r.ok ? '' : `Could not eat: ${r.reason}.`;
+  }
+  if (t.dataset.setFood !== undefined) setFood(state, selected, t.dataset.setFood || null);
   if (t.dataset.buy) {
     const u = UNLOCK_BY_ID[t.dataset.buy];
     if (!settings.confirms || confirm(`Buy ${u.name} (${effectText(u)}) for ${u.price} coins?`)) {
@@ -682,7 +740,10 @@ document.addEventListener('click', (ev) => {
       notice = r.ok ? `Sold ${qty} ${it.name} for ${total} coins.` : `Could not sell: ${r.reason}.`;
     }
   }
-  if (t.hasAttribute('data-close') || target.id === 'modal') itemOpen = null;
+  if (t.hasAttribute('data-close') || target.id === 'modal') {
+    itemOpen = null;
+    charDialog = null;
+  }
   if (t.hasAttribute('data-away-close')) away = null;
   if (t.hasAttribute('data-away-collect')) {
     for (const c of state.characters) collectLoot(state, c.id);

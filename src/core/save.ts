@@ -55,6 +55,12 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 6;
     return old;
   },
+  // Version 7 adds each character's food slot (D34).
+  6: (old) => {
+    for (const c of old.characters) c.food = null;
+    old.version = 7;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

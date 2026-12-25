@@ -120,3 +120,8 @@ export function combatLevel(ch: Character): number {
   const melee = COMBAT_LEVEL_MELEE_WEIGHT * (skillLevel(ch, 'attack') + skillLevel(ch, 'strength'));
   return Math.floor(base + melee);
 }
+
+/** Whether the account has bought auto-eat (D34). */
+export function autoEatUnlocked(state: GameState): boolean {
+  return state.account.unlocks.some((id) => UNLOCK_BY_ID[id]?.autoEat);
+}

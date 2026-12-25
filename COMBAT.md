@@ -53,11 +53,14 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 |---|---|---|---|
 | rat | bones | 1 | 1 |
 | rat | coins | 1 | 1 to 2 |
+| rat | rat_meat | 0.25 | 1 |
 | goblin | bones | 1 | 1 |
 | goblin | coins | 1 | 2 to 6 |
 | goblin | bronze_sword | 0.05 | 1 |
+| goblin | bread | 0.25 | 1 |
 | wolf | bones | 1 | 1 |
 | wolf | coins | 1 | 3 to 8 |
+| wolf | wolf_meat | 0.3 | 1 |
 | bandit | coins | 1 | 5 to 15 |
 | bandit | iron_ore | 0.2 | 1 to 2 |
 | bandit | iron_sword | 0.02 | 1 |
@@ -65,6 +68,7 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 | orc | coins | 1 | 10 to 25 |
 | orc | iron_ore | 0.3 | 1 to 3 |
 | orc | steel_bar | 0.05 | 1 |
+| orc | roast_boar | 0.2 | 1 |
 | skeleton | bones | 1 | 1 to 2 |
 | skeleton | coins | 1 | 8 to 20 |
 | skeleton | coal | 0.25 | 1 to 2 |

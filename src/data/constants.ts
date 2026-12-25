@@ -21,7 +21,7 @@ export const CATCH_UP_STEP_MS = 1000;
 export const AUTOSAVE_SECONDS = 10;
 
 /** Save format version; bump it and add a migration in core/save.ts when the shape of the state changes (D2). */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** Browser save slot of the released page; the playtest page under /dev/ uses its own (D12). */
 export const SAVE_KEY = 'oathbound-save';
@@ -80,3 +80,9 @@ export const SELL_CONFIRM_VALUE = 100;
 
 /** The most damage reduction (percent) worn equipment can give; hits that land still do at least 1 (D26). Placeholder (D6). */
 export const DAMAGE_REDUCTION_CAP = 50;
+
+/** Auto-eat eats when hit points fall below this percent of the maximum (D34). Placeholder (D6). */
+export const AUTO_EAT_PERCENT = 50;
+
+/** Longest character name (D35). */
+export const NAME_MAX_LENGTH = 20;

@@ -36,6 +36,8 @@ export interface Item {
   value: number;
   /** Present on equipment: where it is worn and what it gives (D19). */
   equipment?: Equipment;
+  /** Present on food: the hit points one piece heals (D34). */
+  food?: { heal: number };
 }
 
 /** Currency is money, not goods: it cannot be sold (D24). */
@@ -78,6 +80,10 @@ export const ITEMS: readonly Item[] = [
   { id: 'steel_shield', name: 'Steel Shield', tag: 'Armor', description: 'A steel shield held in the off hand.', value: 80, equipment: armor('shield', 9) },
   { id: 'steel_legs', name: 'Steel Legs', tag: 'Armor', description: 'A pair of steel greaves that guard the legs.', value: 80, equipment: armor('legs', 9) },
   { id: 'steel_body', name: 'Steel Body', tag: 'Armor', description: 'A steel breastplate, the sturdiest piece of the set.', value: 120, equipment: armor('body', 15) },
+  { id: 'rat_meat', name: 'Rat Meat', tag: 'Food', description: 'A scrap of rat meat. Not tasty, but it fills you up.', value: 3, food: { heal: 4 } },
+  { id: 'bread', name: 'Bread', tag: 'Food', description: 'A rough loaf a goblin was carrying.', value: 4, food: { heal: 6 } },
+  { id: 'wolf_meat', name: 'Wolf Meat', tag: 'Food', description: 'Dark, tough meat from a wolf.', value: 8, food: { heal: 12 } },
+  { id: 'roast_boar', name: 'Roast Boar', tag: 'Food', description: 'A hot joint of roast boar, taken from an orc.', value: 15, food: { heal: 25 } },
   { id: 'coins', name: 'Coins', tag: 'Currency', description: 'The common currency of the realm.', value: 1 },
   { id: 'bones', name: 'Bones', tag: 'Bones', description: 'Bones left by a fallen monster.', value: 2 },
 ];

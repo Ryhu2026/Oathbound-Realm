@@ -42,6 +42,8 @@ export interface Character {
   log: string[];
   /** Loot dropped in the current fight and not collected yet: one stack per item type, at most LOOT_SLOTS stacks. Lost when the fight ends (D21). */
   loot: { item: string; qty: number }[];
+  /** The food this character eats, taken from the shared Bank; null is none (D34). */
+  food: string | null;
 }
 
 export interface Account {
@@ -73,7 +75,7 @@ export function newCharacter(id: string, name: string): Character {
   skillXp.hitpoints = totalXpForLevel(START_HITPOINTS_LEVEL);
   const equipment: Record<string, string | null> = {};
   for (const slot of EQUIPMENT_SLOTS) equipment[slot] = null;
-  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, log: [], loot: [] };
+  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, log: [], loot: [], food: null };
 }
 
 export function newGame(nowMs: number, seed = 1): GameState {

@@ -1,8 +1,10 @@
 // Everything a player (or the developer panel, or the simulator) can do to the state.
 // The UI never changes state directly; it calls these (D2).
+import { NAME_MAX_LENGTH } from '../data/constants';
 import { ABILITY_BY_ID } from '../data/abilities';
 import { ACTION_BY_ID } from '../data/actions';
 import { ITEM_BY_ID, isSellable } from '../data/items';
+import { eatOne } from './food';
 import { UNLOCK_BY_ID } from '../data/unlocks';
 import { areaOfMonster } from '../data/areas';
 import { MONSTER_BY_ID } from '../data/monsters';
@@ -50,8 +52,39 @@ export function collectLoot(state: GameState, charId: string): CommandResult {
 
 export function createCharacter(state: GameState, name: string): CommandResult {
   if (state.characters.length >= characterSlots(state)) return { ok: false, reason: 'no free character slot' };
-  const id = `c${state.characters.length + 1}`;
-  state.characters.push(newCharacter(id, name));
+  const clean = cleanName(name);
+  if (!clean.ok) return clean;
+  let n = state.characters.length + 1;
+  while (state.characters.some((c) => c.id === `c${n}`)) n += 1; // ids are never reused while a character holds one (D35)
+  state.characters.push(newCharacter(`c${n}`, clean.name));
+  return { ok: true };
+}
+
+/** A name is trimmed and must be 1 to NAME_MAX_LENGTH characters (D35). */
+function cleanName(name: string): { ok: true; name: string } | { ok: false; reason: string } {
+  const t = name.trim().replace(/\s+/g, ' ');
+  if (!t) return { ok: false, reason: 'the name is empty' };
+  if (t.length > NAME_MAX_LENGTH) return { ok: false, reason: `the name is longer than ${NAME_MAX_LENGTH} letters` };
+  return { ok: true, name: t };
+}
+
+/** Rename a character (D35). */
+export function renameCharacter(state: GameState, charId: string, name: string): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  const clean = cleanName(name);
+  if (!clean.ok) return clean;
+  ch.name = clean.name;
+  return { ok: true };
+}
+
+/** Delete a character for good. The player must type the exact name, and the last character cannot be deleted (D35). The Bank is shared, so nothing in it is lost. */
+export function deleteCharacter(state: GameState, charId: string, typedName: string): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (state.characters.length <= 1) return { ok: false, reason: 'the last character cannot be deleted' };
+  if (typedName !== ch.name) return { ok: false, reason: 'the typed name does not match' };
+  state.characters = state.characters.filter((c) => c.id !== charId);
   return { ok: true };
 }
 
@@ -125,6 +158,26 @@ export function buyUnlock(state: GameState, unlockId: string): CommandResult {
   if ((state.account.bank.coins ?? 0) < u.price) return { ok: false, reason: 'not enough coins' };
   state.account.bank.coins -= u.price;
   state.account.unlocks.push(u.id);
+  return { ok: true };
+}
+
+/** Choose the food a character eats; null clears it. Only food items can be chosen (D34). */
+export function setFood(state: GameState, charId: string, itemId: string | null): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (itemId !== null && !ITEM_BY_ID[itemId]?.food) return { ok: false, reason: 'that is not food' };
+  ch.food = itemId;
+  return { ok: true };
+}
+
+/** Eat by hand (D34). Refused with no food chosen, none in the Bank, or at full hit points. */
+export function eat(state: GameState, charId: string): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (!ch.food) return { ok: false, reason: 'no food chosen' };
+  if ((state.account.bank[ch.food] ?? 0) < 1) return { ok: false, reason: 'no food in the bank' };
+  if (ch.hp >= maxHp(ch)) return { ok: false, reason: 'already at full hit points' };
+  eatOne(state, ch);
   return { ok: true };
 }
 
