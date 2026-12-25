@@ -14,13 +14,16 @@
   section, aside { background: #1d1f26; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
   .bar { height: 6px; background: #2b2d36; border-radius: 3px; margin: 4px 0 8px; } .bar div { height: 100%; background: #6aa0d8; border-radius: 3px; }
   .bar.xp div { background: #c9a24a; } .action { margin-top: 6px; }
+  .row { margin: 6px 0; display: flex; gap: 6px; flex-wrap: wrap; } .fighters { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .bar.hp div { background: #b9483f; } .cd { opacity: .7; }
+  .log { list-style: none; padding: 6px; margin: 6px 0 0; background: #15161b; border-radius: 4px; min-height: 8em; font-size: 13px; } .log li { padding: 1px 0; }
   #notice { color: #c9a24a; } #status { margin-left: auto; opacity: .7; }
   #dev { position: fixed; bottom: 10px; left: 10px; background: #301c1c; border: 1px solid #a44; padding: 10px; border-radius: 6px; }
 </style>
 </head>
 <body>
 <header><h1 id="title">Oathbound Realm</h1><span id="characters"></span><span id="status"></span></header>
-<main><p id="notice"></p><div id="skills"></div></main>
+<main><p id="notice"></p><section id="combat"></section><div id="skills"></div></main>
 <aside><h3>Bank</h3><ul id="bank"></ul><button id="export">Export save</button> <button id="import">Import save</button></aside>
 <script type="module" src="./main.js"></script>
 </body>
