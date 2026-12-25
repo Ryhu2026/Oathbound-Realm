@@ -7,9 +7,11 @@ export interface Settings {
   /** How the Bank is sorted and which tag it shows (D24). */
   bankSort: string;
   bankTag: string;
+  /** The metal shown on the Smithing page (D31). */
+  smithMetal: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true, bankSort: 'newest', bankTag: 'all' };
+export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true, bankSort: 'newest', bankTag: 'all', smithMetal: 'bronze' };
 
 export const settingsKeyFor = (saveKey: string): string => `${saveKey}-settings`;
 

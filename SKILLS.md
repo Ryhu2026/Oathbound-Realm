@@ -44,6 +44,10 @@ Every skill page has a Milestones button that opens a list of what each level gi
 
 The combat skills (Attack, Strength, Defence, Hitpoints) have no actions; their pages explain what a level does, how kill XP is split (the monster's XP to Attack, Strength and Defence, a third of it to Hitpoints), and show your current combat numbers with where each comes from (D24).
 
+## Smithing by metal
+
+The Smithing page (D31) first asks for a metal: three tabs, Bronze, Iron and Steel, each showing how many bars of that metal you hold. Only that metal's cards are shown: the smelting action that makes its bar and everything smithed from that bar. A smelting action belongs to the metal of the bar it makes, a smithing action to the metal of the bar it uses (`metalOf`). The chosen metal is remembered in the browser. A new metal is a new row in the metal list and its actions; no screen code changes.
+
 ## Actions
 
 A character repeats its action until stopped. Inputs come from the shared bank; if they run out the action waits. The levels, times and XP are placeholders until balanced with the simulator (D6, D13). Smithing turns ore into bars and bars into swords; the swords are equipment for combat, which comes next.

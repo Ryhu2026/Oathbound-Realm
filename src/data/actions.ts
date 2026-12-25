@@ -56,3 +56,13 @@ export const ACTIONS: readonly SkillAction[] = [
 ];
 
 export const ACTION_BY_ID: Record<string, SkillAction> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
+
+/** The metals smithing is sorted by, lowest first (D31). Each has a bar; the smithing page shows one metal at a time. */
+export const METALS: readonly string[] = ['bronze', 'iron', 'steel'];
+
+/** The metal an action belongs to: a smelting action by the bar it makes, a smithing action by the bar it uses (D31). */
+export function metalOf(a: SkillAction): string | undefined {
+  const bar = (item: string | undefined) => /^([a-z]+)_bar$/.exec(item ?? '')?.[1];
+  if (a.skill !== 'smithing') return undefined;
+  return a.id.startsWith('smelt_') ? bar(a.outputs[0]?.item) : bar(a.inputs.find((i) => bar(i.item))?.item);
+}

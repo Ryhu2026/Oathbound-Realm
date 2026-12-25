@@ -95,6 +95,19 @@ try {
   await page.fill('#reset-word', 'RESET');
   check('settings: typing RESET unlocks the reset button', await page.locator('#reset').isEnabled());
 
+  // Smithing by metal
+  await click('button.nav[data-page="smithing"]');
+  const cardsOf = async () => (await page.locator('[data-card], .card.locked').allInnerTexts()).join(' ');
+  check('smithing: the bronze tab shows no iron or steel items', !/Iron |Steel /.test(await cardsOf()) && (await page.locator('[data-metal]').count()) === 3);
+  await click('[data-metal="steel"]');
+  check('smithing: the steel tab shows steel only', /Steel/.test(await text('.grid')) && !/Bronze|Iron/.test(await text('.grid')), await text('.grid'));
+  await click('[data-metal="bronze"]');
+
+  // Shop
+  await page.keyboard.press('6');
+  await page.waitForTimeout(200);
+  check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]').count()) === 6 && (await page.locator('[data-buy][disabled]').count()) >= 1);
+
   // Goals page
   await click('button.nav[data-page="goals"]');
   check('goals: the page lists the goals', (await page.locator('[data-goal]').count()) >= 10 && (await text('#page')).includes('Reached'));

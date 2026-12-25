@@ -43,7 +43,16 @@ The Goals page (D28) lists short targets between levels, each a row in `src/data
 
 ## Unlocks
 
-None yet. The engine already reads `offlineHours`, `characterSlots` and `bankSlots` from the unlocks table (D3, D24).
+Upgrades are rows in `src/data/unlocks.ts`, sold in the Shop for coins (D32). A row adds to one baseline: `offlineHours` to the offline cap, `characterSlots` to the character slots, `bankSlots` to the Bank slots (D3, D24). Each is bought once, and a row may need another row first, so a series is a chain. The player chooses what to buy; nothing is bought automatically. Skill-level requirements and rows for auto-eat and auto-collect are not designed yet (the designer wants them unlockable later, D32). All numbers are placeholders.
+
+| Id | Name | Effect | Price | Needs |
+|---|---|---|---|---|
+| bank_1 | Bigger Bank I | +10 Bank slots | 500 | - |
+| bank_2 | Bigger Bank II | +10 Bank slots | 2000 | bank_1 |
+| bank_3 | Bigger Bank III | +20 Bank slots | 8000 | bank_2 |
+| rest_1 | Longer Rest I | +4 offline hours | 3000 | - |
+| rest_2 | Longer Rest II | +8 offline hours | 15000 | rest_1 |
+| character_1 | Extra Character Slot | +1 character slot | 5000 | - |
 
 ## Measurement
 

@@ -243,3 +243,19 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** (1) The Shop does not exist yet, so its icon is ready in `PAGE_ICON` and unused on screen; the coin also serves as the Coins item icon. (2) The arm and heart are my own drawings, simpler than the 3D-rendered icons. The designer found the first arm looked like a metal piece, so it was redrawn as one smooth skin-tone silhouette (spline through hand-placed points) with a bicep crease, a forearm crease and finger lines, after the designer's reference picture. (3) Equipment, Adventure, Goals and Settings keep letter tiles because no icon was asked for them. (4) The Smithing skill still uses the bronze sword.
 **Why.** The icon rule (Q9): one flat style for every icon.
 **Measured / Not measured.** The audit checks the mapping, that every file exists and is 256 by 256, that silver differs from bronze, and the panel lookup order. Not measured: how the icons look at 18 px next to the rendered ones.
+
+## D31: Smithing page sorted by metal
+
+**What was asked.** On the Smithing page the player first selects a type of bar and sees only that metal's cards: on Bronze only bronze, on Steel only steel, and so on.
+**What was done.** Three tabs (Bronze, Iron, Steel), each with the number of bars held. A smelting action belongs to the metal of the bar it makes and a smithing action to the metal of the bar it uses (`metalOf`); the list of metals is `METALS`. The chosen tab is remembered in the browser settings.
+**Decisions of mine.** (1) The smelting action for a bar is shown with its metal's items, since the bar is what the tab is named after. (2) All three tabs are always visible, even for metals not yet reachable, so the player sees the ladder; locked cards inside a tab still show their level. (3) Something running in another tab keeps running and still shows on its card when you return.
+**Why.** Eighteen armor pieces and three swords made one flat grid too long.
+**Measured / Not measured.** The audit checks that every smithing action has exactly one metal, that each tab lists only its metal's actions, and the page wiring. Not measured: how the page looks with a fourth metal.
+
+## D32: The Shop and the unlock rows (P12, P28)
+
+**What was asked.** P12 a Shop where coins buy things the player chooses (Q2) and P28 unlock rows; the Bank slot upgrades (Q1) are bought there.
+**What was done.** Six rows in `src/data/unlocks.ts`: three Bank slot upgrades, two offline rest upgrades and one extra character slot, each with a coin price and an optional row it needs first. `buyUnlock` takes the coins from the Bank and records the purchase. The Shop page (key 6) lists every row with its effect, price and a Buy button; it asks first when confirmations are on. The panel rows now show the coin count for the Shop and goals reached for Goals (they used to show the Bank's item count by mistake); Settings shows nothing.
+**Decisions of mine.** (1) Each row is bought once; a series is a chain of rows. (2) Prices are placeholders chosen so the first Bank upgrade comes within an hour or two of play and the later ones are long-term goals. (3) Buying always costs coins only; skill-level requirements are a later field. (4) Auto-eat (Q4) and auto-collect (Q8) are not rows yet because their mechanics are not designed (D18). (5) Coins already spent cannot be refunded.
+**Why.** Coins finally have a use, the Bank limit has an answer, and the offline cap and character slots grow.
+**Measured / Not measured.** The audit checks each purchase rule (unknown, owned, needs, price, coins deducted, effect applied), the document table against the data, and the screens' wiring. Not measured: the prices' pacing (P31).

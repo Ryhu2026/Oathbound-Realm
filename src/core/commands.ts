@@ -3,6 +3,7 @@
 import { ABILITY_BY_ID } from '../data/abilities';
 import { ACTION_BY_ID } from '../data/actions';
 import { ITEM_BY_ID, isSellable } from '../data/items';
+import { UNLOCK_BY_ID } from '../data/unlocks';
 import { areaOfMonster } from '../data/areas';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { say } from './combat';
@@ -112,6 +113,18 @@ export function sellItem(state: GameState, itemId: string, qty: number): Command
     return { ok: false, reason: 'the bank is full' };
   }
   if (coins > 0) bank.coins = (bank.coins ?? 0) + coins;
+  return { ok: true };
+}
+
+/** Buy a Shop row with coins from the Bank (D32). One purchase per row; a row may need another first. */
+export function buyUnlock(state: GameState, unlockId: string): CommandResult {
+  const u = UNLOCK_BY_ID[unlockId];
+  if (!u) return { ok: false, reason: 'no such upgrade' };
+  if (state.account.unlocks.includes(u.id)) return { ok: false, reason: 'already bought' };
+  if (u.requires && !state.account.unlocks.includes(u.requires)) return { ok: false, reason: `needs ${UNLOCK_BY_ID[u.requires]?.name ?? u.requires} first` };
+  if ((state.account.bank.coins ?? 0) < u.price) return { ok: false, reason: 'not enough coins' };
+  state.account.bank.coins -= u.price;
+  state.account.unlocks.push(u.id);
   return { ok: true };
 }
 

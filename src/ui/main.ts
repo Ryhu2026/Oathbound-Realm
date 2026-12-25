@@ -2,7 +2,7 @@
 // with one page at a time, skill pages as a grid of action cards. Art: Parchment & Ink and flat icons.
 // It renders state and calls core commands; it never changes state itself (D2).
 import { ABILITIES } from '../data/abilities';
-import { ACTIONS, ACTION_BY_ID } from '../data/actions';
+import { ACTIONS, ACTION_BY_ID, METALS, metalOf } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
 import { ACCURACY_PAD, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_CONFIRM_VALUE, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
 import { COMBAT_EFFECT } from '../data/milestones';
@@ -11,9 +11,10 @@ import { MONSTER_BY_ID } from '../data/monsters';
 import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS } from '../data/skills';
 import { GOALS } from '../data/goals';
+import { UNLOCKS, UNLOCK_BY_ID, effectText } from '../data/unlocks';
 import { goalDone, goalProgress, goalText } from '../core/goals';
 import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
-import { collectLoot, createCharacter, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { buyUnlock, collectLoot, createCharacter, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { activityProgress, describeActivity, activityOf } from '../core/activity';
 import { awaySummary, type AwaySummary } from '../core/away';
 import type { GameEvent } from '../core/events';
@@ -26,7 +27,7 @@ import { accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, dam
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
-import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
+import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
 import { loadSettings, saveSettings, settingsKeyFor } from './settings';
 import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
@@ -160,7 +161,15 @@ function renderNav(ch: Char): void {
   const kinds = ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0).length;
   const body = navTree()
     .map((n) => {
-      if (!isGroup(n)) return row(n.id, n.label, n.id === EQUIPMENT_PAGE ? `${Object.values(ch.equipment).filter(Boolean).length}/${EQUIPMENT_SLOTS.length}` : `${kinds}`, false);
+      if (!isGroup(n)) {
+        const right: Record<string, string> = {
+          [BANK_PAGE]: `${kinds}`,
+          [SHOP_PAGE]: `${bankCount(state, 'coins')}`,
+          [EQUIPMENT_PAGE]: `${Object.values(ch.equipment).filter(Boolean).length}/${EQUIPMENT_SLOTS.length}`,
+          [GOALS_PAGE]: `${state.account.goals.length}/${GOALS.length}`,
+        };
+        return row(n.id, n.label, right[n.id] ?? '', false);
+      }
       const open = !closedGroups.has(n.id);
       return `<button class="navhead" data-group="${n.id}">${n.label} <span>${open ? '▾' : '▸'}</span></button>${
         open ? n.items.map((i) => row(i.id, i.label, i.id === ADVENTURE_PAGE ? `CL ${combatLevel(ch)}` : n.id === 'planned' ? 'soon' : levelOf(i.id), true)).join('') : ''
@@ -176,7 +185,14 @@ function renderNav(ch: Char): void {
 function renderSkillPage(ch: Char, skillId: string): void {
   const sk = SKILLS.find((x) => x.id === skillId)!;
   const lvl = skillLevel(ch, sk.id);
-  const actions = ACTIONS.filter((a) => a.skill === sk.id);
+  const all = ACTIONS.filter((a) => a.skill === sk.id);
+  // Smithing shows one metal at a time (D31): the bar and the items made from it.
+  const metals = sk.id === 'smithing' ? METALS : [];
+  if (metals.length && !metals.includes(settings.smithMetal)) settings.smithMetal = metals[0];
+  const actions = metals.length ? all.filter((a) => metalOf(a) === settings.smithMetal) : all;
+  const metalTabs = metals.length
+    ? `<div class="metaltabs" role="tablist">${metals.map((m) => `<button role="tab" class="${m === settings.smithMetal ? 'sel' : ''}" aria-selected="${m === settings.smithMetal}" data-metal="${m}">${iconHtml(undefined, m[0].toUpperCase() + m.slice(1), 22)} ${m[0].toUpperCase() + m.slice(1)} <span class="dim">(<b data-bank="${m}_bar"></b> bars)</span></button>`).join('')}</div>`
+    : '';
   const cards = actions
     .map((a) => {
       if (lvl < a.level) {
@@ -209,7 +225,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
       <span class="stat">XP per hour <b data-rate="${sk.id}"></b></span><span class="stat">Next level in <b data-eta="${sk.id}"></b></span><span class="stat">Next unlock <b data-nextunlock="${sk.id}"></b></span>
       <span class="bar xp wide"><span data-xp="${sk.id}"></span></span></section>
     <p><button data-milestones>Milestones ${milestonesOpen ? '▴' : '▾'}</button></p>${milestonesOpen ? milestonePanel(sk.id, lvl) : ''}${note}
-    <div class="grid">${cards}</div>`,
+    ${metalTabs}<div class="grid">${cards}</div>`,
   );
 }
 
@@ -289,6 +305,20 @@ function renderModal(): void {
 }
 
 // ---------- Settings (D22) ----------
+
+/** Shop page (P12, P28, D32): every upgrade row with its price; the player chooses what to buy (Q2). */
+function renderShopPage(): void {
+  const coins = bankCount(state, 'coins');
+  const rows = UNLOCKS.map((u) => {
+    const owned = state.account.unlocks.includes(u.id);
+    const need = u.requires && !state.account.unlocks.includes(u.requires) ? UNLOCK_BY_ID[u.requires].name : '';
+    const can = !owned && !need && coins >= u.price;
+    const state_ = owned ? '<span class="chip">Owned</span>' : need ? `<span class="dim">Needs ${need} first</span>` : `<button data-buy="${u.id}"${can ? '' : ' disabled'}>Buy</button>`;
+    return `<div class="goalrow${owned ? ' done' : ''}" data-shoprow="${u.id}"><span><b>${u.name}</b><br><span class="dim">${effectText(u)}</span></span><span class="chip price">${iconHtml(ITEM_ICON.coins, 'Coins', 16)} ${u.price}</span>${state_}</div>`;
+  }).join('');
+  setHtml($('#page'), `<section class="skillhead"><h2>Shop</h2><span class="stat">Coins <b>${coins}</b></span><span class="stat">Bank slots <b>${bankSlots(state)}</b></span><span class="stat">Offline cap <b>${offlineCapHours(state)} h</b></span><span class="stat">Character slots <b>${characterSlots(state)}</b></span></section>
+    <p class="dim">Coins come from selling items and from fights. You choose what to buy; every upgrade is bought once.</p><section class="panel">${rows}</section>`);
+}
 
 /** Goals page (P24, D28): one row per goal with its progress; done goals stay listed, dimmed. */
 function renderGoalsPage(): void {
@@ -556,6 +586,7 @@ function render(): void {
   else if (page === EQUIPMENT_PAGE) renderEquipmentPage(ch);
   else if (page === SETTINGS_PAGE) renderSettingsPage();
   else if (page === GOALS_PAGE) renderGoalsPage();
+  else if (page === SHOP_PAGE) renderShopPage();
   else if (PLANNED_SKILLS.some((x) => x.id === page)) renderPlannedPage(page);
   else renderSkillPage(ch, page);
   if (SKILLS.some((x) => x.id === page)) updateSkillPage(ch);
@@ -629,6 +660,17 @@ document.addEventListener('click', (ev) => {
   if (t.hasAttribute('data-new-char')) {
     const name = prompt('Character name?', `Adventurer ${state.characters.length + 1}`);
     if (name) createCharacter(state, name);
+  }
+  if (t.dataset.buy) {
+    const u = UNLOCK_BY_ID[t.dataset.buy];
+    if (!settings.confirms || confirm(`Buy ${u.name} (${effectText(u)}) for ${u.price} coins?`)) {
+      const r = buyUnlock(state, u.id);
+      notice = r.ok ? `Bought ${u.name}.` : `Could not buy: ${r.reason}.`;
+    }
+  }
+  if (t.dataset.metal) {
+    settings.smithMetal = t.dataset.metal;
+    saveSettings(settingsKey, settings);
   }
   if (t.dataset.info) itemOpen = t.dataset.info;
   if (t.dataset.sell) {

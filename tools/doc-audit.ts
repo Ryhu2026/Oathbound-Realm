@@ -11,6 +11,10 @@ import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
 import { ABILITIES } from '../src/data/abilities';
 import { AREAS, COMBAT_TABS } from '../src/data/areas';
 import { GOALS } from '../src/data/goals';
+import { UNLOCKS, effectText } from '../src/data/unlocks';
+import { buyUnlock } from '../src/core/commands';
+import { METALS, metalOf } from '../src/data/actions';
+import { SHOP_PAGE } from '../src/ui/nav';
 import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
 import { GOALS_PAGE, SHORTCUT_PAGES, shortcutKey } from '../src/ui/nav';
 import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE } from '../src/ui/nav';
@@ -74,7 +78,7 @@ const DOCS = ['README.md', 'SKILLS.md', 'ITEMS.md', 'COMBAT.md', 'PROGRESSION.md
 // ---------- 1. The document set and its sections ----------
 const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
-  'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Actions'],
+  'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Milestones', 'Smithing by metal', 'Actions'],
   'ITEMS.md': ['Item list', 'Item card', 'Selling and the Bank', 'Slots', 'Equipment'],
   'COMBAT.md': ['Rules', 'Areas', 'Monsters', 'Loot tables', 'Active abilities'],
   'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Goals', 'Unlocks', 'Measurement'],
@@ -347,7 +351,7 @@ const chop = ACTIONS[0];
 // 9d. Unlocks feed the offline cap and character slots (marked audit-only unlock).
 {
   const s = newGame(T0);
-  UNLOCK_BY_ID.__audit_unlock = { id: '__audit_unlock', name: 'audit', offlineHours: 6, characterSlots: 1 };
+  UNLOCK_BY_ID.__audit_unlock = { id: '__audit_unlock', name: 'audit', offlineHours: 6, characterSlots: 1, price: 0 };
   s.account.unlocks.push('__audit_unlock');
   check('rules: an unlock raises the offline cap', offlineCapHours(s) === C.BASE_OFFLINE_HOURS + 6);
   check('rules: an unlock raises the character slots', characterSlots(s) === C.BASE_CHARACTER_SLOTS + 1);
@@ -829,7 +833,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   // the slot limit
   const bk = newGame(T);
   check('bank: a new account has BASE_BANK_SLOTS slots', bankSlots(bk) === C.BASE_BANK_SLOTS);
-  UNLOCK_BY_ID.__audit_bank = { id: '__audit_bank', name: 'audit', bankSlots: 7 };
+  UNLOCK_BY_ID.__audit_bank = { id: '__audit_bank', name: 'audit', bankSlots: 7, price: 0 };
   bk.account.unlocks.push('__audit_bank');
   check('bank: unlock rows add slots', bankSlots(bk) === C.BASE_BANK_SLOTS + 7);
   delete UNLOCK_BY_ID.__audit_bank;
@@ -1075,6 +1079,53 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   for (const fg of ['ink', 'muted', 'accent', 'good', 'danger']) {
     for (const bg of ['bg', 'panel', 'panel2']) check(`contrast: ${fg} on ${bg} is at least 4.5`, !!cols[fg] && !!cols[bg] && ratio(cols[fg], cols[bg]) >= 4.5, `got ${cols[fg] && cols[bg] ? ratio(cols[fg], cols[bg]).toFixed(2) : 'missing'}`);
   }
+}
+
+// 18. Smithing by metal and the Shop (D31, D32)
+{
+  const T = 1_700_000_000_000;
+  const ui = read('src/ui/main.ts');
+  const smith = ACTIONS.filter((a) => a.skill === 'smithing');
+  check('smithing: every smithing action belongs to exactly one known metal', smith.every((a) => METALS.includes(metalOf(a) ?? '')));
+  check('smithing: non-smithing actions have no metal', ACTIONS.filter((a) => a.skill !== 'smithing').every((a) => metalOf(a) === undefined));
+  for (const m of METALS) {
+    const mine = smith.filter((a) => metalOf(a) === m);
+    check(`smithing: ${m} shows its bar and only its own items`, mine.some((a) => a.id === `smelt_${m}_bar`) && mine.every((a) => a.id === `smelt_${m}_bar` || (a.inputs.length === 1 && a.inputs[0].item === `${m}_bar`)) && mine.length >= 2);
+  }
+  check('smithing: the tabs together cover every smithing action once', METALS.reduce((n, m) => n + smith.filter((a) => metalOf(a) === m).length, 0) === smith.length);
+  check('smithing page: tabs, only the chosen metal is listed, the choice is remembered', /data-metal="\$\{m\}"/.test(ui) && /all\.filter\(\(a\) => metalOf\(a\) === settings\.smithMetal\)/.test(ui) && /settings\.smithMetal = t\.dataset\.metal;\n    saveSettings\(settingsKey, settings\);/.test(ui));
+  check('SKILLS.md describes the metal tabs', /## Smithing by metal/.test(read('SKILLS.md')));
+
+  // Shop rows
+  const rowsU = tableUnder(read('PROGRESSION.md'), 'Unlocks');
+  check('PROGRESSION.md lists every shop row once', rowsU.length === UNLOCKS.length);
+  for (const u of UNLOCKS) {
+    const row = rowsU.find((r) => r[0] === u.id);
+    check(`shop row ${u.id} documented (name, effect, price, needs)`, !!row && row[1] === u.name && row[2] === effectText(u) && row[3] === String(u.price) && row[4] === (u.requires ?? '-'));
+    check(`shop row ${u.id} gives something, costs something, needs a real row`, effectText(u) !== '' && u.price > 0 && (!u.requires || !!UNLOCK_BY_ID[u.requires]));
+  }
+  check('shop: ids are unique and no row needs itself', new Set(UNLOCKS.map((u) => u.id)).size === UNLOCKS.length && UNLOCKS.every((u) => u.requires !== u.id));
+  const first = UNLOCKS.find((u) => !u.requires && u.bankSlots)!;
+  const second = UNLOCKS.find((u) => u.requires === first.id)!;
+  const sh = newGame(T);
+  check('shop: an unknown row is refused', !buyUnlock(sh, 'nope').ok);
+  check('shop: not enough coins is refused and nothing changes', !buyUnlock(sh, first.id).ok && sh.account.unlocks.length === 0);
+  sh.account.bank.coins = first.price + second.price + 5;
+  check('shop: a row that needs another is refused with its name', (() => { const r = buyUnlock(sh, second.id); return !r.ok && r.reason.includes(UNLOCK_BY_ID[first.id].name); })() && sh.account.unlocks.length === 0);
+  const before = bankSlots(sh);
+  check('shop: buying takes exactly the price and applies the effect', buyUnlock(sh, first.id).ok && sh.account.bank.coins === second.price + 5 && bankSlots(sh) === before + first.bankSlots! && sh.account.unlocks.includes(first.id));
+  check('shop: a row can only be bought once', !buyUnlock(sh, first.id).ok && sh.account.bank.coins === second.price + 5);
+  check('shop: the next row opens once the first is owned', buyUnlock(sh, second.id).ok && sh.account.bank.coins === 5);
+  const ex = newGame(T);
+  ex.account.bank.coins = 100_000;
+  const rest = UNLOCKS.find((u) => u.offlineHours && !u.requires)!;
+  const slot = UNLOCKS.find((u) => u.characterSlots)!;
+  buyUnlock(ex, rest.id); buyUnlock(ex, slot.id);
+  check('shop: rest and character rows change the offline cap and the character slots', offlineCapHours(ex) === C.BASE_OFFLINE_HOURS + rest.offlineHours! && characterSlots(ex) === C.BASE_CHARACTER_SLOTS + slot.characterSlots!);
+  check('shop: exactly the price in coins is spent when the Bank holds exactly that', (() => { const e = newGame(T); e.account.bank.coins = first.price; return buyUnlock(e, first.id).ok && (e.account.bank.coins ?? 0) === 0; })());
+  check('shop page: rows, prices, Buy buttons that disable, owned and needs states', /data-shoprow="\$\{u\.id\}"/.test(ui) && /data-buy="\$\{u\.id\}"\$\{can \? '' : ' disabled'\}/.test(ui) && /const can = !owned && !need && coins >= u\.price;/.test(ui) && /Needs \$\{need\} first/.test(ui) && /Owned/.test(ui) && /buyUnlock\(state, u\.id\)/.test(ui) && /page === SHOP_PAGE\) renderShopPage\(\)/.test(ui));
+  check('shop: in the panel, with the coin icon, and key 6', navPages().includes(SHOP_PAGE) && PAGE_ICON[SHOP_PAGE] === 'coin' && shortcutKey(SHOP_PAGE) === 6);
+  check('panel: the counts beside the rows are the right ones', /\[SHOP_PAGE\]: `\$\{bankCount\(state, 'coins'\)\}`/.test(ui) && /\[GOALS_PAGE\]: `\$\{state\.account\.goals\.length\}\/\$\{GOALS\.length\}`/.test(ui));
 }
 
 void emptyReport;
