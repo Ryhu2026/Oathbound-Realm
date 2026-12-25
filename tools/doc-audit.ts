@@ -757,8 +757,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   act.characters[0].action!.progressMs = 1500;
   check('activity: an action reads "Skill: Action" and progress is the fraction done', describeActivity(activityOf(act.characters[0])) === 'Woodcutting: Normal Tree' && activityProgress(act.characters[0]) === 0.5);
   startFight(act, 'c1', 'goblin');
-  act.characters[0].combat!.monsterHp = MONSTER_BY_ID.goblin.hitpoints / 2;
-  check('activity: a fight reads "Fighting Name" and progress is the enemy health gone', describeActivity(activityOf(act.characters[0])) === 'Fighting Goblin' && activityProgress(act.characters[0]) === 0.5);
+  act.characters[0].combat!.monsterHp = MONSTER_BY_ID.goblin.hitpoints / 4;
+  check('activity: a fight reads "Fighting Name" and progress is the enemy health gone', describeActivity(activityOf(act.characters[0])) === 'Fighting Goblin' && activityProgress(act.characters[0]) === 0.75);
   check('chips: the header shows what each character is doing, with an idle marker', /describeActivity\(activityOf\(c\)\)/.test(ui) && /classList\.toggle\('idle', doing === 'Idle'\)/.test(ui) && /activityProgress\(c\)/.test(ui));
 
   // per-character counts and the away report
@@ -775,6 +775,14 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('away: every character is reported, with what they were doing when they left', sum.characters.length === 2 && one.doing === 'Mining: Copper Ore' && two.doing === 'Fighting Goblin');
   check('away: actions and XP are the character\'s own', one.completions === 3600 && one.xp.find((x) => x.name === 'Mining')?.amount === 3600 * 7 && two.completions === 0, JSON.stringify(one.xp));
   check('away: kills, items and levels are the fighter\'s own', two.kills.some((k) => k.name === 'Goblin' && k.count > 100) && two.items.some((i) => i.name === 'Bones') && two.levels.some((l) => l.name === 'Attack' && l.to > l.from) && one.levels.some((l) => l.name === 'Mining' && l.to > 1) && one.kills.length === 0);
+  check('away: only skills that gained a level are listed', sum.characters.every((c) => c.levels.every((l) => l.to > l.from)) && !one.levels.some((l) => l.name === 'Attack'));
+  const dth = newGame(T);
+  startFight(dth, 'c1', 'goblin');
+  dth.characters[0].hp = 1;
+  dth.characters[0].combat!.monsterHp = 1e9;
+  const dr2 = emptyReport();
+  for (let t = 0; t < 600_000 && dr2.deaths === 0; t += 1000) tick(dth, 1000, { active: false }, dr2);
+  check('away: a defeat is counted for the character who fell', dr2.deaths === 1 && dr2.by.c1.deaths === 1);
   check('away: the per-character counts add up to the totals', cr.report.completions === Object.values(cr.report.by).reduce((n, c) => n + c.completions, 0) && cr.report.xp.mining === cr.report.by.c1.xp.mining && Object.values(cr.report.kills).reduce((a, b) => a + b, 0) === Object.values(cr.report.by.c2.kills).reduce((a, b) => a + b, 0));
   check('away: loot waiting in the window is counted', two.waiting === aw.characters[1].loot.length && two.waiting > 0);
   check('away: within the cap the time is not marked capped', !sum.capped && sum.creditedMs === 3 * 3600_000 && sum.capHours === offlineCapHours(aw));

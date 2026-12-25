@@ -162,7 +162,7 @@ const M: Mutation[] = [
   // --- Documents drifting from the game ---
   { name: 'docs: skill row deleted', file: 'SKILLS.md', from: '| woodcutting | Woodcutting | gathering |\n', to: '' },
   { name: 'docs: action seconds wrong', file: 'SKILLS.md', from: '| Normal Tree | 1 | 3 | 10 |', to: '| Normal Tree | 1 | 4 | 10 |' },
-  { name: 'docs: item row deleted', file: 'ITEMS.md', from: '| normal_logs | Normal Logs | Logs | Woodcutting: Normal Tree |\n', to: '' },
+  { name: 'docs: item row deleted', file: 'ITEMS.md', from: '| normal_logs | Normal Logs | Logs | Woodcutting: Normal Tree | Plain timber from an ordinary tree. |\n', to: '' },
   { name: 'docs: constant row deleted', file: 'REFERENCE.md', from: '| XP_GROWTH | 1.08 | Growth of XP per level (D1) |\n', to: '' },
   { name: 'docs: constant value wrong', file: 'REFERENCE.md', from: '| BASE_OFFLINE_HOURS | 12 |', to: '| BASE_OFFLINE_HOURS | 10 |' },
   { name: 'docs: prose count wrong', file: 'SKILLS.md', from: 'There are 7 skills.', to: 'There are 2 skills.' },
