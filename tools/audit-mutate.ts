@@ -217,7 +217,7 @@ const M: Mutation[] = [
   { name: 'keys: digits no longer open pages', file: 'src/ui/main.ts', from: '(ev.altKey || page !== ADVENTURE_PAGE) && SHORTCUT_PAGES', to: '(false) && SHORTCUT_PAGES' },
   { name: 'keys: digits fire while typing', file: 'src/ui/main.ts', from: 'if (!typing && !ev.ctrlKey', to: 'if (!ev.ctrlKey' },
   { name: 'keys: Escape no longer closes the notices menu', file: 'src/ui/main.ts', from: '    else bellOpen = false;\n', to: '' },
-  { name: 'keys: the shortcut list loses a page', file: 'src/ui/nav.ts', from: '[BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, ADVENTURE_PAGE, SETTINGS_PAGE]', to: '[BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE]' },
+  { name: 'keys: the shortcut list loses a page', file: 'src/ui/nav.ts', from: '[BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, ADVENTURE_PAGE, SETTINGS_PAGE, SHOP_PAGE]', to: '[BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE]' },
   { name: 'focus: the keyboard outline is removed', file: 'index.html', from: 'outline:3px solid var(--accent);outline-offset:2px', to: 'outline:none' },
   { name: 'labels: the bell loses its label', file: 'index.html', from: '<button id="bell" aria-label="Notices">', to: '<button id="bell">' },
   { name: 'contrast: the muted text is too pale', file: 'index.html', from: '--muted:#5f4c37', to: '--muted:#9a8a74' },
