@@ -1331,6 +1331,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   m9.account.unlocks = ['bank_1', 'bank_3', 'rest_1'];
   const mm = deserialize(JSON.stringify(m9));
   check('save: a version-9 save turns its Bank upgrades into the same number of Bank Slots', ownedCount(mm, 'bank_slot') === 30 && mm.account.unlocks.includes('rest_1') && !mm.account.unlocks.some((id) => id.startsWith('bank_') && id !== 'bank_slot') && bankSlots(mm) === C.BASE_BANK_SLOTS + 30);
+  check('shop page: the price shown and the price asked in the confirm are the scaled price', /const price = unlockPrice\(u, count\);/.test(ui) && /\$\{price\}<\/span>\$\{state_\}/.test(ui) && /unlockPrice\(u, ownedCount\(state, u\.id\)\)/.test(ui));
   check('shop: in the panel, with the coin icon, and key 6', navPages().includes(SHOP_PAGE) && PAGE_ICON[SHOP_PAGE] === 'coin' && shortcutKey(SHOP_PAGE) === 6);
   check('panel: the counts beside the rows are the right ones', /\[SHOP_PAGE\]: `\$\{bankCount\(state, 'coins'\)\}`/.test(ui) && /\[GOALS_PAGE\]: `\$\{state\.account\.goals\.length\}\/\$\{GOALS\.length\}`/.test(ui));
 }
