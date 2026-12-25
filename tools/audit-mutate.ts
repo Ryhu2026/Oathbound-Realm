@@ -197,7 +197,7 @@ const M: Mutation[] = [
   { name: 'areas: Area 3 level changed without the docs', file: 'src/data/areas.ts', from: 'requiredCombatLevel: 20,', to: 'requiredCombatLevel: 21,' },
   { name: 'kills: kills are not counted', file: 'src/core/combat.ts', from: '  state.account.kills[m.id] = (state.account.kills[m.id] ?? 0) + 1;\n', to: '' },
   { name: 'kills: the migration forgets the counter', file: 'src/core/save.ts', from: '    old.account.kills = {};\n', to: '' },
-  { name: 'kills: new games have no counter', file: 'src/core/state.ts', from: 'unlocks: [], kills: {} }', to: 'unlocks: [] } as never' },
+  { name: 'kills: new games have no counter', file: 'src/core/state.ts', from: 'unlocks: [], kills: {}, goals: [] }', to: 'unlocks: [], goals: [] } as never' },
   { name: 'areas: the tab list loses Dungeons', file: 'src/data/areas.ts', from: "  { id: 'dungeons', label: 'Dungeons' },\n", to: '' },
   { name: 'areas: unseen monsters are shown in a locked area', file: 'src/ui/main.ts', from: 'const seen = (id: string) => !locked || (state.account.kills[id] ?? 0) > 0;', to: 'const seen = (id: string) => true;' },
   { name: 'areas: locked area buttons stay enabled', file: 'src/ui/main.ts', from: `\${locked ? ' disabled' : ''}>\${iconHtml(undefined, a.name, 56)}`, to: `>\${iconHtml(undefined, a.name, 56)}` },
@@ -214,7 +214,7 @@ const M: Mutation[] = [
   { name: 'docs: a goal amount changed in the document', file: 'PROGRESSION.md', from: '| trolls_10 | Troll hunter | kills | troll | 10 |', to: '| trolls_10 | Troll hunter | kills | troll | 11 |' },
   { name: 'goals: the page is not drawn', file: 'src/ui/main.ts', from: '  else if (page === GOALS_PAGE) renderGoalsPage();', to: '' },
   // --- Data without documents ---
-  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 5;', to: 'export const SAVE_VERSION = 5;\nexport const AUDIT_STRAY = 3;' },
+  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 6;', to: 'export const SAVE_VERSION = 6;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },
   { name: 'data: action outputs an item that does not exist', file: 'src/data/actions.ts', from: "outputs: [{ item: 'normal_logs', qty: 1 }]", to: "outputs: [{ item: 'oak_logs', qty: 1 }]" },
   { name: 'data: action XP changed without the document', file: 'src/data/actions.ts', from: "name: 'Normal Tree', level: 1, seconds: 3, xp: 10,", to: "name: 'Normal Tree', level: 1, seconds: 3, xp: 12," },
