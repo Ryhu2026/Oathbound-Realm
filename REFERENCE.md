@@ -13,7 +13,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | BASE_CHARACTER_SLOTS | 2 | Character slots before unlocks (D3) |
 | CATCH_UP_STEP_MS | 1000 | Offline catch-up step (D2) |
 | AUTOSAVE_SECONDS | 10 | Browser autosave interval (D2) |
-| SAVE_VERSION | 2 | Save format version; 2 added combat (D2, D14) |
+| SAVE_VERSION | 3 | Save format version; 2 added combat (D2, D14), 3 the full equipment slot list (D20) |
 | START_HITPOINTS_LEVEL | 10 | A new character's Hitpoints level (D14) |
 | HP_PER_LEVEL | 5 | Maximum hit points per Hitpoints level (D14) |
 | ACCURACY_PAD | 5 | Added to Attack and Defence level to make your accuracy and defence ratings (D14, D19) |

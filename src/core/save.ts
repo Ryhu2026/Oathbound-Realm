@@ -24,6 +24,19 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 2;
     return old;
   },
+  // Version 3 replaces the single armor slot with the full slot list (D20). Nothing could be worn in the armor slot yet, but
+  // anything that was is returned to the bank so no item is lost.
+  2: (old) => {
+    for (const ch of old.characters) {
+      const worn = ch.equipment?.armor;
+      if (worn) old.account.bank[worn] = (old.account.bank[worn] ?? 0) + 1;
+      const next: Record<string, string | null> = {};
+      for (const slot of EQUIPMENT_SLOTS) next[slot] = ch.equipment?.[slot] ?? null;
+      ch.equipment = next;
+    }
+    old.version = 3;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

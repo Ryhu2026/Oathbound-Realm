@@ -3,9 +3,9 @@
 // It renders state and calls core commands; it never changes state itself (D2).
 import { ABILITIES } from '../data/abilities';
 import { ACTIONS, ACTION_BY_ID } from '../data/actions';
-import { AREAS } from '../data/areas';
+import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
 import { ACCURACY_PAD, AUTOSAVE_SECONDS, GAME_NAME, HP_PER_LEVEL, STRENGTH_PER_MAX_HIT } from '../data/constants';
-import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID } from '../data/items';
+import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS } from '../data/skills';
@@ -15,8 +15,8 @@ import { accuracyRating, averageHit, characterSlots, combatLevel, defenceRating,
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
-import { ADVENTURE_PAGE, BANK_PAGE, isGroup, navTree } from './nav';
-import { ACTION_ICON, ITEM_ICON, SKILL_ICON, VERB, gearText, iconHtml } from './look';
+import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, isGroup, navTree } from './nav';
+import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
 const SAVE_SLOT = saveKeyFor(location.pathname);
@@ -30,6 +30,11 @@ let notice = '';
 let page = ADVENTURE_PAGE;
 let navCollapsed = false;
 const closedGroups = new Set<string>();
+/** Adventure page (D20): the tab, the area whose enemies are listed, whether that list is open during a fight, and which area cards show their info. */
+let combatTab = COMBAT_TABS[0].id;
+let selectedArea: string | null = null;
+let pickerOpen = false;
+const openInfo = new Set<string>();
 
 function load(): GameState {
   const now = Date.now();
@@ -95,7 +100,7 @@ function renderNav(ch: Char): void {
   const kinds = ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0).length;
   const body = navTree()
     .map((n) => {
-      if (!isGroup(n)) return row(n.id, n.label, `${kinds}`, false);
+      if (!isGroup(n)) return row(n.id, n.label, n.id === EQUIPMENT_PAGE ? `${Object.values(ch.equipment).filter(Boolean).length}/${EQUIPMENT_SLOTS.length}` : `${kinds}`, false);
       const open = !closedGroups.has(n.id);
       return `<button class="navhead" data-group="${n.id}">${n.label} <span>${open ? '▾' : '▸'}</span></button>${
         open ? n.items.map((i) => row(i.id, i.label, i.id === ADVENTURE_PAGE ? `CL ${combatLevel(ch)}` : n.id === 'planned' ? 'soon' : levelOf(i.id), true)).join('') : ''
@@ -201,58 +206,82 @@ function statsPanel(ch: Char): string {
   </dl>`;
 }
 
-/** The Adventure page: areas with their monsters, the visible fight, abilities, equipment, combat skills. */
+const areaOf = (monsterId: string) => AREAS.find((a) => a.monsters.includes(monsterId));
+const statRow = (k: string, v: string, cls = '') => `<dt>${k}</dt><dd class="${cls}">${v}</dd>`;
+
+/** What you and the monster would do to each other, as rows (D19). */
+function matchupRows(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
+  const youHit = Math.round(100 * hitChance(accuracyRating(ch), mo.defence));
+  const itHits = Math.round(100 * hitChance(mo.accuracy, defenceRating(ch)));
+  return `${statRow('You hit it', `${youHit}%`, youHit >= 50 ? 'good' : 'bad')}${statRow('It hits you', `${itHits}%`, itHits <= 50 ? 'good' : 'bad')}`;
+}
+
+function monsterCard(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
+  return `<button class="card" data-fight="${mo.id}"><span class="verb">Fight</span><span class="name">${mo.name}</span>
+    <span class="chips"><span class="chip">${mo.hitpoints} HP</span><span class="chip">${mo.xp} XP</span></span>
+    ${iconHtml(undefined, mo.name, 72)}
+    <dl class="stats">${statRow('Defence rating', String(mo.defence))}${statRow('Accuracy rating', String(mo.accuracy))}${statRow('Max hit', String(mo.maxHit))}${statRow('Attack speed', `${mo.attackSeconds} s`)}
+    ${matchupRows(ch, mo)}${statRow('Damage/s you deal', playerDps(ch, mo).toFixed(2))}${statRow('Damage/s it deals', monsterDps(ch, mo).toFixed(2))}</dl>
+    <span class="foot"><span data-fightstate="${mo.id}"></span></span></button>`;
+}
+
+const diffBadges = (a: (typeof AREAS)[number]) => a.difficulty.map((d) => `<span class="chip diff ${d.toLowerCase()}">${d}</span>`).join(' – ');
+
+/** The Combat Areas tab: area cards (like Melvor); an "Area Info" fold on each shows its enemies (D20). */
+function renderAreaCards(): string {
+  return `<div class="grid areas">${AREAS.map((a) => {
+    const open = openInfo.has(a.id);
+    const info = open
+      ? `<ul class="areainfo">${a.monsters.map((id) => `<li>${MONSTER_BY_ID[id].name} <span class="dim">${MONSTER_BY_ID[id].hitpoints} HP, max hit ${MONSTER_BY_ID[id].maxHit}</span></li>`).join('')}</ul>`
+      : '';
+    return `<div class="card area"><button class="info" data-areainfo="${a.id}">Area Info ${open ? '▴' : '▾'}</button>
+      <button class="areabtn" data-area="${a.id}">${iconHtml(undefined, a.name, 56)}<span class="name">${a.name}</span>${diffBadges(a)}</button>${info}</div>`;
+  }).join('')}</div>`;
+}
+
+/** One tab of the Adventure page when no fight is on. Add a case here for a new tab in COMBAT_TABS. */
+function renderCombatTab(ch: Char, tab: string): string {
+  if (tab === 'combat_areas') {
+    const area = selectedArea ? AREA_BY_ID[selectedArea] : null;
+    if (!area) return renderAreaCards();
+    return `<div class="areabar"><button data-back>‹ Areas</button><span><b>${area.name}</b> ${diffBadges(area)}</span></div>
+      <div class="grid">${area.monsters.map((id) => monsterCard(ch, MONSTER_BY_ID[id])).join('')}</div>`;
+  }
+  return `<div class="soon"><p class="dim">This tab is not in the game yet.</p></div>`;
+}
+
+/** The Adventure page. Before a fight: tabs and areas. In a fight: the area list folds into one bar, you on the left, the enemy on the right. */
 function renderAdventure(ch: Char): void {
   const c = ch.combat;
-  const slots = EQUIPMENT_SLOTS.map((slot) => {
-    const worn = ch.equipment[slot];
-    const options = ITEMS.filter((i) => i.equipment?.slot === slot && (state.account.bank[i.id] ?? 0) > 0)
-      .map((i) => `<div class="gear"><button data-equip="${i.id}">Wear ${i.name}</button> <span class="dim">${gearText(i)}</span></div>`)
-      .join('');
-    const wornText = worn ? `<b>${ITEM_BY_ID[worn].name}</b> <button data-unequip="${slot}">Remove</button> <span class="dim">${gearText(ITEM_BY_ID[worn])}</span>` : '<span class="dim">empty</span>';
-    return `<div class="slot"><b>${slot[0].toUpperCase() + slot.slice(1)}:</b> ${wornText}${options}</div>`;
-  }).join('');
-  const areas = AREAS.map(
-    (a) => `<h3>${a.name}</h3><div class="grid">${a.monsters
-      .map((id) => {
-        const mo = MONSTER_BY_ID[id];
-        const youHit = Math.round(100 * hitChance(accuracyRating(ch), mo.defence));
-        const itHits = Math.round(100 * hitChance(mo.accuracy, defenceRating(ch)));
-        const row = (k: string, v: string, cls = '') => `<dt>${k}</dt><dd class="${cls}">${v}</dd>`;
-        return `<button class="card" data-fight="${mo.id}"><span class="verb">Fight</span><span class="name">${mo.name}</span>
-        <span class="chips"><span class="chip">${mo.hitpoints} HP</span><span class="chip">${mo.xp} XP</span></span>
-        ${iconHtml(undefined, mo.name, 72)}
-        <dl class="stats">${row('Defence rating', String(mo.defence))}${row('Accuracy rating', String(mo.accuracy))}${row('Max hit', String(mo.maxHit))}${row('Attack speed', `${mo.attackSeconds} s`)}
-        ${row('You hit it', `${youHit}%`, youHit >= 50 ? 'good' : 'bad')}${row('It hits you', `${itHits}%`, itHits <= 50 ? 'good' : 'bad')}
-        ${row('Damage/s you deal', playerDps(ch, mo).toFixed(2))}${row('Damage/s it deals', monsterDps(ch, mo).toFixed(2))}</dl>
-        <span class="foot"><span data-fightstate="${mo.id}"></span></span></button>`;
-      })
-      .join('')}</div>`,
-  ).join('');
   const m = c ? MONSTER_BY_ID[c.monsterId] : null;
-  const abilities = ABILITIES.map(
-    (a) => `<button data-ability="${a.id}" title="${a.description}">${a.name}<span class="cd" data-cd="${a.id}"></span></button>`,
-  ).join(' ');
-  const combatSkills = SKILLS.filter((sk) => sk.kind === 'combat')
-    .map((sk) => `<div>${sk.name} — level <b data-lvl="${sk.id}"></b><div class="bar xp"><span data-xp="${sk.id}"></span></div></div>`)
-    .join('');
-  setHtml(
-    $('#page'),
-    `<section class="skillhead"><h2>Adventure (Combat)</h2><span class="stat">Combat level <b data-combatlevel></b></span></section>
-    ${areas}
-    ${statsPanel(ch)}
-    <div class="fighters">
-      <div><b>${ch.name}</b> <span data-php></span>
-        <div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div></div>
-      <div><b>${m ? m.name : '—'}</b> <span data-mhp></span>
-        <div class="bar hp"><span data-mbar></span></div><div class="bar"><span data-matk></span></div></div>
-    </div>
-    <div class="row">${abilities}</div>
-    <ul class="log" id="log"></ul>
-    <h3>Equipment</h3><div>${slots}</div>
-    <h3>Combat skills</h3>${combatSkills}`,
-  );
-  setHtml($('#log'), ch.log.map((l) => `<li>${l}</li>`).join('') || '<li>No fight yet.</li>');
+  const head = `<section class="skillhead"><h2>Adventure (Combat)</h2><span class="stat">Combat level <b data-combatlevel></b></span></section>`;
+  let body: string;
+  if (c && m) {
+    const area = areaOf(m.id)!;
+    const abilities = ABILITIES.map(
+      (a) => `<button data-ability="${a.id}" title="${a.description}">${a.name}<span class="cd" data-cd="${a.id}"></span></button>`,
+    ).join(' ');
+    const g = equipmentTotals(ch);
+    body = `<div class="areabar"><span>${area.name} · fighting <b>${m.name}</b></span>
+        <button data-picker>${pickerOpen ? 'Hide enemies ▴' : 'Change enemy ▾'}</button><button data-fight="${m.id}">Stop fighting</button></div>
+      ${pickerOpen ? `<div class="grid">${area.monsters.map((id) => monsterCard(ch, MONSTER_BY_ID[id])).join('')}</div>` : ''}
+      <div class="versus">
+        <section class="fighter"><h3>${ch.name}</h3>${iconHtml(undefined, ch.name, 72)}
+          <div><span data-php></span></div><div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div>
+          <dl class="stats">${statRow('Accuracy rating', String(accuracyRating(ch)))}${statRow('Defence rating', String(defenceRating(ch)))}${statRow('Damage roll', `1 – ${playerMaxHit(ch)}`)}${statRow('Attack speed', `${playerAttackMs(ch) / 1000} s`)}${statRow('Equipment adds', `${g.damage} dmg, ${g.accuracy} acc, ${g.defence} def`)}</dl>
+          <div class="row">${abilities}</div></section>
+        <section class="fighter foe"><h3>${m.name}</h3>${iconHtml(undefined, m.name, 72)}
+          <div><span data-mhp></span></div><div class="bar hp"><span data-mbar></span></div><div class="bar"><span data-matk></span></div>
+          <dl class="stats">${statRow('Defence rating', String(m.defence))}${statRow('Accuracy rating', String(m.accuracy))}${statRow('Max hit', String(m.maxHit))}${statRow('Attack speed', `${m.attackSeconds} s`)}${matchupRows(ch, m)}</dl></section>
+      </div>
+      <ul class="log" id="log"></ul>`;
+  } else {
+    const tabs = `<div class="tabs">${COMBAT_TABS.map((t) => `<button class="${t.id === combatTab ? 'sel' : ''}" data-tab="${t.id}">${t.label}</button>`).join('')}</div>`;
+    body = tabs + renderCombatTab(ch, combatTab);
+  }
+  setHtml($('#page'), head + body);
+  const logEl = document.getElementById('log');
+  if (logEl) setHtml(logEl, ch.log.map((l) => `<li>${l}</li>`).join('') || '<li>No fight yet.</li>');
   put('[data-combatlevel]', (el) => (el.textContent = String(combatLevel(ch))));
   put('[data-php]', (el) => (el.textContent = `${Math.ceil(ch.hp)} / ${maxHp(ch)} HP`));
   put('[data-pbar]', (el) => (el.style.width = pct(ch.hp, maxHp(ch))));
@@ -272,6 +301,28 @@ function renderAdventure(ch: Char): void {
   }
 }
 
+// ---------- Equipment page (D20) ----------
+
+function renderEquipmentPage(ch: Char): void {
+  const cell = (slot: EquipmentSlot | null): string => {
+    if (!slot) return '<div></div>';
+    const worn = ch.equipment[slot];
+    if (!worn) return `<div class="slotcell">${iconHtml(undefined, SLOT_NAME[slot], 48, true)}<span>${SLOT_NAME[slot]}</span><small class="dim">empty</small></div>`;
+    const it = ITEM_BY_ID[worn];
+    return `<button class="slotcell filled" data-unequip="${slot}" title="Click to remove">${iconHtml(ITEM_ICON[worn], it.name, 48)}<span>${SLOT_NAME[slot]}</span><small>${it.name}</small></button>`;
+  };
+  const grid = EQUIPMENT_LAYOUT.map((row) => row.map(cell).join('')).join('');
+  const owned = ITEMS.filter((i) => i.equipment && (state.account.bank[i.id] ?? 0) > 0)
+    .map((i) => `<div class="gear"><button data-equip="${i.id}">Wear ${i.name}</button> <span class="dim">${SLOT_NAME[i.equipment!.slot]} · ${gearText(i)} · you have ${state.account.bank[i.id]}</span></div>`)
+    .join('');
+  setHtml(
+    $('#page'),
+    `<section class="skillhead"><h2>Equipment</h2><span class="dim">${ch.name}. Click a worn item to take it off.</span></section>
+    <div class="equipwrap"><div class="slotgrid">${grid}</div>
+    <div>${statsPanel(ch)}<h3>Equipment in your Bank</h3>${owned || '<p class="dim">None. Smith a sword or find one.</p>'}</div></div>`,
+  );
+}
+
 function render(): void {
   const ch = state.characters.find((c) => c.id === selected)!;
   document.title = GAME_NAME;
@@ -289,6 +340,7 @@ function render(): void {
   renderNav(ch);
   if (page === ADVENTURE_PAGE) renderAdventure(ch);
   else if (page === BANK_PAGE) renderBankPage();
+  else if (page === EQUIPMENT_PAGE) renderEquipmentPage(ch);
   else if (PLANNED_SKILLS.some((x) => x.id === page)) renderPlannedPage(page);
   else renderSkillPage(ch, page);
   if (SKILLS.some((x) => x.id === page)) updateSkillPage(ch);
@@ -319,7 +371,17 @@ document.addEventListener('click', (ev) => {
     if (closedGroups.has(t.dataset.group)) closedGroups.delete(t.dataset.group);
     else closedGroups.add(t.dataset.group);
   }
+  if (t.dataset.tab) combatTab = t.dataset.tab;
+  if (t.dataset.area) selectedArea = t.dataset.area;
+  if (t.hasAttribute('data-back')) selectedArea = null;
+  if (t.hasAttribute('data-picker')) pickerOpen = !pickerOpen;
+  if (t.dataset.areainfo) {
+    if (openInfo.has(t.dataset.areainfo)) openInfo.delete(t.dataset.areainfo);
+    else openInfo.add(t.dataset.areainfo);
+  }
   if (t.dataset.fight) {
+    pickerOpen = false; // the area list folds away once an enemy is chosen (D20)
+    selectedArea = areaOf(t.dataset.fight)?.id ?? selectedArea;
     const ch = state.characters.find((c) => c.id === selected)!;
     if (ch.combat?.monsterId === t.dataset.fight) stopAction(state, selected);
     else startFight(state, selected, t.dataset.fight);

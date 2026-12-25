@@ -1,9 +1,9 @@
 // Items table (ITEMS.md). Placeholder content (D6).
 
-export type EquipmentSlot = 'weapon' | 'armor';
+export type EquipmentSlot = 'helmet' | 'cape' | 'amulet' | 'weapon' | 'body' | 'shield' | 'legs' | 'gloves' | 'boots' | 'ring';
 
-/** Both slots exist from the start; only the weapon slot has items in the first slice (D14). */
-export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = ['weapon', 'armor'];
+/** Every slot a character has (D20). Only the weapon slot has items so far (D14). A new slot is a name here plus a name in src/ui/look.ts. */
+export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = ['helmet', 'cape', 'amulet', 'weapon', 'body', 'shield', 'legs', 'gloves', 'boots', 'ring'];
 
 /**
  * What a piece of equipment adds to its wearer (D19). Every piece must state all three, even when one is 0,
@@ -18,10 +18,10 @@ export interface EquipmentStats {
   defence: number;
 }
 
-/** A weapon also has an attack speed; armor does not. The union makes a weapon without a speed a type error. */
+/** A weapon also has an attack speed; every other slot does not. The union makes a weapon without a speed a type error. */
 export type Equipment =
   | { slot: 'weapon'; stats: EquipmentStats; speedSeconds: number }
-  | { slot: 'armor'; stats: EquipmentStats };
+  | { slot: Exclude<EquipmentSlot, 'weapon'>; stats: EquipmentStats };
 
 export interface Item {
   id: string;

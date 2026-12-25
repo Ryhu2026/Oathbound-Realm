@@ -12,11 +12,13 @@ Kill XP: a monster gives its XP to each of Attack, Strength and Defence, and a t
 
 ## Areas
 
-The Adventure page lists monsters by area. Every monster belongs to exactly one area (D15). "Area 1" is a placeholder name.
+The Adventure page has a row of tabs along the top; only **Combat Areas** exists. Slayer Areas, Dungeons and Strongholds are expected later and the page is built so each is one more tab (D20). Combat Areas shows one card per area with its name, difficulty badges and an "Area Info" fold listing its enemies; open an area to see its enemies, each with its stats. Every monster belongs to exactly one area (D15). When you pick an enemy the area list folds into one bar ("Change enemy" brings it back) and the fight shows you on the left and the enemy on the right. "Area 1" is a placeholder name.
 
-| Id | Name | Monsters |
-|---|---|---|
-| area_1 | Area 1 | rat, goblin |
+Difficulty is Easy, Normal or Hard, shown as the easiest and, when different, the hardest ("Easy to Hard") in the area.
+
+| Id | Name | Difficulty | Monsters |
+|---|---|---|---|
+| area_1 | Area 1 | Easy | rat, goblin |
 
 ## Monsters
 

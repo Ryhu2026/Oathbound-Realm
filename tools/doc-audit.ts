@@ -9,9 +9,9 @@ import { PLANNED_SKILLS } from '../src/data/planned-skills';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID } from '../src/data/items';
 import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
 import { ABILITIES } from '../src/data/abilities';
-import { AREAS } from '../src/data/areas';
-import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE } from '../src/ui/nav';
-import { ALL_ICONS, VERB } from '../src/ui/look';
+import { AREAS, COMBAT_TABS } from '../src/data/areas';
+import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE } from '../src/ui/nav';
+import { ALL_ICONS, EQUIPMENT_LAYOUT, SLOT_NAME, VERB } from '../src/ui/look';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
@@ -58,7 +58,7 @@ const DOCS = ['README.md', 'SKILLS.md', 'ITEMS.md', 'COMBAT.md', 'PROGRESSION.md
 const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Actions'],
-  'ITEMS.md': ['Item list', 'Equipment'],
+  'ITEMS.md': ['Item list', 'Slots', 'Equipment'],
   'COMBAT.md': ['Rules', 'Areas', 'Monsters', 'Drop tables', 'Active abilities'],
   'PROGRESSION.md': ['Offline progress', 'Characters', 'Active play', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
@@ -92,7 +92,7 @@ for (const p of PLANNED_SKILLS) {
   check(`planned skill ${p.id} has a page in the panel`, navPages().includes(p.id));
 }
 const mainSrc = read('src/ui/main.ts');
-check('UI: each monster card shows its defence rating, accuracy rating and max hit (D19)', /row\('Defence rating', String\(mo\.defence\)\)/.test(mainSrc) && /row\('Accuracy rating', String\(mo\.accuracy\)\)/.test(mainSrc) && /row\('Max hit', String\(mo\.maxHit\)\)/.test(mainSrc));
+check('UI: each monster card shows its defence rating, accuracy rating and max hit (D19)', /statRow\('Defence rating', String\(mo\.defence\)\)/.test(mainSrc) && /statRow\('Accuracy rating', String\(mo\.accuracy\)\)/.test(mainSrc) && /statRow\('Max hit', String\(mo\.maxHit\)\)/.test(mainSrc));
 for (const label of ['Defence rating', 'Accuracy rating', 'Max hit', 'You hit it', 'It hits you', 'Damage roll', 'Average hit', 'Attack speed']) check(`UI shows "${label}" (D19)`, mainSrc.includes(`'${label}'`));
 check('planned skills render a placeholder page', /renderPlannedPage\(page\)/.test(read('src/ui/main.ts')));
 
@@ -154,14 +154,22 @@ const areaRows = tableUnder(combatDoc, 'Areas');
 check('COMBAT.md lists every area exactly once', areaRows.length === AREAS.length);
 for (const a of AREAS) {
   const row = areaRows.find((r) => r[0] === a.id);
-  check(`area ${a.id} documented with its monsters`, !!row && row[1] === a.name && row[2] === a.monsters.join(', '));
+  check(`area ${a.id} documented with its monsters`, !!row && row[1] === a.name && row[2] === a.difficulty.join(' to ') && row[3] === a.monsters.join(', '), `doc "${row?.slice(1).join('/')}"`);
+}
+check('COMBAT.md names every Adventure tab (D20)', COMBAT_TABS.every((t) => combatDoc.includes(t.label)));
+{
+  const placed = EQUIPMENT_LAYOUT.flat().filter(Boolean);
+  check('Equipment page layout places every slot exactly once (D20)', placed.length === EQUIPMENT_SLOTS.length && EQUIPMENT_SLOTS.every((sl) => placed.filter((x) => x === sl).length === 1));
+  const slotRows = tableUnder(read('ITEMS.md'), 'Slots');
+  check('ITEMS.md lists every equipment slot exactly once, with its name', slotRows.length === EQUIPMENT_SLOTS.length && EQUIPMENT_SLOTS.every((sl) => slotRows.some((r) => r[0] === sl && r[1] === SLOT_NAME[sl])));
+  check('the Adventure page lists tabs from COMBAT_TABS and hides the area list during a fight (D20)', /COMBAT_TABS\.map/.test(read('src/ui/main.ts')) && /pickerOpen = false; \/\/ the area list folds away/.test(read('src/ui/main.ts')));
 }
 for (const m of MONSTERS) check(`monster ${m.id} is in exactly one area`, AREAS.filter((a) => a.monsters.includes(m.id)).length === 1);
 for (const a of AREAS) for (const id of a.monsters) check(`area ${a.id}: ${id} is a real monster`, !!MONSTER_BY_ID[id]);
 
 // The left-hand panel can reach every page (D15): combat skills through Adventure, everything else by name.
 const pages = navPages();
-check('nav: Adventure and Bank pages exist', pages.includes(ADVENTURE_PAGE) && pages.includes(BANK_PAGE));
+check('nav: Adventure, Bank and Equipment pages exist', pages.includes(ADVENTURE_PAGE) && pages.includes(BANK_PAGE) && pages.includes(EQUIPMENT_PAGE));
 for (const sk of SKILLS.filter((x) => x.kind !== 'combat')) check(`nav: skill ${sk.id} has a page in the panel`, pages.includes(sk.id));
 check('nav: no page appears twice', new Set(pages).size === pages.length);
 check('nav: the page folds the panel away and folds a group when its button is clicked', /t\.id === 'nav-toggle'\) navCollapsed = !navCollapsed/.test(read('src/ui/main.ts')) && /closedGroups\.(add|delete)\(t\.dataset\.group\)/.test(read('src/ui/main.ts')));
@@ -398,7 +406,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('rules: a new character has accuracy and defence rating 1 + ACCURACY_PAD', accuracyRating(base) === 1 + C.ACCURACY_PAD && defenceRating(base) === 1 + C.ACCURACY_PAD);
     const bw = ITEM_BY_ID.bronze_sword.equipment!;
     check('rules: a worn weapon adds its accuracy to the accuracy rating, not the defence rating', accuracyRating(fm.characters[0]) === 1 + C.ACCURACY_PAD + bw.stats.accuracy && defenceRating(fm.characters[0]) === 1 + C.ACCURACY_PAD);
-    ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', equipment: { slot: 'armor', stats: { damage: 1, accuracy: 2, defence: 7 } } };
+    ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', equipment: { slot: 'body', stats: { damage: 1, accuracy: 2, defence: 7 } } };
     const t = newGame(T0);
     t.account.bank.test_armor = 1;
     equip(t, 'c1', 'test_armor');
@@ -425,7 +433,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     {
       // a monster's hits are rolled against YOUR defence rating (gear included): huge armor stops them, none does not
       const run = (defence: number) => {
-        ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', equipment: { slot: 'armor', stats: { damage: 0, accuracy: 0, defence } } };
+        ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence } } };
         const g = newGame(T0);
         g.account.bank.test_armor = 1;
         if (defence > 0) equip(g, 'c1', 'test_armor');
@@ -556,6 +564,16 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   startFight(up, 'c1', 'rat');
   tick(up, 60_000, { active: false });
   check('save: a migrated save can fight', up.characters[0].log.length > 0);
+  {
+    // a version-2 save (single armor slot) migrates to the full slot list and loses nothing (D20)
+    const v2 = JSON.parse(serialize(newGame(T0)));
+    v2.version = 2;
+    v2.account.bank.iron_sword = 1;
+    v2.characters[0].equipment = { weapon: 'bronze_sword', armor: 'iron_sword' };
+    const m3 = deserialize(JSON.stringify(v2));
+    check('save: a version-2 save gains every equipment slot', Object.keys(m3.characters[0].equipment).join() === EQUIPMENT_SLOTS.join() && m3.version === C.SAVE_VERSION);
+    check('save: migrating keeps the worn weapon and returns anything from the old armor slot to the bank', m3.characters[0].equipment.weapon === 'bronze_sword' && m3.account.bank.iron_sword === 2);
+  }
 }
 
 void emptyReport;

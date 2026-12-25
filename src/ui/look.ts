@@ -1,4 +1,4 @@
-import type { Item } from '../data/items';
+import type { EquipmentSlot, Item } from '../data/items';
 
 // How things look (D16): verbs on cards, which flat icon belongs to which action, item or skill.
 // Icons are flat images made once from small 3D models (src/assets/icons). Anything without one yet
@@ -46,3 +46,17 @@ export function gearText(it: Item): string {
   const st = e.stats;
   return `damage +${st.damage} · accuracy +${st.accuracy} · defence +${st.defence}${e.slot === 'weapon' ? ` · ${e.speedSeconds} s` : ''}`;
 }
+
+/** Display name of each equipment slot (D20). */
+export const SLOT_NAME: Record<EquipmentSlot, string> = {
+  helmet: 'Helmet', cape: 'Cape', amulet: 'Amulet', weapon: 'Weapon', body: 'Body', shield: 'Shield', legs: 'Legs', gloves: 'Gloves', boots: 'Boots', ring: 'Ring',
+};
+
+/** Where each slot sits on the Equipment page: three columns, as on Melvor's page. null is an empty cell. Every slot appears once. */
+export const EQUIPMENT_LAYOUT: readonly (readonly (EquipmentSlot | null)[])[] = [
+  [null, 'helmet', null],
+  ['cape', 'amulet', null],
+  ['weapon', 'body', 'shield'],
+  [null, 'legs', null],
+  ['gloves', 'boots', 'ring'],
+];

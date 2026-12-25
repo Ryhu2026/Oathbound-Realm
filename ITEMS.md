@@ -26,9 +26,26 @@ There are 15 items.
 | coins | Coins | Currency | Monster drops |
 | bones | Bones | Bones | Monster drops |
 
+## Slots
+
+A character has ten equipment slots (D20), laid out on the Equipment page like Melvor's. Only the weapon slot has items so far; the rest are empty until armor and accessories are designed.
+
+| Id | Name |
+|---|---|
+| helmet | Helmet |
+| cape | Cape |
+| amulet | Amulet |
+| weapon | Weapon |
+| body | Body |
+| shield | Shield |
+| legs | Legs |
+| gloves | Gloves |
+| boots | Boots |
+| ring | Ring |
+
 ## Equipment
 
-A character has two slots, a weapon and armor (D14). Equipping takes the item from the shared bank, and what was worn goes back to the bank. There is no armor yet; the armor slot is empty until some exists.
+Equipping takes the item from the shared bank, and what was worn goes back to the bank. Only weapons exist so far; the other slots are empty until items for them exist.
 
 Every piece of equipment must state all three stats, even when one is 0 (D19; the code refuses a piece that leaves one out, and a weapon also needs an attack speed):
 
@@ -36,7 +53,7 @@ Every piece of equipment must state all three stats, even when one is 0 (D19; th
 - **Accuracy** is added to your accuracy rating, which sets your chance to hit a monster (formula in `REFERENCE.md`).
 - **Defence** is added to your defence rating, which lowers a monster's chance to hit you.
 
-The stats of everything worn add up. Armor has no attack speed (written `-`). All numbers are placeholders until balanced.
+The stats of everything worn add up. Only weapons have an attack speed; every other slot writes `-`. All numbers are placeholders until balanced.
 
 | Id | Slot | Damage | Accuracy | Defence | Speed seconds |
 |---|---|---|---|---|---|
