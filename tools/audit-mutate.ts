@@ -178,6 +178,12 @@ const M: Mutation[] = [
   { name: 'ui: the number keys stop using abilities', file: 'src/ui/main.ts', from: '/^[1-9]$/.test(ev.key)', to: '/^[a-z]$/.test(ev.key)' },
   { name: 'ui: the ability bar loses its cooldown bars', file: 'src/ui/main.ts', from: '<span class="cdbar"><span data-cdbar="${a.id}"></span></span>', to: '' },
   { name: 'docs: the Bank rules lose the full-Bank wait', file: 'ITEMS.md', from: '("Waiting: the Bank is full")', to: '' },
+  // --- Batch 4a (D25): armor ---
+  { name: 'armor: the helper gives accuracy instead of only defence', file: 'src/data/items.ts', from: 'stats: { damage: 0, accuracy: 0, defence } });', to: 'stats: { damage: 0, accuracy: defence, defence } });' },
+  { name: 'armor: steel legs smithed from iron bars', file: 'src/data/actions.ts', from: "name: 'Steel Legs', level: 37, seconds: 8, xp: 120, inputs: [{ item: 'steel_bar', qty: 2 }]", to: "name: 'Steel Legs', level: 37, seconds: 8, xp: 120, inputs: [{ item: 'iron_bar', qty: 2 }]" },
+  { name: 'armor: iron boots as easy as bronze boots', file: 'src/data/actions.ts', from: "name: 'Iron Boots', level: 19,", to: "name: 'Iron Boots', level: 4," },
+  { name: 'docs: a defence number changed in the document', file: 'ITEMS.md', from: '| bronze_body | body | 0 | 0 | 5 | - |', to: '| bronze_body | body | 0 | 0 | 6 | - |' },
+  { name: 'docs: an armor recipe changed in the document', file: 'SKILLS.md', from: '| 3 bronze_bar | 1 bronze_body |', to: '| 2 bronze_bar | 1 bronze_body |' },
   // --- Data without documents ---
   { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 4;', to: 'export const SAVE_VERSION = 4;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },

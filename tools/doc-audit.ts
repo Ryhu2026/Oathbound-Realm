@@ -883,6 +883,34 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('docs: the Selling and the Bank section describes the full-Bank rules', /waits/.test(read('ITEMS.md')) && /Waiting: the Bank is full/.test(read('ITEMS.md')));
 }
 
+// 13. Armor and smithing tiers (D25)
+{
+  const T = 1_700_000_000_000;
+  const SETS = ['bronze', 'iron', 'steel'];
+  const PIECES: Record<string, number> = { helmet: 1, boots: 1, gloves: 1, shield: 2, legs: 2, body: 3 };
+  for (const [ti, metal] of SETS.entries()) {
+    for (const [slot, bars] of Object.entries(PIECES)) {
+      const id = `${metal}_${slot}`;
+      const it = ITEM_BY_ID[id];
+      check(`armor ${id}: worn in the ${slot} slot, defence only`, it?.equipment?.slot === slot && it.equipment.stats.defence > 0 && it.equipment.stats.damage === 0 && it.equipment.stats.accuracy === 0);
+      const a = ACTION_BY_ID[`smith_${id}`];
+      check(`armor ${id}: smithed from ${bars} ${metal} bar(s)`, !!a && a.inputs.length === 1 && a.inputs[0].item === `${metal}_bar` && a.inputs[0].qty === bars && a.outputs[0].item === id);
+      check(`armor ${id}: defence grows with the metal`, ti === 0 || it.equipment!.stats.defence > ITEM_BY_ID[`${SETS[ti - 1]}_${slot}`].equipment!.stats.defence);
+      check(`armor ${id}: levels rise with the metal`, ti === 0 || a.level > ACTION_BY_ID[`smith_${SETS[ti - 1]}_${slot}`].level);
+    }
+  }
+  const dr = (set: string[]) => {
+    const g = newGame(T);
+    for (const id of set) { g.account.bank[id] = 1; equip(g, 'c1', id); }
+    return defenceRating(g.characters[0]);
+  };
+  const bare = dr([]);
+  const bronzeSet = dr(Object.keys(PIECES).map((s) => `bronze_${s}`));
+  const steelSet = dr(Object.keys(PIECES).map((s) => `steel_${s}`));
+  check('armor: a full set raises the defence rating, a better metal raises it more', bronzeSet > bare && steelSet > bronzeSet);
+  check('armor: the whole set adds its defence up exactly', bronzeSet - bare === Object.keys(PIECES).reduce((a, s) => a + ITEM_BY_ID[`bronze_${s}`].equipment!.stats.defence, 0));
+}
+
 void emptyReport;
 
 // ---------- Report ----------

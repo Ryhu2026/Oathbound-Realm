@@ -2,7 +2,7 @@
 
 export type EquipmentSlot = 'helmet' | 'cape' | 'amulet' | 'weapon' | 'body' | 'shield' | 'legs' | 'gloves' | 'boots' | 'ring';
 
-/** Every slot a character has (D20). Only the weapon slot has items so far (D14). A new slot is a name here plus a name in src/ui/look.ts. */
+/** Every slot a character has (D20). Weapons and six armor slots have items so far (D14, D25). A new slot is a name here plus a name in src/ui/look.ts. */
 export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = ['helmet', 'cape', 'amulet', 'weapon', 'body', 'shield', 'legs', 'gloves', 'boots', 'ring'];
 
 /**
@@ -41,6 +41,9 @@ export const isSellable = (item: Item): boolean => item.tag !== 'Currency';
 
 const sword = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0 }, speedSeconds: 2.4 });
 
+/** Armor: no damage, no accuracy, only defence (D25). Placeholder numbers (D6). */
+const armor = (slot: Exclude<EquipmentSlot, 'weapon'>, defence: number): Equipment => ({ slot, stats: { damage: 0, accuracy: 0, defence } });
+
 export const ITEMS: readonly Item[] = [
   { id: 'normal_logs', name: 'Normal Logs', tag: 'Logs', description: 'Plain timber from an ordinary tree.', value: 2 },
   { id: 'oak_logs', name: 'Oak Logs', tag: 'Logs', description: 'Hard, dense wood from an oak.', value: 5 },
@@ -55,6 +58,24 @@ export const ITEMS: readonly Item[] = [
   { id: 'bronze_sword', name: 'Bronze Sword', tag: 'Weapon', description: 'A plain bronze blade. A weapon for beginners.', value: 30, equipment: sword(2, 4) },
   { id: 'iron_sword', name: 'Iron Sword', tag: 'Weapon', description: 'An iron blade that hits harder and truer than bronze.', value: 80, equipment: sword(4, 8) },
   { id: 'steel_sword', name: 'Steel Sword', tag: 'Weapon', description: 'A steel blade, the best sword so far.', value: 160, equipment: sword(6, 12) },
+  { id: 'bronze_helmet', name: 'Bronze Helmet', tag: 'Armor', description: 'A bronze helmet that guards the head.', value: 10, equipment: armor('helmet', 2) },
+  { id: 'bronze_boots', name: 'Bronze Boots', tag: 'Armor', description: 'A pair of bronze boots.', value: 10, equipment: armor('boots', 1) },
+  { id: 'bronze_gloves', name: 'Bronze Gloves', tag: 'Armor', description: 'A pair of bronze gauntlets for the hands.', value: 10, equipment: armor('gloves', 1) },
+  { id: 'bronze_shield', name: 'Bronze Shield', tag: 'Armor', description: 'A bronze shield held in the off hand.', value: 20, equipment: armor('shield', 3) },
+  { id: 'bronze_legs', name: 'Bronze Legs', tag: 'Armor', description: 'A pair of bronze greaves that guard the legs.', value: 20, equipment: armor('legs', 3) },
+  { id: 'bronze_body', name: 'Bronze Body', tag: 'Armor', description: 'A bronze breastplate, the sturdiest piece of the set.', value: 30, equipment: armor('body', 5) },
+  { id: 'iron_helmet', name: 'Iron Helmet', tag: 'Armor', description: 'A iron helmet that guards the head.', value: 24, equipment: armor('helmet', 4) },
+  { id: 'iron_boots', name: 'Iron Boots', tag: 'Armor', description: 'A pair of iron boots.', value: 24, equipment: armor('boots', 2) },
+  { id: 'iron_gloves', name: 'Iron Gloves', tag: 'Armor', description: 'A pair of iron gauntlets for the hands.', value: 24, equipment: armor('gloves', 2) },
+  { id: 'iron_shield', name: 'Iron Shield', tag: 'Armor', description: 'A iron shield held in the off hand.', value: 48, equipment: armor('shield', 6) },
+  { id: 'iron_legs', name: 'Iron Legs', tag: 'Armor', description: 'A pair of iron greaves that guard the legs.', value: 48, equipment: armor('legs', 6) },
+  { id: 'iron_body', name: 'Iron Body', tag: 'Armor', description: 'A iron breastplate, the sturdiest piece of the set.', value: 72, equipment: armor('body', 10) },
+  { id: 'steel_helmet', name: 'Steel Helmet', tag: 'Armor', description: 'A steel helmet that guards the head.', value: 40, equipment: armor('helmet', 6) },
+  { id: 'steel_boots', name: 'Steel Boots', tag: 'Armor', description: 'A pair of steel boots.', value: 40, equipment: armor('boots', 3) },
+  { id: 'steel_gloves', name: 'Steel Gloves', tag: 'Armor', description: 'A pair of steel gauntlets for the hands.', value: 40, equipment: armor('gloves', 3) },
+  { id: 'steel_shield', name: 'Steel Shield', tag: 'Armor', description: 'A steel shield held in the off hand.', value: 80, equipment: armor('shield', 9) },
+  { id: 'steel_legs', name: 'Steel Legs', tag: 'Armor', description: 'A pair of steel greaves that guard the legs.', value: 80, equipment: armor('legs', 9) },
+  { id: 'steel_body', name: 'Steel Body', tag: 'Armor', description: 'A steel breastplate, the sturdiest piece of the set.', value: 120, equipment: armor('body', 15) },
   { id: 'coins', name: 'Coins', tag: 'Currency', description: 'The common currency of the realm.', value: 1 },
   { id: 'bones', name: 'Bones', tag: 'Bones', description: 'Bones left by a fallen monster.', value: 2 },
 ];

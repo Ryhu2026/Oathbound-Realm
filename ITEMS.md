@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 15 items.
+There are 33 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -23,6 +23,24 @@ There are 15 items.
 | bronze_sword | Bronze Sword | Weapon | Smithing: Bronze Sword; Goblin drop | A plain bronze blade. A weapon for beginners. | 30 |
 | iron_sword | Iron Sword | Weapon | Smithing: Iron Sword | An iron blade that hits harder and truer than bronze. | 80 |
 | steel_sword | Steel Sword | Weapon | Smithing: Steel Sword | A steel blade, the best sword so far. | 160 |
+| bronze_helmet | Bronze Helmet | Armor | Smithing: Bronze Helmet | A bronze helmet that guards the head. | 10 |
+| bronze_boots | Bronze Boots | Armor | Smithing: Bronze Boots | A pair of bronze boots. | 10 |
+| bronze_gloves | Bronze Gloves | Armor | Smithing: Bronze Gloves | A pair of bronze gauntlets for the hands. | 10 |
+| bronze_shield | Bronze Shield | Armor | Smithing: Bronze Shield | A bronze shield held in the off hand. | 20 |
+| bronze_legs | Bronze Legs | Armor | Smithing: Bronze Legs | A pair of bronze greaves that guard the legs. | 20 |
+| bronze_body | Bronze Body | Armor | Smithing: Bronze Body | A bronze breastplate, the sturdiest piece of the set. | 30 |
+| iron_helmet | Iron Helmet | Armor | Smithing: Iron Helmet | A iron helmet that guards the head. | 24 |
+| iron_boots | Iron Boots | Armor | Smithing: Iron Boots | A pair of iron boots. | 24 |
+| iron_gloves | Iron Gloves | Armor | Smithing: Iron Gloves | A pair of iron gauntlets for the hands. | 24 |
+| iron_shield | Iron Shield | Armor | Smithing: Iron Shield | A iron shield held in the off hand. | 48 |
+| iron_legs | Iron Legs | Armor | Smithing: Iron Legs | A pair of iron greaves that guard the legs. | 48 |
+| iron_body | Iron Body | Armor | Smithing: Iron Body | A iron breastplate, the sturdiest piece of the set. | 72 |
+| steel_helmet | Steel Helmet | Armor | Smithing: Steel Helmet | A steel helmet that guards the head. | 40 |
+| steel_boots | Steel Boots | Armor | Smithing: Steel Boots | A pair of steel boots. | 40 |
+| steel_gloves | Steel Gloves | Armor | Smithing: Steel Gloves | A pair of steel gauntlets for the hands. | 40 |
+| steel_shield | Steel Shield | Armor | Smithing: Steel Shield | A steel shield held in the off hand. | 80 |
+| steel_legs | Steel Legs | Armor | Smithing: Steel Legs | A pair of steel greaves that guard the legs. | 80 |
+| steel_body | Steel Body | Armor | Smithing: Steel Body | A steel breastplate, the sturdiest piece of the set. | 120 |
 | coins | Coins | Currency | Monster loot | The common currency of the realm. | 1 |
 | bones | Bones | Bones | Monster loot | Bones left by a fallen monster. | 2 |
 
@@ -36,7 +54,7 @@ Every item has a `value` in coins, shown in the Value column above and on its ca
 
 ## Slots
 
-A character has ten equipment slots (D20), laid out on the Equipment page like Melvor's. Only the weapon slot has items so far; the rest are empty until armor and accessories are designed.
+A character has ten equipment slots (D20), laid out on the Equipment page like Melvor's. Weapons and armor for six slots (helmet, body, shield, legs, gloves, boots) exist, in bronze, iron and steel; cape, amulet and ring are empty until accessories are designed (D25).
 
 | Id | Name |
 |---|---|
@@ -53,7 +71,7 @@ A character has ten equipment slots (D20), laid out on the Equipment page like M
 
 ## Equipment
 
-Equipping takes the item from the shared bank, and what was worn goes back to the bank. Only weapons exist so far; the other slots are empty until items for them exist.
+Equipping takes the item from the shared bank, and what was worn goes back to the bank. Armor gives defence only (no damage, no accuracy); the stat is still written in full for every piece.
 
 Every piece of equipment must state all three stats, even when one is 0 (D19; the code refuses a piece that leaves one out, and a weapon also needs an attack speed):
 
@@ -68,3 +86,21 @@ The stats of everything worn add up. Only weapons have an attack speed; every ot
 | bronze_sword | weapon | 2 | 4 | 0 | 2.4 |
 | iron_sword | weapon | 4 | 8 | 0 | 2.4 |
 | steel_sword | weapon | 6 | 12 | 0 | 2.4 |
+| bronze_helmet | helmet | 0 | 0 | 2 | - |
+| bronze_boots | boots | 0 | 0 | 1 | - |
+| bronze_gloves | gloves | 0 | 0 | 1 | - |
+| bronze_shield | shield | 0 | 0 | 3 | - |
+| bronze_legs | legs | 0 | 0 | 3 | - |
+| bronze_body | body | 0 | 0 | 5 | - |
+| iron_helmet | helmet | 0 | 0 | 4 | - |
+| iron_boots | boots | 0 | 0 | 2 | - |
+| iron_gloves | gloves | 0 | 0 | 2 | - |
+| iron_shield | shield | 0 | 0 | 6 | - |
+| iron_legs | legs | 0 | 0 | 6 | - |
+| iron_body | body | 0 | 0 | 10 | - |
+| steel_helmet | helmet | 0 | 0 | 6 | - |
+| steel_boots | boots | 0 | 0 | 3 | - |
+| steel_gloves | gloves | 0 | 0 | 3 | - |
+| steel_shield | shield | 0 | 0 | 9 | - |
+| steel_legs | legs | 0 | 0 | 9 | - |
+| steel_body | body | 0 | 0 | 15 | - |
