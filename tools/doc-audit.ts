@@ -855,6 +855,13 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   eq.account.bank.iron_sword = 1;
   equip(eq, 'c1', 'bronze_sword');
   check('bank: wearing a sword frees its slot, so swapping works when full', equip(eq, 'c1', 'iron_sword').ok && eq.characters[0].equipment.weapon === 'iron_sword' && eq.account.bank.bronze_sword === 1);
+  const wf = newGame(T);
+  fill(wf, C.BASE_BANK_SLOTS - 2);
+  wf.account.bank.iron_sword = 2;
+  wf.account.bank.bronze_sword = 1;
+  equip(wf, 'c1', 'bronze_sword');
+  wf.account.bank.extra_filler = 1;
+  check('bank: wearing is refused when the swapped-out item has no room', !equip(wf, 'c1', 'iron_sword').ok && wf.account.bank.iron_sword === 2 && wf.characters[0].equipment.weapon === 'bronze_sword');
   fill(eq, C.BASE_BANK_SLOTS);
   check('bank: taking off equipment is refused when the Bank has no room for it', !unequip(eq, 'c1', 'weapon').ok && eq.characters[0].equipment.weapon === 'iron_sword');
 
@@ -872,7 +879,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('item card: Sell 1, 10 and all, asking at SELL_CONFIRM_VALUE', /data-sell="\$\{id\}" data-qty="all"/.test(ui) && /total < SELL_CONFIRM_VALUE/.test(ui) && /sellItem\(state, it\.id, qty\)/.test(ui));
   check('skill cards say when the Bank is full', /Waiting: the Bank is full/.test(ui) && /bankHasRoom\(state, a\.outputs, a\.inputs\)/.test(ui));
   check('combat skill pages: effect text, XP split and your stats', /COMBAT_EFFECT\[sk\.id\]/.test(ui) && /a third of it \(rounded down\) to Hitpoints/.test(ui) && /\$\{statsPanel\(ch\)\}<\/section>`;/.test(ui));
-  check('ability bar: keys, cooldown bars, active-only note', /data-cdbar/.test(ui) && /\/\^\[1-9\]\$\/\.test\(ev\.key\)/.test(ui) && /they never fire offline/.test(ui) && /class="abilitybar"/.test(ui));
+  check('ability bar: keys, cooldown bars, active-only note', /<span class="cdbar"><span data-cdbar=/.test(ui) && /\/\^\[1-9\]\$\/\.test\(ev\.key\)/.test(ui) && /they never fire offline/.test(ui) && /class="abilitybar"/.test(ui));
   check('docs: the Selling and the Bank section describes the full-Bank rules', /waits/.test(read('ITEMS.md')) && /Waiting: the Bank is full/.test(read('ITEMS.md')));
 }
 
