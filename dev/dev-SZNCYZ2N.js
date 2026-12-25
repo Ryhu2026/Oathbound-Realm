@@ -1,0 +1,8 @@
+import{B as v,E as s,K as c,f as i,i as r,k as d}from"./chunk-YD7ILVUK.js";function w(m,b,u){let l=document.createElement("div");l.id="dev",l.innerHTML=`<h3>Developer panel</h3>
+    <label>Skill <select id="dev-skill">${r.map(e=>`<option value="${e.id}">${e.name}</option>`).join("")}</select></label>
+    <label>Level <input id="dev-level" type="number" min="1" value="10"></label><button id="dev-set-level">Set</button><br>
+    <label>Item <select id="dev-item">${i.map(e=>`<option value="${e.id}">${e.name}</option>`).join("")}</select></label>
+    <label>Qty <input id="dev-qty" type="number" value="100"></label><button id="dev-give">Give</button><br>
+    <label>Hours away <input id="dev-hours" type="number" value="1" step="0.5"></label><button id="dev-away">Simulate offline</button><br>
+    <button id="dev-char">Add character</button> <button id="dev-reset">Reset save</button>`,document.body.appendChild(l);let a=e=>document.getElementById(e).value;l.addEventListener("click",e=>{let t=m(),p=t.characters.find(n=>n.id===u());switch(e.target.id){case"dev-set-level":p.skillXp[a("dev-skill")]=d(Math.max(1,Number(a("dev-level"))));break;case"dev-give":t.account.bank[a("dev-item")]=(t.account.bank[a("dev-item")]??0)+Number(a("dev-qty"));break;case"dev-away":{let n=Date.now();t.lastSeenMs=n-Number(a("dev-hours"))*3600*1e3;let o=c(t,n);alert(`Credited ${(o.creditedMs/36e5).toFixed(2)} h, ${o.report.completions} completions.`);break}case"dev-char":s(t,`Test ${t.characters.length+1}`);break;case"dev-reset":confirm("Reset the save?")&&b(v(Date.now()));break}})}export{w as mountDevPanel};
+//# sourceMappingURL=dev-SZNCYZ2N.js.map
