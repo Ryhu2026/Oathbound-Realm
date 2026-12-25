@@ -40,6 +40,8 @@ export interface Character {
   abilityCdMs: Record<string, number>;
   /** The last lines of the fight, newest last. */
   log: string[];
+  /** Loot dropped in the current fight and not collected yet: one stack per item type, at most LOOT_SLOTS stacks. Lost when the fight ends (D21). */
+  loot: { item: string; qty: number }[];
 }
 
 export interface Account {
@@ -67,7 +69,7 @@ export function newCharacter(id: string, name: string): Character {
   skillXp.hitpoints = totalXpForLevel(START_HITPOINTS_LEVEL);
   const equipment: Record<string, string | null> = {};
   for (const slot of EQUIPMENT_SLOTS) equipment[slot] = null;
-  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, log: [] };
+  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, log: [], loot: [] };
 }
 
 export function newGame(nowMs: number, seed = 1): GameState {

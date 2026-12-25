@@ -5,10 +5,18 @@ import { ACTION_BY_ID } from '../data/actions';
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { say } from './combat';
+import { collectLoot as moveLoot } from './loot';
 import { characterSlots, maxHp, playerAttackMs, skillLevel } from './rules';
-import { newCharacter, type GameState } from './state';
+import { newCharacter, type Character, type GameState } from './state';
 
 export type CommandResult = { ok: true } | { ok: false; reason: string };
+
+/** A fight ends: whatever is still in the loot window is lost (D21). */
+function endFight(ch: Character): void {
+  if (ch.combat && ch.loot.length) say(ch, 'You stop fighting. The loot you had not collected is lost.');
+  ch.combat = null;
+  ch.loot = [];
+}
 
 export function startAction(state: GameState, charId: string, actionId: string): CommandResult {
   const ch = state.characters.find((c) => c.id === charId);
@@ -16,7 +24,7 @@ export function startAction(state: GameState, charId: string, actionId: string):
   if (!ch) return { ok: false, reason: 'no such character' };
   if (!action) return { ok: false, reason: 'no such action' };
   if (skillLevel(ch, action.skill) < action.level) return { ok: false, reason: 'level too low' };
-  ch.combat = null;
+  endFight(ch);
   ch.action = { actionId, progressMs: 0 };
   return { ok: true };
 }
@@ -25,7 +33,16 @@ export function stopAction(state: GameState, charId: string): CommandResult {
   const ch = state.characters.find((c) => c.id === charId);
   if (!ch) return { ok: false, reason: 'no such character' };
   ch.action = null;
-  ch.combat = null;
+  endFight(ch);
+  return { ok: true };
+}
+
+/** Collect everything in the loot window into the shared bank (D21). */
+export function collectLoot(state: GameState, charId: string): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (ch.loot.length === 0) return { ok: false, reason: 'no loot to collect' };
+  moveLoot(state, ch);
   return { ok: true };
 }
 

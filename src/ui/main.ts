@@ -4,12 +4,13 @@
 import { ABILITIES } from '../data/abilities';
 import { ACTIONS, ACTION_BY_ID } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
-import { ACCURACY_PAD, AUTOSAVE_SECONDS, GAME_NAME, HP_PER_LEVEL, STRENGTH_PER_MAX_HIT } from '../data/constants';
+import { ACCURACY_PAD, AUTOSAVE_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, STRENGTH_PER_MAX_HIT } from '../data/constants';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS } from '../data/skills';
-import { createCharacter, equip, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { collectLoot, createCharacter, equip, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { bankCount } from '../core/loot';
 import { catchUp } from '../core/offline';
 import { accuracyRating, averageHit, characterSlots, combatLevel, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
@@ -35,6 +36,8 @@ let combatTab = COMBAT_TABS[0].id;
 let selectedArea: string | null = null;
 let pickerOpen = false;
 const openInfo = new Set<string>();
+/** Equipment page (D21): the slot whose wearable items are listed. */
+let equipSlot: EquipmentSlot | null = null;
 
 function load(): GameState {
   const now = Date.now();
@@ -124,7 +127,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
       }
       const tag = ITEM_BY_ID[a.outputs[0].item].tag;
       const needs = a.inputs.length
-        ? `<span class="needs" data-needs="${a.id}">Needs ${a.inputs.map((i) => `${i.qty} ${ITEM_BY_ID[i.item].name} (have <b data-have="${i.item}"></b>)`).join(', ')}</span>`
+        ? `<span class="needs" data-needs="${a.id}">Needs ${a.inputs.map((i) => `${i.qty} ${ITEM_BY_ID[i.item].name} (have <b data-bank="${i.item}"></b>)`).join(', ')}</span>`
         : '';
       return `<button class="card" data-action="${a.id}" data-card="${a.id}">
         <span class="verb">${VERB[sk.id] ?? ''}</span><span class="name">${a.name}</span>
@@ -132,6 +135,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
         ${iconHtml(ACTION_ICON[a.id] ?? ITEM_ICON[a.outputs[0].item], a.name, 84)}
         ${needs}
         <span class="bar"><span data-prog="${a.id}"></span></span>
+        <span class="owned">${a.outputs.map((o) => `${iconHtml(ITEM_ICON[o.item], ITEM_BY_ID[o.item].name, 18)} <b data-bank="${o.item}"></b> ${ITEM_BY_ID[o.item].name} in bank`).join(' · ')}</span>
         <span class="foot"><span>+${stacksText(a.outputs)}</span><span data-state="${a.id}"></span></span>
       </button>`;
     })
@@ -147,10 +151,10 @@ function renderSkillPage(ch: Char, skillId: string): void {
 }
 
 function updateSkillPage(ch: Char): void {
-  put('[data-have]', (el) => (el.textContent = String(state.account.bank[el.dataset.have!] ?? 0)));
+  put('[data-bank]', (el) => (el.textContent = String(bankCount(state, el.dataset.bank!))));
   for (const a of ACTIONS) {
     const running = ch.action?.actionId === a.id;
-    const short = !a.inputs.every((i) => (state.account.bank[i.item] ?? 0) >= i.qty);
+    const short = !a.inputs.every((i) => bankCount(state, i.item) >= i.qty);
     put(`[data-card="${a.id}"]`, (el) => {
       el.classList.toggle('running', running);
       el.classList.toggle('short', short);
@@ -181,7 +185,10 @@ function renderBankPage(): void {
     <p><button id="export">Export save</button> <button id="import">Import save</button></p>`,
   );
   const tiles = ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0)
-    .map((i) => `<div class="tile">${iconHtml(ITEM_ICON[i.id], i.name, 56)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span>${i.equipment ? `<span class="dim small">${gearText(i)}</span>` : ''}<b>${state.account.bank[i.id]}</b></div>`)
+    .map((i) => {
+      const inner = `${iconHtml(ITEM_ICON[i.id], i.name, 56)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span>${i.equipment ? `<span class="dim small">${gearText(i)}</span><span class="small">Click to wear</span>` : ''}<b>${state.account.bank[i.id]}</b>`;
+      return i.equipment ? `<button class="tile wearable" data-equip="${i.id}" title="Click to wear">${inner}</button>` : `<div class="tile">${inner}</div>`;
+    })
     .join('');
   setHtml($('#bank-grid'), tiles || '<p class="dim">Empty</p>');
 }
@@ -206,6 +213,20 @@ function statsPanel(ch: Char): string {
   </dl>`;
 }
 
+/** A monster's loot table as text: "Bones 100% · Coins ×1–2 100% · Bronze Sword 5%" (D21). */
+function lootText(mo: (typeof MONSTER_BY_ID)[string]): string {
+  if (!mo.loot.length) return 'none yet';
+  return mo.loot
+    .map((d) => `${ITEM_BY_ID[d.item].name}${d.max > 1 ? ` ×${d.min === d.max ? d.max : `${d.min}–${d.max}`}` : ''} ${+(d.chance * 100).toFixed(2)}%`)
+    .join(' · ');
+}
+
+/** True when it is fine to end the fight: nothing to lose, or the player confirms losing the uncollected loot (D21). */
+function okToStopFighting(ch: Char): boolean {
+  if (!ch.combat || ch.loot.length === 0) return true;
+  return confirm(`Stop fighting? The loot you have not collected (${ch.loot.length} of ${LOOT_SLOTS} slots) will be lost.`);
+}
+
 const areaOf = (monsterId: string) => AREAS.find((a) => a.monsters.includes(monsterId));
 const statRow = (k: string, v: string, cls = '') => `<dt>${k}</dt><dd class="${cls}">${v}</dd>`;
 
@@ -222,6 +243,7 @@ function monsterCard(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
     ${iconHtml(undefined, mo.name, 72)}
     <dl class="stats">${statRow('Defence rating', String(mo.defence))}${statRow('Accuracy rating', String(mo.accuracy))}${statRow('Max hit', String(mo.maxHit))}${statRow('Attack speed', `${mo.attackSeconds} s`)}
     ${matchupRows(ch, mo)}${statRow('Damage/s you deal', playerDps(ch, mo).toFixed(2))}${statRow('Damage/s it deals', monsterDps(ch, mo).toFixed(2))}</dl>
+    <span class="lootlist"><b>Loot:</b> ${lootText(mo)}</span>
     <span class="foot"><span data-fightstate="${mo.id}"></span></span></button>`;
 }
 
@@ -272,16 +294,26 @@ function renderAdventure(ch: Char): void {
           <div class="row">${abilities}</div></section>
         <section class="fighter foe"><h3>${m.name}</h3>${iconHtml(undefined, m.name, 72)}
           <div><span data-mhp></span></div><div class="bar hp"><span data-mbar></span></div><div class="bar"><span data-matk></span></div>
-          <dl class="stats">${statRow('Defence rating', String(m.defence))}${statRow('Accuracy rating', String(m.accuracy))}${statRow('Max hit', String(m.maxHit))}${statRow('Attack speed', `${m.attackSeconds} s`)}${matchupRows(ch, m)}</dl></section>
+          <dl class="stats">${statRow('Defence rating', String(m.defence))}${statRow('Accuracy rating', String(m.accuracy))}${statRow('Max hit', String(m.maxHit))}${statRow('Attack speed', `${m.attackSeconds} s`)}${matchupRows(ch, m)}</dl><span class="lootlist"><b>Loot:</b> ${lootText(m)}</span></section>
       </div>
-      <ul class="log" id="log"></ul>`;
+      <div class="lootlog"><ul class="log" id="log"></ul>
+        <section class="loot"><h3>Loot <span data-lootcount></span></h3><div class="lootgrid" id="lootgrid"></div>
+          <button data-collect>Collect all</button><p class="dim small">Uncollected loot is lost when the fight ends.</p></section></div>`;
   } else {
     const tabs = `<div class="tabs">${COMBAT_TABS.map((t) => `<button class="${t.id === combatTab ? 'sel' : ''}" data-tab="${t.id}">${t.label}</button>`).join('')}</div>`;
-    body = tabs + renderCombatTab(ch, combatTab);
+    body = tabs + renderCombatTab(ch, combatTab) + (ch.log.length ? `<h3>Last fight</h3><ul class="log" id="log"></ul>` : '');
   }
   setHtml($('#page'), head + body);
   const logEl = document.getElementById('log');
   if (logEl) setHtml(logEl, ch.log.map((l) => `<li>${l}</li>`).join('') || '<li>No fight yet.</li>');
+  const gridEl = document.getElementById('lootgrid');
+  if (gridEl) {
+    const cells: string[] = ch.loot.map((l) => `<div class="lootcell" title="${ITEM_BY_ID[l.item].name}">${iconHtml(ITEM_ICON[l.item], ITEM_BY_ID[l.item].name, 32)}<b class="qty">${l.qty}</b></div>`);
+    while (cells.length < LOOT_SLOTS) cells.push('<div class="lootcell empty"></div>');
+    setHtml(gridEl, cells.join(''));
+  }
+  put('[data-lootcount]', (el) => (el.textContent = `${ch.loot.length}/${LOOT_SLOTS}`));
+  put('[data-collect]', (el) => ((el as HTMLButtonElement).disabled = ch.loot.length === 0));
   put('[data-combatlevel]', (el) => (el.textContent = String(combatLevel(ch))));
   put('[data-php]', (el) => (el.textContent = `${Math.ceil(ch.hp)} / ${maxHp(ch)} HP`));
   put('[data-pbar]', (el) => (el.style.width = pct(ch.hp, maxHp(ch))));
@@ -307,19 +339,26 @@ function renderEquipmentPage(ch: Char): void {
   const cell = (slot: EquipmentSlot | null): string => {
     if (!slot) return '<div></div>';
     const worn = ch.equipment[slot];
-    if (!worn) return `<div class="slotcell">${iconHtml(undefined, SLOT_NAME[slot], 48, true)}<span>${SLOT_NAME[slot]}</span><small class="dim">empty</small></div>`;
+    const sel = slot === equipSlot ? ' sel' : '';
+    if (!worn) return `<button class="slotcell${sel}" data-slot="${slot}" title="Click to choose an item">${iconHtml(undefined, SLOT_NAME[slot], 48, true)}<span>${SLOT_NAME[slot]}</span><small class="dim">empty</small></button>`;
     const it = ITEM_BY_ID[worn];
-    return `<button class="slotcell filled" data-unequip="${slot}" title="Click to remove">${iconHtml(ITEM_ICON[worn], it.name, 48)}<span>${SLOT_NAME[slot]}</span><small>${it.name}</small></button>`;
+    return `<button class="slotcell filled${sel}" data-slot="${slot}" title="Click to change or remove">${iconHtml(ITEM_ICON[worn], it.name, 48)}<span>${SLOT_NAME[slot]}</span><small>${it.name}</small></button>`;
   };
   const grid = EQUIPMENT_LAYOUT.map((row) => row.map(cell).join('')).join('');
-  const owned = ITEMS.filter((i) => i.equipment && (state.account.bank[i.id] ?? 0) > 0)
-    .map((i) => `<div class="gear"><button data-equip="${i.id}">Wear ${i.name}</button> <span class="dim">${SLOT_NAME[i.equipment!.slot]} · ${gearText(i)} · you have ${state.account.bank[i.id]}</span></div>`)
-    .join('');
+  const wearRow = (i: (typeof ITEMS)[number]) => `<div class="gear"><button data-equip="${i.id}">Wear ${i.name}</button> <span class="dim">${gearText(i)} · you have ${bankCount(state, i.id)}</span></div>`;
+  const owned = (slot?: EquipmentSlot) => ITEMS.filter((i) => i.equipment && (!slot || i.equipment.slot === slot) && bankCount(state, i.id) > 0).map(wearRow).join('');
+  let picker = '<p class="dim">Click a slot to choose what to wear there.</p>';
+  if (equipSlot) {
+    const worn = ch.equipment[equipSlot];
+    picker = `<h3>${SLOT_NAME[equipSlot]}</h3>
+      <div class="gear">${worn ? `Wearing <b>${ITEM_BY_ID[worn].name}</b> <span class="dim">${gearText(ITEM_BY_ID[worn])}</span> <button data-unequip="${equipSlot}">Remove</button>` : '<span class="dim">Nothing worn here.</span>'}</div>
+      ${owned(equipSlot) || `<p class="dim">You have nothing in your Bank that fits the ${SLOT_NAME[equipSlot].toLowerCase()} slot.</p>`}`;
+  }
   setHtml(
     $('#page'),
-    `<section class="skillhead"><h2>Equipment</h2><span class="dim">${ch.name}. Click a worn item to take it off.</span></section>
+    `<section class="skillhead"><h2>Equipment</h2><span class="dim">${ch.name}. Click a slot to see what you can wear there.</span></section>
     <div class="equipwrap"><div class="slotgrid">${grid}</div>
-    <div>${statsPanel(ch)}<h3>Equipment in your Bank</h3>${owned || '<p class="dim">None. Smith a sword or find one.</p>'}</div></div>`,
+    <div>${picker}${statsPanel(ch)}</div></div>`,
   );
 }
 
@@ -371,6 +410,7 @@ document.addEventListener('click', (ev) => {
     if (closedGroups.has(t.dataset.group)) closedGroups.delete(t.dataset.group);
     else closedGroups.add(t.dataset.group);
   }
+  if (t.dataset.slot) equipSlot = equipSlot === t.dataset.slot ? null : (t.dataset.slot as EquipmentSlot);
   if (t.dataset.tab) combatTab = t.dataset.tab;
   if (t.dataset.area) selectedArea = t.dataset.area;
   if (t.hasAttribute('data-back')) selectedArea = null;
@@ -379,12 +419,14 @@ document.addEventListener('click', (ev) => {
     if (openInfo.has(t.dataset.areainfo)) openInfo.delete(t.dataset.areainfo);
     else openInfo.add(t.dataset.areainfo);
   }
+  if (t.hasAttribute('data-collect')) collectLoot(state, selected);
   if (t.dataset.fight) {
     pickerOpen = false; // the area list folds away once an enemy is chosen (D20)
     selectedArea = areaOf(t.dataset.fight)?.id ?? selectedArea;
     const ch = state.characters.find((c) => c.id === selected)!;
-    if (ch.combat?.monsterId === t.dataset.fight) stopAction(state, selected);
-    else startFight(state, selected, t.dataset.fight);
+    if (ch.combat?.monsterId === t.dataset.fight) {
+      if (okToStopFighting(ch)) stopAction(state, selected);
+    } else startFight(state, selected, t.dataset.fight); // switching enemy keeps the loot window
   }
   if (t.dataset.equip) equip(state, selected, t.dataset.equip);
   if (t.dataset.unequip) unequip(state, selected, t.dataset.unequip);
@@ -392,7 +434,7 @@ document.addEventListener('click', (ev) => {
   if (t.dataset.action && ACTION_BY_ID[t.dataset.action]) {
     const ch = state.characters.find((c) => c.id === selected)!;
     if (ch.action?.actionId === t.dataset.action) stopAction(state, selected);
-    else startAction(state, selected, t.dataset.action);
+    else if (okToStopFighting(ch)) startAction(state, selected, t.dataset.action); // starting a skill ends a fight
   }
   if (t.id === 'export') navigator.clipboard?.writeText(exportString(state)).then(() => (notice = 'Save copied.'));
   if (t.id === 'import') {

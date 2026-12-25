@@ -21,7 +21,7 @@ export const CATCH_UP_STEP_MS = 1000;
 export const AUTOSAVE_SECONDS = 10;
 
 /** Save format version; bump it and add a migration in core/save.ts when the shape of the state changes (D2). */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** Browser save slot of the released page; the playtest page under /dev/ uses its own (D12). */
 export const SAVE_KEY = 'oathbound-save';
@@ -55,3 +55,6 @@ export const COMBAT_LOG_LINES = 8;
 /** Combat level = floor(WEIGHT_BASE × (Defence + Hitpoints) + WEIGHT_MELEE × (Attack + Strength)) (D16, from Melvor's shape). */
 export const COMBAT_LEVEL_BASE_WEIGHT = 0.25;
 export const COMBAT_LEVEL_MELEE_WEIGHT = 0.325;
+
+/** Slots in a character's loot window; every item type takes one slot however many there are (D21). */
+export const LOOT_SLOTS = 20;

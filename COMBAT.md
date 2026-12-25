@@ -1,6 +1,6 @@
 # Combat
 
-What is true now about combat, monsters, drop tables and active abilities.
+What is true now about combat, monsters, loot tables and active abilities.
 
 ## Rules
 
@@ -29,7 +29,13 @@ Accuracy and Defence are ratings (D19), not levels: a monster's accuracy against
 | rat | Rat | 10 | 6 | 6 | 1 | 3 | 10 |
 | goblin | Goblin | 20 | 10 | 10 | 3 | 3 | 25 |
 
-## Drop tables
+## Loot window
+
+Loot from a kill does not go to the Bank. It goes into the character's loot window (D21), shown beside the fight log (Adventure page). The window has `LOOT_SLOTS` slots (20, placeholder) and every item type takes one slot however many there are, so 1 Bones and 100 Bones are one stack. A new item type that finds no free slot is lost (the log says so); stacks already in the window keep growing. **Collect all** moves everything to the shared Bank. Loot not collected when the fight ends is lost: stopping the fight, starting a skill action, or being defeated all end it, and the game asks before you stop a fight that has loot waiting. Switching to another enemy in the same fight keeps the window. Offline, loot piles up in the window the same way and waits for you.
+
+## Loot tables
+
+Every monster has a loot table (D21). The table is required in the data; it may be empty for a monster whose loot is not designed yet, and such a monster simply drops nothing and has no rows below. The UI shows each monster's table on its card.
 
 Each line is rolled separately on every kill. Boss loot has no constraint until a boss exists (D4).
 

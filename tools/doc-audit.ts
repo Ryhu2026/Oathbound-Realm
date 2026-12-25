@@ -16,7 +16,8 @@ import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
 import { tick, emptyReport } from '../src/core/tick';
-import { startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility } from '../src/core/commands';
+import { startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility, collectLoot } from '../src/core/commands';
+import { bankCount } from '../src/core/loot';
 import { catchUp } from '../src/core/offline';
 import { accuracyRating, averageHit, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
@@ -59,7 +60,7 @@ const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Actions'],
   'ITEMS.md': ['Item list', 'Slots', 'Equipment'],
-  'COMBAT.md': ['Rules', 'Areas', 'Monsters', 'Drop tables', 'Active abilities'],
+  'COMBAT.md': ['Rules', 'Areas', 'Monsters', 'Loot tables', 'Active abilities'],
   'PROGRESSION.md': ['Offline progress', 'Characters', 'Active play', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
   'CLAUDE.md': ['The rule that matters most', 'Framework first', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
@@ -132,7 +133,7 @@ for (const it of ITEMS) {
 for (const r of itemRows) check(`documented item ${r[0]} exists`, ITEMS.some((i) => i.id === r[0]));
 for (const a of ACTIONS) for (const s of [...a.inputs, ...a.outputs]) check(`action ${a.id} uses a real item (${s.item})`, ITEMS.some((i) => i.id === s.item));
 
-for (const it of ITEMS) check(`item ${it.id} is made by an action or dropped by a monster`, ACTIONS.some((a) => a.outputs.some((o) => o.item === it.id)) || MONSTERS.some((m) => m.drops.some((d) => d.item === it.id)));
+for (const it of ITEMS) check(`item ${it.id} is made by an action or dropped by a monster`, ACTIONS.some((a) => a.outputs.some((o) => o.item === it.id)) || MONSTERS.some((m) => m.loot.some((d) => d.item === it.id)));
 for (const a of ACTIONS) for (const inp of a.inputs) {
   const makers = ACTIONS.filter((m) => m.outputs.some((o) => o.item === inp.item));
   check(`action ${a.id}: ${inp.item} can be made at or below level ${a.level} or by a level-1 action`, makers.length > 0);
@@ -162,7 +163,10 @@ check('COMBAT.md names every Adventure tab (D20)', COMBAT_TABS.every((t) => comb
   check('Equipment page layout places every slot exactly once (D20)', placed.length === EQUIPMENT_SLOTS.length && EQUIPMENT_SLOTS.every((sl) => placed.filter((x) => x === sl).length === 1));
   const slotRows = tableUnder(read('ITEMS.md'), 'Slots');
   check('ITEMS.md lists every equipment slot exactly once, with its name', slotRows.length === EQUIPMENT_SLOTS.length && EQUIPMENT_SLOTS.every((sl) => slotRows.some((r) => r[0] === sl && r[1] === SLOT_NAME[sl])));
-  check('the Adventure page lists tabs from COMBAT_TABS and hides the area list during a fight (D20)', /COMBAT_TABS\.map/.test(read('src/ui/main.ts')) && /pickerOpen = false; \/\/ the area list folds away/.test(read('src/ui/main.ts')));
+  check('Equipment page: every slot is clickable and lists the wearable items for it; Bank equipment tiles equip on click (D21)', (read('src/ui/main.ts').match(/data-slot="\$\{slot\}"/g) ?? []).length >= 2 && /i\.equipment\.slot === slot|i\.equipment\.slot === equipSlot/.test(read('src/ui/main.ts')) && /class="tile wearable" data-equip=/.test(read('src/ui/main.ts')));
+check('the loot window has a Collect all button and stopping a fight asks first (D21)', /data-collect/.test(read('src/ui/main.ts')) && (read('src/ui/main.ts').match(/okToStopFighting\(ch\)/g) ?? []).length >= 2 && /confirm\(`Stop fighting\?/.test(read('src/ui/main.ts')));
+check('every skill card asks the bank how much of its output there is (D21)', /data-bank="\$\{o\.item\}"/.test(read('src/ui/main.ts')) && /bankCount\(state, el\.dataset\.bank!\)/.test(read('src/ui/main.ts')));
+check('the Adventure page lists tabs from COMBAT_TABS and hides the area list during a fight (D20)', /COMBAT_TABS\.map/.test(read('src/ui/main.ts')) && /pickerOpen = false; \/\/ the area list folds away/.test(read('src/ui/main.ts')));
 }
 for (const m of MONSTERS) check(`monster ${m.id} is in exactly one area`, AREAS.filter((a) => a.monsters.includes(m.id)).length === 1);
 for (const a of AREAS) for (const id of a.monsters) check(`area ${a.id}: ${id} is a real monster`, !!MONSTER_BY_ID[id]);
@@ -175,9 +179,9 @@ check('nav: no page appears twice', new Set(pages).size === pages.length);
 check('nav: the page folds the panel away and folds a group when its button is clicked', /t\.id === 'nav-toggle'\) navCollapsed = !navCollapsed/.test(read('src/ui/main.ts')) && /closedGroups\.(add|delete)\(t\.dataset\.group\)/.test(read('src/ui/main.ts')));
 check('nav: at least one collapsible group', navTree().some(isGroup));
 
-const dropRows = tableUnder(combatDoc, 'Drop tables');
-check('COMBAT.md lists every drop exactly once', dropRows.length === MONSTERS.reduce((n, m) => n + m.drops.length, 0));
-for (const m of MONSTERS) for (const d of m.drops) {
+const dropRows = tableUnder(combatDoc, 'Loot tables');
+check('COMBAT.md lists every drop exactly once', dropRows.length === MONSTERS.reduce((n, m) => n + m.loot.length, 0));
+for (const m of MONSTERS) for (const d of m.loot) {
   const row = dropRows.find((r) => r[0] === m.id && r[1] === d.item);
   check(`drop ${m.id}/${d.item} is a real item`, ITEMS.some((i) => i.id === d.item));
   const qty = d.min === d.max ? String(d.min) : `${d.min} to ${d.max}`;
@@ -470,7 +474,77 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('combat: monsters die', kills > 20, `${kills} kills in 10 minutes`);
   check('combat: each kill gives the monster XP to Attack, Strength and Defence', f.characters[0].skillXp.attack === kills * MONSTER_BY_ID.rat.xp && f.characters[0].skillXp.strength === kills * MONSTER_BY_ID.rat.xp && f.characters[0].skillXp.defence === kills * MONSTER_BY_ID.rat.xp);
   check('combat: each kill gives a third of the XP to Hitpoints', f.characters[0].skillXp.hitpoints === totalXpForLevel(C.START_HITPOINTS_LEVEL) + kills * Math.floor(MONSTER_BY_ID.rat.xp / 3));
-  check('combat: a certain drop arrives once per kill', f.account.bank.bones === kills);
+  check('combat: a certain drop arrives in the loot window once per kill, not in the bank', f.characters[0].loot.find((l) => l.item === 'bones')?.qty === kills && !f.account.bank.bones);
+  check('loot: one slot per item type however many there are (bones and coins = 2 slots)', f.characters[0].loot.length === 2 && (f.characters[0].loot.find((l) => l.item === 'bones')?.qty ?? 0) > 20);
+  {
+    // collecting moves everything to the bank and empties the window
+    const c = armed(1);
+    startFight(c, 'c1', 'rat');
+    run(c, 120_000);
+    const before = c.characters[0].loot.map((l) => [l.item, l.qty] as const);
+    check('loot: the window has something to collect', before.length > 0);
+    check('loot: collecting with nothing in the window is refused', !collectLoot(newGame(T0), 'c1').ok);
+    check('loot: collecting moves every stack to the bank and empties the window', collectLoot(c, 'c1').ok && c.characters[0].loot.length === 0 && before.every(([i, q]) => bankCount(c, i) === q), JSON.stringify(c.account.bank));
+    check('loot: the fight goes on after collecting', c.characters[0].combat !== null);
+    // stopping the fight loses what was not collected
+    const st = armed(2);
+    startFight(st, 'c1', 'rat');
+    run(st, 60_000);
+    check('loot: there is loot to lose before stopping', st.characters[0].loot.length > 0);
+    stopAction(st, 'c1');
+    check('loot: stopping a fight loses the uncollected loot (nothing reaches the bank)', st.characters[0].loot.length === 0 && !st.account.bank.bones && !st.account.bank.coins);
+    // starting a skill action ends the fight and loses it too
+    const sa = armed(3);
+    startFight(sa, 'c1', 'rat');
+    run(sa, 60_000);
+    startAction(sa, 'c1', 'chop_normal_tree');
+    check('loot: starting a skill action ends the fight and loses the loot', sa.characters[0].combat === null && sa.characters[0].loot.length === 0 && !sa.account.bank.bones);
+    // switching enemy keeps the window
+    const sw = armed(4);
+    startFight(sw, 'c1', 'rat');
+    run(sw, 60_000);
+    const held = JSON.stringify(sw.characters[0].loot);
+    startFight(sw, 'c1', 'goblin');
+    check('loot: switching enemy keeps the loot window', JSON.stringify(sw.characters[0].loot) === held && held !== '[]');
+    // defeat ends the fight and loses it
+    const df = armed(5);
+    startFight(df, 'c1', 'rat');
+    run(df, 30_000);
+    df.characters[0].hp = 1;
+    startFight(df, 'c1', 'goblin');
+    df.characters[0].combat!.monsterHp = 1e9;
+    df.characters[0].loot = [{ item: 'bones', qty: 5 }];
+    const dd = emptyReport();
+    for (let t = 0; t < 600_000 && dd.deaths === 0; t += 1000) tick(df, 1000, { active: false }, dd);
+    check('loot: a defeat loses the uncollected loot', dd.deaths === 1 && df.characters[0].loot.length === 0);
+  }
+  {
+    // the window holds at most LOOT_SLOTS item types; more are lost and counted
+    const ids = Array.from({ length: C.LOOT_SLOTS + 5 }, (_, i) => `test_item_${i}`);
+    for (const id of ids) ITEM_BY_ID[id] = { id, name: id, tag: 'Test' };
+    MONSTER_BY_ID.test_many = { id: 'test_many', name: 'Many', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, xp: 0, loot: ids.map((item) => ({ item, chance: 1, min: 3, max: 3 })) };
+    const big = armed(6);
+    startFight(big, 'c1', 'test_many');
+    const br = run(big, 20_000);
+    const w = big.characters[0].loot;
+    check('loot: the window never holds more than LOOT_SLOTS item types', w.length === C.LOOT_SLOTS);
+    check('loot: stacks keep growing in a full window and extra item types are lost and counted', w.every((l) => l.qty >= 3) && Object.keys(br.lost).length === 5);
+    // a monster with an empty loot table works and drops nothing
+    MONSTER_BY_ID.test_empty = { id: 'test_empty', name: 'Empty', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, xp: 0, loot: [] };
+    const em = armed(7);
+    startFight(em, 'c1', 'test_empty');
+    const er = run(em, 60_000);
+    check('loot: a monster with an empty loot table can be killed and drops nothing', (er.kills.test_empty ?? 0) > 0 && em.characters[0].loot.length === 0);
+    delete MONSTER_BY_ID.test_many;
+    delete MONSTER_BY_ID.test_empty;
+    for (const id of ids) delete ITEM_BY_ID[id];
+  }
+  for (const m of MONSTERS) check(`monster ${m.id} has a loot table (may be empty) (D21)`, Array.isArray(m.loot));
+  {
+    const bq = newGame(T0);
+    bq.account.bank.iron_ore = 7;
+    check('bank query: bankCount reads the shared bank', bankCount(bq, 'iron_ore') === 7 && bankCount(bq, 'coal') === 0);
+  }
   const hurt = armed(3);
   startFight(hurt, 'c1', 'goblin');
   run(hurt, 120_000);
@@ -572,6 +646,10 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     v2.characters[0].equipment = { weapon: 'bronze_sword', armor: 'iron_sword' };
     const m3 = deserialize(JSON.stringify(v2));
     check('save: a version-2 save gains every equipment slot', Object.keys(m3.characters[0].equipment).join() === EQUIPMENT_SLOTS.join() && m3.version === C.SAVE_VERSION);
+    const v3 = JSON.parse(serialize(newGame(T0)));
+    v3.version = 3;
+    for (const ch of v3.characters) delete ch.loot;
+    check('save: a version-3 save gains an empty loot window', deserialize(JSON.stringify(v3)).characters.every((ch) => Array.isArray(ch.loot) && ch.loot.length === 0));
     check('save: migrating keeps the worn weapon and returns anything from the old armor slot to the bank', m3.characters[0].equipment.weapon === 'bronze_sword' && m3.account.bank.iron_sword === 2);
   }
 }

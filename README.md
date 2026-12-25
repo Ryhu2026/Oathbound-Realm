@@ -10,6 +10,6 @@ An idle RPG in a medieval fantasy world with magic, inspired by Melvor Idle and 
 - Pick a character at the top, open a skill and press **Start** on an action. The character repeats it until stopped.
 - Everything goes into the **Bank**, which all characters share.
 - Use **+ New character** to add a character while a slot is free. A second character is optional.
-- On the **Equipment** page, wear a sword from your Bank. On the **Adventure** page, open an area and press **Fight** on an enemy; the area list folds away, you stand on the left and the enemy on the right. The fight plays out attack by attack, and your hit points regenerate slowly. **Power Strike** and **Second Wind** work only while the game is open and visible.
+- On the **Equipment** page, click a slot to see what you can wear there; you can also click a weapon in the **Bank** to wear it. On the **Adventure** page, open an area and press **Fight** on an enemy; the area list folds away, you stand on the left and the enemy on the right. What enemies drop lands in the **loot window** beside the fight log (20 slots, stackable); press **Collect all** to move it to your Bank. Loot you leave uncollected is lost when the fight ends. The fight plays out attack by attack, and your hit points regenerate slowly. **Power Strike** and **Second Wind** work only while the game is open and visible.
 - Close the game and come back: progress continues while you are away, for up to 12 hours.
 - **Export save** copies the whole game as one string; **Import save** restores it.

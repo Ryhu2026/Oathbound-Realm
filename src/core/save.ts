@@ -37,6 +37,12 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 3;
     return old;
   },
+  // Version 4 adds the loot window (D21).
+  3: (old) => {
+    for (const ch of old.characters) ch.loot = [];
+    old.version = 4;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

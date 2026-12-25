@@ -1,5 +1,6 @@
-// Monsters and drop tables (COMBAT.md). Placeholder numbers (D14).
+// Monsters and their loot tables (COMBAT.md). Placeholder numbers (D14).
 
+/** One line of a loot table: rolled once per kill (D21). */
 export interface Drop {
   item: string;
   /** Chance per kill, 0 to 1. */
@@ -20,20 +21,21 @@ export interface Monster {
   attackSeconds: number;
   /** XP per kill for each of Attack, Strength and Defence; Hitpoints gets a third, rounded down. */
   xp: number;
-  drops: readonly Drop[];
+  /** The loot table (D21). Required on every monster; an empty list is allowed for a monster whose loot is not designed yet. */
+  loot: readonly Drop[];
 }
 
 export const MONSTERS: readonly Monster[] = [
   {
     id: 'rat', name: 'Rat', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, xp: 10,
-    drops: [
+    loot: [
       { item: 'bones', chance: 1, min: 1, max: 1 },
       { item: 'coins', chance: 1, min: 1, max: 2 },
     ],
   },
   {
     id: 'goblin', name: 'Goblin', hitpoints: 20, accuracy: 10, defence: 10, maxHit: 3, attackSeconds: 3, xp: 25,
-    drops: [
+    loot: [
       { item: 'bones', chance: 1, min: 1, max: 1 },
       { item: 'coins', chance: 1, min: 2, max: 6 },
       { item: 'bronze_sword', chance: 0.05, min: 1, max: 1 },

@@ -23,8 +23,8 @@ There are 15 items.
 | bronze_sword | Bronze Sword | Weapon | Smithing: Bronze Sword; Goblin drop |
 | iron_sword | Iron Sword | Weapon | Smithing: Iron Sword |
 | steel_sword | Steel Sword | Weapon | Smithing: Steel Sword |
-| coins | Coins | Currency | Monster drops |
-| bones | Bones | Bones | Monster drops |
+| coins | Coins | Currency | Monster loot |
+| bones | Bones | Bones | Monster loot |
 
 ## Slots
 

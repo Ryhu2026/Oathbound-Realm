@@ -57,7 +57,7 @@ function offlineCheck(): void {
     if (!ok) bad++;
     console.log(`  away ${String(hours).padStart(4)} h  credited ${(r.creditedMs / 3600000).toFixed(2)} h  live XP ${a}  offline XP ${b}  ${ok ? 'match' : 'MISMATCH'}`);
   }
-  console.log('offline check: fighting a Goblin with a Bronze Sword (random hits, drops and defeats must agree exactly)');
+  console.log('offline check: fighting a Goblin with a Bronze Sword (random hits, loot and defeats must agree exactly)');
   for (const hours of [0.5, 3, 12]) {
     const live = newGame(T0, 5);
     const away = newGame(T0, 5);
@@ -71,7 +71,7 @@ function offlineCheck(): void {
     catchUp(away, T0 + liveMs);
     const same = JSON.stringify([live.characters, live.account.bank, live.rng]) === JSON.stringify([away.characters, away.account.bank, away.rng]);
     if (!same) bad++;
-    console.log(`  away ${String(hours).padStart(4)} h  bones ${away.account.bank.bones ?? 0}  ${same ? 'match' : 'MISMATCH'}`);
+    console.log(`  away ${String(hours).padStart(4)} h  bones in the loot window ${away.characters[0].loot.find((l) => l.item === 'bones')?.qty ?? 0}  ${same ? 'match' : 'MISMATCH'}`);
   }
   console.log(bad ? `offline check: ${bad} mismatches` : 'offline check: all match');
   console.log('not measured: catch-up speed on a slow PC; several characters offline.');
@@ -160,7 +160,7 @@ function fights(): void {
         equip(g, 'c1', 'bronze_sword');
         startFight(g, 'c1', m.id);
         cfg = `weapon=${weaponOf(ch)?.id} maxHp=${maxHpOf(ch)} attack=${skillLevel(ch, 'attack')}`;
-        const rep = { completions: 0, xp: {}, items: {}, kills: {} as Record<string, number>, deaths: 0 };
+        const rep = { completions: 0, xp: {}, items: {}, lost: {}, kills: {} as Record<string, number>, deaths: 0 };
         for (let t = 0; t < 3600 * 1000; t += STEP_MS) tick(g, STEP_MS, { active: false }, rep);
         kills += rep.kills[m.id] ?? 0;
         deaths += rep.deaths;

@@ -11,14 +11,17 @@ export interface TickContext {
 export interface TickReport {
   completions: number;
   xp: Record<string, number>;
+  /** Items that went into a loot window or the bank. */
   items: Record<string, number>;
+  /** Loot that did not fit in a full loot window (D21). */
+  lost: Record<string, number>;
   /** Monsters killed, by monster id. */
   kills: Record<string, number>;
   deaths: number;
 }
 
 export function emptyReport(): TickReport {
-  return { completions: 0, xp: {}, items: {}, kills: {}, deaths: 0 };
+  return { completions: 0, xp: {}, items: {}, lost: {}, kills: {}, deaths: 0 };
 }
 
 function add(map: Record<string, number>, key: string, n: number): void {
