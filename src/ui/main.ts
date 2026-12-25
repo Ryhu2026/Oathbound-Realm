@@ -57,40 +57,64 @@ for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => (lastInp
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 
+/** Replace an element's markup only when it changed, so buttons are not swapped out under the pointer. */
+function setHtml(el: HTMLElement, html: string): void {
+  if (el.dataset.html !== html) {
+    el.innerHTML = html;
+    el.dataset.html = html;
+  }
+}
+
 function render(): void {
   const ch = state.characters.find((c) => c.id === selected)!;
   document.title = GAME_NAME;
   $('#title').textContent = GAME_NAME;
   $('#notice').textContent = notice;
 
-  $('#characters').innerHTML =
+  setHtml(
+    $('#characters'),
     state.characters
       .map((c) => `<button data-char="${c.id}" class="${c.id === selected ? 'sel' : ''}">${c.name}</button>`)
       .join('') +
-    (state.characters.length < characterSlots(state) ? `<button data-new-char>+ New character</button>` : '');
+      (state.characters.length < characterSlots(state) ? `<button data-new-char>+ New character</button>` : ''),
+  );
 
-  $('#skills').innerHTML = SKILLS.map((s) => {
-    const lvl = skillLevel(ch, s.id);
-    const into = (ch.skillXp[s.id] ?? 0) - totalXpForLevel(lvl);
-    const pct = Math.min(100, (100 * into) / xpToNext(lvl));
-    const acts = ACTIONS.filter((a) => a.skill === s.id)
-      .map((a) => {
-        const running = ch.action?.actionId === a.id;
-        const prog = running ? (100 * ch.action!.progressMs) / (a.seconds * 1000) : 0;
-        return `<div class="action">
+  // Structure (rebuilt rarely): names, levels, buttons. Bars are filled in place below, every frame.
+  setHtml(
+    $('#skills'),
+    SKILLS.map((s) => {
+      const lvl = skillLevel(ch, s.id);
+      const acts = ACTIONS.filter((a) => a.skill === s.id)
+        .map((a) => {
+          const running = ch.action?.actionId === a.id;
+          return `<div class="action">
           <button data-action="${a.id}" ${lvl < a.level ? 'disabled' : ''}>${running ? 'Stop' : 'Start'}</button>
           ${a.name} (level ${a.level}, ${a.seconds}s, ${a.xp} XP)
-          <div class="bar"><div style="width:${prog}%"></div></div></div>`;
-      })
-      .join('');
-    return `<section><h3>${s.name} — level ${lvl}</h3>
-      <div class="bar xp"><div style="width:${pct}%"></div></div>${acts}</section>`;
-  }).join('');
+          <div class="bar"><div data-prog="${a.id}"></div></div></div>`;
+        })
+        .join('');
+      return `<section><h3>${s.name} — level ${lvl}</h3>
+      <div class="bar xp"><div data-xp="${s.id}"></div></div>${acts}</section>`;
+    }).join(''),
+  );
+  for (const s of SKILLS) {
+    const lvl = skillLevel(ch, s.id);
+    const pct = Math.min(100, (100 * ((ch.skillXp[s.id] ?? 0) - totalXpForLevel(lvl))) / xpToNext(lvl));
+    const bar = document.querySelector<HTMLElement>(`[data-xp="${s.id}"]`);
+    if (bar) bar.style.width = `${pct}%`;
+  }
+  for (const a of ACTIONS) {
+    const bar = document.querySelector<HTMLElement>(`[data-prog="${a.id}"]`);
+    const running = ch.action?.actionId === a.id;
+    if (bar) bar.style.width = `${running ? Math.min(100, (100 * ch.action!.progressMs) / (a.seconds * 1000)) : 0}%`;
+  }
 
-  $('#bank').innerHTML =
+  setHtml(
+    $('#bank'),
     ITEMS.filter((i) => (state.account.bank[i.id] ?? 0) > 0)
       .map((i) => `<li>${ITEM_BY_ID[i.id].name}: ${state.account.bank[i.id]}</li>`)
-      .join('') || '<li>Empty</li>';
+      .join('') || '<li>Empty</li>',
+  );
 
   $('#status').textContent = `${isActive(Date.now()) ? 'Active' : 'Idle'} · offline cap ${offlineCapHours(state)} h`;
 }

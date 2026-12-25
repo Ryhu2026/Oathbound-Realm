@@ -57,3 +57,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** The 60-second window. Alternative: active only while the tab has focus.
 **Why.** A visible, focused tab alone does not mean someone is playing.
 **Measured / Not measured.** Nothing uses the flag yet.
+
+## D8: Panels rebuild only when they change
+
+**What was asked.** Nothing; found by playing the built game in a headless browser.
+**What was done.** The page rebuilt every panel 60 times a second, so a button was replaced between mouse-down and mouse-up and the click was lost. Panels are now replaced only when their markup changes; progress bars are filled in place every frame (`setHtml` in `src/ui/main.ts`).
+**Decisions of mine.** No UI framework yet; the real UI style is still to be chosen, and the choice may bring one.
+**Why.** A start button that misses clicks makes the game feel broken.
+**Measured / Not measured.** After the fix the headless run started an action, simulated 20 h away (credited 12.00 h, 14,400 completions, level 71) and added a character, with no page errors. Not measured: the audit does not check the UI; a browser smoke test is a candidate check (IDEAS.md).
