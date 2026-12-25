@@ -9,7 +9,7 @@ import { PLANNED_SKILLS } from '../src/data/planned-skills';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID } from '../src/data/items';
 import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
 import { ABILITIES } from '../src/data/abilities';
-import { AREAS, COMBAT_TABS } from '../src/data/areas';
+import { AREAS, COMBAT_TABS, areaOfMonster } from '../src/data/areas';
 import { GOALS } from '../src/data/goals';
 import { UNLOCKS, effectText } from '../src/data/unlocks';
 import { buyUnlock } from '../src/core/commands';
@@ -536,6 +536,9 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     run(free, 30_000, 1000, false);
     check('boss: a boss that is not a progress boss is always idle', (free.account.kills.t_boss_idle ?? 0) > 0 && !needsActivePlay(free, 't_boss_idle'));
     check('boss: an ordinary monster is never gated', !needsActivePlay(free, 'rat') && !needsActivePlay(free, 'nothing'));
+    (AREAS[0] as { boss?: string }).boss = 't_boss';
+    check('boss: an area finds its boss through the boss slot', areaOfMonster('t_boss')?.id === AREAS[0].id && !AREAS[0].monsters.includes('t_boss'));
+    delete (AREAS[0] as { boss?: string }).boss;
     delete (MONSTER_BY_ID as Record<string, unknown>).t_boss;
     delete (MONSTER_BY_ID as Record<string, unknown>).t_boss_idle;
   }
