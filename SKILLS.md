@@ -4,7 +4,7 @@ What is true now. Every skill and action in `src/data/skills.ts` and `src/data/a
 
 ## XP curve
 
-XP needed to go from level L to L+1 is `XP_BASE × XP_GROWTH^(L−1)` with `XP_BASE` 50 and `XP_GROWTH` 1.08 (D1). There is no level cap: any amount of XP maps to a level. Levels are derived from total XP and never stored.
+XP needed to go from level L to L+1 is `EARLY_XP_BASE × EARLY_XP_GROWTH^(L−1)` below level `EARLY_LEVELS` (10) with `EARLY_XP_BASE` 50 and `EARLY_XP_GROWTH` 1.3, a fast start, and from level 10 on `XP_BASE × XP_GROWTH^(L−10)` with `XP_BASE` 2700 and `XP_GROWTH` 1.04 (D1, D39). The numbers are fitted so a character on the best action reaches level 50 in about 10 hours and level 99 in about 40 to 100 hours idle (D39). There is no level cap: any amount of XP maps to a level. Levels are derived from total XP and never stored.
 
 ## Skill list
 

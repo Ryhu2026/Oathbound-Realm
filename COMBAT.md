@@ -33,15 +33,15 @@ Accuracy and Defence are ratings (D19), not levels: a monster's accuracy against
 
 | Id | Name | Hitpoints | Accuracy | Defence | Max hit | Attack seconds | XP |
 |---|---|---|---|---|---|---|---|
-| rat | Rat | 10 | 6 | 6 | 1 | 3 | 10 |
-| goblin | Goblin | 20 | 10 | 10 | 3 | 3 | 25 |
-| wolf | Wolf | 25 | 14 | 12 | 4 | 3 | 35 |
-| bandit | Bandit | 30 | 16 | 14 | 5 | 3 | 45 |
-| orc | Orc | 60 | 28 | 26 | 9 | 3.5 | 90 |
-| skeleton | Skeleton | 50 | 26 | 30 | 8 | 3 | 80 |
-| spider | Giant Spider | 45 | 30 | 22 | 7 | 2.5 | 75 |
-| troll | Troll | 120 | 50 | 48 | 16 | 4 | 200 |
-| ogre | Ogre | 150 | 46 | 55 | 18 | 4 | 240 |
+| rat | Rat | 10 | 6 | 6 | 1 | 3 | 20 |
+| goblin | Goblin | 20 | 10 | 10 | 3 | 3 | 50 |
+| wolf | Wolf | 25 | 14 | 12 | 4 | 3 | 70 |
+| bandit | Bandit | 30 | 16 | 14 | 5 | 3 | 90 |
+| orc | Orc | 60 | 28 | 26 | 9 | 3.5 | 180 |
+| skeleton | Skeleton | 50 | 26 | 30 | 8 | 3 | 160 |
+| spider | Giant Spider | 45 | 30 | 22 | 7 | 2.5 | 150 |
+| troll | Troll | 120 | 50 | 48 | 16 | 4 | 400 |
+| ogre | Ogre | 150 | 46 | 55 | 18 | 4 | 480 |
 
 ## Loot window
 

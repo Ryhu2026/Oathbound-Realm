@@ -4,9 +4,16 @@
 /** Name of the game (D1, D10). One value, so renaming the game is one line. */
 export const GAME_NAME = 'Oathbound Realm';
 
-/** XP needed to go from level L to L+1 is XP_BASE × XP_GROWTH^(L−1) (D1). Open-ended: no level cap. */
-export const XP_BASE = 50;
-export const XP_GROWTH = 1.08;
+/**
+ * XP needed to go from level L to L+1 (D1, D39). Open-ended: no level cap.
+ * Levels 1 to EARLY_LEVELS−1: EARLY_XP_BASE × EARLY_XP_GROWTH^(L−1), a fast start.
+ * From EARLY_LEVELS on: XP_BASE × XP_GROWTH^(L−EARLY_LEVELS), so XP_BASE is the cost of the first step of the main curve.
+ */
+export const XP_BASE = 2700;
+export const XP_GROWTH = 1.04;
+export const EARLY_LEVELS = 10;
+export const EARLY_XP_BASE = 50;
+export const EARLY_XP_GROWTH = 1.3;
 
 /** Offline progress is capped at this many hours before unlocks (D1). */
 export const BASE_OFFLINE_HOURS = 12;

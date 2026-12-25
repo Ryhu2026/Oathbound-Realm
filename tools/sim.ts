@@ -5,6 +5,7 @@
 //   npm run sim -- --hours 100 --characters 2 --seeds 10
 //   npm run sim -- --skills            time to levels 10..50 in every skill, best action by XP per second
 //   npm run sim -- --fights            idle fights against every monster at several levels
+//   npm run sim -- --combat           time to combat skill levels when an idle character always fights the best monster it survives
 //   npm run sim -- --offline-check      offline catch-up against the same time played live
 import { ACTIONS, ACTION_BY_ID } from '../src/data/actions';
 import { ITEMS } from '../src/data/items';
@@ -118,7 +119,7 @@ function milestones(): void {
 /** Per skill: one character always takes the unlocked action with the most XP per second (greedy plan). */
 function perSkill(): void {
   const hours = opt('hours', 24);
-  const MILESTONES = [10, 20, 30, 40, 50];
+  const MILESTONES = [10, 20, 30, 50, 99];
   console.log(`plan: for each skill, one idle character always takes the unlocked action with the most XP per second, ${hours} h`);
   console.log('crafting inputs are assumed supplied (the bank starts with a huge stock); the gathering needed to feed them is NOT counted.');
   for (const skill of SKILLS) {
@@ -172,7 +173,39 @@ function fights(): void {
   console.log('not measured: Power Strike or Second Wind (active play), armor (none exists yet), real balance (placeholder numbers, D14).');
 }
 
+/** One idle character, bronze sword only, re-picks every 30 min the monster that gave the most XP in a 5 minute trial with no defeat (D39). */
+function combatLevels(): void {
+  const hours = opt('hours', 60);
+  const MILES = [10, 20, 30, 50, 99];
+  const reached: Record<number, number | null> = Object.fromEntries(MILES.map((m) => [m, null]));
+  let s = newGame(T0, 1);
+  s.account.bank.bronze_sword = 1;
+  equip(s, 'c1', 'bronze_sword');
+  const total = (g: GameState) => ['attack', 'strength', 'defence'].reduce((a, k) => a + g.characters[0].skillXp[k], 0);
+  console.log(`plan: one idle character, Bronze Sword only (no armor), every 30 min fights the monster that gave the most XP in a 5 minute trial without a defeat, ${hours} h`);
+  for (let t = 0; t < hours * 3600 * 1000; t += 30 * 60 * 1000) {
+    let best: { id: string; gain: number } | null = null;
+    for (const m of MONSTERS) {
+      const trial: GameState = JSON.parse(JSON.stringify(s));
+      if (startFight(trial, 'c1', m.id).ok === false) continue;
+      const before = total(trial);
+      const rep = emptyReport();
+      for (let u = 0; u < 5 * 60 * 1000; u += STEP_MS) tick(trial, STEP_MS, { active: false }, rep);
+      if (rep.deaths === 0 && (!best || total(trial) - before > best.gain)) best = { id: m.id, gain: total(trial) - before };
+    }
+    if (best) startFight(s, 'c1', best.id);
+    for (let u = 0; u < 30 * 60 * 1000; u += STEP_MS) {
+      tick(s, STEP_MS, { active: false });
+      const lvl = Math.min(...['attack', 'strength', 'defence'].map((k) => skillLevel(s.characters[0], k)));
+      for (const m of MILES) if (reached[m] === null && lvl >= m) reached[m] = (t + u + STEP_MS) / 3600000;
+    }
+  }
+  console.log('  Attack, Strength and Defence all at: ' + MILES.map((m) => `L${m} ${reached[m] === null ? '-' : reached[m]!.toFixed(1) + ' h'}`).join('  '));
+  console.log('not measured: armor and better weapons (they make fights safer and faster), active abilities, food; real balance (D6).');
+}
+
 if (args.includes('--offline-check')) offlineCheck();
+else if (args.includes('--combat')) combatLevels();
 else if (args.includes('--fights')) fights();
 else if (args.includes('--skills')) perSkill();
 else milestones();
