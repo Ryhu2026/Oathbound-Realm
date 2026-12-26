@@ -110,6 +110,12 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 11;
     return old;
   },
+  // Version 12 adds the ability bar; null keeps the old behaviour of showing the unlocked abilities (D49).
+  11: (old) => {
+    for (const c of old.characters) c.abilityBar = null;
+    old.version = 12;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

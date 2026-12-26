@@ -6,9 +6,9 @@ What is true now about combat, monsters, loot tables and active abilities.
 
 A character does one thing at a time: a skill action or a fight. A fight is automatic and visible, one attack at a time. The character attacks every weapon-speed seconds (3 seconds with no weapon), the monster every `attackSeconds`; each attack either hits or misses (accuracy rating against the other side's defence rating, formula in `REFERENCE.md`; your own attack is a sure hit whenever your accuracy rating is above the monster's defence rating, D43), and a hit takes 1 up to the largest hit. The Adventure page shows your accuracy rating, defence rating and damage roll with where each comes from, and for each monster its defence, accuracy, max hit and speed, both hit chances and the expected damage per second each way (D19). When a monster dies you get XP, its drops go to the shared bank, and the next monster appears after `MONSTER_RESPAWN_SECONDS`. Hit points regenerate slowly during and between fights. If you are defeated, the fight ends, you recover to full hit points and lose nothing (placeholder, D14). The fight log shows the last lines, and the same fight plays out offline, in the same order, up to the offline cap (D14).
 
-Active abilities reward active play: they work only while the game is open and visible, and never fire offline (D7, D9). Ordinary monsters are always beatable idle at their intended level; a boss may need active abilities while it is a progress boss, and is beatable idle once outgeared (D4). Every ordinary monster is beatable idle with a Bronze Sword and no armor once the character is a few levels above the area's gate; the area ladders (below) put the easy ones at the gate and the hard ones further up. The mini-bosses need more levels or gear (measured in D44).
+Active abilities reward active play: they work only while the game is open and visible, and never fire offline (D7, D9). Ordinary monsters are always beatable idle at their intended level; a boss may need active abilities while it is a progress boss, and is beatable idle once outgeared (D4). Every ordinary monster is beatable idle with a Bronze Sword and no armor once the character is a few levels above the area's gate; the area ladders (below) put the easy ones at the gate and the hard ones further up. The strongest monster of each area needs more levels or gear (measured in D44).
 
-Kill XP: a monster gives its XP to each of Attack, Strength and Defence, and a third of it (rounded down) to Hitpoints.
+Kill XP: a monster gives its XP, times `COMBAT_XP_MULTIPLIER` (rounded, at least 1; D48), to each of Attack, Strength and Defence, and a third of that (rounded down) to Hitpoints. The XP column of the monster table is the base value; the multiplier is what makes combat levels need more experience.
 
 ## Areas
 
@@ -16,20 +16,20 @@ The Adventure page has a row of tabs along the top; only **Combat Areas** exists
 
 Difficulty is Easy, Normal or Hard, shown as the easiest and, when different, the hardest ("Easy to Hard") in the area.
 
-The areas come from the designer's area table (D44). Each lists its ordinary monsters from weak to strong and ends in a mini-boss, which the Adventure page shows last with a Boss badge. Each area has a drop identity: Sunlit Commons gives feathers, hides, grain and seed pouches; Weeping Barrows bones, ectoplasm, tattered cloth and tomb keys; Soot-Choked Grotto ore nuggets, crude clubs and cave mushrooms; Harrowfen Reedlands chitin, swamp herbs, poison sacs and charms. The wetlands are meant to be status-heavy (poison and slows), but monsters have no status effects yet, so for now Harrowfen is only tougher and has poison-themed drops (D44).
+The areas come from the designer's area table (D44). Each lists its monsters from weak to strong; the strongest is listed last. For now no monster is a boss or an elite: the designer will classify them once everything else is built (D46). Each area has a drop identity: Sunlit Commons gives feathers, hides, grain and seed pouches; Weeping Barrows bones, ectoplasm, tattered cloth and tomb keys; Soot-Choked Grotto ore nuggets, crude clubs and cave mushrooms; Harrowfen Reedlands chitin, swamp herbs, poison sacs and charms. The wetlands are meant to be status-heavy (poison and slows), but monsters have no status effects yet, so for now Harrowfen is only tougher and has poison-themed drops (D44).
 
-| Id | Name | Difficulty | Required combat level | Monsters | Mini-boss |
+| Id | Name | Difficulty | Required combat level | Monsters | Boss |
 |---|---|---|---|---|---|
-| sunlit_commons | Sunlit Commons | Easy | 1 | chicken, duck, cow, farm_hand | master_farmer |
-| weeping_barrows | Weeping Barrows | Easy to Normal | 10 | rat, skeleton, zombie, ghost, spectre | necromancer |
-| soot_choked_grotto | Soot-Choked Grotto | Normal to Hard | 22 | tunnel_rat, cave_goblin, hobgoblin, stone_ogre, deep_troll | cavern_wyrm |
-| harrowfen_reedlands | Harrowfen Reedlands | Hard | 40 | mire_crab, bog_toad, reed_stalker, drowned_pikeman, fen_hag | swamp_hydra |
+| sunlit_commons | Sunlit Commons | Easy | 1 | chicken, duck, cow, farm_hand, master_farmer | - |
+| weeping_barrows | Weeping Barrows | Easy to Normal | 10 | rat, skeleton, zombie, ghost, spectre, necromancer | - |
+| soot_choked_grotto | Soot-Choked Grotto | Normal to Hard | 22 | tunnel_rat, cave_goblin, hobgoblin, stone_ogre, deep_troll, cavern_wyrm | - |
+| harrowfen_reedlands | Harrowfen Reedlands | Hard | 40 | mire_crab, bog_toad, reed_stalker, drowned_pikeman, fen_hag, swamp_hydra | - |
 
 The fight view (D42) has the fight area in two boxes. Yours: on the left the equipment slots (icons only, click one to see what you can wear there and swap it, the same picker as the Equipment page) with your hit points and attack bar under them; on the right your combat numbers. The monster's box is on the right. Under them the fight log is a narrow column and the loot box is wide and as tall as the log.
 
 ## Bosses
 
-A monster can carry a `boss` flag and an area can name it in its `boss` slot (D36). The four **mini-bosses** (D44) sit in their area's boss slot: Master Farmer, Necromancer, Cavern Wyrm and Swamp Hydra. None is a progress boss, so all four are fully idle; they are the area's toughest fight and carry the area's best drops. The progress-boss rule is built first (D18) so none can break the idle promise by accident (D4). A boss marked **progress** (the one that stands between the player and the next area) needs an active session, as defined in D9, until the account has beaten it `BOSS_ACTIVE_KILLS` (2) times: while nobody is playing the fight waits, nothing is lost and the character only heals. After that it is as idle-friendly as any monster. A boss that is not marked progress is always idle. Boss cards carry a Boss badge, and an Active play badge while the rule applies.
+A monster can carry a `boss` flag and an area can name it in its `boss` slot (D36). No monster is a boss at the moment (D46): Master Farmer, Necromancer, Cavern Wyrm and Swamp Hydra are ordinary monsters, the strongest of their areas. The Hydra is meant to become a progress boss later. The progress-boss rule is built first (D18) so none can break the idle promise by accident (D4). A boss marked **progress** (the one that stands between the player and the next area) needs an active session, as defined in D9, until the account has beaten it `BOSS_ACTIVE_KILLS` (2) times: while nobody is playing the fight waits, nothing is lost and the character only heals. After that it is as idle-friendly as any monster. A boss that is not marked progress is always idle. Boss cards carry a Boss badge, and an Active play badge while the rule applies.
 
 ## Monsters
 
@@ -183,9 +183,11 @@ In a fight the abilities sit in a bar under the two fighters (D24): number key, 
 
 Usable only in a fight and only in an active session; each has its own cooldown, which keeps running offline.
 
-| Id | Name | Effect | Cooldown seconds | Amount |
-|---|---|---|---|---|
-| power_strike | Power Strike | power_strike | 14 | 3 |
-| second_wind | Second Wind | second_wind | 30 | 0.3 |
+**Unlocking and the bar (D49).** An ability is earned one of three ways: an Attack level, a Shop price, or a boss drop (no ability uses the last two yet). A character's bar holds `ABILITY_BAR_SLOTS` (3) abilities; until the player edits it, the bar is automatic and shows the first unlocked abilities in table order. The Equipment page edits the bar slot by slot; a slot can only hold an unlocked ability, and one ability sits in one slot. The number keys follow the bar. Using an ability that is not on the bar is refused. Balance and special abilities are for later; the table above is the framework with two placeholder abilities.
+
+| Id | Name | Effect | Cooldown seconds | Amount | Unlock |
+|---|---|---|---|---|---|
+| power_strike | Power Strike | power_strike | 14 | 3 | Attack level 1 |
+| second_wind | Second Wind | second_wind | 30 | 0.3 | Attack level 5 |
 
 Power Strike: your next attack deals triple damage if it hits (the attack is used up either way). Second Wind: heal 30% of maximum hit points, rounded up.

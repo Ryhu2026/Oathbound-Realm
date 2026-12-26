@@ -16,7 +16,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | BASE_CHARACTER_SLOTS | 2 | Character slots before unlocks (D3) |
 | CATCH_UP_STEP_MS | 1000 | Offline catch-up step (D2) |
 | AUTOSAVE_SECONDS | 10 | Browser autosave interval (D2) |
-| SAVE_VERSION | 11 | Save format version; 2 added combat (D2, D14), 3 the full equipment slot list (D20), 4 the loot window (D21), 5 per-monster kill counts (D27), 6 the goals reached (D28), 7 each character's food slot (D34), 8 the loot log (D37), 9 the statistics (D40), 10 one repeatable Bank Slot row (D41) |
+| SAVE_VERSION | 12 | Save format version; 2 added combat (D2, D14), 3 the full equipment slot list (D20), 4 the loot window (D21), 5 per-monster kill counts (D27), 6 the goals reached (D28), 7 each character's food slot (D34), 8 the loot log (D37), 9 the statistics (D40), 10 one repeatable Bank Slot row (D41), 11 the named areas (D44), 12 the ability bar (D49) |
 | LOOT_SLOTS | 20 | Slots in the loot window; one slot per item type, any quantity (D21) |
 | START_HITPOINTS_LEVEL | 10 | A new character's Hitpoints level (D14) |
 | HP_PER_LEVEL | 5 | Maximum hit points per Hitpoints level (D14) |
@@ -35,6 +35,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | COMBAT_LEVEL_BASE_WEIGHT | 0.25 | Weight of Defence + Hitpoints in the combat level (D16) |
 | COMBAT_LEVEL_MELEE_WEIGHT | 0.325 | Weight of Attack + Strength in the combat level (D16) |
 | RARE_DROP_CHANCE | 0.1 | A drop with a chance below this is rare and raises a notice (D22) |
+| COMBAT_XP_MULTIPLIER | 0.62 | Kill XP is the monster XP times this (D48) |
 | EVENT_LIMIT | 200 | Most notices one tick report keeps (D22) |
 | TOAST_SECONDS | 4 | Seconds a pop-up notice stays on screen (D22) |
 | NOTICE_HISTORY | 50 | Notices the bell menu keeps (D22) |

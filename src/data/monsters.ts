@@ -23,7 +23,7 @@ export interface Monster {
   xp: number;
   /** The loot table (D21). Required on every monster; an empty list is allowed for a monster whose loot is not designed yet. */
   loot: readonly Drop[];
-  /** Present on a boss (D36). A progress boss is the one that stands between the player and the next area; it may need an active session. The four mini-bosses (D44) are not progress bosses, so they are always fully idle. */
+  /** Present on a boss (D36). A progress boss is the one that stands between the player and the next area; it may need an active session. No monster is a boss at the moment (D46). */
   boss?: { progress: boolean };
 }
 
@@ -36,7 +36,7 @@ export const MONSTERS: readonly Monster[] = [
     loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 2, max: 5 }, { item: 'cowhide', chance: 0.6, min: 1, max: 1 }, { item: 'beef', chance: 0.3, min: 1, max: 1 }] },
   { id: 'farm_hand', name: 'Farm Hand', hitpoints: 34, accuracy: 16, defence: 14, maxHit: 5, attackSeconds: 3, xp: 85,
     loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 4, max: 10 }, { item: 'grain', chance: 0.5, min: 1, max: 3 }, { item: 'bread', chance: 0.25, min: 1, max: 1 }, { item: 'seed_pouch', chance: 0.1, min: 1, max: 1 }, { item: 'bronze_sword', chance: 0.04, min: 1, max: 1 }] },
-  { id: 'master_farmer', name: 'Master Farmer', hitpoints: 75, accuracy: 20, defence: 18, maxHit: 6, attackSeconds: 3, xp: 190, boss: { progress: false },
+  { id: 'master_farmer', name: 'Master Farmer', hitpoints: 75, accuracy: 20, defence: 18, maxHit: 6, attackSeconds: 3, xp: 190,
     loot: [{ item: 'bones', chance: 1, min: 1, max: 2 }, { item: 'coins', chance: 1, min: 15, max: 40 }, { item: 'grain', chance: 1, min: 3, max: 6 }, { item: 'cowhide', chance: 0.5, min: 1, max: 2 }, { item: 'seed_pouch', chance: 0.4, min: 1, max: 2 }, { item: 'iron_sword', chance: 0.03, min: 1, max: 1 }] },
   { id: 'rat', name: 'Rat', hitpoints: 16, accuracy: 12, defence: 10, maxHit: 3, attackSeconds: 2.5, xp: 45,
     loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 3, max: 8 }, { item: 'rat_meat', chance: 0.3, min: 1, max: 1 }] },
@@ -48,7 +48,7 @@ export const MONSTERS: readonly Monster[] = [
     loot: [{ item: 'coins', chance: 1, min: 8, max: 20 }, { item: 'ectoplasm', chance: 0.4, min: 1, max: 1 }] },
   { id: 'spectre', name: 'Spectre', hitpoints: 66, accuracy: 40, defence: 38, maxHit: 11, attackSeconds: 3, xp: 170,
     loot: [{ item: 'coins', chance: 1, min: 10, max: 25 }, { item: 'ectoplasm', chance: 0.5, min: 1, max: 2 }, { item: 'tattered_cloth', chance: 0.3, min: 1, max: 2 }, { item: 'tomb_key', chance: 0.03, min: 1, max: 1 }] },
-  { id: 'necromancer', name: 'Necromancer', hitpoints: 160, accuracy: 46, defence: 42, maxHit: 14, attackSeconds: 3.5, xp: 400, boss: { progress: false },
+  { id: 'necromancer', name: 'Necromancer', hitpoints: 160, accuracy: 46, defence: 42, maxHit: 14, attackSeconds: 3.5, xp: 400,
     loot: [{ item: 'bones', chance: 1, min: 2, max: 3 }, { item: 'coins', chance: 1, min: 40, max: 90 }, { item: 'ectoplasm', chance: 1, min: 2, max: 4 }, { item: 'tattered_cloth', chance: 1, min: 2, max: 4 }, { item: 'tomb_key', chance: 0.25, min: 1, max: 1 }, { item: 'steel_bar', chance: 0.1, min: 1, max: 1 }] },
   { id: 'tunnel_rat', name: 'Tunnel Rat', hitpoints: 40, accuracy: 24, defence: 20, maxHit: 6, attackSeconds: 2.5, xp: 45,
     loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 8, max: 20 }, { item: 'ore_nugget', chance: 0.2, min: 1, max: 1 }, { item: 'cave_mushroom', chance: 0.1, min: 1, max: 1 }] },
@@ -60,7 +60,7 @@ export const MONSTERS: readonly Monster[] = [
     loot: [{ item: 'bones', chance: 1, min: 2, max: 3 }, { item: 'coins', chance: 1, min: 20, max: 50 }, { item: 'ore_nugget', chance: 0.5, min: 1, max: 3 }, { item: 'coal', chance: 0.4, min: 1, max: 3 }, { item: 'iron_bar', chance: 0.1, min: 1, max: 1 }] },
   { id: 'deep_troll', name: 'Deep Troll', hitpoints: 135, accuracy: 52, defence: 48, maxHit: 17, attackSeconds: 4, xp: 150,
     loot: [{ item: 'bones', chance: 1, min: 1, max: 2 }, { item: 'coins', chance: 1, min: 25, max: 60 }, { item: 'cave_mushroom', chance: 0.3, min: 1, max: 2 }, { item: 'coal', chance: 0.5, min: 1, max: 4 }, { item: 'steel_sword', chance: 0.02, min: 1, max: 1 }] },
-  { id: 'cavern_wyrm', name: 'Cavern Wyrm', hitpoints: 260, accuracy: 60, defence: 56, maxHit: 21, attackSeconds: 3.5, xp: 330, boss: { progress: false },
+  { id: 'cavern_wyrm', name: 'Cavern Wyrm', hitpoints: 260, accuracy: 60, defence: 56, maxHit: 21, attackSeconds: 3.5, xp: 330,
     loot: [{ item: 'bones', chance: 1, min: 2, max: 4 }, { item: 'coins', chance: 1, min: 80, max: 180 }, { item: 'ore_nugget', chance: 1, min: 3, max: 6 }, { item: 'steel_bar', chance: 0.3, min: 1, max: 2 }, { item: 'steel_sword', chance: 0.05, min: 1, max: 1 }] },
   { id: 'mire_crab', name: 'Mire Crab', hitpoints: 100, accuracy: 46, defence: 54, maxHit: 13, attackSeconds: 3.5, xp: 160,
     loot: [{ item: 'coins', chance: 1, min: 20, max: 45 }, { item: 'chitin', chance: 0.5, min: 1, max: 2 }, { item: 'crab_meat', chance: 0.25, min: 1, max: 1 }] },
@@ -72,7 +72,7 @@ export const MONSTERS: readonly Monster[] = [
     loot: [{ item: 'bones', chance: 1, min: 1, max: 2 }, { item: 'coins', chance: 1, min: 35, max: 80 }, { item: 'chitin', chance: 0.3, min: 1, max: 2 }, { item: 'steel_bar', chance: 0.1, min: 1, max: 1 }] },
   { id: 'fen_hag', name: 'Fen Hag', hitpoints: 150, accuracy: 84, defence: 64, maxHit: 21, attackSeconds: 3, xp: 290,
     loot: [{ item: 'coins', chance: 1, min: 35, max: 80 }, { item: 'poison_sac', chance: 0.4, min: 1, max: 2 }, { item: 'swamp_herb', chance: 0.5, min: 1, max: 2 }, { item: 'fen_charm', chance: 0.04, min: 1, max: 1 }] },
-  { id: 'swamp_hydra', name: 'Swamp Hydra', hitpoints: 420, accuracy: 80, defence: 72, maxHit: 28, attackSeconds: 4, xp: 700, boss: { progress: false },
+  { id: 'swamp_hydra', name: 'Swamp Hydra', hitpoints: 420, accuracy: 80, defence: 72, maxHit: 28, attackSeconds: 4, xp: 700,
     loot: [{ item: 'bones', chance: 1, min: 3, max: 5 }, { item: 'coins', chance: 1, min: 150, max: 320 }, { item: 'poison_sac', chance: 1, min: 2, max: 4 }, { item: 'chitin', chance: 0.8, min: 2, max: 4 }, { item: 'fen_charm', chance: 0.2, min: 1, max: 1 }, { item: 'steel_sword', chance: 0.05, min: 1, max: 1 }] },
 ];
 

@@ -28,7 +28,7 @@ export const CATCH_UP_STEP_MS = 1000;
 export const AUTOSAVE_SECONDS = 10;
 
 /** Save format version; bump it and add a migration in core/save.ts when the shape of the state changes (D2). */
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 /** Browser save slot of the released page; the playtest page under /dev/ uses its own (D12). */
 export const SAVE_KEY = 'oathbound-save';
@@ -65,6 +65,12 @@ export const COMBAT_LEVEL_MELEE_WEIGHT = 0.325;
 
 /** Slots in a character's loot window; every item type takes one slot however many there are (D21). */
 export const LOOT_SLOTS = 20;
+
+/**
+ * Kill XP is the monster's XP times this (D48). It makes combat levels need more experience than the monster table says, which is how
+ * level 99 is brought toward the designer's 60 hours without changing every monster.
+ */
+export const COMBAT_XP_MULTIPLIER = 0.62;
 
 /** A drop with a chance below this counts as rare and raises a notice (D22). */
 export const RARE_DROP_CHANCE = 0.1;

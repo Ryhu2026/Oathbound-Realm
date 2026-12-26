@@ -1,5 +1,6 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
-import { ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
+import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, type Ability } from '../data/abilities';
+import { COMBAT_XP_MULTIPLIER, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
 import { ITEM_BY_ID, type EquipmentStats } from '../data/items';
 import { MONSTER_BY_ID, type Monster } from '../data/monsters';
 import { UNLOCK_BY_ID } from '../data/unlocks';
@@ -123,6 +124,23 @@ export function playerDps(ch: Character, m: Monster): number {
 export function monsterDps(ch: Character, m: Monster): number {
   return (hitChance(m.accuracy, defenceRating(ch)) * averageHit(m.maxHit)) / m.attackSeconds;
 }
+
+/** Is the ability usable by this character (D49)? Attack-level rules read the character; shop rules read the account. */
+export function abilityUnlocked(state: GameState, ch: Character, ab: Ability): boolean {
+  if (ab.unlock.kind === 'attack') return skillLevel(ch, 'attack') >= ab.unlock.level;
+  if (ab.unlock.kind === 'shop') return state.account.unlocks.includes(`ability:${ab.id}`);
+  return false;
+}
+
+/** The abilities on the bar, in key order: the chosen ones that are still unlocked, or the first unlocked ones when automatic (D49). */
+export function barAbilities(state: GameState, ch: Character): Ability[] {
+  const ok = (a: Ability) => abilityUnlocked(state, ch, a);
+  if (ch.abilityBar === null) return ABILITIES.filter(ok).slice(0, ABILITY_BAR_SLOTS);
+  return ch.abilityBar.map((id) => ABILITY_BY_ID[id]).filter((a): a is Ability => !!a && ok(a)).slice(0, ABILITY_BAR_SLOTS);
+}
+
+/** The XP one kill gives to each combat skill (D48): the monster's XP times COMBAT_XP_MULTIPLIER, at least 1. */
+export const killXp = (m: Monster): number => Math.max(1, Math.round(m.xp * COMBAT_XP_MULTIPLIER));
 
 export function combatLevel(ch: Character): number {
   const base = COMBAT_LEVEL_BASE_WEIGHT * (skillLevel(ch, 'defence') + skillLevel(ch, 'hitpoints'));

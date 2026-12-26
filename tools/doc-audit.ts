@@ -8,7 +8,7 @@ import { SKILLS } from '../src/data/skills';
 import { PLANNED_SKILLS } from '../src/data/planned-skills';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID } from '../src/data/items';
 import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
-import { ABILITIES } from '../src/data/abilities';
+import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, unlockText, type Ability } from '../src/data/abilities';
 import { AREAS, COMBAT_TABS, areaOfMonster } from '../src/data/areas';
 import { GOALS } from '../src/data/goals';
 import { UNLOCKS, effectText, unlockPrice } from '../src/data/unlocks';
@@ -23,10 +23,11 @@ import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
 import { tick, emptyReport } from '../src/core/tick';
-import { eat, setFood, renameCharacter, deleteCharacter, startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility, collectLoot } from '../src/core/commands';
+import { SAVE_SLOT_COUNT, slotKey, slotSummary } from '../src/core/slots';
+import { buyAbility, setAbilitySlot, eat, setFood, renameCharacter, deleteCharacter, startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility, collectLoot } from '../src/core/commands';
 import { bankCount } from '../src/core/loot';
 import { catchUp } from '../src/core/offline';
-import { playerHitChance, accuracyRating, averageHit, damageReduction, reducedDamage, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
+import { abilityUnlocked, barAbilities, playerHitChance, killXp, accuracyRating, averageHit, damageReduction, reducedDamage, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
 import { xpToNext, totalXpForLevel, levelForXp } from '../src/core/xp';
 import { pushEvent, type GameEvent } from '../src/core/events';
@@ -241,7 +242,7 @@ const abilityRows = tableUnder(combatDoc, 'Active abilities');
 check('COMBAT.md lists every ability exactly once', abilityRows.length === ABILITIES.length);
 for (const a of ABILITIES) {
   const row = abilityRows.find((r) => r[0] === a.id);
-  check(`ability ${a.id} documented`, !!row && row[1] === a.name && row[2] === a.effect && row[3] === String(a.cooldownSeconds) && row[4] === String(a.amount));
+  check(`ability ${a.id} documented`, !!row && row[1] === a.name && row[2] === a.effect && row[3] === String(a.cooldownSeconds) && row[4] === String(a.amount) && row[5] === unlockText(a.unlock));
 }
 const gearRows = tableUnder(read('ITEMS.md'), 'Equipment');
 const gear = ITEMS.filter((i) => i.equipment);
@@ -380,7 +381,7 @@ const chop = ACTIONS[0];
 // 9d2. Active session = open and visible, never recent input (D9).
 check('saves: the released page uses SAVE_KEY', saveKeyFor('/Oathbound-Realm/') === C.SAVE_KEY);
 check('saves: the playtest page uses its own key', saveKeyFor('/Oathbound-Realm/dev/') === C.DEV_SAVE_KEY && String(C.DEV_SAVE_KEY) !== String(C.SAVE_KEY));
-check('saves: the browser game reads and writes the slot from saveKeyFor(location.pathname)', /saveKeyFor\(location\.pathname\)/.test(read('src/ui/main.ts')) && (read('src/ui/main.ts').match(/localStorage\.(get|set)Item\(SAVE_SLOT/g) ?? []).length === 2);
+check('saves: the browser game reads and writes the slot from saveKeyFor(location.pathname)', /saveKeyFor\(location\.pathname\)/.test(read('src/ui/main.ts')) && /localStorage\.getItem\(slotKey\(SAVE_BASE, n\)\)/.test(read('src/ui/main.ts')) && /localStorage\.setItem\(saveKey\(\), serialize\(state\)\)/.test(read('src/ui/main.ts')));
 check('active: a visible page is an active session', sessionActive('visible'));
 check('active: a hidden page is not an active session', !sessionActive('hidden'));
 check('active: the game passes sessionActive(document.visibilityState) to tick', /sessionActive\(document\.visibilityState\)/.test(read('src/ui/main.ts')) && /tick\(state, dt, \{ active: isActive\(\) \}\)/.test(read('src/ui/main.ts')));
@@ -714,8 +715,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const rep = run(f, 600_000);
   const kills = rep.kills.t_rat ?? 0;
   check('combat: monsters die', kills > 20, `${kills} kills in 10 minutes`);
-  check('combat: each kill gives the monster XP to Attack, Strength and Defence', f.characters[0].skillXp.attack === kills * MONSTER_BY_ID.t_rat.xp && f.characters[0].skillXp.strength === kills * MONSTER_BY_ID.t_rat.xp && f.characters[0].skillXp.defence === kills * MONSTER_BY_ID.t_rat.xp);
-  check('combat: each kill gives a third of the XP to Hitpoints', f.characters[0].skillXp.hitpoints === totalXpForLevel(C.START_HITPOINTS_LEVEL) + kills * Math.floor(MONSTER_BY_ID.t_rat.xp / 3));
+  check('combat: each kill gives the monster XP to Attack, Strength and Defence', f.characters[0].skillXp.attack === kills * killXp(MONSTER_BY_ID.t_rat) && f.characters[0].skillXp.strength === kills * killXp(MONSTER_BY_ID.t_rat) && f.characters[0].skillXp.defence === kills * killXp(MONSTER_BY_ID.t_rat));
+  check('combat: each kill gives a third of the XP to Hitpoints', f.characters[0].skillXp.hitpoints === totalXpForLevel(C.START_HITPOINTS_LEVEL) + kills * Math.floor(killXp(MONSTER_BY_ID.t_rat) / 3));
   check('combat: a certain drop arrives in the loot window once per kill, not in the bank', f.characters[0].loot.find((l) => l.item === 'bones')?.qty === kills && !f.account.bank.bones);
   check('loot: one slot per item type however many there are', new Set(f.characters[0].loot.map((l) => l.item)).size === f.characters[0].loot.length && f.characters[0].loot.length <= 4 && (f.characters[0].loot.find((l) => l.item === 'bones')?.qty ?? 0) > 20);
   {
@@ -809,9 +810,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('regeneration: REGEN_FRACTION of maximum hit points (rounded up) every REGEN_INTERVAL_SECONDS', r.characters[0].hp === 10 + Math.ceil(maxHp(r.characters[0]) * C.REGEN_FRACTION), `hp ${r.characters[0].hp}`);
 
   // idle invariant (D4): ordinary monsters are beatable idle from level 1 with a Bronze Sword
-  check('boss: the four mini-bosses are not progress bosses, so they never wait for active play (D44, D4)', ['master_farmer', 'necromancer', 'cavern_wyrm', 'swamp_hydra'].every((id) => !!MONSTER_BY_ID[id]?.boss && !MONSTER_BY_ID[id].boss!.progress && !needsActivePlay(newGame(T0), id)));
   // D4, D44: the idle promise per area. A character just able to enter an area (bronze sword, no armor) beats that area's weakest
-  // monster idle; at level 70 every monster, mini-bosses included, is beaten idle.
+  // monster idle; at level 70 every monster, the strongest of each area included, is beaten idle.
   const withLevel = (seed: number, L: number) => {
     const g = armed(seed);
     const ch = g.characters[0];
@@ -842,7 +842,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     idleDefeats += r.deaths;
     idleKills += r.kills[m.id] ?? 0;
   }
-  check('idle: every monster, mini-bosses included, is beaten idle by a level 70 character with a Bronze Sword (D4)', idleDefeats === 0 && idleKills > MONSTERS.length * 3, `${idleDefeats} defeats, ${idleKills} kills`);
+  check('idle: every monster, the strongest of each area included, is beaten idle by a level 70 character with a Bronze Sword (D4)', idleDefeats === 0 && idleKills > MONSTERS.length * 3, `${idleDefeats} defeats, ${idleKills} kills`);
 
   // the result must not depend on the tick size: small ticks (browser) and 1 s ticks (offline) agree exactly
   const small = armed(9);
@@ -874,6 +874,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   startFight(w, 'c1', 't_goblin');
   w.characters[0].combat!.monsterHp = 1e9;
   w.characters[0].hp = 10;
+  w.characters[0].skillXp.attack = totalXpForLevel(5);
   useAbility(w, 'c1', 'second_wind', true);
   check('abilities: Second Wind heals 30% of maximum hit points', w.characters[0].hp === 10 + Math.ceil(maxHp(w.characters[0]) * 0.3));
   const off = armed();
@@ -1409,6 +1410,66 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('save: a version-10 save renames Wolf Meat to Beef everywhere and keeps the amounts', mm10.account.bank.beef === 3 && mm10.account.bank.bread === 2 && !('wolf_meat' in mm10.account.bank) && mm10.characters[0].food === 'beef' && mm10.characters[0].loot[0].item === 'beef' && mm10.characters[0].lootLog[0].item === 'beef');
   check('save: a version-10 save ends a fight against a removed monster, keeps one against a monster that still exists, and drops kills of removed monsters', mm10.characters[0].combat === null && mm10.characters[1].combat?.monsterId === 'rat' && mm10.account.kills.rat === 7 && !('goblin' in mm10.account.kills) && !('wolf' in mm10.account.kills));
   check('save: a loaded version-10 save is at the current version and still plays', mm10.version === C.SAVE_VERSION && (tick(mm10, 5000, { active: false }), true));
+  // D49: the ability framework, and the version-11 save
+  const armed = () => {
+    const g = newGame(T0, 1);
+    g.account.bank.bronze_sword = 1;
+    equip(g, 'c1', 'bronze_sword');
+    return g;
+  };
+  const m11 = JSON.parse(serialize(newGame(T)));
+  m11.version = 11;
+  for (const c of m11.characters) delete c.abilityBar;
+  const mm11 = deserialize(JSON.stringify(m11));
+  check('save: a version-11 save gets an automatic ability bar', mm11.version === C.SAVE_VERSION && mm11.characters.every((c) => c.abilityBar === null));
+  const ab0 = armed();
+  const abc = ab0.characters[0];
+  check('abilities: Power Strike (Attack 1) is unlocked and Second Wind (Attack 5) is not for a new character', abilityUnlocked(ab0, abc, ABILITY_BY_ID.power_strike) && !abilityUnlocked(ab0, abc, ABILITY_BY_ID.second_wind));
+  check('abilities: the automatic bar holds exactly the unlocked abilities', barAbilities(ab0, abc).map((x) => x.id).join() === 'power_strike');
+  abc.skillXp.attack = totalXpForLevel(5);
+  check('abilities: reaching the Attack level adds the ability to the automatic bar, in table order', barAbilities(ab0, abc).map((x) => x.id).join() === 'power_strike,second_wind');
+  check('abilities: an ability that is not unlocked cannot be put on the bar', !setAbilitySlot(armed(), 'c1', 0, 'second_wind').ok);
+  check('abilities: a bad slot or a bad ability is refused', !setAbilitySlot(ab0, 'c1', ABILITY_BAR_SLOTS, 'power_strike').ok && !setAbilitySlot(ab0, 'c1', -1, 'power_strike').ok && !setAbilitySlot(ab0, 'c1', 0, 'nope').ok);
+  check('abilities: choosing a slot makes the bar explicit, and an ability sits in one slot only, swapping with the one it replaces', setAbilitySlot(ab0, 'c1', 0, 'second_wind').ok && barAbilities(ab0, abc).map((x) => x.id).join() === 'second_wind,power_strike' && setAbilitySlot(ab0, 'c1', 1, 'second_wind').ok && barAbilities(ab0, abc).map((x) => x.id).join() === 'power_strike,second_wind');
+  check('abilities: Clear empties a slot', setAbilitySlot(ab0, 'c1', 0, null).ok && barAbilities(ab0, abc).map((x) => x.id).join() === 'second_wind');
+  startFight(ab0, 'c1', 't_goblin');
+  check('abilities: an unlocked ability that is not on the bar is refused', !useAbility(ab0, 'c1', 'power_strike', true).ok && useAbility(ab0, 'c1', 'second_wind', true).ok);
+  const abLow = armed();
+  setAbilitySlot(abLow, 'c1', 0, 'power_strike');
+  abLow.characters[0].abilityBar = ['power_strike', 'second_wind'];
+  check('abilities: a locked ability left on a saved bar does not count', barAbilities(abLow, abLow.characters[0]).map((x) => x.id).join() === 'power_strike');
+  const shopAb: Ability = { id: 't_shop', name: 'T', effect: 'second_wind', cooldownSeconds: 5, amount: 0.1, description: 't', unlock: { kind: 'shop', price: 50 } };
+  const dropAb: Ability = { id: 't_drop', name: 'D', effect: 'second_wind', cooldownSeconds: 5, amount: 0.1, description: 'd', unlock: { kind: 'drop' } };
+  const shopAb2: Ability = { ...shopAb, id: 't_shop2' };
+  (ABILITIES as Ability[]).push(shopAb, dropAb, shopAb2);
+  ABILITY_BY_ID.t_shop2 = shopAb2;
+  ABILITY_BY_ID.t_shop = shopAb;
+  ABILITY_BY_ID.t_drop = dropAb;
+  const sa = armed();
+  sa.account.bank.coins = 49;
+  check('abilities: a Shop ability is locked until bought, and one coin short buys nothing', !abilityUnlocked(sa, sa.characters[0], shopAb) && !buyAbility(sa, 't_shop').ok && sa.account.bank.coins === 49);
+  sa.account.bank.coins = 50;
+  check('abilities: buying a Shop ability takes its price once and unlocks it for every character', buyAbility(sa, 't_shop').ok && sa.account.bank.coins === 0 && abilityUnlocked(sa, sa.characters[0], shopAb) && !buyAbility(sa, 't_shop').ok);
+  check('abilities: only abilities with a Shop price can be bought, and a drop-only ability stays locked', !buyAbility(sa, 'power_strike').ok && !buyAbility(sa, 'nope').ok && !abilityUnlocked(sa, sa.characters[0], dropAb));
+  check('abilities: the bar holds at most ABILITY_BAR_SLOTS', (() => { const b = armed(); b.characters[0].skillXp.attack = totalXpForLevel(5); b.account.unlocks.push('ability:t_shop', 'ability:t_shop2'); return barAbilities(b, b.characters[0]).length === ABILITY_BAR_SLOTS && ABILITIES.filter((a) => abilityUnlocked(b, b.characters[0], a)).length > ABILITY_BAR_SLOTS; })());
+  (ABILITIES as Ability[]).splice(ABILITIES.indexOf(shopAb), 1);
+  (ABILITIES as Ability[]).splice(ABILITIES.indexOf(dropAb), 1);
+  (ABILITIES as Ability[]).splice(ABILITIES.indexOf(shopAb2), 1);
+  delete ABILITY_BY_ID.t_shop;
+  delete ABILITY_BY_ID.t_shop2;
+  delete ABILITY_BY_ID.t_drop;
+  check('abilities: the real table has no Shop or drop ability yet', ABILITIES.every((x) => x.unlock.kind === 'attack'));
+  check('shop page: it has Upgrades, Abilities and Unlocks sections, and an ability row buys through buyAbility', /<h3>Upgrades<\/h3>/.test(ui) && /<h3>Abilities<\/h3>/.test(ui) && /<h3>Unlocks<\/h3>/.test(ui) && /data-buy-ability/.test(ui) && /buyAbility\(state, t\.dataset\.buyAbility\)/.test(ui));
+  check('abilities: the bar editor is on the Equipment page and the number keys follow the bar', /abilityPanel\(ch\)/.test(ui) && /barAbilities\(state, state\.characters\.find\(\(c\) => c\.id === selected\)!\)\[Number\(ev\.key\) - 1\]/.test(ui) && /setAbilitySlot\(state, selected/.test(ui));
+  // D47: save slots and the title screen
+  const slotSave = serialize(newGame(T0, 1));
+  const sum = slotSummary(slotSave);
+  check('slots: there are three slots and slot 1 keeps the old single-save key', SAVE_SLOT_COUNT === 3 && slotKey('base', 1) === 'base');
+  check('slots: every slot has its own key', new Set([1, 2, 3].map((n) => slotKey('base', n))).size === 3 && slotKey('base', 2) === 'base-2' && slotKey('base', 3) === 'base-3');
+  check('slots: a card summarises the characters, play time and coins of a save', !!sum && sum.characters.length === 1 && sum.characters[0].combatLevel === combatLevel(newGame(T0, 1).characters[0]) && sum.coins === 0 && sum.activeMs === 0 && sum.savedMs === T0);
+  check('slots: an unreadable save gives no summary instead of an error', slotSummary('not a save') === null && slotSummary('{"version":999}') === null);
+  check('title: the game opens on the title screen, the frame loop does not tick there, and saving only happens in a game', /let screen: 'title' \| 'game' = 'title'/.test(ui) && /if \(screen === 'title'\) \{\s*render\(\);\s*requestAnimationFrame\(frame\);\s*return;/.test(ui) && /if \(screen === 'game'\) localStorage\.setItem\(saveKey\(\)/.test(ui));
+  check('title: the Menu button saves and goes back to the slots; erasing asks for the word ERASE', /id="menu"/.test(read('index.html')) && /leaveToTitle\(\)/.test(ui) && /=== 'ERASE'/.test(ui));
   check('shop page: the price shown and the price asked in the confirm are the scaled price', /const price = unlockPrice\(u, count\);/.test(ui) && /\$\{price\}<\/span>\$\{state_\}/.test(ui) && /unlockPrice\(u, ownedCount\(state, u\.id\)\)/.test(ui));
   check('shop: in the panel, with the coin icon, and key 6', navPages().includes(SHOP_PAGE) && PAGE_ICON[SHOP_PAGE] === 'coin' && shortcutKey(SHOP_PAGE) === 6);
   check('panel: the counts beside the rows are the right ones', /\[SHOP_PAGE\]: `\$\{bankCount\(state, 'coins'\)\}`/.test(ui) && /\[GOALS_PAGE\]: `\$\{state\.account\.goals\.length\}\/\$\{GOALS\.length\}`/.test(ui));

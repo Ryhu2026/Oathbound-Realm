@@ -363,3 +363,31 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** I removed them from the one place they were shown, the monster cards; the fight box itself never showed them.
 **Measured / Not measured.** Audit and smoke only; no browser look at the cards.
 
+## D46: No monster is a boss for now
+
+**What was asked.** Not every area has an elite or a boss. Set the four mini-bosses to normal monsters; the designer will classify them once everything else is built. (The Hydra is meant to become a progress boss later; nothing else about bosses or abilities is to be added yet.)
+**What was done.** Master Farmer, Necromancer, Cavern Wyrm and Swamp Hydra lost their `boss` flag and left the boss slot; each is now the last entry in its area's monster list with unchanged stats and drops. No area names a boss. The boss framework (D36) stays in the code and is still tested with a temporary boss.
+**Decisions of mine.** (1) The Hydra is also normal, since "set them to normal for now" covered all four. (2) The area table keeps a Boss column, all dashes, for when bosses return. (3) Reverses the boss part of D44; D44's stats and loot stand.
+**Measured / Not measured.** Audit only. The simulator numbers of D44 did not change.
+
+## D47: Title screen with three save slots
+
+**What was asked.** A landing page where you choose a save slot and its characters (P34); local saves only, three slots.
+**What was done.** The game opens on a title screen with three slots. A card shows the characters with their combat levels, play time, coins and when the save was last written, with Continue, Copy save and Erase; an empty slot offers New game and Import a save. A Menu button in the header saves and returns to the title screen. Slot 1 uses the old single-save key, so an existing save is simply slot 1; slots 2 and 3 add `-2` and `-3`. Preferences stay shared by all slots. The game does not tick or save while the title screen is open.
+**Decisions of mine.** (1) Erasing asks for the word ERASE. (2) A save that cannot be read is shown as such and left untouched until erased. (3) The Reset save button in Settings still resets the slot being played. (4) The last slot played is remembered only to mark its card.
+**Measured / Not measured.** Audit (slot keys, summaries, wiring) and smoke. Not measured: narrow screens, a very large save on the title screen.
+
+## D48: Combat XP multiplier
+
+**What was asked.** Level 99 should come closer to 60 hours; make combat levels need more experience (Q9: the simple approach, fine tuning later).
+**What was done.** Kill XP is now the monster's XP times `COMBAT_XP_MULTIPLIER` (0.62, rounded, at least 1), the same for every monster. The monster table keeps its base XP; the cards and the log show the real amount.
+**Decisions of mine.** A multiplier rather than a steeper curve: the gathering skills and the XP table stay as measured in D39. The cost is that level 50 comes later too.
+**Measured / Not measured.** See the sim figures in the report; the L50 and L99 targets cannot both be met with one multiplier.
+
+## D49: Ability framework, Shop sections
+
+**What was asked.** Working active abilities (P36): unlocked by Attack level, or bought in the Shop, or dropped by bosses later; only the framework for now, no balance and no special abilities (Q5). A Shop section for unlocks with nothing in it yet (P53).
+**What was done.** Every ability has an unlock rule: an Attack level, a Shop price or a drop. Power Strike is Attack 1 and Second Wind Attack 5 (placeholders). A character has an ability bar of three slots; the Equipment page edits it, the number keys follow it, and `useAbility` refuses an ability that is not on the bar. The default bar is automatic (the first unlocked abilities), so existing characters need no change. The Shop page now has Upgrades, Abilities and Unlocks sections; the last two say "Nothing for sale here yet". A Shop ability is bought once for the whole account (`ability:<id>` in the account's unlock list). Save version 12 adds the bar.
+**Decisions of mine.** (1) Attack-level unlocks are per character; Shop unlocks are account-wide. (2) Drop-only abilities stay locked until a source exists. (3) Cooldowns and numbers are untouched.
+**Measured / Not measured.** Audit with a temporary Shop and drop ability. Not measured: how the bar feels in play.
+

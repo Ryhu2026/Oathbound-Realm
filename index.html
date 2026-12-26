@@ -22,6 +22,13 @@
   button:hover:not(:disabled) { border-color: var(--accent); } button:disabled { opacity: .45; cursor: default; }
   header button { background: transparent; color: var(--panel); border-color: #6b5a44; } header button.sel { border-color: var(--accent2); background: #4a3a28; }
   #status { margin-left: auto; opacity: .8; font-size: 15px; } #notice { color: var(--accent); margin: 0 0 8px; } #notice:empty { display: none; } .dim { color: var(--muted); }
+  /* Title screen (D47) */
+  body.title { grid-template-columns: minmax(0,1fr); } body.title header, body.title nav { display: none; }
+  .titlescreen { max-width: 980px; margin: 40px auto; text-align: center; } .titlescreen h2 { font-size: 40px; margin-bottom: 4px; }
+  .slots { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin: 24px 0; text-align: left; }
+  @media (max-width: 800px) { .slots { grid-template-columns: minmax(0,1fr); } }
+  .slotcard { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 14px 16px; } .slotcard.last { border-color: var(--accent); }
+  .slotcard h3 { margin: 0 0 8px; font: 700 20px var(--head); } .slotchars { margin: 0 0 8px; padding-left: 18px; }
   /* Left sidebar */
   nav { background: var(--panel); border-right: 1px solid var(--border); padding: 8px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
   .nav-toggle { text-align: center; margin-bottom: 6px; }
@@ -110,7 +117,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 </style>
 </head>
 <body>
-<header><h1 id="title">Oathbound Realm</h1><span id="characters"></span><span id="status"></span><button id="bell" aria-label="Notices">Notices</button><div id="bellmenu" hidden></div></header><div id="toasts"></div><div id="modal" hidden></div>
+<header><h1 id="title">Oathbound Realm</h1><span id="characters"></span><span id="status"></span><button id="menu" title="Save and return to the save slots">Menu</button><button id="bell" aria-label="Notices">Notices</button><div id="bellmenu" hidden></div></header><div id="toasts"></div><div id="modal" hidden></div>
 <nav id="nav"></nav>
 <main><p id="notice"></p><div id="page"></div></main>
 <script type="module" src="./main.js"></script>

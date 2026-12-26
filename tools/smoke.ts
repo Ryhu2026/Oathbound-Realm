@@ -38,11 +38,16 @@ try {
   page.on('console', (m) => m.type() === 'error' && !page.url().endsWith('/nothing') && errors.push(m.text()));
   await page.goto(`${base}?dev`);
   await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await page.waitForSelector('#nav .nav');
-
   const click = async (sel: string) => { await page.locator(sel).first().click(); await page.waitForTimeout(150); };
   const text = async (sel: string) => (await page.locator(sel).first().innerText()).trim();
+  await page.reload();
+  // the game opens on the title screen with three empty slots (D47)
+  await page.waitForSelector('[data-slot-play="1"]');
+  check('title: the game opens on three save slots and no game page', (await page.locator('.slotcard').count()) === 3 && (await page.locator('#nav .nav').count()) === 0);
+  await click('[data-slot-play="1"]');
+  await page.waitForSelector('#nav .nav');
+  check('title: a new game in slot 1 opens the game with a Menu button', await page.locator('#menu').isVisible());
+
 
   // fonts are bundled and load
   await page.evaluate(() => document.fonts.ready);
@@ -81,7 +86,7 @@ try {
   await click('[data-fight="chicken"]');
   await page.waitForTimeout(4500);
   check('combat: the fight log has lines', (await page.locator('#log li').count()) >= 2);
-  check('ability bar: two abilities with number keys', (await page.locator('.abilitybar button[data-ability]').count()) === 2);
+  check('ability bar: a new character has only Power Strike (Second Wind needs Attack 5), on key 1', (await page.locator('.abilitybar button[data-ability]').count()) === 1);
   await page.keyboard.press('1');
   await page.waitForTimeout(300);
   check('ability bar: the key 1 uses Power Strike', (await text('#log')).includes('You use Power Strike'));
@@ -167,12 +172,15 @@ try {
   // away report: leave, pretend three hours passed, come back
   await page.goto(`${base}nothing`);
   await page.evaluate(() => {
-    const key = Object.keys(localStorage).find((k) => k.startsWith('oathbound-save') && !k.endsWith('-settings'))!;
+    const key = Object.keys(localStorage).find((k) => k.startsWith('oathbound-save') && !k.endsWith('-settings') && !k.endsWith('-last'))!;
     const s = JSON.parse(localStorage.getItem(key)!);
     s.lastSeenMs -= 3 * 3600 * 1000;
     localStorage.setItem(key, JSON.stringify(s));
   });
   await page.goto(`${base}?dev`);
+  await page.waitForSelector('[data-slot-play="1"]');
+  check('title: slot 1 now shows its character and a Continue button', (await text('.slotcard')).includes('Continue'));
+  await click('[data-slot-play="1"]');
   await page.waitForSelector('#modal:not([hidden])');
   check('away: the report opens after a long absence and names what the character was doing', (await text('#modal')).includes('While you were away') && (await text('#modal')).includes('was:'));
   await click('[data-away-collect]');
@@ -183,6 +191,11 @@ try {
     await click(`button.nav[data-page="${p}"]`);
     check(`layout: ${p} has no horizontal scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
   }
+  await click('#menu');
+  check('title: the Menu button saves and returns to the slots', (await page.locator('.slotcard').count()) === 3 && !(await page.locator('#nav').isVisible()));
+  await click('[data-slot-play="2"]');
+  await page.waitForSelector('#nav .nav');
+  check('title: slot 2 starts its own fresh game while slot 1 is kept', await page.evaluate(() => Object.keys(localStorage).filter((k) => /^oathbound-save[^]*$/.test(k) && !k.endsWith('-settings') && !k.endsWith('-last')).length === 2));
   check('no page errors during the run', errors.length === 0, errors.join(' | '));
 } finally {
   await browser.close();

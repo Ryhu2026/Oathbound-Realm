@@ -1,7 +1,7 @@
 // Browser front end: the skeleton of the final layout (D16), after Melvor Idle's: a left sidebar with sections and a right pane
 // with one page at a time, skill pages as a grid of action cards. Art: Parchment & Ink and flat icons.
 // It renders state and calls core commands; it never changes state itself (D2).
-import { ABILITIES } from '../data/abilities';
+import { ABILITIES, ABILITY_BAR_SLOTS, unlockText } from '../data/abilities';
 import { ACTIONS, ACTION_BY_ID, METALS, metalOf } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
 import { ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_CONFIRM_VALUE, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
@@ -14,7 +14,7 @@ import { GOALS } from '../data/goals';
 import { UNLOCKS, UNLOCK_BY_ID, effectText, unlockPrice } from '../data/unlocks';
 import { goalDone, goalProgress, goalText } from '../core/goals';
 import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
-import { buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { buyAbility, setAbilitySlot, buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { activityProgress, describeActivity, activityOf } from '../core/activity';
 import { awaySummary, type AwaySummary } from '../core/away';
 import type { GameEvent } from '../core/events';
@@ -23,8 +23,9 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
+import { SAVE_SLOT_COUNT, slotKey, slotSummary, type SlotSummary } from '../core/slots';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
@@ -32,7 +33,11 @@ import { loadSettings, saveSettings, settingsKeyFor } from './settings';
 import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
-const SAVE_SLOT = saveKeyFor(location.pathname);
+const SAVE_BASE = saveKeyFor(location.pathname);
+/** The title screen (D47) comes first; a game screen starts when a slot is chosen. */
+let screen: 'title' | 'game' = 'title';
+let slot = 1;
+const saveKey = (): string => slotKey(SAVE_BASE, slot);
 const devMode = new URLSearchParams(location.search).has('dev');
 
 /** The while-you-were-away report shown on return, and the notices that came with it (D23). */
@@ -44,12 +49,14 @@ let itemOpen: string | null = null;
 let dropsOpen = false;
 /** The character dialog that is open: create, rename or delete (D35). */
 let charDialog: { kind: 'create' | 'rename' | 'delete'; id?: string } | null = null;
-let state: GameState = load();
+let state: GameState = newGame(Date.now(), Date.now() & 0x7fffffff);
 let selected = state.characters[0].id;
+/** What the three title-screen cards show: a summary, 'empty' or 'bad'; refreshed when the title screen opens or a slot changes. */
+let slotInfo: (SlotSummary | 'empty' | 'bad')[] = [];
 let lastSaveMs = Date.now();
 let notice = '';
 /** Preferences kept apart from the save (D22). */
-const settingsKey = settingsKeyFor(SAVE_SLOT);
+const settingsKey = settingsKeyFor(SAVE_BASE);
 let settings = loadSettings(settingsKey);
 /** Notices from the engine (D22): toasts for a few seconds, and the last NOTICE_HISTORY in the bell menu. */
 interface Note { id: number; kind: string; text: string; page: string; at: number }
@@ -64,7 +71,6 @@ let sampledAt = 0;
 let milestonesOpen = false;
 /** The Bank's search box (D24); sort and tag live in the settings. */
 let bankSearch = '';
-addEvents(awayEvents, false); // what happened while away goes to the bell menu, not to pop-ups
 /** The page shown in the right-hand pane, and the state of the left-hand panel (D15). */
 let page = ADVENTURE_PAGE;
 let navCollapsed = false;
@@ -77,16 +83,18 @@ const openInfo = new Set<string>();
 /** Equipment page (D21): the slot whose wearable items are listed. */
 let equipSlot: EquipmentSlot | null = null;
 
-function load(): GameState {
+/** Read one slot: a loaded save (caught up to now) or a new game when the slot is empty. */
+function load(n: number): GameState {
   const now = Date.now();
   try {
-    const text = localStorage.getItem(SAVE_SLOT);
+    const text = localStorage.getItem(slotKey(SAVE_BASE, n));
     if (text) {
       const s = deserialize(text);
       const r = catchUp(s, now);
       if (r.awayMs > AWAY_REPORT_MIN_SECONDS * 1000) {
         away = awaySummary(s, r);
         awayEvents = r.report.events;
+        addEvents(awayEvents, false); // what happened while away goes to the bell menu, not to pop-ups
       }
       return s;
     }
@@ -96,9 +104,52 @@ function load(): GameState {
   return newGame(now, now & 0x7fffffff);
 }
 
+/** Open slot `n` and start the game screen (D47). */
+function enterSlot(n: number): void {
+  slot = n;
+  away = null;
+  notes.length = 0;
+  toasts = [];
+  unread = 0;
+  state = load(n);
+  selected = state.characters[0].id;
+  page = ADVENTURE_PAGE;
+  try {
+    localStorage.setItem(`${SAVE_BASE}-last`, String(n));
+  } catch {
+    /* storage unavailable */
+  }
+  screen = 'game';
+  lastSaveMs = Date.now();
+  save();
+}
+
+/** Save and return to the title screen (D47). */
+function leaveToTitle(): void {
+  save();
+  screen = 'title';
+  away = null;
+  itemOpen = null;
+  charDialog = null;
+  refreshSlots();
+}
+
+function refreshSlots(): void {
+  slotInfo = [];
+  for (let n = 1; n <= SAVE_SLOT_COUNT; n++) {
+    let text: string | null = null;
+    try {
+      text = localStorage.getItem(slotKey(SAVE_BASE, n));
+    } catch {
+      /* storage unavailable */
+    }
+    slotInfo.push(text ? (slotSummary(text) ?? 'bad') : 'empty');
+  }
+}
+
 function save(): void {
   try {
-    localStorage.setItem(SAVE_SLOT, serialize(state));
+    if (screen === 'game') localStorage.setItem(saveKey(), serialize(state));
     lastSaveMs = Date.now();
   } catch {
     /* storage unavailable: progress lives in memory only */
@@ -337,8 +388,18 @@ function renderShopPage(): void {
     const state_ = owned ? '<span class="chip">Owned</span>' : need ? `<span class="dim">Needs ${need} first</span>` : `<button data-buy="${u.id}"${can ? '' : ' disabled'}>Buy</button>`;
     return `<div class="goalrow${owned ? ' done' : ''}" data-shoprow="${u.id}"><span><b>${u.name}</b><br><span class="dim">${effectText(u)}${u.priceGrowth === undefined ? '' : ` · bought ${count} so far`}</span></span><span class="chip price">${iconHtml(ITEM_ICON.coins, 'Coins', 16)} ${price}</span>${state_}</div>`;
   }).join('');
+  const abilityRows = ABILITIES.filter((a) => a.unlock.kind === 'shop')
+    .map((a) => {
+      const owned = state.account.unlocks.includes(`ability:${a.id}`);
+      const price = a.unlock.kind === 'shop' ? a.unlock.price : 0;
+      return `<div class="goalrow${owned ? ' done' : ''}" data-shoprow="ability:${a.id}"><span><b>${a.name}</b><br><span class="dim">${a.description}</span></span>${owned ? '<span class="chip">Owned</span>' : `<span class="chip price">${price} coins</span><button data-buy-ability="${a.id}"${coins >= price ? '' : ' disabled'}>Buy</button>`}</div>`;
+    })
+    .join('');
   setHtml($('#page'), `<section class="skillhead"><h2>Shop</h2><span class="stat">Coins <b>${coins}</b></span><span class="stat">Bank slots <b>${bankSlots(state)}</b></span><span class="stat">Offline cap <b>${offlineCapHours(state)} h</b></span><span class="stat">Character slots <b>${characterSlots(state)}</b></span></section>
-    <p class="dim">Coins come from selling items and from fights. You choose what to buy. Most upgrades are bought once; a Bank slot can be bought again and again, each one a little dearer.</p><section class="panel">${rows}</section>`);
+    <p class="dim">Coins come from selling items and from fights. You choose what to buy. Most upgrades are bought once; a Bank slot can be bought again and again, each one a little dearer.</p>
+    <section class="panel"><h3>Upgrades</h3>${rows}</section>
+    <section class="panel"><h3>Abilities</h3>${abilityRows || '<p class="dim">Nothing for sale here yet. Abilities are mostly earned with Attack levels.</p>'}</section>
+    <section class="panel"><h3>Unlocks</h3><p class="dim">Nothing for sale here yet.</p></section>`);
 }
 
 /** Goals page (P24, D28): one row per goal with its progress; done goals stay listed, dimmed. */
@@ -460,7 +521,7 @@ function matchupRows(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
 
 function monsterCard(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
   return `<button class="card" data-fight="${mo.id}"><span class="verb">Fight</span><span class="name">${mo.name}</span>
-    <span class="chips"><span class="chip">${mo.hitpoints} HP</span><span class="chip">${mo.xp} XP</span>${mo.boss ? `<span class="chip boss">Boss</span>${needsActivePlay(state, mo.id) ? '<span class="chip boss" title="Fights only while the game is open and visible, until you have beaten it enough times">Active play</span>' : ''}` : ''}</span>
+    <span class="chips"><span class="chip">${mo.hitpoints} HP</span><span class="chip">${killXp(mo)} XP</span>${mo.boss ? `<span class="chip boss">Boss</span>${needsActivePlay(state, mo.id) ? '<span class="chip boss" title="Fights only while the game is open and visible, until you have beaten it enough times">Active play</span>' : ''}` : ''}</span>
     ${iconHtml(MONSTER_ICON[mo.id], mo.name, 72)}
     <dl class="stats">${statRow('Defence rating', String(mo.defence))}${statRow('Accuracy rating', String(mo.accuracy))}${statRow('Max hit', String(mo.maxHit))}${statRow('Attack speed', `${mo.attackSeconds} s`)}
     ${matchupRows(ch, mo)}</dl>
@@ -511,7 +572,8 @@ function renderAdventure(ch: Char): void {
   let body: string;
   if (c && m) {
     const area = areaOf(m.id)!;
-    const abilities = ABILITIES.map(
+    const barNow = barAbilities(state, ch);
+    const abilities = barNow.map(
       (a, n) => `<button data-ability="${a.id}" title="${a.description}"><span class="key">${n + 1}</span><span class="aname">${a.name}</span><span class="cd" data-cd="${a.id}"></span><span class="cdbar"><span data-cdbar="${a.id}"></span></span></button>`,
     ).join('');
     const g = equipmentTotals(ch);
@@ -530,7 +592,7 @@ function renderAdventure(ch: Char): void {
           <div><span data-mhp></span></div><div class="bar hp"><span data-mbar></span></div><div class="bar"><span data-matk></span></div>
           <dl class="stats">${statRow('Defence rating', String(m.defence))}${statRow('Accuracy rating', String(m.accuracy))}${statRow('Max hit', String(m.maxHit))}${statRow('Attack speed', `${m.attackSeconds} s`)}${matchupRows(ch, m)}</dl><span class="lootlist"><b>Loot:</b> ${lootText(m)}</span></section>
       </div>
-      ${needsActivePlay(state, m.id) ? '<p class="dim">Progress boss: this fight only advances while the game is open and visible.</p>' : ''}<div class="abilitybar"><span class="dim small">Active abilities: the game must be open and visible; they never fire offline. Keys 1 to ${ABILITIES.length}.</span>${abilities}<button data-eat title="Eat your chosen food (set on the Equipment page)">Eat${ch.food ? ` ${ITEM_BY_ID[ch.food].name}` : ''}</button></div>
+      ${needsActivePlay(state, m.id) ? '<p class="dim">Progress boss: this fight only advances while the game is open and visible.</p>' : ''}<div class="abilitybar"><span class="dim small">Active abilities: the game must be open and visible; they never fire offline. ${barNow.length ? `Keys 1 to ${barNow.length}.` : 'No ability on the bar: set it on the Equipment page.'}</span>${abilities}<button data-eat title="Eat your chosen food (set on the Equipment page)">Eat${ch.food ? ` ${ITEM_BY_ID[ch.food].name}` : ''}</button></div>
       <div class="lootlog"><ul class="log" id="log"></ul>
         <section class="loot"><h3>Loot <span data-lootcount></span></h3><div class="lootgrid" id="lootgrid"></div>
           <div class="lootfoot"><button data-collect>Collect all</button><span class="dim small">Uncollected loot is lost when the fight ends.</span></div>
@@ -590,6 +652,19 @@ function foodPanel(ch: Char): string {
     <p class="dim small">${auto}</p>`;
 }
 
+/** The ability bar editor (D49): each slot offers the unlocked abilities; the rest show how they are earned. */
+function abilityPanel(ch: Char): string {
+  const bar = barAbilities(state, ch);
+  const unlocked = ABILITIES.filter((a) => abilityUnlocked(state, ch, a));
+  const slots = Array.from({ length: ABILITY_BAR_SLOTS }, (_, i) => {
+    const cur = bar[i];
+    const options = unlocked.filter((a) => a.id !== cur?.id).map((a) => `<button data-bar-set="${i}:${a.id}">${a.name}</button>`).join(' ');
+    return `<div class="gear">Key ${i + 1}: ${cur ? `<b>${cur.name}</b> <button data-bar-set="${i}:">Clear</button>` : '<span class="dim">empty</span>'} ${options}</div>`;
+  }).join('');
+  const locked = ABILITIES.filter((a) => !abilityUnlocked(state, ch, a)).map((a) => `<div class="gear dim">${a.name}: ${unlockText(a.unlock)}</div>`).join('');
+  return `<h3>Ability bar</h3>${slots}${locked}<p class="dim small">Abilities need the game open and visible and never fire offline.</p>`;
+}
+
 /** The paper-doll slot grid and the picker for the chosen slot, shared by the Equipment page and the fight view (D42). `compact` shows icons only. */
 function gearHtml(ch: Char, compact: boolean): { grid: string; picker: string } {
   const cell = (slot: EquipmentSlot | null): string => {
@@ -619,11 +694,43 @@ function renderEquipmentPage(ch: Char): void {
     $('#page'),
     `<section class="skillhead"><h2>Equipment</h2><span class="dim">${ch.name}. Click a slot to see what you can wear there.</span></section>
     <div class="equipwrap"><div class="slotgrid">${grid}</div>
-    <div>${foodPanel(ch)}${picker}${statsPanel(ch)}</div></div>`,
+    <div>${foodPanel(ch)}${abilityPanel(ch)}${picker}${statsPanel(ch)}</div></div>`,
   );
 }
 
+/** The title screen (D47): the three save slots. */
+function titleHtml(): string {
+  let last = 0;
+  try {
+    last = Number(localStorage.getItem(`${SAVE_BASE}-last`)) || 0;
+  } catch {
+    /* storage unavailable */
+  }
+  const cards = slotInfo
+    .map((info, i) => {
+      const n = i + 1;
+      if (info === 'empty')
+        return `<article class="slotcard empty"><h3>Slot ${n}</h3><p class="dim">Empty.</p><p><button data-slot-play="${n}">New game</button> <button data-slot-import="${n}">Import a save</button></p></article>`;
+      if (info === 'bad')
+        return `<article class="slotcard"><h3>Slot ${n}</h3><p class="dim">This save could not be read. It is left untouched until you erase it.</p><p><button data-slot-delete="${n}">Erase</button></p></article>`;
+      const chars = info.characters.map((c) => `<li><b>${c.name}</b> <small>combat level ${c.combatLevel}</small></li>`).join('');
+      return `<article class="slotcard${n === last ? ' last' : ''}"><h3>Slot ${n}${n === last ? ' <span class="chip">Last played</span>' : ''}</h3>
+        <ul class="slotchars">${chars}</ul>
+        <p class="dim small">Played ${formatDuration(info.activeMs / 1000)} · ${info.coins} coins · saved ${new Date(info.savedMs).toLocaleString()}</p>
+        <p><button data-slot-play="${n}">Continue</button> <button data-slot-export="${n}">Copy save</button> <button data-slot-delete="${n}">Erase</button></p></article>`;
+    })
+    .join('');
+  return `<section class="titlescreen"><h2>${GAME_NAME}</h2><p class="dim">An idle adventure. Choose a save to play.</p><div class="slots">${cards}</div>
+    <p class="dim small">Saves are kept in this browser. Copy a save to keep a backup or to move it to another browser.</p></section>`;
+}
+
 function render(): void {
+  document.body.classList.toggle('title', screen === 'title');
+  if (screen === 'title') {
+    $('#notice').textContent = notice;
+    setHtml($('#page'), titleHtml());
+    return;
+  }
   const ch = state.characters.find((c) => c.id === selected)!;
   document.title = GAME_NAME;
   $('#title').textContent = GAME_NAME;
@@ -701,7 +808,7 @@ addEventListener('keydown', (ev) => {
     return;
   }
   if (!typing && !ev.altKey && page === ADVENTURE_PAGE && /^[1-9]$/.test(ev.key)) {
-    const a = ABILITIES[Number(ev.key) - 1];
+    const a = barAbilities(state, state.characters.find((c) => c.id === selected)!)[Number(ev.key) - 1];
     if (a) useAbility(state, selected, a.id, isActive());
   }
 });
@@ -799,6 +906,33 @@ document.addEventListener('click', (ev) => {
     if (bellOpen) unread = 0;
   } else if (!t.closest('#bellmenu') || t.dataset.page) bellOpen = false;
   if (t.hasAttribute('data-milestones')) milestonesOpen = !milestonesOpen;
+  if (t.id === 'menu') leaveToTitle();
+  if (t.dataset.slotPlay) enterSlot(Number(t.dataset.slotPlay));
+  if (t.dataset.slotExport) {
+    const text = localStorage.getItem(slotKey(SAVE_BASE, Number(t.dataset.slotExport)));
+    if (text) navigator.clipboard?.writeText(text).then(() => (notice = 'Save copied.'));
+  }
+  if (t.dataset.slotImport) {
+    const text = prompt('Paste a save string');
+    if (text) {
+      try {
+        const imported = importString(text);
+        localStorage.setItem(slotKey(SAVE_BASE, Number(t.dataset.slotImport)), serialize(imported));
+        notice = `Imported into slot ${t.dataset.slotImport}.`;
+      } catch (err) {
+        notice = `Import failed: ${(err as Error).message}`;
+      }
+      refreshSlots();
+    }
+  }
+  if (t.dataset.slotDelete) {
+    const n = Number(t.dataset.slotDelete);
+    if (prompt(`Erase slot ${n} for good? Type ERASE to confirm.`) === 'ERASE') {
+      localStorage.removeItem(slotKey(SAVE_BASE, n));
+      notice = `Slot ${n} erased.`;
+      refreshSlots();
+    }
+  }
   if (t.id === 'save-now') save();
   if (t.id === 'set-toasts') settings.toasts = (t as HTMLInputElement).checked;
   if (t.id === 'set-confirms') settings.confirms = (t as HTMLInputElement).checked;
@@ -840,6 +974,11 @@ document.addEventListener('click', (ev) => {
   }
   if (t.dataset.equip) equip(state, selected, t.dataset.equip);
   if (t.dataset.unequip) unequip(state, selected, t.dataset.unequip);
+  if (t.dataset.barSet !== undefined) {
+    const [slotText, abId] = t.dataset.barSet.split(':');
+    setAbilitySlot(state, selected, Number(slotText), abId || null);
+  }
+  if (t.dataset.buyAbility) buyAbility(state, t.dataset.buyAbility);
   if (t.dataset.ability) useAbility(state, selected, t.dataset.ability, isActive());
   if (t.dataset.action && ACTION_BY_ID[t.dataset.action]) {
     const ch = state.characters.find((c) => c.id === selected)!;
@@ -865,6 +1004,11 @@ let lastFrame = performance.now();
 function frame(t: number): void {
   const dt = Math.min(t - lastFrame, 1000); // long gaps (hidden tab) are handled by catch-up below
   lastFrame = t;
+  if (screen === 'title') {
+    render();
+    requestAnimationFrame(frame);
+    return;
+  }
   const now = Date.now();
   if (now - state.lastSeenMs > 5000) addEvents(catchUp(state, now).report.events); // tab was asleep
   addEvents(tick(state, dt, { active: isActive() }).events);
@@ -880,5 +1024,6 @@ function frame(t: number): void {
 
 if (devMode) import('./dev').then((m) => m.mountDevPanel(() => state, (s) => (state = s), () => selected));
 addEventListener('beforeunload', save);
+refreshSlots();
 render();
 requestAnimationFrame(frame);

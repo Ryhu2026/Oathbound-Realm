@@ -5,7 +5,7 @@ import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECO
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { eatOne } from './food';
-import { needsActivePlay, playerHitChance, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { needsActivePlay, playerHitChance, killXp, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
@@ -50,11 +50,12 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
   say(ch, `The ${m.name} dies.`);
   credit(report, ch.id, 'kills', m.id, 1);
   state.account.kills[m.id] = (state.account.kills[m.id] ?? 0) + 1;
+  const xp = killXp(m);
   for (const id of ['attack', 'strength', 'defence']) {
-    ch.skillXp[id] = (ch.skillXp[id] ?? 0) + m.xp;
-    credit(report, ch.id, 'xp', id, m.xp);
+    ch.skillXp[id] = (ch.skillXp[id] ?? 0) + xp;
+    credit(report, ch.id, 'xp', id, xp);
   }
-  const hpXp = Math.floor(m.xp / 3);
+  const hpXp = Math.floor(xp / 3);
   ch.skillXp.hitpoints = (ch.skillXp.hitpoints ?? 0) + hpXp;
   credit(report, ch.id, 'xp', 'hitpoints', hpXp);
   for (const d of m.loot) {

@@ -1,7 +1,7 @@
 // Everything a player (or the developer panel, or the simulator) can do to the state.
 // The UI never changes state directly; it calls these (D2).
 import { NAME_MAX_LENGTH } from '../data/constants';
-import { ABILITY_BY_ID } from '../data/abilities';
+import { ABILITY_BAR_SLOTS, ABILITY_BY_ID } from '../data/abilities';
 import { ACTION_BY_ID } from '../data/actions';
 import { ITEM_BY_ID, isSellable } from '../data/items';
 import { eatOne } from './food';
@@ -10,7 +10,7 @@ import { areaOfMonster } from '../data/areas';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { say } from './combat';
 import { bankHasRoom, collectLoot as moveLoot } from './loot';
-import { ownedCount, characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel } from './rules';
+import { barAbilities, abilityUnlocked, ownedCount, characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel } from './rules';
 import { newCharacter, type Character, type GameState } from './state';
 
 export type CommandResult = { ok: true } | { ok: false; reason: string };
@@ -164,6 +164,36 @@ export function buyUnlock(state: GameState, unlockId: string): CommandResult {
   return { ok: true };
 }
 
+/** Buy a Shop ability for the whole account (D49). Only abilities whose rule is a Shop price can be bought. */
+export function buyAbility(state: GameState, abilityId: string): CommandResult {
+  const ab = ABILITY_BY_ID[abilityId];
+  if (!ab || ab.unlock.kind !== 'shop') return { ok: false, reason: 'not for sale' };
+  if (state.account.unlocks.includes(`ability:${ab.id}`)) return { ok: false, reason: 'already bought' };
+  if ((state.account.bank.coins ?? 0) < ab.unlock.price) return { ok: false, reason: 'not enough coins' };
+  state.account.bank.coins -= ab.unlock.price;
+  state.account.unlocks.push(`ability:${ab.id}`);
+  return { ok: true };
+}
+
+/** Put an unlocked ability in a bar slot, or empty the slot with null (D49). An ability may sit in one slot only. */
+export function setAbilitySlot(state: GameState, charId: string, slot: number, abilityId: string | null): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (!Number.isInteger(slot) || slot < 0 || slot >= ABILITY_BAR_SLOTS) return { ok: false, reason: 'no such slot' };
+  if (abilityId !== null) {
+    const ab = ABILITY_BY_ID[abilityId];
+    if (!ab) return { ok: false, reason: 'no such ability' };
+    if (!abilityUnlocked(state, ch, ab)) return { ok: false, reason: 'not unlocked' };
+  }
+  const bar: (string | null)[] = Array.from({ length: ABILITY_BAR_SLOTS }, (_, i) => barAbilities(state, ch)[i]?.id ?? null);
+  if (ch.abilityBar !== null) ch.abilityBar.forEach((id, i) => { if (i < ABILITY_BAR_SLOTS) bar[i] = id; });
+  // An ability already in another slot swaps places with what this slot held.
+  if (abilityId !== null) bar.forEach((id, i) => { if (id === abilityId) bar[i] = bar[slot]; });
+  bar[slot] = abilityId;
+  ch.abilityBar = bar.filter((id): id is string => id !== null);
+  return { ok: true };
+}
+
 /** Choose the food a character eats; null clears it. Only food items can be chosen (D34). */
 export function setFood(state: GameState, charId: string, itemId: string | null): CommandResult {
   const ch = state.characters.find((c) => c.id === charId);
@@ -190,6 +220,7 @@ export function useAbility(state: GameState, charId: string, abilityId: string, 
   const ab = ABILITY_BY_ID[abilityId];
   if (!ch) return { ok: false, reason: 'no such character' };
   if (!ab) return { ok: false, reason: 'no such ability' };
+  if (!barAbilities(state, ch).some((a) => a.id === abilityId)) return { ok: false, reason: 'not on the ability bar' };
   if (!active) return { ok: false, reason: 'abilities need an active session' };
   if (!ch.combat) return { ok: false, reason: 'not in a fight' };
   if ((ch.abilityCdMs[abilityId] ?? 0) > 0) return { ok: false, reason: 'on cooldown' };

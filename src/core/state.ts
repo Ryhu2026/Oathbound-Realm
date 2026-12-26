@@ -46,6 +46,8 @@ export interface Character {
   regenMs: number;
   /** Milliseconds left on each ability's cooldown. */
   abilityCdMs: Record<string, number>;
+  /** The abilities on this character's bar, in key order (D49). null means automatic: the first unlocked ones. */
+  abilityBar: string[] | null;
   /** The last lines of the fight, newest last. */
   log: string[];
   /** Loot dropped in the current fight and not collected yet: one stack per item type, at most LOOT_SLOTS stacks. Lost when the fight ends (D21). */
@@ -87,7 +89,7 @@ export function newCharacter(id: string, name: string): Character {
   skillXp.hitpoints = totalXpForLevel(START_HITPOINTS_LEVEL);
   const equipment: Record<string, string | null> = {};
   for (const slot of EQUIPMENT_SLOTS) equipment[slot] = null;
-  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, log: [], loot: [], food: null, lootLog: [] };
+  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, abilityBar: null, log: [], loot: [], food: null, lootLog: [] };
 }
 
 export function newGame(nowMs: number, seed = 1): GameState {
