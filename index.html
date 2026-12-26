@@ -62,16 +62,21 @@
   .droplog { list-style: none; padding: 0; margin: 4px 0 0; font-size: 14px; max-height: 12em; overflow-y: auto; } .droplog li.rare { color: var(--accent); font-weight: 600; } .droplog li.lost { color: var(--danger); text-decoration: line-through; }
   .chip.boss { background: var(--danger); color: #fff; border: 0; }
   .chip.diff { color: #fff; font-weight: 600; border: 0; } .chip.diff.easy { background: var(--good); } .chip.diff.normal { background: var(--accent2); } .chip.diff.hard { background: var(--danger); }
-  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px; }
+  .versus { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; margin-bottom: 12px; }
   .fighter { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; } .fighter h3 { margin: 0; } .fighter .bar { width: 100%; } .fighter.foe { border-color: var(--danger); } .fighter .stats { width: 100%; } .fighter .row { justify-content: center; }
   /* Loot (D21) */
-  .lootlog { display: grid; grid-template-columns: minmax(0,1fr) minmax(260px, 340px); gap: 16px; align-items: start; } @media (max-width: 800px) { .lootlog { grid-template-columns: 1fr; } }
+  .lootlog { display: grid; grid-template-columns: minmax(180px, 250px) minmax(0, 1fr); gap: 16px; align-items: stretch; } .lootlog .log { margin: 0; min-height: 0; font-size: 14px; overflow-y: auto; } @media (max-width: 800px) { .lootlog { grid-template-columns: 1fr; } }
   .loot { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 8px 12px; } .loot h3 { margin: 0 0 6px; }
-  .lootgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
+  .lootgrid { display: grid; grid-template-columns: repeat(10, minmax(0, 56px)); gap: 4px; margin-bottom: 8px; }
   .lootcell { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--panel2); border: 1px solid var(--border); border-radius: 4px; } .lootcell.empty { background: var(--bg); border-style: dashed; }
   .lootcell .qty { position: absolute; right: 3px; bottom: 1px; font-size: 13px; color: var(--ink); text-shadow: 0 0 3px var(--panel); } .lootcell .icon { margin: 0; }
   .lootlist { font-size: 14px; color: var(--muted); text-align: left; align-self: stretch; } .owned { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; } .owned b { color: var(--accent); }
   /* Equipment page (D20) */
+  .fighter.hero { align-items: stretch; } .herosplit { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; text-align: center; } .heroleft { display: flex; flex-direction: column; gap: 2px; align-items: stretch; width: 172px; } .heroright { margin: 0; align-self: center; text-align: left; }
+  .slotgrid.compact { grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; } .slotgrid.compact .slotcell { padding: 3px; min-height: 44px; justify-content: center; } .slotgrid.compact .icon { margin: 0; }
+  .pickerbox { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 6px; text-align: left; }
+  .lootfoot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  details#dropdet summary { cursor: pointer; font-weight: 600; font-family: var(--head, inherit); padding: 2px 0; }
   .equipwrap { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 20px; align-items: start; } @media (max-width: 800px) { .equipwrap { grid-template-columns: 1fr; } }
   .slotgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 14px; }
   .slotcell { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; border: 1px solid var(--border); border-radius: 4px; padding: 8px 4px; background: var(--bg); font-size: 14px; } button.slotcell.filled { background: var(--panel2); border-color: var(--accent); } .slotcell small { font-size: 12px; } button.slotcell.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent2) inset; } button.tile.wearable { cursor: pointer; font: inherit; color: inherit; } button.tile.wearable:hover { border-color: var(--accent); }

@@ -5,7 +5,7 @@ import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECO
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { eatOne } from './food';
-import { needsActivePlay, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { needsActivePlay, playerHitChance, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
@@ -38,7 +38,7 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
   const strike = c.powerStrike;
   c.powerStrike = false;
   c.playerMs = playerAttackMs(ch);
-  if (roll(state) >= hitChance(accuracyRating(ch), m.defence)) {
+  if (roll(state) >= playerHitChance(ch, m.defence)) {
     say(ch, `You miss the ${m.name}.`);
     return;
   }
@@ -64,7 +64,6 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
     if (addLoot(ch, d.item, qty)) {
       logDrop(ch, { item: d.item, qty, rare, lost: false });
       credit(report, ch.id, 'items', d.item, qty);
-      say(ch, `Loot: ${qty} ${ITEM_BY_ID[d.item].name}.`);
       if (rare) pushEvent(report.events, { kind: 'rare', character: ch.id, text: `${ch.name}: rare drop, ${ITEM_BY_ID[d.item].name}`, page: 'adventure' });
     } else {
       logDrop(ch, { item: d.item, qty, rare, lost: true });

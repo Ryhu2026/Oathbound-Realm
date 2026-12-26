@@ -23,7 +23,7 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
@@ -40,6 +40,8 @@ let away: AwaySummary | null = null;
 let awayEvents: GameEvent[] = [];
 /** The item whose card is open (D23). */
 let itemOpen: string | null = null;
+/** Whether the Recent drops list in the fight view is expanded (D42). */
+let dropsOpen = false;
 /** The character dialog that is open: create, rename or delete (D35). */
 let charDialog: { kind: 'create' | 'rename' | 'delete'; id?: string } | null = null;
 let state: GameState = load();
@@ -451,7 +453,7 @@ const statRow = (k: string, v: string, cls = '') => `<dt>${k}</dt><dd class="${c
 
 /** What you and the monster would do to each other, as rows (D19). */
 function matchupRows(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
-  const youHit = Math.round(100 * hitChance(accuracyRating(ch), mo.defence));
+  const youHit = Math.round(100 * playerHitChance(ch, mo.defence));
   const itHits = Math.round(100 * hitChance(mo.accuracy, defenceRating(ch)));
   return `${statRow('You hit it', `${youHit}%`, youHit >= 50 ? 'good' : 'bad')}${statRow('It hits you', `${itHits}%`, itHits <= 50 ? 'good' : 'bad')}`;
 }
@@ -513,13 +515,16 @@ function renderAdventure(ch: Char): void {
       (a, n) => `<button data-ability="${a.id}" title="${a.description}"><span class="key">${n + 1}</span><span class="aname">${a.name}</span><span class="cd" data-cd="${a.id}"></span><span class="cdbar"><span data-cdbar="${a.id}"></span></span></button>`,
     ).join('');
     const g = equipmentTotals(ch);
+    const gear = gearHtml(ch, true);
     body = `<div class="areabar"><span>${area.name} · fighting <b>${m.name}</b></span>
         <button data-picker>${pickerOpen ? 'Hide enemies ▴' : 'Change enemy ▾'}</button><button data-fight="${m.id}">Stop fighting</button></div>
       ${pickerOpen ? `<div class="grid">${foesOf(area).map((id) => monsterCard(ch, MONSTER_BY_ID[id])).join('')}</div>` : ''}
       <div class="versus">
-        <section class="fighter"><h3>${ch.name}</h3>${iconHtml(undefined, ch.name, 72)}
-          <div><span data-php></span></div><div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div>
-          <dl class="stats">${statRow('Accuracy rating', String(accuracyRating(ch)))}${statRow('Defence rating', String(defenceRating(ch)))}${statRow('Damage roll', `1 – ${playerMaxHit(ch)}`)}${statRow('Attack speed', `${playerAttackMs(ch) / 1000} s`)}${statRow('Equipment adds', `${g.damage} dmg, ${g.accuracy} acc, ${g.defence} def`)}</dl>
+        <section class="fighter hero"><h3>${ch.name}</h3>
+          <div class="herosplit"><div class="heroleft"><div class="slotgrid compact">${gear.grid}</div>
+            <div><span data-php></span></div><div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div></div>
+          <dl class="stats heroright">${statRow('Accuracy rating', String(accuracyRating(ch)))}${statRow('Defence rating', String(defenceRating(ch)))}${statRow('Damage roll', `1 – ${playerMaxHit(ch)}`)}${statRow('Damage reduction', `${damageReduction(ch)}%`)}${statRow('Attack speed', `${playerAttackMs(ch) / 1000} s`)}${statRow('Equipment adds', `${g.damage} dmg, ${g.accuracy} acc, ${g.defence} def`)}</dl></div>
+          ${equipSlot ? `<div class="pickerbox">${gear.picker}</div>` : ''}
           </section>
         <section class="fighter foe"><h3>${m.name}</h3>${iconHtml(MONSTER_ICON[m.id], m.name, 72)}
           <div><span data-mhp></span></div><div class="bar hp"><span data-mbar></span></div><div class="bar"><span data-matk></span></div>
@@ -528,8 +533,8 @@ function renderAdventure(ch: Char): void {
       ${needsActivePlay(state, m.id) ? '<p class="dim">Progress boss: this fight only advances while the game is open and visible.</p>' : ''}<div class="abilitybar"><span class="dim small">Active abilities: the game must be open and visible; they never fire offline. Keys 1 to ${ABILITIES.length}.</span>${abilities}<button data-eat title="Eat your chosen food (set on the Equipment page)">Eat${ch.food ? ` ${ITEM_BY_ID[ch.food].name}` : ''}</button></div>
       <div class="lootlog"><ul class="log" id="log"></ul>
         <section class="loot"><h3>Loot <span data-lootcount></span></h3><div class="lootgrid" id="lootgrid"></div>
-          <button data-collect>Collect all</button><p class="dim small">Uncollected loot is lost when the fight ends.</p>
-          <h3>Recent drops</h3><ul class="droplog" id="droplog"></ul></section></div>`;
+          <div class="lootfoot"><button data-collect>Collect all</button><span class="dim small">Uncollected loot is lost when the fight ends.</span></div>
+          <details id="dropdet"${dropsOpen ? ' open' : ''}><summary>Recent drops</summary><ul class="droplog" id="droplog"></ul></details></section></div>`;
   } else {
     const tabs = `<div class="tabs">${COMBAT_TABS.map((t) => `<button class="${t.id === combatTab ? 'sel' : ''}" data-tab="${t.id}">${t.label}</button>`).join('')}</div>`;
     body = tabs + renderCombatTab(ch, combatTab) + (ch.log.length ? `<h3>Last fight</h3><ul class="log" id="log"></ul>` : '');
@@ -585,14 +590,15 @@ function foodPanel(ch: Char): string {
     <p class="dim small">${auto}</p>`;
 }
 
-function renderEquipmentPage(ch: Char): void {
+/** The paper-doll slot grid and the picker for the chosen slot, shared by the Equipment page and the fight view (D42). `compact` shows icons only. */
+function gearHtml(ch: Char, compact: boolean): { grid: string; picker: string } {
   const cell = (slot: EquipmentSlot | null): string => {
     if (!slot) return '<div></div>';
     const worn = ch.equipment[slot];
     const sel = slot === equipSlot ? ' sel' : '';
-    if (!worn) return `<button class="slotcell${sel}" data-slot="${slot}" title="Click to choose an item">${iconHtml(SLOT_ICON[slot], SLOT_NAME[slot], 48, true)}<span>${SLOT_NAME[slot]}</span><small class="dim">empty</small></button>`;
+    if (!worn) return `<button class="slotcell${sel}" data-slot="${slot}" title="${SLOT_NAME[slot]}: empty. Click to choose an item">${iconHtml(SLOT_ICON[slot], SLOT_NAME[slot], compact ? 36 : 48, true)}${compact ? '' : `<span>${SLOT_NAME[slot]}</span><small class="dim">empty</small>`}</button>`;
     const it = ITEM_BY_ID[worn];
-    return `<button class="slotcell filled${sel}" data-slot="${slot}" title="Click to change or remove">${iconHtml(ITEM_ICON[worn], it.name, 48)}<span>${SLOT_NAME[slot]}</span><small>${it.name}</small></button>`;
+    return `<button class="slotcell filled${sel}" data-slot="${slot}" title="${SLOT_NAME[slot]}: ${it.name}. Click to change or remove">${iconHtml(ITEM_ICON[worn], it.name, compact ? 36 : 48)}${compact ? '' : `<span>${SLOT_NAME[slot]}</span><small>${it.name}</small>`}</button>`;
   };
   const grid = EQUIPMENT_LAYOUT.map((row) => row.map(cell).join('')).join('');
   const wearRow = (i: (typeof ITEMS)[number]) => `<div class="gear"><button data-equip="${i.id}">Wear ${i.name}</button> <span class="dim">${gearText(i)} · you have ${bankCount(state, i.id)}</span></div>`;
@@ -604,6 +610,11 @@ function renderEquipmentPage(ch: Char): void {
       <div class="gear">${worn ? `Wearing <b>${ITEM_BY_ID[worn].name}</b> <span class="dim">${gearText(ITEM_BY_ID[worn])}</span> <button data-unequip="${equipSlot}">Remove</button>` : '<span class="dim">Nothing worn here.</span>'}</div>
       ${owned(equipSlot) || `<p class="dim">You have nothing in your Bank that fits the ${SLOT_NAME[equipSlot].toLowerCase()} slot.</p>`}`;
   }
+  return { grid, picker };
+}
+
+function renderEquipmentPage(ch: Char): void {
+  const { grid, picker } = gearHtml(ch, false);
   setHtml(
     $('#page'),
     `<section class="skillhead"><h2>Equipment</h2><span class="dim">${ch.name}. Click a slot to see what you can wear there.</span></section>
@@ -701,6 +712,15 @@ document.addEventListener('change', (ev) => {
   if (el.id === 'bank-sort') settings.bankSort = el.value;
   if (el.id === 'bank-tag' || el.id === 'bank-sort') saveSettings(settingsKey, settings);
 });
+
+document.addEventListener(
+  'toggle',
+  (ev) => {
+    const el = ev.target as HTMLElement;
+    if (el.id === 'dropdet') dropsOpen = (el as HTMLDetailsElement).open;
+  },
+  true,
+);
 
 document.addEventListener('input', (ev) => {
   const el = ev.target as HTMLInputElement;

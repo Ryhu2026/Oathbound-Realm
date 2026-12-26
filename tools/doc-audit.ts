@@ -26,7 +26,7 @@ import { tick, emptyReport } from '../src/core/tick';
 import { eat, setFood, renameCharacter, deleteCharacter, startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility, collectLoot } from '../src/core/commands';
 import { bankCount } from '../src/core/loot';
 import { catchUp } from '../src/core/offline';
-import { accuracyRating, averageHit, damageReduction, reducedDamage, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
+import { playerHitChance, accuracyRating, averageHit, damageReduction, reducedDamage, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
 import { xpToNext, totalXpForLevel, levelForXp } from '../src/core/xp';
 import { pushEvent, type GameEvent } from '../src/core/events';
@@ -613,6 +613,31 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('stats: a version-8 save starts its XP totals from the characters, hitpoints start excluded', mig.account.stats.xp.mining === 500 && !mig.account.stats.xp.hitpoints && mig.account.stats.deaths === 0);
   }
   check('stats UI: the page is in the panel, has a shortcut key and is drawn', navPages().includes(STATS_PAGE) && shortcutKey(STATS_PAGE) === 7 && /page === STATS_PAGE\) renderStatsPage\(\)/.test(mainSrc) && /\(1 Bank, 2 Equipment, 3 Goals, 4 Adventure, 5 Settings, 6 Shop, 7 Statistics\)/.test(read('README.md')));
+  // sure hit above defence (D43, P33)
+  {
+    const h = armed();
+    const ch = h.characters[0];
+    const acc = accuracyRating(ch);
+    check('hit: accuracy above the defence rating is a sure hit', playerHitChance(ch, acc - 1) === 1 && playerHitChance(ch, 0) === 1);
+    check('hit: equal ratings are not a sure hit, and the ratio applies below', playerHitChance(ch, acc) === 0.5 && Math.abs(playerHitChance(ch, acc + 3) - acc / (2 * acc + 3)) < 1e-12);
+    (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>).t_weak = { ...MONSTER_BY_ID.rat, id: 't_weak', name: 't_weak', defence: acc - 1, hitpoints: 1000, maxHit: 1, accuracy: 0 };
+    h.characters[0].combat = { monsterId: 't_weak', monsterHp: 1000, playerMs: 100, monsterMs: 999999, respawnMs: 0, powerStrike: false };
+    run(h, 60_000, 1000, false);
+    check('hit: a weak monster is never missed over a long fight', !h.characters[0].log.some((l) => l.startsWith('You miss')) && h.characters[0].combat!.monsterHp < 1000);
+    check('hit: expected damage per second uses the sure hit', Math.abs(playerDps(ch, MONSTER_BY_ID.t_weak) - averageHit(playerMaxHit(ch)) / (playerAttackMs(ch) / 1000)) < 1e-9);
+    delete (MONSTER_BY_ID as Record<string, unknown>).t_weak;
+    check('hit: the monster is not given the sure hit', hitChance(MONSTER_BY_ID.rat.accuracy, 1) === MONSTER_BY_ID.rat.accuracy / (MONSTER_BY_ID.rat.accuracy + 1));
+  }
+  // fight view (D42)
+  {
+    const lg = armed();
+    startFight(lg, 'c1', 'rat');
+    lg.characters[0].log = [];
+    lg.characters[0].combat!.monsterHp = 1;
+    run(lg, 120_000, 1000, true);
+    check('fight log: kill loot is not written to the log', lg.characters[0].log.every((l) => !l.startsWith('Loot:')) && lg.characters[0].lootLog.length > 0);
+    check('fight view: gear in the hero box, picker shared with the Equipment page, collapsible drops', /class="slotgrid compact">\$\{gear\.grid\}/.test(mainSrc) && /gearHtml\(ch, true\)/.test(mainSrc) && /gearHtml\(ch, false\)/.test(mainSrc) && /<details id="dropdet"\$\{dropsOpen \? ' open' : ''\}><summary>Recent drops<\/summary>/.test(mainSrc) && /id === 'dropdet'\) dropsOpen/.test(mainSrc));
+  }
   // food and auto-eat (D34)
   {
     const g = armed();

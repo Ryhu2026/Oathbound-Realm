@@ -88,6 +88,12 @@ export function hitChance(accuracy: number, defence: number): number {
   return accuracy / (accuracy + defence);
 }
 
+/** The player's chance to hit a monster (D43, P33): a sure hit when the accuracy rating is above the monster's defence rating, otherwise the usual ratio. */
+export function playerHitChance(ch: Character, monsterDefence: number): number {
+  const acc = accuracyRating(ch);
+  return acc > monsterDefence ? 1 : hitChance(acc, monsterDefence);
+}
+
 export function weaponOf(ch: Character) {
   const id = ch.equipment.weapon;
   return id ? ITEM_BY_ID[id] : undefined;
@@ -110,7 +116,7 @@ export function averageHit(maxHit: number): number {
 
 /** Expected damage per second the character deals to a monster (hits and misses averaged, no abilities). */
 export function playerDps(ch: Character, m: Monster): number {
-  return (hitChance(accuracyRating(ch), m.defence) * averageHit(playerMaxHit(ch))) / (playerAttackMs(ch) / 1000);
+  return (playerHitChance(ch, m.defence) * averageHit(playerMaxHit(ch))) / (playerAttackMs(ch) / 1000);
 }
 
 /** Expected damage per second a monster deals to the character. */

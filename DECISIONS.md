@@ -331,3 +331,19 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** (1) The count lives in the existing unlock list, so there is no new save field. (2) Price 40 and growth 1.08 are placeholders: the 100th slot costs about 90,000 coins. (3) Only this row is repeatable; the rest are unchanged. (4) The game already has 37 item types, so with 25 slots a new character will hit the Bank limit early; that is the pressure you asked for, and the first slots are cheap.
 **Why.** One line is cleaner than a ladder, and the price now rises smoothly with no step to design.
 **Measured / Not measured.** The audit checks the price of each of 30 purchases, the +1 slot each time, the rounding, being one coin short, the migration and the document row. Not measured: whether 40 and 1.08 feel right against how fast coins arrive.
+
+## D42: Fight view layout
+
+**What was asked.** A slimmer fight log, a wider loot box of equal height, no loot lines in the log, the equipment overview inside the fight area and swappable, equipment and hit points on the left of your box and stats on the right, and Recent drops collapsed until clicked.
+**What was done.** Your box splits in two: the slot grid (compact, icons only) with hit points and attack bar on the left, the combat numbers on the right (damage reduction added). Clicking a slot opens the same picker as the Equipment page under the split; both pages now share one function for the grid and the picker. The log is a narrow column, the loot box fills the rest with the 20 slots in two rows, and the two are equal in height. Kill loot lines are no longer written to the fight log. Recent drops is a collapsible heading that remembers if you opened it.
+**Decisions of mine.** (1) The monster's box is unchanged, only a little narrower. (2) The "loot window is full" line stays in the log because nothing else in the log tells you that. (3) The empty portrait tile was dropped from your box: it held only a letter and the slot grid shows who is dressed.
+**Why.** Gear and hit points are the things you adjust during a fight, so they now sit with it.
+**Measured / Not measured.** Looked at in the browser at 1500 pixels wide; the audit checks the wiring and that no loot line is logged. Not measured: narrow screens.
+
+## D43: Sure hit above the monster's defence (P33)
+
+**What was asked.** An accuracy rating above the creature's defence rating is always a hit.
+**What was done.** `playerHitChance`: 100% when your accuracy rating is above the monster's defence rating, otherwise the usual accuracy / (accuracy + defence). It is used by the fight, by expected damage per second and by the "You hit it" figure.
+**Decisions of mine.** (1) Taken literally, only your own attacks get this. A monster whose accuracy is above your defence still has the ordinary chance, so monsters do not get a sure hit. Say if you want the rule both ways. (2) Equal ratings are not a sure hit, since you said "above".
+**Why.** It gives accuracy gear a visible goal and makes weak monsters never waste a swing.
+**Measured / Not measured.** The audit checks the sure hit, the boundary, the ordinary case, the displayed chance and a long fight with no miss. Not measured: the effect on balance, which the simulator should be rerun for.
