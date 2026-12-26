@@ -23,7 +23,7 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, monsterDps, playerDps, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
@@ -463,7 +463,7 @@ function monsterCard(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
     <span class="chips"><span class="chip">${mo.hitpoints} HP</span><span class="chip">${mo.xp} XP</span>${mo.boss ? `<span class="chip boss">Boss</span>${needsActivePlay(state, mo.id) ? '<span class="chip boss" title="Fights only while the game is open and visible, until you have beaten it enough times">Active play</span>' : ''}` : ''}</span>
     ${iconHtml(MONSTER_ICON[mo.id], mo.name, 72)}
     <dl class="stats">${statRow('Defence rating', String(mo.defence))}${statRow('Accuracy rating', String(mo.accuracy))}${statRow('Max hit', String(mo.maxHit))}${statRow('Attack speed', `${mo.attackSeconds} s`)}
-    ${matchupRows(ch, mo)}${statRow('Damage/s you deal', playerDps(ch, mo).toFixed(2))}${statRow('Damage/s it deals', monsterDps(ch, mo).toFixed(2))}</dl>
+    ${matchupRows(ch, mo)}</dl>
     <span class="lootlist"><b>Loot:</b> ${lootText(mo)}</span>
     <span class="foot"><span>Kills: <b data-mkills="${mo.id}"></b></span> <span data-fightstate="${mo.id}"></span></span></button>`;
 }

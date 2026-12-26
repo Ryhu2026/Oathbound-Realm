@@ -639,6 +639,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('hit: the monster is not given the sure hit', hitChance(MONSTER_BY_ID.t_rat.accuracy, 1) === MONSTER_BY_ID.t_rat.accuracy / (MONSTER_BY_ID.t_rat.accuracy + 1));
   }
   check('hit: the Adventure page shows the sure-hit chance', /Math\.round\(100 \* playerHitChance\(ch, mo\.defence\)\)/.test(mainSrc));
+  check('fight cards: no damage per second rows, they do not help judge difficulty (D45)', !/Damage\/s/.test(mainSrc) && /\$\{matchupRows\(ch, mo\)\}<\/dl>/.test(mainSrc));
   // fight view (D42)
   {
     const lg = armed();

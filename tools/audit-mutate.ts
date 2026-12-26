@@ -334,6 +334,7 @@ const M: Mutation[] = [
   { name: 'save: the version 10 migration keeps kill counts of removed monsters', file: 'src/core/save.ts', from: 'if (known.has(id)) kills[id] = n;', to: 'kills[id] = n;' },
   { name: 'icons: a monster is both drawn and on the icon backlog', file: 'src/ui/look.ts', from: "export const ICON_BACKLOG: readonly string[] = [\n  'chicken',", to: "export const ICON_BACKLOG: readonly string[] = [\n  'rat', 'chicken'," },
   { name: 'icons: a monster has neither an icon nor a backlog entry', file: 'src/ui/look.ts', from: "'chicken', 'duck',", to: "'duck'," },
+  { name: 'ui: the fight card shows damage per second again', file: 'src/ui/main.ts', from: '${matchupRows(ch, mo)}</dl>', to: "${matchupRows(ch, mo)}${statRow('Damage/s you deal', playerDps(ch, mo).toFixed(2))}</dl>" },
 ];
 
 function runAudit(): number {
