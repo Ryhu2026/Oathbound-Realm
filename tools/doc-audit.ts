@@ -808,6 +808,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('regeneration: REGEN_FRACTION of maximum hit points (rounded up) every REGEN_INTERVAL_SECONDS', r.characters[0].hp === 10 + Math.ceil(maxHp(r.characters[0]) * C.REGEN_FRACTION), `hp ${r.characters[0].hp}`);
 
   // idle invariant (D4): ordinary monsters are beatable idle from level 1 with a Bronze Sword
+  check('boss: the four mini-bosses are not progress bosses, so they never wait for active play (D44, D4)', ['master_farmer', 'necromancer', 'cavern_wyrm', 'swamp_hydra'].every((id) => !!MONSTER_BY_ID[id]?.boss && !MONSTER_BY_ID[id].boss!.progress && !needsActivePlay(newGame(T0), id)));
   // D4, D44: the idle promise per area. A character just able to enter an area (bronze sword, no armor) beats that area's weakest
   // monster idle; at level 70 every monster, mini-bosses included, is beaten idle.
   const withLevel = (seed: number, L: number) => {

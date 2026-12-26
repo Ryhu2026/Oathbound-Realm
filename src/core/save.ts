@@ -102,10 +102,10 @@ const MIGRATIONS: Record<number, Migration> = {
     old.account.kills = kills;
     for (const c of old.characters) {
       if (c.combat && !known.has(c.combat.monsterId)) c.combat = null;
-      c.food = c.food ? ren(c.food) : null;
-      for (const l of c.loot ?? []) l.item = ren(l.item);
-      for (const l of c.lootLog ?? []) l.item = ren(l.item);
-      for (const slot of Object.keys(c.equipment ?? {})) if (c.equipment[slot]) c.equipment[slot] = ren(c.equipment[slot]);
+      if (c.food) c.food = ren(c.food);
+      for (const l of c.loot) l.item = ren(l.item);
+      for (const l of c.lootLog) l.item = ren(l.item);
+      for (const slot of Object.keys(c.equipment)) if (c.equipment[slot]) c.equipment[slot] = ren(c.equipment[slot]);
     }
     old.version = 11;
     return old;
