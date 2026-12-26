@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 37 items.
+There are 53 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -15,14 +15,14 @@ There are 37 items.
 | willow_logs | Willow Logs | Logs | Woodcutting: Willow Tree | Pale, flexible wood from a willow. | 9 |
 | copper_ore | Copper Ore | Ore | Mining: Copper Ore | Soft reddish ore. Smelted with tin it makes bronze. | 3 |
 | tin_ore | Tin Ore | Ore | Mining: Tin Ore | Pale grey ore. Smelted with copper it makes bronze. | 3 |
-| iron_ore | Iron Ore | Ore | Mining: Iron Ore | Heavy ore that smelts into iron. | 8 |
-| coal | Coal | Ore | Mining: Coal | Black fuel and the second ingredient of steel. | 12 |
+| iron_ore | Iron Ore | Ore | Mining: Iron Ore; Hobgoblin drop | Heavy ore that smelts into iron. | 8 |
+| coal | Coal | Ore | Mining: Coal; Monster drop | Black fuel and the second ingredient of steel. | 12 |
 | bronze_bar | Bronze Bar | Bar | Smithing: Bronze Bar | A bar of bronze, the first metal a smith works. | 10 |
-| iron_bar | Iron Bar | Bar | Smithing: Iron Bar | A bar of iron, stronger than bronze. | 24 |
-| steel_bar | Steel Bar | Bar | Smithing: Steel Bar | A bar of steel, iron hardened with coal. | 40 |
-| bronze_sword | Bronze Sword | Weapon | Smithing: Bronze Sword; Goblin drop | A plain bronze blade. A weapon for beginners. | 30 |
-| iron_sword | Iron Sword | Weapon | Smithing: Iron Sword | An iron blade that hits harder and truer than bronze. | 80 |
-| steel_sword | Steel Sword | Weapon | Smithing: Steel Sword | A steel blade, the best sword so far. | 160 |
+| iron_bar | Iron Bar | Bar | Smithing: Iron Bar; Stone Ogre drop | A bar of iron, stronger than bronze. | 24 |
+| steel_bar | Steel Bar | Bar | Smithing: Steel Bar; Monster drop | A bar of steel, iron hardened with coal. | 40 |
+| bronze_sword | Bronze Sword | Weapon | Smithing: Bronze Sword; Farm Hand drop | A plain bronze blade. A weapon for beginners. | 30 |
+| iron_sword | Iron Sword | Weapon | Smithing: Iron Sword; Master Farmer drop | An iron blade that hits harder and truer than bronze. | 80 |
+| steel_sword | Steel Sword | Weapon | Smithing: Steel Sword; Monster drop | A steel blade, the best sword so far. | 160 |
 | bronze_helmet | Bronze Helmet | Armor | Smithing: Bronze Helmet | A bronze helmet that guards the head. | 10 |
 | bronze_boots | Bronze Boots | Armor | Smithing: Bronze Boots | A pair of bronze boots. | 10 |
 | bronze_gloves | Bronze Gloves | Armor | Smithing: Bronze Gloves | A pair of bronze gauntlets for the hands. | 10 |
@@ -41,10 +41,26 @@ There are 37 items.
 | steel_shield | Steel Shield | Armor | Smithing: Steel Shield | A steel shield held in the off hand. | 80 |
 | steel_legs | Steel Legs | Armor | Smithing: Steel Legs | A pair of steel greaves that guard the legs. | 80 |
 | steel_body | Steel Body | Armor | Smithing: Steel Body | A steel breastplate, the sturdiest piece of the set. | 120 |
-| rat_meat | Rat Meat | Food | Monster drop | A scrap of rat meat. Not tasty, but it fills you up. | 3 |
-| bread | Bread | Food | Monster drop | A rough loaf a goblin was carrying. | 4 |
-| wolf_meat | Wolf Meat | Food | Monster drop | Dark, tough meat from a wolf. | 8 |
-| roast_boar | Roast Boar | Food | Monster drop | A hot joint of roast boar, taken from an orc. | 15 |
+| rat_meat | Rat Meat | Food | Rat drop | A scrap of rat meat. Not tasty, but it fills you up. | 3 |
+| bread | Bread | Food | Farm Hand drop | A rough loaf a farm hand was carrying. | 4 |
+| egg | Egg | Food | Chicken, Duck drop | A fresh egg. Better than nothing. | 2 |
+| beef | Beef | Food | Cow drop | A thick cut of beef from a cow. | 8 |
+| cave_mushroom | Cave Mushroom | Food | Monster drop | A pale mushroom that grows in the dark. Safe to eat. | 8 |
+| roast_boar | Roast Boar | Food | Hobgoblin drop | A hot joint of roast boar, taken from a hobgoblin camp. | 15 |
+| crab_meat | Crab Meat | Food | Mire Crab drop | Sweet white meat from a mire crab. | 22 |
+| feather | Feather | Material | Chicken, Duck drop | A soft feather from a farm bird. | 1 |
+| cowhide | Cowhide | Material | Cow, Master Farmer drop | A raw cowhide. It will make leather once there is leatherworking. | 5 |
+| grain | Grain | Material | Farm Hand, Master Farmer drop | A handful of farm grain. | 2 |
+| seed_pouch | Seed Pouch | Seeds | Farm Hand, Master Farmer drop | A pouch of mixed seeds. Nothing grows them yet. | 8 |
+| tattered_cloth | Tattered Cloth | Material | Monster drop | Grave wrappings, rotten but still cloth. | 5 |
+| ectoplasm | Ectoplasm | Material | Monster drop | Cold, glowing slime left behind by a ghost. | 12 |
+| tomb_key | Tomb Key | Key | Spectre, Necromancer drop | A heavy black key. It opens nothing yet. | 30 |
+| ore_nugget | Ore Nugget | Material | Monster drop | A rough nugget of mixed ore, too small to smelt on its own. | 14 |
+| crude_club | Crude Club | Weapon | Cave Goblin, Hobgoblin drop | A knotted club. Slow, but it hits harder than a bronze sword. | 25 |
+| chitin | Chitin | Material | Monster drop | A hard plate of shell from a fen creature. | 18 |
+| swamp_herb | Swamp Herb | Herb | Monster drop | A bitter herb that grows in the reeds. | 12 |
+| poison_sac | Poison Sac | Material | Monster drop | A gland full of green venom. Handle with care. | 22 |
+| fen_charm | Fen Charm | Charm | Fen Hag, Swamp Hydra drop | A charm of reeds and bone. It has no effect yet. | 60 |
 | coins | Coins | Currency | Monster loot | The common currency of the realm. | 1 |
 | bones | Bones | Bones | Monster loot | Bones left by a fallen monster. | 2 |
 
@@ -60,8 +76,11 @@ Food (D34) is an item with a `heal` value: eating one piece heals that many hit 
 |---|---|
 | rat_meat | 4 |
 | bread | 6 |
-| wolf_meat | 12 |
+| egg | 3 |
+| beef | 12 |
+| cave_mushroom | 16 |
 | roast_boar | 25 |
+| crab_meat | 35 |
 
 ## Selling and the Bank
 
@@ -102,6 +121,7 @@ The stats of everything worn add up. Only weapons have an attack speed; every ot
 | bronze_sword | weapon | 2 | 4 | 0 | 0 | 2.4 |
 | iron_sword | weapon | 4 | 8 | 0 | 0 | 2.4 |
 | steel_sword | weapon | 6 | 12 | 0 | 0 | 2.4 |
+| crude_club | weapon | 3 | 2 | 0 | 0 | 3.2 |
 | bronze_helmet | helmet | 0 | 0 | 2 | 1 | - |
 | bronze_boots | boots | 0 | 0 | 1 | 1 | - |
 | bronze_gloves | gloves | 0 | 0 | 1 | 1 | - |

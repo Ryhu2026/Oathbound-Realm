@@ -40,12 +40,12 @@ The Goals page (D28) lists short targets between levels, each a row in `src/data
 | first_bar | First bar | ownItem | bronze_bar | 1 |
 | smithing_15 | Journeyman smith | skillLevel | smithing | 15 |
 | rats_25 | Pest control | kills | rat | 25 |
-| goblins_25 | Goblin hunter | kills | goblin | 25 |
+| goblins_25 | Goblin hunter | kills | cave_goblin | 25 |
 | sword_owned | Armed | ownItem | bronze_sword | 1 |
-| wolves_25 | Wolf slayer | kills | wolf | 25 |
+| cows_25 | Cattle drover | kills | cow | 25 |
 | attack_20 | Swordsman | skillLevel | attack | 20 |
 | steel_set | Steel body | ownItem | steel_body | 1 |
-| trolls_10 | Troll hunter | kills | troll | 10 |
+| trolls_10 | Troll hunter | kills | deep_troll | 10 |
 
 ## Unlocks
 

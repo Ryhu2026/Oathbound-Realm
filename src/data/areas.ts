@@ -1,5 +1,5 @@
 // Combat areas (COMBAT.md): each monster belongs to one area, and the Adventure page lists them by area (D15, D20).
-// "Area 1" is a placeholder name from the designer's whiteboard.
+// The four areas and their monsters come from the designer's area table (D44). Each ends in a mini-boss in the boss slot.
 
 export type Difficulty = 'Easy' | 'Normal' | 'Hard';
 
@@ -11,15 +11,15 @@ export interface Area {
   /** Combat level a character needs to fight here (D27). Fights already begun are not interrupted. */
   requiredCombatLevel: number;
   monsters: readonly string[];
-  /** The area's boss slot: id of a monster with a `boss` flag, listed apart from the ordinary monsters (D36). No area has one yet. */
+  /** The area's boss slot: id of a monster with a `boss` flag, listed apart from the ordinary monsters (D36). Each of the four areas has a mini-boss here (D44). */
   boss?: string;
 }
 
 export const AREAS: readonly Area[] = [
-  { id: 'area_1', name: 'Area 1', difficulty: ['Easy'], requiredCombatLevel: 1, monsters: ['rat', 'goblin'] },
-  { id: 'area_2', name: 'Area 2', difficulty: ['Easy'], requiredCombatLevel: 5, monsters: ['wolf', 'bandit'] },
-  { id: 'area_3', name: 'Area 3', difficulty: ['Normal'], requiredCombatLevel: 20, monsters: ['orc', 'skeleton', 'spider'] },
-  { id: 'area_4', name: 'Area 4', difficulty: ['Hard'], requiredCombatLevel: 40, monsters: ['troll', 'ogre'] },
+  { id: 'sunlit_commons', name: 'Sunlit Commons', difficulty: ['Easy'], requiredCombatLevel: 1, monsters: ['chicken', 'duck', 'cow', 'farm_hand'], boss: 'master_farmer' },
+  { id: 'weeping_barrows', name: 'Weeping Barrows', difficulty: ['Easy', 'Normal'], requiredCombatLevel: 10, monsters: ['rat', 'skeleton', 'zombie', 'ghost', 'spectre'], boss: 'necromancer' },
+  { id: 'soot_choked_grotto', name: 'Soot-Choked Grotto', difficulty: ['Normal', 'Hard'], requiredCombatLevel: 22, monsters: ['tunnel_rat', 'cave_goblin', 'hobgoblin', 'stone_ogre', 'deep_troll'], boss: 'cavern_wyrm' },
+  { id: 'harrowfen_reedlands', name: 'Harrowfen Reedlands', difficulty: ['Hard'], requiredCombatLevel: 40, monsters: ['mire_crab', 'bog_toad', 'reed_stalker', 'drowned_pikeman', 'fen_hag'], boss: 'swamp_hydra' },
 ];
 
 /** The area a monster lives in (every monster is in exactly one, D15). */

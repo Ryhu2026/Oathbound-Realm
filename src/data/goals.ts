@@ -21,12 +21,12 @@ export const GOALS: readonly Goal[] = [
   { id: 'first_bar', name: 'First bar', condition: { type: 'ownItem', item: 'bronze_bar', qty: 1 }, reward: '' },
   { id: 'smithing_15', name: 'Journeyman smith', condition: { type: 'skillLevel', skill: 'smithing', level: 15 }, reward: '' },
   { id: 'rats_25', name: 'Pest control', condition: { type: 'kills', monster: 'rat', count: 25 }, reward: '' },
-  { id: 'goblins_25', name: 'Goblin hunter', condition: { type: 'kills', monster: 'goblin', count: 25 }, reward: '' },
+  { id: 'goblins_25', name: 'Goblin hunter', condition: { type: 'kills', monster: 'cave_goblin', count: 25 }, reward: '' },
   { id: 'sword_owned', name: 'Armed', condition: { type: 'ownItem', item: 'bronze_sword', qty: 1 }, reward: '' },
-  { id: 'wolves_25', name: 'Wolf slayer', condition: { type: 'kills', monster: 'wolf', count: 25 }, reward: '' },
+  { id: 'cows_25', name: 'Cattle drover', condition: { type: 'kills', monster: 'cow', count: 25 }, reward: '' },
   { id: 'attack_20', name: 'Swordsman', condition: { type: 'skillLevel', skill: 'attack', level: 20 }, reward: '' },
   { id: 'steel_set', name: 'Steel body', condition: { type: 'ownItem', item: 'steel_body', qty: 1 }, reward: '' },
-  { id: 'trolls_10', name: 'Troll hunter', condition: { type: 'kills', monster: 'troll', count: 10 }, reward: '' },
+  { id: 'trolls_10', name: 'Troll hunter', condition: { type: 'kills', monster: 'deep_troll', count: 10 }, reward: '' },
 ];
 
 export const GOAL_BY_ID: Record<string, Goal> = Object.fromEntries(GOALS.map((g) => [g.id, g]));

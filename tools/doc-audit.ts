@@ -18,7 +18,7 @@ import { SHOP_PAGE } from '../src/ui/nav';
 import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
 import { GOALS_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey } from '../src/ui/nav';
 import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE } from '../src/ui/nav';
-import { ALL_ICONS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, SLOT_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB } from '../src/ui/look';
+import { ALL_ICONS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, ICON_BACKLOG, SLOT_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB } from '../src/ui/look';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
@@ -42,6 +42,12 @@ import { sellItem } from '../src/core/commands';
 import { bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
 import { isSellable } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
+
+// D44: the fight tests use two fixed fixture monsters (the old placeholder Rat and Goblin, not in any area), so tuning the real monsters
+// in src/data/monsters.ts never breaks a fight test. They are only in MONSTER_BY_ID, never in MONSTERS, so the document checks do not see them.
+const fixtureMonster = (m: (typeof MONSTERS)[number]) => { (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>)[m.id] = m; };
+fixtureMonster({ id: 't_rat', name: 'Rat', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, xp: 20, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 1, max: 2 }, { item: 'rat_meat', chance: 0.25, min: 1, max: 1 }] });
+fixtureMonster({ id: 't_goblin', name: 'Goblin', hitpoints: 20, accuracy: 10, defence: 10, maxHit: 3, attackSeconds: 3, xp: 50, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 2, max: 6 }, { item: 'bronze_sword', chance: 0.05, min: 1, max: 1 }, { item: 'bread', chance: 0.25, min: 1, max: 1 }] });
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
@@ -144,8 +150,11 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
   check('icons: the silver sword is a different picture from the bronze one', !png('sword').equals(png('sword_silver')));
   check('icons: new icons are 256 by 256 PNGs', ['heart', 'arm', 'shield', 'sword_silver', 'chest', 'coin'].every((f) => png(f).readUInt32BE(16) === 256 && png(f).readUInt32BE(20) === 256));
   // D38: no placeholder letter tiles for items, monsters or equipment slots; a new row without an icon fails
-  for (const i of ITEMS) check(`icons: item ${i.id} has an icon`, !!ITEM_ICON[i.id]);
-  for (const m of MONSTERS) check(`icons: monster ${m.id} has an icon`, !!MONSTER_ICON[m.id]);
+  // D44: a row has an icon or is on the icon backlog, never both and never neither
+  for (const i of ITEMS) check(`icons: item ${i.id} has an icon or is on the backlog`, !!ITEM_ICON[i.id] !== ICON_BACKLOG.includes(i.id));
+  for (const m of MONSTERS) check(`icons: monster ${m.id} has an icon or is on the backlog`, !!MONSTER_ICON[m.id] !== ICON_BACKLOG.includes(m.id));
+  check('icons: every backlog id is a real item or monster', ICON_BACKLOG.every((id) => ITEMS.some((i) => i.id === id) || MONSTERS.some((m) => m.id === id)));
+  check('icons: the backlog has no repeated id', new Set(ICON_BACKLOG).size === ICON_BACKLOG.length);
   for (const sl of EQUIPMENT_SLOTS) check(`icons: slot ${sl} has an icon`, !!SLOT_ICON[sl]);
   check('icons: every icon file is a 256 by 256 PNG', ALL_ICONS.every((f) => png(f).readUInt32BE(16) === 256 && png(f).readUInt32BE(20) === 256));
   check('icons: the pages draw monsters and empty slots with their icons', /MONSTER_ICON\[mo\.id\]/.test(read('src/ui/main.ts')) && /MONSTER_ICON\[m\.id\]/.test(read('src/ui/main.ts')) && /SLOT_ICON\[slot\]/.test(read('src/ui/main.ts')));
@@ -196,7 +205,7 @@ const areaRows = tableUnder(combatDoc, 'Areas');
 check('COMBAT.md lists every area exactly once', areaRows.length === AREAS.length);
 for (const a of AREAS) {
   const row = areaRows.find((r) => r[0] === a.id);
-  check(`area ${a.id} documented with its monsters`, !!row && row[1] === a.name && row[2] === a.difficulty.join(' to ') && row[3] === String(a.requiredCombatLevel) && row[4] === a.monsters.join(', '), `doc "${row?.slice(1).join('/')}"`);
+  check(`area ${a.id} documented with its monsters`, !!row && row[1] === a.name && row[2] === a.difficulty.join(' to ') && row[3] === String(a.requiredCombatLevel) && row[4] === a.monsters.join(', ') && row[5] === (a.boss ?? '-'), `doc "${row?.slice(1).join('/')}"`);
 }
 check('COMBAT.md names every Adventure tab (D20)', COMBAT_TABS.every((t) => combatDoc.includes(t.label)));
 {
@@ -209,8 +218,8 @@ check('the loot window has a Collect all button and stopping a fight asks first 
 check('every skill card asks the bank how much of its output there is (D21)', /data-bank="\$\{o\.item\}"/.test(read('src/ui/main.ts')) && /bankCount\(state, el\.dataset\.bank!\)/.test(read('src/ui/main.ts')));
 check('the Adventure page lists tabs from COMBAT_TABS and hides the area list during a fight (D20)', /COMBAT_TABS\.map/.test(read('src/ui/main.ts')) && /pickerOpen = false; \/\/ the area list folds away/.test(read('src/ui/main.ts')));
 }
-for (const m of MONSTERS) check(`monster ${m.id} is in exactly one area`, AREAS.filter((a) => a.monsters.includes(m.id)).length === 1);
-for (const a of AREAS) for (const id of a.monsters) check(`area ${a.id}: ${id} is a real monster`, !!MONSTER_BY_ID[id]);
+for (const m of MONSTERS) check(`monster ${m.id} is in exactly one area`, AREAS.filter((a) => a.monsters.includes(m.id) || a.boss === m.id).length === 1);
+for (const a of AREAS) for (const id of [...a.monsters, ...(a.boss ? [a.boss] : [])]) check(`area ${a.id}: ${id} is a real monster`, !!MONSTER_BY_ID[id]);
 
 // The left-hand panel can reach every page (D15): combat skills through Adventure, everything else by name.
 const pages = navPages();
@@ -459,10 +468,10 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     t.account.bank.test_armor = 1;
     equip(t, 'c1', 'test_armor');
     const tc = t.characters[0];
-    check('rules: worn armor adds its defence to the defence rating and lowers a monster\'s chance to hit', defenceRating(tc) === 1 + C.ACCURACY_PAD + 7 && hitChance(MONSTER_BY_ID.goblin.accuracy, defenceRating(tc)) < hitChance(MONSTER_BY_ID.goblin.accuracy, defenceRating(base)));
+    check('rules: worn armor adds its defence to the defence rating and lowers a monster\'s chance to hit', defenceRating(tc) === 1 + C.ACCURACY_PAD + 7 && hitChance(MONSTER_BY_ID.t_goblin.accuracy, defenceRating(tc)) < hitChance(MONSTER_BY_ID.t_goblin.accuracy, defenceRating(base)));
     check('rules: every worn piece adds its damage, accuracy and defence', playerMaxHit(tc) === 1 + 1 && accuracyRating(tc) === 1 + C.ACCURACY_PAD + 2 && equipmentTotals(tc).defence === 7);
     delete ITEM_BY_ID.test_armor;
-    const gm = MONSTER_BY_ID.goblin;
+    const gm = MONSTER_BY_ID.t_goblin;
     check('rules: expected damage per second uses hit chance, average hit and speed', Math.abs(playerDps(fm.characters[0], gm) - (hitChance(accuracyRating(fm.characters[0]), gm.defence) * averageHit(playerMaxHit(fm.characters[0]))) / 2.4) < 1e-12 && Math.abs(monsterDps(base, gm) - (hitChance(gm.accuracy, defenceRating(base)) * averageHit(gm.maxHit)) / gm.attackSeconds) < 1e-12);
   }
   {
@@ -470,14 +479,14 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const trial = armed();
     const ch = trial.characters[0];
     ch.hp = 1e12;
-    startFight(trial, 'c1', 'goblin');
+    startFight(trial, 'c1', 't_goblin');
     ch.combat!.monsterHp = 1e12;
     const hours = 100;
     tick(trial, hours * 3_600_000, { active: false });
     const dealt = 1e12 - ch.combat!.monsterHp;
     const attacks = (hours * 3600) / 2.4;
     const seen = dealt / attacks;
-    const expect = hitChance(accuracyRating(ch), MONSTER_BY_ID.goblin.defence) * averageHit(playerMaxHit(ch));
+    const expect = hitChance(accuracyRating(ch), MONSTER_BY_ID.t_goblin.defence) * averageHit(playerMaxHit(ch));
     {
       // a monster's hits are rolled against YOUR defence rating (gear included): huge armor stops them, none does not
       const run = (defence: number) => {
@@ -485,7 +494,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
         const g = newGame(T0);
         g.account.bank.test_armor = 1;
         if (defence > 0) equip(g, 'c1', 'test_armor');
-        startFight(g, 'c1', 'goblin');
+        startFight(g, 'c1', 't_goblin');
         g.characters[0].combat!.monsterHp = 1e12;
         tick(g, 3_600_000, { active: false });
         delete ITEM_BY_ID.test_armor;
@@ -513,7 +522,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   // boss framework (D36), tested with a made-up boss since none exists
   {
     const addBoss = (id: string, progress: boolean) => {
-      (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>)[id] = { ...MONSTER_BY_ID.rat, id, name: id, boss: { progress } };
+      (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>)[id] = { ...MONSTER_BY_ID.t_rat, id, name: id, boss: { progress } };
     };
     addBoss('t_boss', true);
     addBoss('t_boss_idle', false);
@@ -538,10 +547,11 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const free = mk('t_boss_idle');
     run(free, 30_000, 1000, false);
     check('boss: a boss that is not a progress boss is always idle', (free.account.kills.t_boss_idle ?? 0) > 0 && !needsActivePlay(free, 't_boss_idle'));
-    check('boss: an ordinary monster is never gated', !needsActivePlay(free, 'rat') && !needsActivePlay(free, 'nothing'));
+    check('boss: an ordinary monster is never gated', !needsActivePlay(free, 't_rat') && !needsActivePlay(free, 'nothing'));
+    const keptBoss = AREAS[0].boss;
     (AREAS[0] as { boss?: string }).boss = 't_boss';
     check('boss: an area finds its boss through the boss slot', areaOfMonster('t_boss')?.id === AREAS[0].id && !AREAS[0].monsters.includes('t_boss'));
-    delete (AREAS[0] as { boss?: string }).boss;
+    (AREAS[0] as { boss?: string }).boss = keptBoss;
     delete (MONSTER_BY_ID as Record<string, unknown>).t_boss;
     delete (MONSTER_BY_ID as Record<string, unknown>).t_boss_idle;
   }
@@ -552,17 +562,17 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   // loot log (D37)
   {
     const g = armed();
-    startFight(g, 'c1', 'goblin');
+    startFight(g, 'c1', 't_goblin');
     run(g, 1_200_000);
     const lg = g.characters[0].lootLog;
     check('loot log: keeps only the newest LOOT_LOG_SIZE drops', lg.length === C.LOOT_LOG_SIZE);
     check('loot log: every entry names a real item and a positive quantity', lg.every((e) => !!ITEM_BY_ID[e.item] && e.qty > 0));
-    check('loot log: a rare flag matches the drop table', lg.every((e) => e.rare === MONSTER_BY_ID.goblin.loot.some((d) => d.item === e.item && d.chance < C.RARE_DROP_CHANCE)));
+    check('loot log: a rare flag matches the drop table', lg.every((e) => e.rare === MONSTER_BY_ID.t_goblin.loot.some((d) => d.item === e.item && d.chance < C.RARE_DROP_CHANCE)));
     const sw = armed();
     sw.characters[0].loot = [];
     for (let i = 0; i < C.LOOT_SLOTS; i++) sw.characters[0].loot.push({ item: i === 0 ? 'coins' : `x${i}`, qty: 1 });
     const full = sw.characters[0].loot.length;
-    startFight(sw, 'c1', 'rat');
+    startFight(sw, 'c1', 't_rat');
     sw.characters[0].loot = Array.from({ length: C.LOOT_SLOTS }, (_, i) => ({ item: ITEMS[i + 1].id, qty: 1 }));
     sw.characters[0].lootLog = [];
     const rr = run(sw, 120_000);
@@ -572,7 +582,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   // statistics (D40)
   {
     const g = armed();
-    startFight(g, 'c1', 'rat');
+    startFight(g, 'c1', 't_rat');
     const r = run(g, 600_000, 1000, true);
     const st = g.account.stats;
     const idle = armed();
@@ -581,10 +591,10 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('stats: XP per skill adds up to the report', Object.entries(r.xp).every(([k, v]) => st.xp[k] === v) && (st.xp.attack ?? 0) > 0);
     const dead = armed();
     dead.characters[0].hp = 1;
-    startFight(dead, 'c1', 'rat');
+    startFight(dead, 'c1', 't_rat');
     const rd = run(dead, 120_000, 1000, true);
     const full = armed();
-    startFight(full, 'c1', 'rat');
+    startFight(full, 'c1', 't_rat');
     full.characters[0].loot = Array.from({ length: C.LOOT_SLOTS }, (_, i) => ({ item: ITEMS[i + 1].id, qty: 1 }));
     const rl = run(full, 120_000, 1000, true);
     check('stats: deaths follow the report', rd.deaths > 0 && dead.account.stats.deaths === rd.deaths && st.deaths === r.deaths);
@@ -620,19 +630,19 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const acc = accuracyRating(ch);
     check('hit: accuracy above the defence rating is a sure hit', playerHitChance(ch, acc - 1) === 1 && playerHitChance(ch, 0) === 1);
     check('hit: equal ratings are not a sure hit, and the ratio applies below', playerHitChance(ch, acc) === 0.5 && Math.abs(playerHitChance(ch, acc + 3) - acc / (2 * acc + 3)) < 1e-12);
-    (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>).t_weak = { ...MONSTER_BY_ID.rat, id: 't_weak', name: 't_weak', defence: acc - 1, hitpoints: 1000, maxHit: 1, accuracy: 0 };
+    (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>).t_weak = { ...MONSTER_BY_ID.t_rat, id: 't_weak', name: 't_weak', defence: acc - 1, hitpoints: 1000, maxHit: 1, accuracy: 0 };
     h.characters[0].combat = { monsterId: 't_weak', monsterHp: 1000, playerMs: 100, monsterMs: 999999, respawnMs: 0, powerStrike: false };
     run(h, 60_000, 1000, false);
     check('hit: a weak monster is never missed over a long fight', !h.characters[0].log.some((l) => l.startsWith('You miss')) && h.characters[0].combat!.monsterHp < 1000);
     check('hit: expected damage per second uses the sure hit', Math.abs(playerDps(ch, MONSTER_BY_ID.t_weak) - averageHit(playerMaxHit(ch)) / (playerAttackMs(ch) / 1000)) < 1e-9);
     delete (MONSTER_BY_ID as Record<string, unknown>).t_weak;
-    check('hit: the monster is not given the sure hit', hitChance(MONSTER_BY_ID.rat.accuracy, 1) === MONSTER_BY_ID.rat.accuracy / (MONSTER_BY_ID.rat.accuracy + 1));
+    check('hit: the monster is not given the sure hit', hitChance(MONSTER_BY_ID.t_rat.accuracy, 1) === MONSTER_BY_ID.t_rat.accuracy / (MONSTER_BY_ID.t_rat.accuracy + 1));
   }
   check('hit: the Adventure page shows the sure-hit chance', /Math\.round\(100 \* playerHitChance\(ch, mo\.defence\)\)/.test(mainSrc));
   // fight view (D42)
   {
     const lg = armed();
-    startFight(lg, 'c1', 'rat');
+    startFight(lg, 'c1', 't_rat');
     lg.characters[0].log = [];
     lg.characters[0].combat!.monsterHp = 1;
     run(lg, 120_000, 1000, true);
@@ -654,14 +664,14 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     ch.hp = maxHp(ch) - 1;
     eat(g, 'c1');
     check('food: healing stops at the maximum', ch.hp === maxHp(ch));
-    check('food: every food has a heal and a value, and the drops exist', ITEMS.filter((i) => i.food).length === 4 && ITEMS.filter((i) => i.food).every((i) => i.food!.heal > 0 && MONSTERS.some((m) => m.loot.some((d) => d.item === i.id))));
+    check('food: every food has a heal and a value, and the drops exist', ITEMS.filter((i) => i.food).length === 7 && ITEMS.filter((i) => i.food).every((i) => i.food!.heal > 0 && MONSTERS.some((m) => m.loot.some((d) => d.item === i.id))));
     // auto-eat only once bought, only below the threshold
     const mk = (own: boolean) => {
       const h = armed();
       h.account.bank.bread = 50;
       h.characters[0].food = 'bread';
       if (own) h.account.unlocks.push('auto_eat');
-      h.characters[0].combat = { monsterId: 'rat', monsterHp: 99, playerMs: 99999, monsterMs: 1, respawnMs: 0, powerStrike: false };
+      h.characters[0].combat = { monsterId: 't_rat', monsterHp: 99, playerMs: 99999, monsterMs: 1, respawnMs: 0, powerStrike: false };
       h.characters[0].hp = maxHp(h.characters[0]);
       return h;
     };
@@ -699,18 +709,18 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   }
   // a fight kills monsters, gives XP and drops, and the monster hits back
   const f = armed();
-  startFight(f, 'c1', 'rat');
+  startFight(f, 'c1', 't_rat');
   const rep = run(f, 600_000);
-  const kills = rep.kills.rat ?? 0;
+  const kills = rep.kills.t_rat ?? 0;
   check('combat: monsters die', kills > 20, `${kills} kills in 10 minutes`);
-  check('combat: each kill gives the monster XP to Attack, Strength and Defence', f.characters[0].skillXp.attack === kills * MONSTER_BY_ID.rat.xp && f.characters[0].skillXp.strength === kills * MONSTER_BY_ID.rat.xp && f.characters[0].skillXp.defence === kills * MONSTER_BY_ID.rat.xp);
-  check('combat: each kill gives a third of the XP to Hitpoints', f.characters[0].skillXp.hitpoints === totalXpForLevel(C.START_HITPOINTS_LEVEL) + kills * Math.floor(MONSTER_BY_ID.rat.xp / 3));
+  check('combat: each kill gives the monster XP to Attack, Strength and Defence', f.characters[0].skillXp.attack === kills * MONSTER_BY_ID.t_rat.xp && f.characters[0].skillXp.strength === kills * MONSTER_BY_ID.t_rat.xp && f.characters[0].skillXp.defence === kills * MONSTER_BY_ID.t_rat.xp);
+  check('combat: each kill gives a third of the XP to Hitpoints', f.characters[0].skillXp.hitpoints === totalXpForLevel(C.START_HITPOINTS_LEVEL) + kills * Math.floor(MONSTER_BY_ID.t_rat.xp / 3));
   check('combat: a certain drop arrives in the loot window once per kill, not in the bank', f.characters[0].loot.find((l) => l.item === 'bones')?.qty === kills && !f.account.bank.bones);
   check('loot: one slot per item type however many there are', new Set(f.characters[0].loot.map((l) => l.item)).size === f.characters[0].loot.length && f.characters[0].loot.length <= 4 && (f.characters[0].loot.find((l) => l.item === 'bones')?.qty ?? 0) > 20);
   {
     // collecting moves everything to the bank and empties the window
     const c = armed(1);
-    startFight(c, 'c1', 'rat');
+    startFight(c, 'c1', 't_rat');
     run(c, 120_000);
     const before = c.characters[0].loot.map((l) => [l.item, l.qty] as const);
     check('loot: the window has something to collect', before.length > 0);
@@ -719,30 +729,30 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('loot: the fight goes on after collecting', c.characters[0].combat !== null);
     // stopping the fight loses what was not collected
     const st = armed(2);
-    startFight(st, 'c1', 'rat');
+    startFight(st, 'c1', 't_rat');
     run(st, 60_000);
     check('loot: there is loot to lose before stopping', st.characters[0].loot.length > 0);
     stopAction(st, 'c1');
     check('loot: stopping a fight loses the uncollected loot (nothing reaches the bank)', st.characters[0].loot.length === 0 && !st.account.bank.bones && !st.account.bank.coins);
     // starting a skill action ends the fight and loses it too
     const sa = armed(3);
-    startFight(sa, 'c1', 'rat');
+    startFight(sa, 'c1', 't_rat');
     run(sa, 60_000);
     startAction(sa, 'c1', 'chop_normal_tree');
     check('loot: starting a skill action ends the fight and loses the loot', sa.characters[0].combat === null && sa.characters[0].loot.length === 0 && !sa.account.bank.bones);
     // switching enemy keeps the window
     const sw = armed(4);
-    startFight(sw, 'c1', 'rat');
+    startFight(sw, 'c1', 't_rat');
     run(sw, 60_000);
     const held = JSON.stringify(sw.characters[0].loot);
-    startFight(sw, 'c1', 'goblin');
+    startFight(sw, 'c1', 't_goblin');
     check('loot: switching enemy keeps the loot window', JSON.stringify(sw.characters[0].loot) === held && held !== '[]');
     // defeat ends the fight and loses it
     const df = armed(5);
-    startFight(df, 'c1', 'rat');
+    startFight(df, 'c1', 't_rat');
     run(df, 30_000);
     df.characters[0].hp = 1;
-    startFight(df, 'c1', 'goblin');
+    startFight(df, 'c1', 't_goblin');
     df.characters[0].combat!.monsterHp = 1e9;
     df.characters[0].loot = [{ item: 'bones', qty: 5 }];
     const dd = emptyReport();
@@ -777,14 +787,14 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('bank query: bankCount reads the shared bank', bankCount(bq, 'iron_ore') === 7 && bankCount(bq, 'coal') === 0);
   }
   const hurt = armed(3);
-  startFight(hurt, 'c1', 'goblin');
+  startFight(hurt, 'c1', 't_goblin');
   run(hurt, 120_000);
   check('combat: the monster hits back', hurt.characters[0].log.some((l) => l.includes('hits you')) || hurt.characters[0].hp < maxHp(hurt.characters[0]) || hurt.characters[0].regenMs > 0);
   check('combat: the fight log keeps at most COMBAT_LOG_LINES lines', f.characters[0].log.length > 0 && f.characters[0].log.length <= C.COMBAT_LOG_LINES);
 
   // defeat ends the fight and restores hit points
   const d = armed();
-  startFight(d, 'c1', 'goblin');
+  startFight(d, 'c1', 't_goblin');
   d.characters[0].hp = 1;
   d.characters[0].combat!.monsterHp = 1e9;
   const dr = emptyReport();
@@ -798,26 +808,52 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('regeneration: REGEN_FRACTION of maximum hit points (rounded up) every REGEN_INTERVAL_SECONDS', r.characters[0].hp === 10 + Math.ceil(maxHp(r.characters[0]) * C.REGEN_FRACTION), `hp ${r.characters[0].hp}`);
 
   // idle invariant (D4): ordinary monsters are beatable idle from level 1 with a Bronze Sword
-  let idleDefeats = 0;
-  for (const m of MONSTERS) for (let seed = 1; seed <= 5; seed++) {
+  // D4, D44: the idle promise per area. A character just able to enter an area (bronze sword, no armor) beats that area's weakest
+  // monster idle; at level 70 every monster, mini-bosses included, is beaten idle.
+  const withLevel = (seed: number, L: number) => {
     const g = armed(seed);
-    startFight(g, 'c1', m.id);
-    idleDefeats += run(g, 3600_000).deaths;
+    const ch = g.characters[0];
+    for (const k of ['attack', 'strength', 'defence']) ch.skillXp[k] = totalXpForLevel(L);
+    ch.skillXp.hitpoints = totalXpForLevel(Math.max(10, L));
+    ch.hp = maxHp(ch);
+    return g;
+  };
+  const atGate = (seed: number, gate: number) => { for (let L = 1; ; L++) { const g = withLevel(seed, L); if (combatLevel(g.characters[0]) >= gate) return g; } };
+  for (const a of AREAS) {
+    let defeats = 0;
+    let kills = 0;
+    for (let seed = 1; seed <= 5; seed++) {
+      const g = atGate(seed, a.requiredCombatLevel);
+      startFight(g, 'c1', a.monsters[0]);
+      const r = run(g, 3600_000);
+      defeats += r.deaths;
+      kills += r.kills[a.monsters[0]] ?? 0;
+    }
+    check(`idle: ${a.id}: its weakest monster never defeats a character at the area's level in an hour (D4)`, defeats === 0 && kills > 0, `${defeats} defeats, ${kills} kills`);
   }
-  check('idle: ordinary monsters never defeat a level-1 character with a Bronze Sword in an hour (D4)', idleDefeats === 0, `${idleDefeats} defeats`);
+  let idleDefeats = 0;
+  let idleKills = 0;
+  for (const m of MONSTERS) for (let seed = 1; seed <= 3; seed++) {
+    const g = withLevel(seed, 70);
+    startFight(g, 'c1', m.id);
+    const r = run(g, 3600_000);
+    idleDefeats += r.deaths;
+    idleKills += r.kills[m.id] ?? 0;
+  }
+  check('idle: every monster, mini-bosses included, is beaten idle by a level 70 character with a Bronze Sword (D4)', idleDefeats === 0 && idleKills > MONSTERS.length * 3, `${idleDefeats} defeats, ${idleKills} kills`);
 
   // the result must not depend on the tick size: small ticks (browser) and 1 s ticks (offline) agree exactly
   const small = armed(9);
   const big = armed(9);
-  startFight(small, 'c1', 'goblin');
-  startFight(big, 'c1', 'goblin');
+  startFight(small, 'c1', 't_goblin');
+  startFight(big, 'c1', 't_goblin');
   run(small, 3600_000, 50);
   run(big, 3600_000, 1000);
   check('combat: 50 ms ticks and 1 s ticks give exactly the same hour of fighting', JSON.stringify([small.characters, small.account.bank, small.rng]) === JSON.stringify([big.characters, big.account.bank, big.rng]));
 
   // active abilities (D7, D9, D14)
   const a = armed();
-  startFight(a, 'c1', 'goblin');
+  startFight(a, 'c1', 't_goblin');
   check('abilities: refused without an active session', !useAbility(a, 'c1', 'power_strike', false).ok && !a.characters[0].combat!.powerStrike);
   check('abilities: refused outside a fight', !useAbility(armed(), 'c1', 'power_strike', true).ok);
   check('abilities: Power Strike arms the next attack', useAbility(a, 'c1', 'power_strike', true).ok && a.characters[0].combat!.powerStrike);
@@ -833,22 +869,22 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   }
   check('abilities: Power Strike triples the next hit and is then used up', tripled);
   const w = armed();
-  startFight(w, 'c1', 'goblin');
+  startFight(w, 'c1', 't_goblin');
   w.characters[0].combat!.monsterHp = 1e9;
   w.characters[0].hp = 10;
   useAbility(w, 'c1', 'second_wind', true);
   check('abilities: Second Wind heals 30% of maximum hit points', w.characters[0].hp === 10 + Math.ceil(maxHp(w.characters[0]) * 0.3));
   const off = armed();
-  startFight(off, 'c1', 'goblin');
+  startFight(off, 'c1', 't_goblin');
   catchUp(off, T0 + 3600_000);
   check('abilities: offline catch-up never arms an ability', !off.characters[0].combat?.powerStrike && Object.keys(off.characters[0].abilityCdMs).length === 0);
 
   // starting an action stops the fight and the other way round (one thing at a time)
   const o = armed();
-  startFight(o, 'c1', 'rat');
+  startFight(o, 'c1', 't_rat');
   startAction(o, 'c1', chop.id);
   check('one thing at a time: a skill action ends the fight', o.characters[0].combat === null && o.characters[0].action !== null);
-  startFight(o, 'c1', 'rat');
+  startFight(o, 'c1', 't_rat');
   check('one thing at a time: a fight ends the skill action', o.characters[0].action === null && o.characters[0].combat !== null);
   stopAction(o, 'c1');
   check('one thing at a time: stop ends a fight', o.characters[0].combat === null);
@@ -866,7 +902,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('save: a version-1 save migrates to the current version', up.version === C.SAVE_VERSION);
   const ch = up.characters[0];
   check('save: migrated characters have combat state', ch.hp === maxHp(ch) && ch.equipment.weapon === null && ch.combat === null && skillLevel(ch, 'hitpoints') === C.START_HITPOINTS_LEVEL);
-  startFight(up, 'c1', 'rat');
+  startFight(up, 'c1', 't_rat');
   tick(up, 60_000, { active: false });
   check('save: a migrated save can fight', up.characters[0].log.length > 0);
   {
@@ -902,7 +938,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const rg = newGame(T, 5);
   rg.account.bank.bronze_sword = 1;
   equip(rg, 'c1', 'bronze_sword');
-  startFight(rg, 'c1', 'goblin');
+  startFight(rg, 'c1', 't_goblin');
   const rr = emptyReport();
   for (let t = 0; t < 40 * 3600_000; t += 1000) tick(rg, 1000, { active: false }, rr);
   const rareCount = rr.events.filter((e) => e.kind === 'rare').length;
@@ -967,7 +1003,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   for (const it of ITEMS) {
     check(`item ${it.id} has a description that matches ITEMS.md`, it.description.length > 10 && itemRows.find((r) => r[0] === it.id)?.[4] === it.description);
   }
-  check('item card: sources are read from the tables (actions and monster drops)', itemSources('copper_ore').includes('Mining: Copper Ore') && itemSources('bones').includes('Rat drop (100%)') && itemSources('bronze_sword').includes('Goblin drop (5%)') && itemSources('bronze_sword').includes('Smithing: Bronze Sword'), JSON.stringify([itemSources('bones'), itemSources('bronze_sword')]));
+  check('item card: sources are read from the tables (actions and monster drops)', itemSources('copper_ore').includes('Mining: Copper Ore') && itemSources('bones').includes('Rat drop (100%)') && itemSources('bronze_sword').includes('Farm Hand drop (4%)') && itemSources('bronze_sword').includes('Smithing: Bronze Sword'), JSON.stringify([itemSources('bones'), itemSources('bronze_sword')]));
   check('item card: uses are read from the tables (crafting inputs, the slot an item is worn in)', itemUses('copper_ore').includes('Smithing: Bronze Bar') && itemUses('bronze_sword').includes('Worn in the weapon slot') && itemUses('bones').length === 0);
   check('item card: Bank tiles and loot cells open it; the card has a Wear button and closes on Escape', /data-info="\$\{i\.id\}"/.test(ui) && /data-info="\$\{l\.item\}"/.test(ui) && /Wear \(\$\{ch\.name\}\)/.test(ui) && /ev\.key === 'Escape'/.test(ui));
   check('item card: a "Needs" line carries a tooltip for each input', /data-needs="\$\{a\.id\}" title="/.test(ui));
@@ -979,8 +1015,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   startAction(act, 'c1', 'chop_normal_tree');
   act.characters[0].action!.progressMs = 1500;
   check('activity: an action reads "Skill: Action" and progress is the fraction done', describeActivity(activityOf(act.characters[0])) === 'Woodcutting: Normal Tree' && activityProgress(act.characters[0]) === 0.5);
-  startFight(act, 'c1', 'goblin');
-  act.characters[0].combat!.monsterHp = MONSTER_BY_ID.goblin.hitpoints / 4;
+  startFight(act, 'c1', 't_goblin');
+  act.characters[0].combat!.monsterHp = MONSTER_BY_ID.t_goblin.hitpoints / 4;
   check('activity: a fight reads "Fighting Name" and progress is the enemy health gone', describeActivity(activityOf(act.characters[0])) === 'Fighting Goblin' && activityProgress(act.characters[0]) === 0.75);
   check('chips: the header shows what each character is doing, with an idle marker', /describeActivity\(activityOf\(c\)\)/.test(ui) && /classList\.toggle\('idle', doing === 'Idle'\)/.test(ui) && /activityProgress\(c\)/.test(ui));
 
@@ -991,7 +1027,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   startAction(aw, 'c1', 'mine_copper');
   aw.account.bank.bronze_sword = 1;
   equip(aw, 'c2', 'bronze_sword');
-  startFight(aw, 'c2', 'goblin');
+  startFight(aw, 'c2', 't_goblin');
   const cr = catchUp(aw, T + 3 * 3600_000);
   const sum = awaySummary(aw, cr);
   const [one, two] = sum.characters;
@@ -1000,7 +1036,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('away: kills, items and levels are the fighter\'s own', two.kills.some((k) => k.name === 'Goblin' && k.count > 100) && two.items.some((i) => i.name === 'Bones') && two.levels.some((l) => l.name === 'Attack' && l.to > l.from) && one.levels.some((l) => l.name === 'Mining' && l.to > 1) && one.kills.length === 0);
   check('away: only skills that gained a level are listed', sum.characters.every((c) => c.levels.every((l) => l.to > l.from)) && !one.levels.some((l) => l.name === 'Attack'));
   const dth = newGame(T);
-  startFight(dth, 'c1', 'goblin');
+  startFight(dth, 'c1', 't_goblin');
   dth.characters[0].hp = 1;
   dth.characters[0].combat!.monsterHp = 1e9;
   const dr2 = emptyReport();
@@ -1158,13 +1194,13 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const ui = read('src/ui/main.ts');
   const g = newGame(T);
   check('areas: every area states a required combat level, rising with difficulty', AREAS.every((a, i) => a.requiredCombatLevel >= 1 && (i === 0 || a.requiredCombatLevel > AREAS[i - 1].requiredCombatLevel)) && AREAS[0].requiredCombatLevel === 1);
-  check('areas: the level gate refuses a fight in a locked area and leaves the character idle', !startFight(g, 'c1', 'wolf').ok && g.characters[0].combat === null);
-  check('areas: the first area is open to a new character', startFight(g, 'c1', 'rat').ok);
+  check('areas: the level gate refuses a fight in a locked area and leaves the character idle', !startFight(g, 'c1', 'rat').ok && g.characters[0].combat === null);
+  check('areas: the first area is open to a new character', startFight(g, 'c1', 'chicken').ok);
   const hi = newGame(T);
   hi.characters[0].skillXp.defence = totalXpForLevel(30);
   hi.characters[0].skillXp.hitpoints = totalXpForLevel(30);
-  check('areas: raising the combat level opens the next area', combatLevel(hi.characters[0]) >= 5 && startFight(hi, 'c1', 'wolf').ok);
-  check('areas: the locked fight is refused with the reason', (() => { const r = startFight(newGame(T), 'c1', 'troll'); return !r.ok && r.reason === 'combat level 40 needed'; })());
+  check('areas: raising the combat level opens the next area', combatLevel(hi.characters[0]) >= 10 && startFight(hi, 'c1', 'rat').ok);
+  check('areas: the locked fight is refused with the reason', (() => { const r = startFight(newGame(T), 'c1', 'mire_crab'); return !r.ok && r.reason === 'combat level 40 needed'; })());
   for (const a of AREAS.filter((x) => x.requiredCombatLevel > 1)) {
     const at = (lvl: number) => {
       const t = newGame(T);
@@ -1183,14 +1219,14 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('areas screen: unseen monsters of a locked area are silhouettes', /const seen = \(id: string\) => !locked \|\| \(state\.account\.kills\[id\] \?\? 0\) > 0;/.test(ui));
   const kg = newGame(T);
   check('kills: a new game has no kills', Object.keys(kg.account.kills).length === 0);
-  startFight(kg, 'c1', 'rat');
+  startFight(kg, 'c1', 't_rat');
   tick(kg, 120_000, { active: false });
-  const reported = kg.account.kills.rat ?? 0;
-  check('kills: each kill is counted per monster', reported > 0 && !kg.account.kills.goblin);
+  const reported = kg.account.kills.t_rat ?? 0;
+  check('kills: each kill is counted per monster', reported > 0 && !kg.account.kills.t_goblin);
   const kc = newGame(T);
-  startFight(kc, 'c1', 'rat');
+  startFight(kc, 'c1', 't_rat');
   const rep = tick(kc, 120_000, { active: false });
-  check('kills: the account count equals the kills in the tick report', kc.account.kills.rat === (rep.by.c1?.kills.rat ?? 0) && (rep.by.c1?.kills.rat ?? 0) > 0);
+  check('kills: the account count equals the kills in the tick report', kc.account.kills.t_rat === (rep.by.c1?.kills.t_rat ?? 0) && (rep.by.c1?.kills.t_rat ?? 0) > 0);
   const v4 = JSON.parse(serialize(newGame(T)));
   v4.version = 4;
   delete v4.account.kills;
@@ -1357,6 +1393,20 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   m9.account.unlocks = ['bank_1', 'bank_3', 'rest_1'];
   const mm = deserialize(JSON.stringify(m9));
   check('save: a version-9 save turns its Bank upgrades into the same number of Bank Slots', ownedCount(mm, 'bank_slot') === 30 && mm.account.unlocks.includes('rest_1') && !mm.account.unlocks.some((id) => id.startsWith('bank_') && id !== 'bank_slot') && bankSlots(mm) === C.BASE_BANK_SLOTS + 30);
+  // D44: a version-10 save is carried over to the named areas
+  const m10 = JSON.parse(serialize(newGame(T)));
+  m10.version = 10;
+  m10.account.bank = { wolf_meat: 3, bread: 2 };
+  m10.account.kills = { rat: 7, goblin: 9, wolf: 4 };
+  m10.characters[0].combat = { monsterId: 'goblin', monsterHp: 5, playerMs: 0, monsterMs: 0, respawnMs: 0, powerStrike: false };
+  m10.characters[0].food = 'wolf_meat';
+  m10.characters[0].loot = [{ item: 'wolf_meat', qty: 2 }];
+  m10.characters[0].lootLog = [{ item: 'wolf_meat', qty: 1, rare: false, lost: false }];
+  m10.characters.push({ ...JSON.parse(JSON.stringify(m10.characters[0])), id: 'c9', name: 'Sam', combat: { monsterId: 'rat', monsterHp: 5, playerMs: 0, monsterMs: 0, respawnMs: 0, powerStrike: false } });
+  const mm10 = deserialize(JSON.stringify(m10));
+  check('save: a version-10 save renames Wolf Meat to Beef everywhere and keeps the amounts', mm10.account.bank.beef === 3 && mm10.account.bank.bread === 2 && !('wolf_meat' in mm10.account.bank) && mm10.characters[0].food === 'beef' && mm10.characters[0].loot[0].item === 'beef' && mm10.characters[0].lootLog[0].item === 'beef');
+  check('save: a version-10 save ends a fight against a removed monster, keeps one against a monster that still exists, and drops kills of removed monsters', mm10.characters[0].combat === null && mm10.characters[1].combat?.monsterId === 'rat' && mm10.account.kills.rat === 7 && !('goblin' in mm10.account.kills) && !('wolf' in mm10.account.kills));
+  check('save: a loaded version-10 save is at the current version and still plays', mm10.version === C.SAVE_VERSION && (tick(mm10, 5000, { active: false }), true));
   check('shop page: the price shown and the price asked in the confirm are the scaled price', /const price = unlockPrice\(u, count\);/.test(ui) && /\$\{price\}<\/span>\$\{state_\}/.test(ui) && /unlockPrice\(u, ownedCount\(state, u\.id\)\)/.test(ui));
   check('shop: in the panel, with the coin icon, and key 6', navPages().includes(SHOP_PAGE) && PAGE_ICON[SHOP_PAGE] === 'coin' && shortcutKey(SHOP_PAGE) === 6);
   check('panel: the counts beside the rows are the right ones', /\[SHOP_PAGE\]: `\$\{bankCount\(state, 'coins'\)\}`/.test(ui) && /\[GOALS_PAGE\]: `\$\{state\.account\.goals\.length\}\/\$\{GOALS\.length\}`/.test(ui));

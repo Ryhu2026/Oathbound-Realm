@@ -77,8 +77,8 @@ try {
   await click('button[data-equip="bronze_sword"]');
   check('equipment: the sword is worn', (await text('.slotcell.filled')).includes('Bronze Sword'));
   await click('button.nav[data-page="adventure"]');
-  await click('[data-area="area_1"]');
-  await click('[data-fight="rat"]');
+  await click('[data-area="sunlit_commons"]');
+  await click('[data-fight="chicken"]');
   await page.waitForTimeout(4500);
   check('combat: the fight log has lines', (await page.locator('#log li').count()) >= 2);
   check('ability bar: two abilities with number keys', (await page.locator('.abilitybar button[data-ability]').count()) === 2);

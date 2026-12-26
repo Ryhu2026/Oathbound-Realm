@@ -2,7 +2,7 @@
 
 An idle RPG in a medieval fantasy world with magic, inspired by Melvor Idle and Legends of Idleon. Characters train gathering skills and crafting professions, and fight enemies for materials, XP and rare loot. Combat is automatic, with active abilities that reward active play. Progress continues offline, up to a cap.
 
-**Status:** early development. The first skills are in: Woodcutting, Mining and Smithing (ore into bars, bars into swords). Fighting has a first version: one area with a Rat and a Goblin, ten equipment slots (only weapons exist so far), and two active abilities. All numbers are placeholders until balanced.
+**Status:** early development. The first skills are in: Woodcutting, Mining and Smithing (ore into bars, bars into swords). Fighting has a first version: four combat areas (Sunlit Commons, Weeping Barrows, Soot-Choked Grotto, Harrowfen Reedlands), each with a mini-boss, ten equipment slots (only weapons exist so far), and two active abilities. All numbers are placeholders until balanced.
 
 ## How to play
 

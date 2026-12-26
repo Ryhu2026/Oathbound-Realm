@@ -6,7 +6,7 @@ What is true now about combat, monsters, loot tables and active abilities.
 
 A character does one thing at a time: a skill action or a fight. A fight is automatic and visible, one attack at a time. The character attacks every weapon-speed seconds (3 seconds with no weapon), the monster every `attackSeconds`; each attack either hits or misses (accuracy rating against the other side's defence rating, formula in `REFERENCE.md`; your own attack is a sure hit whenever your accuracy rating is above the monster's defence rating, D43), and a hit takes 1 up to the largest hit. The Adventure page shows your accuracy rating, defence rating and damage roll with where each comes from, and for each monster its defence, accuracy, max hit and speed, both hit chances and the expected damage per second each way (D19). When a monster dies you get XP, its drops go to the shared bank, and the next monster appears after `MONSTER_RESPAWN_SECONDS`. Hit points regenerate slowly during and between fights. If you are defeated, the fight ends, you recover to full hit points and lose nothing (placeholder, D14). The fight log shows the last lines, and the same fight plays out offline, in the same order, up to the offline cap (D14).
 
-Active abilities reward active play: they work only while the game is open and visible, and never fire offline (D7, D9). Ordinary monsters are always beatable idle at their intended level; a boss may need active abilities while it is a progress boss, and is beatable idle once outgeared (D4). Both monsters here are ordinary and beatable idle from level 1 with a Bronze Sword.
+Active abilities reward active play: they work only while the game is open and visible, and never fire offline (D7, D9). Ordinary monsters are always beatable idle at their intended level; a boss may need active abilities while it is a progress boss, and is beatable idle once outgeared (D4). Every ordinary monster is beatable idle with a Bronze Sword and no armor once the character is a few levels above the area's gate; the area ladders (below) put the easy ones at the gate and the hard ones further up. The mini-bosses need more levels or gear (measured in D44).
 
 Kill XP: a monster gives its XP to each of Attack, Strength and Defence, and a third of it (rounded down) to Hitpoints.
 
@@ -16,18 +16,20 @@ The Adventure page has a row of tabs along the top; only **Combat Areas** exists
 
 Difficulty is Easy, Normal or Hard, shown as the easiest and, when different, the hardest ("Easy to Hard") in the area.
 
-| Id | Name | Difficulty | Required combat level | Monsters |
-|---|---|---|---|---|
-| area_1 | Area 1 | Easy | 1 | rat, goblin |
-| area_2 | Area 2 | Easy | 5 | wolf, bandit |
-| area_3 | Area 3 | Normal | 20 | orc, skeleton, spider |
-| area_4 | Area 4 | Hard | 40 | troll, ogre |
+The areas come from the designer's area table (D44). Each lists its ordinary monsters from weak to strong and ends in a mini-boss, which the Adventure page shows last with a Boss badge. Each area has a drop identity: Sunlit Commons gives feathers, hides, grain and seed pouches; Weeping Barrows bones, ectoplasm, tattered cloth and tomb keys; Soot-Choked Grotto ore nuggets, crude clubs and cave mushrooms; Harrowfen Reedlands chitin, swamp herbs, poison sacs and charms. The wetlands are meant to be status-heavy (poison and slows), but monsters have no status effects yet, so for now Harrowfen is only tougher and has poison-themed drops (D44).
+
+| Id | Name | Difficulty | Required combat level | Monsters | Mini-boss |
+|---|---|---|---|---|---|
+| sunlit_commons | Sunlit Commons | Easy | 1 | chicken, duck, cow, farm_hand | master_farmer |
+| weeping_barrows | Weeping Barrows | Easy to Normal | 10 | rat, skeleton, zombie, ghost, spectre | necromancer |
+| soot_choked_grotto | Soot-Choked Grotto | Normal to Hard | 22 | tunnel_rat, cave_goblin, hobgoblin, stone_ogre, deep_troll | cavern_wyrm |
+| harrowfen_reedlands | Harrowfen Reedlands | Hard | 40 | mire_crab, bog_toad, reed_stalker, drowned_pikeman, fen_hag | swamp_hydra |
 
 The fight view (D42) has the fight area in two boxes. Yours: on the left the equipment slots (icons only, click one to see what you can wear there and swap it, the same picker as the Equipment page) with your hit points and attack bar under them; on the right your combat numbers. The monster's box is on the right. Under them the fight log is a narrow column and the loot box is wide and as tall as the log.
 
 ## Bosses
 
-A monster can carry a `boss` flag and an area can name it in its `boss` slot (D36). No boss exists yet; the rule is built first (D18) so none can break the idle promise by accident (D4). A boss marked **progress** (the one that stands between the player and the next area) needs an active session, as defined in D9, until the account has beaten it `BOSS_ACTIVE_KILLS` (2) times: while nobody is playing the fight waits, nothing is lost and the character only heals. After that it is as idle-friendly as any monster. A boss that is not marked progress is always idle. Boss cards carry a Boss badge, and an Active play badge while the rule applies.
+A monster can carry a `boss` flag and an area can name it in its `boss` slot (D36). The four **mini-bosses** (D44) sit in their area's boss slot: Master Farmer, Necromancer, Cavern Wyrm and Swamp Hydra. None is a progress boss, so all four are fully idle; they are the area's toughest fight and carry the area's best drops. The progress-boss rule is built first (D18) so none can break the idle promise by accident (D4). A boss marked **progress** (the one that stands between the player and the next area) needs an active session, as defined in D9, until the account has beaten it `BOSS_ACTIVE_KILLS` (2) times: while nobody is playing the fight waits, nothing is lost and the character only heals. After that it is as idle-friendly as any monster. A boss that is not marked progress is always idle. Boss cards carry a Boss badge, and an Active play badge while the rule applies.
 
 ## Monsters
 
@@ -35,15 +37,29 @@ Accuracy and Defence are ratings (D19), not levels: a monster's accuracy against
 
 | Id | Name | Hitpoints | Accuracy | Defence | Max hit | Attack seconds | XP |
 |---|---|---|---|---|---|---|---|
-| rat | Rat | 10 | 6 | 6 | 1 | 3 | 20 |
-| goblin | Goblin | 20 | 10 | 10 | 3 | 3 | 50 |
-| wolf | Wolf | 25 | 14 | 12 | 4 | 3 | 70 |
-| bandit | Bandit | 30 | 16 | 14 | 5 | 3 | 90 |
-| orc | Orc | 60 | 28 | 26 | 9 | 3.5 | 180 |
-| skeleton | Skeleton | 50 | 26 | 30 | 8 | 3 | 160 |
-| spider | Giant Spider | 45 | 30 | 22 | 7 | 2.5 | 150 |
-| troll | Troll | 120 | 50 | 48 | 16 | 4 | 400 |
-| ogre | Ogre | 150 | 46 | 55 | 18 | 4 | 480 |
+| chicken | Chicken | 10 | 6 | 6 | 1 | 3 | 20 |
+| duck | Duck | 16 | 8 | 8 | 2 | 3 | 32 |
+| cow | Cow | 30 | 10 | 14 | 3 | 4 | 60 |
+| farm_hand | Farm Hand | 34 | 16 | 14 | 5 | 3 | 85 |
+| master_farmer | Master Farmer | 75 | 20 | 18 | 6 | 3 | 190 |
+| rat | Rat | 16 | 12 | 10 | 3 | 2.5 | 60 |
+| skeleton | Skeleton | 38 | 20 | 28 | 7 | 3 | 130 |
+| zombie | Zombie | 70 | 20 | 16 | 10 | 4.5 | 160 |
+| ghost | Ghost | 48 | 34 | 32 | 8 | 2.5 | 200 |
+| spectre | Spectre | 66 | 40 | 38 | 11 | 3 | 260 |
+| necromancer | Necromancer | 160 | 46 | 42 | 14 | 3.5 | 620 |
+| tunnel_rat | Tunnel Rat | 40 | 24 | 20 | 6 | 2.5 | 120 |
+| cave_goblin | Cave Goblin | 52 | 28 | 26 | 8 | 3 | 160 |
+| hobgoblin | Hobgoblin | 84 | 38 | 36 | 12 | 3.5 | 270 |
+| stone_ogre | Stone Ogre | 125 | 40 | 56 | 15 | 4.5 | 380 |
+| deep_troll | Deep Troll | 135 | 52 | 48 | 17 | 4 | 450 |
+| cavern_wyrm | Cavern Wyrm | 260 | 60 | 56 | 21 | 3.5 | 980 |
+| mire_crab | Mire Crab | 100 | 46 | 54 | 13 | 3.5 | 360 |
+| bog_toad | Bog Toad | 90 | 50 | 40 | 14 | 3 | 330 |
+| reed_stalker | Reed Stalker | 130 | 66 | 58 | 19 | 3 | 520 |
+| drowned_pikeman | Drowned Pikeman | 165 | 68 | 66 | 23 | 4 | 680 |
+| fen_hag | Fen Hag | 150 | 84 | 64 | 21 | 3 | 760 |
+| swamp_hydra | Swamp Hydra | 420 | 80 | 72 | 28 | 4 | 2000 |
 
 ## Loot window
 
@@ -59,39 +75,107 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 
 | Monster | Item | Chance | Quantity |
 |---|---|---|---|
+| chicken | bones | 1 | 1 |
+| chicken | coins | 1 | 1 to 2 |
+| chicken | feather | 0.5 | 1 to 2 |
+| chicken | egg | 0.2 | 1 |
+| duck | bones | 1 | 1 |
+| duck | coins | 1 | 1 to 3 |
+| duck | feather | 0.6 | 1 to 3 |
+| duck | egg | 0.25 | 1 |
+| cow | bones | 1 | 1 |
+| cow | coins | 1 | 2 to 5 |
+| cow | cowhide | 0.6 | 1 |
+| cow | beef | 0.3 | 1 |
+| farm_hand | bones | 1 | 1 |
+| farm_hand | coins | 1 | 4 to 10 |
+| farm_hand | grain | 0.5 | 1 to 3 |
+| farm_hand | bread | 0.25 | 1 |
+| farm_hand | seed_pouch | 0.1 | 1 |
+| farm_hand | bronze_sword | 0.04 | 1 |
+| master_farmer | bones | 1 | 1 to 2 |
+| master_farmer | coins | 1 | 15 to 40 |
+| master_farmer | grain | 1 | 3 to 6 |
+| master_farmer | cowhide | 0.5 | 1 to 2 |
+| master_farmer | seed_pouch | 0.4 | 1 to 2 |
+| master_farmer | iron_sword | 0.03 | 1 |
 | rat | bones | 1 | 1 |
-| rat | coins | 1 | 1 to 2 |
-| rat | rat_meat | 0.25 | 1 |
-| goblin | bones | 1 | 1 |
-| goblin | coins | 1 | 2 to 6 |
-| goblin | bronze_sword | 0.05 | 1 |
-| goblin | bread | 0.25 | 1 |
-| wolf | bones | 1 | 1 |
-| wolf | coins | 1 | 3 to 8 |
-| wolf | wolf_meat | 0.3 | 1 |
-| bandit | coins | 1 | 5 to 15 |
-| bandit | iron_ore | 0.2 | 1 to 2 |
-| bandit | iron_sword | 0.02 | 1 |
-| orc | bones | 1 | 1 |
-| orc | coins | 1 | 10 to 25 |
-| orc | iron_ore | 0.3 | 1 to 3 |
-| orc | steel_bar | 0.05 | 1 |
-| orc | roast_boar | 0.2 | 1 |
+| rat | coins | 1 | 3 to 8 |
+| rat | rat_meat | 0.3 | 1 |
 | skeleton | bones | 1 | 1 to 2 |
-| skeleton | coins | 1 | 8 to 20 |
-| skeleton | coal | 0.25 | 1 to 2 |
-| spider | coins | 1 | 6 to 18 |
-| spider | tin_ore | 0.2 | 1 to 2 |
-| troll | bones | 1 | 1 to 2 |
-| troll | coins | 1 | 30 to 70 |
-| troll | coal | 0.5 | 1 to 4 |
-| troll | steel_sword | 0.02 | 1 |
-| ogre | bones | 1 | 2 to 3 |
-| ogre | coins | 1 | 40 to 90 |
-| ogre | iron_bar | 0.2 | 1 to 2 |
-| ogre | steel_bar | 0.1 | 1 |
+| skeleton | coins | 1 | 5 to 14 |
+| skeleton | coal | 0.15 | 1 to 2 |
+| skeleton | tattered_cloth | 0.1 | 1 |
+| zombie | bones | 1 | 1 to 2 |
+| zombie | coins | 1 | 6 to 16 |
+| zombie | tattered_cloth | 0.5 | 1 to 2 |
+| ghost | coins | 1 | 8 to 20 |
+| ghost | ectoplasm | 0.4 | 1 |
+| spectre | coins | 1 | 10 to 25 |
+| spectre | ectoplasm | 0.5 | 1 to 2 |
+| spectre | tattered_cloth | 0.3 | 1 to 2 |
+| spectre | tomb_key | 0.03 | 1 |
+| necromancer | bones | 1 | 2 to 3 |
+| necromancer | coins | 1 | 40 to 90 |
+| necromancer | ectoplasm | 1 | 2 to 4 |
+| necromancer | tattered_cloth | 1 | 2 to 4 |
+| necromancer | tomb_key | 0.25 | 1 |
+| necromancer | steel_bar | 0.1 | 1 |
+| tunnel_rat | bones | 1 | 1 |
+| tunnel_rat | coins | 1 | 8 to 20 |
+| tunnel_rat | ore_nugget | 0.2 | 1 |
+| tunnel_rat | cave_mushroom | 0.1 | 1 |
+| cave_goblin | bones | 1 | 1 |
+| cave_goblin | coins | 1 | 10 to 25 |
+| cave_goblin | ore_nugget | 0.2 | 1 |
+| cave_goblin | cave_mushroom | 0.25 | 1 |
+| cave_goblin | crude_club | 0.05 | 1 |
+| hobgoblin | bones | 1 | 1 |
+| hobgoblin | coins | 1 | 14 to 35 |
+| hobgoblin | iron_ore | 0.3 | 1 to 3 |
+| hobgoblin | roast_boar | 0.15 | 1 |
+| hobgoblin | crude_club | 0.03 | 1 |
+| stone_ogre | bones | 1 | 2 to 3 |
+| stone_ogre | coins | 1 | 20 to 50 |
+| stone_ogre | ore_nugget | 0.5 | 1 to 3 |
+| stone_ogre | coal | 0.4 | 1 to 3 |
+| stone_ogre | iron_bar | 0.1 | 1 |
+| deep_troll | bones | 1 | 1 to 2 |
+| deep_troll | coins | 1 | 25 to 60 |
+| deep_troll | cave_mushroom | 0.3 | 1 to 2 |
+| deep_troll | coal | 0.5 | 1 to 4 |
+| deep_troll | steel_sword | 0.02 | 1 |
+| cavern_wyrm | bones | 1 | 2 to 4 |
+| cavern_wyrm | coins | 1 | 80 to 180 |
+| cavern_wyrm | ore_nugget | 1 | 3 to 6 |
+| cavern_wyrm | steel_bar | 0.3 | 1 to 2 |
+| cavern_wyrm | steel_sword | 0.05 | 1 |
+| mire_crab | coins | 1 | 20 to 45 |
+| mire_crab | chitin | 0.5 | 1 to 2 |
+| mire_crab | crab_meat | 0.25 | 1 |
+| bog_toad | coins | 1 | 20 to 45 |
+| bog_toad | poison_sac | 0.35 | 1 |
+| bog_toad | swamp_herb | 0.3 | 1 to 2 |
+| reed_stalker | bones | 1 | 1 |
+| reed_stalker | coins | 1 | 28 to 60 |
+| reed_stalker | swamp_herb | 0.5 | 1 to 2 |
+| reed_stalker | chitin | 0.2 | 1 |
+| drowned_pikeman | bones | 1 | 1 to 2 |
+| drowned_pikeman | coins | 1 | 35 to 80 |
+| drowned_pikeman | chitin | 0.3 | 1 to 2 |
+| drowned_pikeman | steel_bar | 0.1 | 1 |
+| fen_hag | coins | 1 | 35 to 80 |
+| fen_hag | poison_sac | 0.4 | 1 to 2 |
+| fen_hag | swamp_herb | 0.5 | 1 to 2 |
+| fen_hag | fen_charm | 0.04 | 1 |
+| swamp_hydra | bones | 1 | 3 to 5 |
+| swamp_hydra | coins | 1 | 150 to 320 |
+| swamp_hydra | poison_sac | 1 | 2 to 4 |
+| swamp_hydra | chitin | 0.8 | 2 to 4 |
+| swamp_hydra | fen_charm | 0.2 | 1 |
+| swamp_hydra | steel_sword | 0.05 | 1 |
 
-A drop with a chance below `RARE_DROP_CHANCE` is rare: when it lands in the loot window the game raises a gold notice (D22). Rare drops today: the Goblin's Bronze Sword, the Bandit's Iron Sword, the Orc's Steel Bar and the Troll's Steel Sword.
+A drop with a chance below `RARE_DROP_CHANCE` is rare: when it lands in the loot window the game raises a gold notice (D22). Rare drops today: the Farm Hand's Bronze Sword and the Master Farmer's Iron Sword, the Spectre's Tomb Key, the Crude Club from the Cave Goblin and the Hobgoblin, the Deep Troll's, Cavern Wyrm's and Swamp Hydra's Steel Sword and the Fen Hag's Fen Charm.
 
 ## Active abilities
 

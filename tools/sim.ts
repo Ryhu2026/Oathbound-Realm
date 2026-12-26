@@ -58,14 +58,14 @@ function offlineCheck(): void {
     if (!ok) bad++;
     console.log(`  away ${String(hours).padStart(4)} h  credited ${(r.creditedMs / 3600000).toFixed(2)} h  live XP ${a}  offline XP ${b}  ${ok ? 'match' : 'MISMATCH'}`);
   }
-  console.log('offline check: fighting a Goblin with a Bronze Sword (random hits, loot and defeats must agree exactly)');
+  console.log('offline check: fighting a Duck with a Bronze Sword (random hits, loot and defeats must agree exactly)');
   for (const hours of [0.5, 3, 12]) {
     const live = newGame(T0, 5);
     const away = newGame(T0, 5);
     for (const g of [live, away]) {
       g.account.bank.bronze_sword = 1;
       equip(g, 'c1', 'bronze_sword');
-      startFight(g, 'c1', 'goblin');
+      startFight(g, 'c1', 'duck');
     }
     const liveMs = hours * 3600 * 1000;
     for (let t = 0; t < liveMs; t += 50) tick(live, 50, { active: false });
@@ -144,7 +144,8 @@ function perSkill(): void {
 /** Idle fights: every monster against a character with all combat levels at L, wearing a Bronze Sword, 1 h, several seeds. */
 function fights(): void {
   const seeds = opt('seeds', 10);
-  const LEVELS = [1, 5, 10, 20, 30];
+  const li = args.indexOf('--levels');
+  const LEVELS = li >= 0 ? args[li + 1].split(',').map(Number) : [1, 5, 10, 20, 30];
   console.log(`plan: one idle character, Bronze Sword, Attack/Strength/Defence at L, Hitpoints at max(10, L), fights each monster for 1 h, ${seeds} seeds`);
   for (const m of MONSTERS) {
     for (const L of LEVELS) {
@@ -166,7 +167,7 @@ function fights(): void {
         kills += rep.kills[m.id] ?? 0;
         deaths += rep.deaths;
       }
-      console.log(`  ${m.name.padEnd(7)} L${String(L).padStart(2)}  kills/h ${(kills / seeds).toFixed(0).padStart(4)}  defeats/h ${(deaths / seeds).toFixed(2)}   (${cfg})`);
+      console.log(`  ${m.name.padEnd(15)} L${String(L).padStart(2)}  kills/h ${(kills / seeds).toFixed(0).padStart(4)}  defeats/h ${(deaths / seeds).toFixed(2)}   (${cfg})`);
     }
   }
   console.log('A defeat ends the fight, so an idle character that is beaten stops; "defeats/h 0" is the idle invariant for ordinary monsters (D4).');

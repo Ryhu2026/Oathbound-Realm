@@ -31,7 +31,7 @@ export const ITEM_ICON: Record<string, string> = {
   bones: 'bones',
   rat_meat: 'rat_meat',
   bread: 'bread',
-  wolf_meat: 'wolf_meat',
+  beef: 'wolf_meat',
   roast_boar: 'roast_boar',
   iron_sword: 'iron_sword',
   steel_sword: 'steel_sword',
@@ -74,8 +74,19 @@ export const PAGE_ICON: Record<string, string> = { bank: 'chest', shop: 'coin' }
 
 /** Icon file by monster id (D38). */
 export const MONSTER_ICON: Record<string, string> = {
-  rat: 'rat', goblin: 'goblin', wolf: 'wolf', bandit: 'bandit', orc: 'orc', skeleton: 'skeleton', spider: 'spider', troll: 'troll', ogre: 'ogre',
+  rat: 'rat', skeleton: 'skeleton', cave_goblin: 'goblin', stone_ogre: 'ogre', deep_troll: 'troll',
 };
+
+/**
+ * Monsters and items that have no icon yet, on the designer's backlog (D44). The pages show a letter tile for them. When an icon is
+ * drawn, add it to the map above and delete the id here; the audit fails if an id is in both or in neither.
+ */
+export const ICON_BACKLOG: readonly string[] = [
+  'chicken', 'duck', 'cow', 'farm_hand', 'master_farmer', 'zombie', 'ghost', 'spectre', 'necromancer', 'tunnel_rat', 'hobgoblin', 'cavern_wyrm',
+  'mire_crab', 'bog_toad', 'reed_stalker', 'drowned_pikeman', 'fen_hag', 'swamp_hydra',
+  'egg', 'cave_mushroom', 'crab_meat', 'feather', 'cowhide', 'grain', 'seed_pouch', 'tattered_cloth', 'ectoplasm', 'tomb_key', 'ore_nugget', 'crude_club',
+  'chitin', 'swamp_herb', 'poison_sac', 'fen_charm',
+];
 
 /** Icon file by equipment slot: a plain silhouette shown while the slot is empty (D38). */
 export const SLOT_ICON: Record<string, string> = {

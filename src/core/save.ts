@@ -3,6 +3,7 @@
 import { statsFromCharacters } from './stats';
 import { HP_PER_LEVEL, SAVE_VERSION, START_HITPOINTS_LEVEL } from '../data/constants';
 import { EQUIPMENT_SLOTS } from '../data/items';
+import { MONSTERS } from '../data/monsters';
 import { totalXpForLevel } from './xp';
 import type { GameState } from './state';
 
@@ -86,6 +87,27 @@ const MIGRATIONS: Record<number, Migration> = {
     for (let i = 0; i < extra; i++) kept.push('bank_slot');
     old.account.unlocks = kept;
     old.version = 10;
+    return old;
+  },
+  // Version 11 replaces the placeholder monsters with the four named areas (D44): Wolf Meat becomes Beef, a fight against a monster
+  // that no longer exists ends, and kill counts of removed monsters are dropped.
+  10: (old) => {
+    const known = new Set(MONSTERS.map((m) => m.id));
+    const ren = (id: string) => (id === 'wolf_meat' ? 'beef' : id);
+    const bank: Record<string, number> = {};
+    for (const [id, n] of Object.entries(old.account.bank as Record<string, number>)) bank[ren(id)] = (bank[ren(id)] ?? 0) + n;
+    old.account.bank = bank;
+    const kills: Record<string, number> = {};
+    for (const [id, n] of Object.entries(old.account.kills as Record<string, number>)) if (known.has(id)) kills[id] = n;
+    old.account.kills = kills;
+    for (const c of old.characters) {
+      if (c.combat && !known.has(c.combat.monsterId)) c.combat = null;
+      c.food = c.food ? ren(c.food) : null;
+      for (const l of c.loot ?? []) l.item = ren(l.item);
+      for (const l of c.lootLog ?? []) l.item = ren(l.item);
+      for (const slot of Object.keys(c.equipment ?? {})) if (c.equipment[slot]) c.equipment[slot] = ren(c.equipment[slot]);
+    }
+    old.version = 11;
     return old;
   },
 };
