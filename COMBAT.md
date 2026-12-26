@@ -42,24 +42,24 @@ Accuracy and Defence are ratings (D19), not levels: a monster's accuracy against
 | cow | Cow | 30 | 10 | 14 | 3 | 4 | 60 |
 | farm_hand | Farm Hand | 34 | 16 | 14 | 5 | 3 | 85 |
 | master_farmer | Master Farmer | 75 | 20 | 18 | 6 | 3 | 190 |
-| rat | Rat | 16 | 12 | 10 | 3 | 2.5 | 60 |
-| skeleton | Skeleton | 38 | 20 | 28 | 7 | 3 | 130 |
-| zombie | Zombie | 70 | 20 | 16 | 10 | 4.5 | 160 |
-| ghost | Ghost | 48 | 34 | 32 | 8 | 2.5 | 200 |
-| spectre | Spectre | 66 | 40 | 38 | 11 | 3 | 260 |
-| necromancer | Necromancer | 160 | 46 | 42 | 14 | 3.5 | 620 |
-| tunnel_rat | Tunnel Rat | 40 | 24 | 20 | 6 | 2.5 | 120 |
-| cave_goblin | Cave Goblin | 52 | 28 | 26 | 8 | 3 | 160 |
-| hobgoblin | Hobgoblin | 84 | 38 | 36 | 12 | 3.5 | 270 |
-| stone_ogre | Stone Ogre | 125 | 40 | 56 | 15 | 4.5 | 380 |
-| deep_troll | Deep Troll | 135 | 52 | 48 | 17 | 4 | 450 |
-| cavern_wyrm | Cavern Wyrm | 260 | 60 | 56 | 21 | 3.5 | 980 |
-| mire_crab | Mire Crab | 100 | 46 | 54 | 13 | 3.5 | 360 |
-| bog_toad | Bog Toad | 90 | 50 | 40 | 14 | 3 | 330 |
-| reed_stalker | Reed Stalker | 130 | 66 | 58 | 19 | 3 | 520 |
-| drowned_pikeman | Drowned Pikeman | 165 | 68 | 66 | 23 | 4 | 680 |
-| fen_hag | Fen Hag | 150 | 84 | 64 | 21 | 3 | 760 |
-| swamp_hydra | Swamp Hydra | 420 | 80 | 72 | 28 | 4 | 2000 |
+| rat | Rat | 16 | 12 | 10 | 3 | 2.5 | 45 |
+| skeleton | Skeleton | 38 | 20 | 28 | 7 | 3 | 85 |
+| zombie | Zombie | 70 | 20 | 16 | 10 | 4.5 | 105 |
+| ghost | Ghost | 48 | 34 | 32 | 8 | 2.5 | 130 |
+| spectre | Spectre | 66 | 40 | 38 | 11 | 3 | 170 |
+| necromancer | Necromancer | 160 | 46 | 42 | 14 | 3.5 | 400 |
+| tunnel_rat | Tunnel Rat | 40 | 24 | 20 | 6 | 2.5 | 45 |
+| cave_goblin | Cave Goblin | 52 | 28 | 26 | 8 | 3 | 60 |
+| hobgoblin | Hobgoblin | 84 | 38 | 36 | 12 | 3.5 | 95 |
+| stone_ogre | Stone Ogre | 125 | 40 | 56 | 15 | 4.5 | 130 |
+| deep_troll | Deep Troll | 135 | 52 | 48 | 17 | 4 | 150 |
+| cavern_wyrm | Cavern Wyrm | 260 | 60 | 56 | 21 | 3.5 | 330 |
+| mire_crab | Mire Crab | 100 | 46 | 54 | 13 | 3.5 | 160 |
+| bog_toad | Bog Toad | 90 | 50 | 40 | 14 | 3 | 145 |
+| reed_stalker | Reed Stalker | 130 | 66 | 58 | 19 | 3 | 200 |
+| drowned_pikeman | Drowned Pikeman | 165 | 68 | 66 | 23 | 4 | 260 |
+| fen_hag | Fen Hag | 150 | 84 | 64 | 21 | 3 | 290 |
+| swamp_hydra | Swamp Hydra | 420 | 80 | 72 | 28 | 4 | 700 |
 
 ## Loot window
 

@@ -207,7 +207,7 @@ const M: Mutation[] = [
   { name: 'areas: the tab list loses Dungeons', file: 'src/data/areas.ts', from: "  { id: 'dungeons', label: 'Dungeons' },\n", to: '' },
   { name: 'areas: unseen monsters are shown in a locked area', file: 'src/ui/main.ts', from: 'const seen = (id: string) => !locked || (state.account.kills[id] ?? 0) > 0;', to: 'const seen = (id: string) => true;' },
   { name: 'areas: locked area buttons stay enabled', file: 'src/ui/main.ts', from: `\${locked ? ' disabled' : ''}>\${iconHtml(undefined, a.name, 56)}`, to: `>\${iconHtml(undefined, a.name, 56)}` },
-  { name: 'docs: a monster stat changed in the document', file: 'COMBAT.md', from: '| deep_troll | Deep Troll | 135 | 52 | 48 | 17 | 4 | 450 |', to: '| deep_troll | Deep Troll | 135 | 52 | 48 | 18 | 4 | 450 |' },
+  { name: 'docs: a monster stat changed in the document', file: 'COMBAT.md', from: '| deep_troll | Deep Troll | 135 | 52 | 48 | 17 | 4 | 150 |', to: '| deep_troll | Deep Troll | 135 | 52 | 48 | 18 | 4 | 150 |' },
   { name: 'docs: a loot chance changed in the document', file: 'COMBAT.md', from: '| stone_ogre | iron_bar | 0.1 | 1 |', to: '| stone_ogre | iron_bar | 0.2 | 1 |' },
   // --- Batch 4d (D28): goals ---
   { name: 'goals: reached one short of the amount', file: 'src/core/goals.ts', from: 'if (p.have < p.need) continue;', to: 'if (p.have < p.need - 1) continue;' },
