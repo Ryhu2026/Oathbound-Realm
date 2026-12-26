@@ -1527,6 +1527,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const dr = prayerChar(10, 5);
   setPrayer(dr, 'c1', 'thick_skin', true);
   check('prayer: the drain interval is 36 s divided by the drain value, and values add', prayerIntervalMs(dr.characters[0]) === 36_000 && prayerDrainPerSecond(dr.characters[0]) === 1 / 36 && (setPrayer(dr, 'c1', 'burst_of_strength', true), prayerIntervalMs(dr.characters[0]) === 18_000));
+  check('prayer: a higher drain value drains faster', (() => { const q = prayerChar(30, 5); setPrayer(q, 'c1', 'rock_skin', true); const a = prayerIntervalMs(q.characters[0]); setPrayer(q, 'c1', 'rock_skin', false); setPrayer(q, 'c1', 'steel_skin', true); return a === 6000 && prayerIntervalMs(q.characters[0]) === 3000; })());
   setPrayer(dr, 'c1', 'burst_of_strength', false);
   tick(dr, 100_000, { active: false });
   check('prayer: points do not drain while the character is not in a fight', dr.characters[0].prayerPoints === 5);

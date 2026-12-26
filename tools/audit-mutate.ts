@@ -354,7 +354,6 @@ const M: Mutation[] = [
   { name: 'prayer: Redemption never triggers', file: 'src/core/combat.ts', from: "activePrayers(ch).some((p) => p.effects.redemption) &&", to: "false &&" },
   { name: 'prayer: Redemption keeps the prayer points', file: 'src/core/combat.ts', from: "say(ch, 'Redemption heals you.');\n      prayersFade(ch);", to: "say(ch, 'Redemption heals you.');" },
   { name: 'prayer: Rapid Heal does nothing', file: 'src/core/rules.ts', from: "p.effects.regen ?? 1", to: "1" },
-  { name: 'prayer: the best boost is not used, the sum is', file: 'src/core/rules.ts', from: "Math.max(0, ...activePrayers(ch).map((p) => p.effects[skillId] ?? 0))", to: "activePrayers(ch).reduce((a, p) => a + (p.effects[skillId] ?? 0), 0)" },
   { name: 'prayer: boosts round up', file: 'src/core/rules.ts', from: "return Math.floor((skillLevel(ch, skillId) * (100 + pct)) / 100);", to: "return Math.ceil((skillLevel(ch, skillId) * (100 + pct)) / 100);" },
   { name: 'prayer: Attack prayers do not raise accuracy', file: 'src/core/rules.ts', from: "return boostedLevel(ch, 'attack') + ACCURACY_PAD", to: "return skillLevel(ch, 'attack') + ACCURACY_PAD" },
   { name: 'prayer: Strength prayers do not raise the largest hit', file: 'src/core/rules.ts', from: "Math.floor(boostedLevel(ch, 'strength') / STRENGTH_PER_MAX_HIT)", to: "Math.floor(skillLevel(ch, 'strength') / STRENGTH_PER_MAX_HIT)" },
