@@ -1450,6 +1450,10 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('abilities: a Shop ability is locked until bought, and one coin short buys nothing', !abilityUnlocked(sa, sa.characters[0], shopAb) && !buyAbility(sa, 't_shop').ok && sa.account.bank.coins === 49);
   sa.account.bank.coins = 50;
   check('abilities: buying a Shop ability takes its price once and unlocks it for every character', buyAbility(sa, 't_shop').ok && sa.account.bank.coins === 0 && abilityUnlocked(sa, sa.characters[0], shopAb) && !buyAbility(sa, 't_shop').ok);
+  const sb = armed();
+  sb.account.bank.coins = 120;
+  buyAbility(sb, 't_shop');
+  check('abilities: buying a Shop ability twice charges it once', !buyAbility(sb, 't_shop').ok && sb.account.bank.coins === 70 && sb.account.unlocks.filter((u) => u === 'ability:t_shop').length === 1);
   check('abilities: only abilities with a Shop price can be bought, and a drop-only ability stays locked', !buyAbility(sa, 'power_strike').ok && !buyAbility(sa, 'nope').ok && !abilityUnlocked(sa, sa.characters[0], dropAb));
   check('abilities: the bar holds at most ABILITY_BAR_SLOTS', (() => { const b = armed(); b.characters[0].skillXp.attack = totalXpForLevel(5); b.account.unlocks.push('ability:t_shop', 'ability:t_shop2'); return barAbilities(b, b.characters[0]).length === ABILITY_BAR_SLOTS && ABILITIES.filter((a) => abilityUnlocked(b, b.characters[0], a)).length > ABILITY_BAR_SLOTS; })());
   (ABILITIES as Ability[]).splice(ABILITIES.indexOf(shopAb), 1);
@@ -1467,6 +1471,10 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('slots: there are three slots and slot 1 keeps the old single-save key', SAVE_SLOT_COUNT === 3 && slotKey('base', 1) === 'base');
   check('slots: every slot has its own key', new Set([1, 2, 3].map((n) => slotKey('base', n))).size === 3 && slotKey('base', 2) === 'base-2' && slotKey('base', 3) === 'base-3');
   check('slots: a card summarises the characters, play time and coins of a save', !!sum && sum.characters.length === 1 && sum.characters[0].combatLevel === combatLevel(newGame(T0, 1).characters[0]) && sum.coins === 0 && sum.activeMs === 0 && sum.savedMs === T0);
+  const richSave = newGame(T0, 1);
+  richSave.account.bank.coins = 1234;
+  check('slots: the card shows the coins of the save', slotSummary(serialize(richSave))?.coins === 1234);
+  check('xp: a kill gives the monster XP times the multiplier, so less than the table says', C.COMBAT_XP_MULTIPLIER < 1 && killXp(MONSTER_BY_ID.t_goblin) === Math.max(1, Math.round(MONSTER_BY_ID.t_goblin.xp * C.COMBAT_XP_MULTIPLIER)) && killXp(MONSTER_BY_ID.t_goblin) < MONSTER_BY_ID.t_goblin.xp);
   check('slots: an unreadable save gives no summary instead of an error', slotSummary('not a save') === null && slotSummary('{"version":999}') === null);
   check('title: the game opens on the title screen, the frame loop does not tick there, and saving only happens in a game', /let screen: 'title' \| 'game' = 'title'/.test(ui) && /if \(screen === 'title'\) \{\s*render\(\);\s*requestAnimationFrame\(frame\);\s*return;/.test(ui) && /if \(screen === 'game'\) localStorage\.setItem\(saveKey\(\)/.test(ui));
   check('title: the Menu button saves and goes back to the slots; erasing asks for the word ERASE', /id="menu"/.test(read('index.html')) && /leaveToTitle\(\)/.test(ui) && /=== 'ERASE'/.test(ui));
