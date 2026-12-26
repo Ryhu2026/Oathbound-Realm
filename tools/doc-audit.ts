@@ -628,6 +628,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     delete (MONSTER_BY_ID as Record<string, unknown>).t_weak;
     check('hit: the monster is not given the sure hit', hitChance(MONSTER_BY_ID.rat.accuracy, 1) === MONSTER_BY_ID.rat.accuracy / (MONSTER_BY_ID.rat.accuracy + 1));
   }
+  check('hit: the Adventure page shows the sure-hit chance', /Math\.round\(100 \* playerHitChance\(ch, mo\.defence\)\)/.test(mainSrc));
   // fight view (D42)
   {
     const lg = armed();
