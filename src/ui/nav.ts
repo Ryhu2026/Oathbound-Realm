@@ -40,9 +40,9 @@ export function navTree(): (NavItem | NavGroup)[] {
     {
       id: 'combat',
       label: 'COMBAT',
-      items: [{ id: ADVENTURE_PAGE, label: 'Adventure (Combat)' }, ...SKILLS.filter((s) => s.kind === 'combat').map((s) => ({ id: s.id, label: s.name }))],
+      items: [{ id: ADVENTURE_PAGE, label: 'Adventure (Combat)' }, ...SKILLS.filter((s) => s.kind === 'combat' || s.kind === 'support').map((s) => ({ id: s.id, label: s.name }))],
     },
-    { id: 'non_combat', label: 'NON-COMBAT', items: SKILLS.filter((s) => s.kind !== 'combat').map((s) => ({ id: s.id, label: s.name })) },
+    { id: 'non_combat', label: 'NON-COMBAT', items: SKILLS.filter((s) => s.kind !== 'combat' && s.kind !== 'support').map((s) => ({ id: s.id, label: s.name })) },
     { id: 'planned', label: 'PLANNED', items: PLANNED_SKILLS.map((s) => ({ id: s.id, label: s.name })) },
   ];
 }

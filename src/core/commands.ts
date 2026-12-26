@@ -10,7 +10,8 @@ import { areaOfMonster } from '../data/areas';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { say } from './combat';
 import { bankHasRoom, collectLoot as moveLoot } from './loot';
-import { barAbilities, abilityUnlocked, ownedCount, characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel } from './rules';
+import { BONES, PRAYER_BY_ID, prayerWorks } from '../data/prayers';
+import { maxPrayerPoints, prayerIntervalMs, barAbilities, abilityUnlocked, ownedCount, characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel } from './rules';
 import { newCharacter, type Character, type GameState } from './state';
 
 export type CommandResult = { ok: true } | { ok: false; reason: string };
@@ -191,6 +192,43 @@ export function setAbilitySlot(state: GameState, charId: string, slot: number, a
   if (abilityId !== null) bar.forEach((id, i) => { if (id === abilityId) bar[i] = bar[slot]; });
   bar[slot] = abilityId;
   ch.abilityBar = bar.filter((id): id is string => id !== null);
+  return { ok: true };
+}
+
+/** Switch a prayer on or off (D50). It needs the Prayer level, prayer points and a mechanic; it switches off any prayer in the same group. Works without an active session. */
+export function setPrayer(state: GameState, charId: string, prayerId: string, on: boolean): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  const p = PRAYER_BY_ID[prayerId];
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (!p) return { ok: false, reason: 'no such prayer' };
+  if (!on) {
+    ch.prayers = ch.prayers.filter((id) => id !== p.id);
+    ch.prayerMs = prayerIntervalMs(ch);
+    return { ok: true };
+  }
+  if (!prayerWorks(p)) return { ok: false, reason: 'it has no effect in the game yet' };
+  if (skillLevel(ch, 'prayer') < p.level) return { ok: false, reason: `needs Prayer level ${p.level}` };
+  if (ch.prayerPoints <= 0) return { ok: false, reason: 'no prayer points' };
+  if (ch.prayers.includes(p.id)) return { ok: true };
+  ch.prayers = ch.prayers.filter((id) => !PRAYER_BY_ID[id]?.groups.some((g) => p.groups.includes(g)));
+  ch.prayers.push(p.id);
+  ch.prayerMs = prayerIntervalMs(ch);
+  return { ok: true };
+}
+
+/** Offer bones from the Bank at the altar: each refills prayer points, up to the most the Prayer level holds (D50). No XP; burying gives that. */
+export function offerBones(state: GameState, charId: string, qty: number): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (!Number.isInteger(qty) || qty < 1) return { ok: false, reason: 'nothing to offer' };
+  const room = maxPrayerPoints(ch) - ch.prayerPoints;
+  if (room <= 0) return { ok: false, reason: 'prayer points are full' };
+  const have = state.account.bank.bones ?? 0;
+  if (have < 1) return { ok: false, reason: 'no bones' };
+  const per = BONES.bones.points;
+  const use = Math.min(qty, have, Math.ceil(room / per));
+  state.account.bank.bones = have - use;
+  ch.prayerPoints = Math.min(maxPrayerPoints(ch), ch.prayerPoints + use * per);
   return { ok: true };
 }
 

@@ -1,6 +1,7 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
 import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, type Ability } from '../data/abilities';
-import { COMBAT_XP_MULTIPLIER, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
+import { PRAYER_BY_ID, prayerWorks, type Prayer } from '../data/prayers';
+import { PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, COMBAT_XP_MULTIPLIER, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
 import { ITEM_BY_ID, type EquipmentStats } from '../data/items';
 import { MONSTER_BY_ID, type Monster } from '../data/monsters';
 import { UNLOCK_BY_ID } from '../data/unlocks';
@@ -46,6 +47,32 @@ export function skillLevel(ch: Character, skillId: string): number {
   return levelForXp(ch.skillXp[skillId] ?? 0);
 }
 
+/** The most prayer points a character holds: the Prayer level (D50). */
+export const maxPrayerPoints = (ch: Character): number => skillLevel(ch, 'prayer');
+
+/** The prayers that are on and have a mechanic (D50). */
+export function activePrayers(ch: Character): Prayer[] {
+  return ch.prayers.map((id) => PRAYER_BY_ID[id]).filter((p): p is Prayer => !!p && prayerWorks(p));
+}
+
+/** A combat skill's level with the best prayer boost on it, rounded down (D50). */
+export function boostedLevel(ch: Character, skillId: 'attack' | 'strength' | 'defence'): number {
+  const pct = Math.max(0, ...activePrayers(ch).map((p) => p.effects[skillId] ?? 0));
+  return Math.floor((skillLevel(ch, skillId) * (100 + pct)) / 100);
+}
+
+/** Milliseconds between hit point regenerations, shorter with Rapid Heal (D50). */
+export function regenIntervalMs(ch: Character): number {
+  const f = Math.min(1, ...activePrayers(ch).map((p) => p.effects.regen ?? 1));
+  return Math.round(REGEN_INTERVAL_SECONDS * 1000 * f);
+}
+
+/** Prayer points lost per second by the prayers that are on (D50). */
+export const prayerDrainPerSecond = (ch: Character): number => activePrayers(ch).reduce((a, p) => a + p.drain, 0) / PRAYER_DRAIN_UNIT_SECONDS;
+
+/** Milliseconds between prayer points lost while a fight runs, or 0 when no prayer is on (D50). */
+export const prayerIntervalMs = (ch: Character): number => (prayerDrainPerSecond(ch) > 0 ? Math.round(1000 / prayerDrainPerSecond(ch)) : 0);
+
 export function maxHp(ch: Character): number {
   return skillLevel(ch, 'hitpoints') * HP_PER_LEVEL;
 }
@@ -76,12 +103,12 @@ export function reducedDamage(ch: Character, dmg: number): number {
 
 /** Accuracy rating: Attack level + ACCURACY_PAD + the accuracy of worn equipment (D19). */
 export function accuracyRating(ch: Character): number {
-  return skillLevel(ch, 'attack') + ACCURACY_PAD + equipmentTotals(ch).accuracy;
+  return boostedLevel(ch, 'attack') + ACCURACY_PAD + equipmentTotals(ch).accuracy;
 }
 
 /** Defence rating: Defence level + ACCURACY_PAD + the defence of worn equipment (D19). */
 export function defenceRating(ch: Character): number {
-  return skillLevel(ch, 'defence') + ACCURACY_PAD + equipmentTotals(ch).defence;
+  return boostedLevel(ch, 'defence') + ACCURACY_PAD + equipmentTotals(ch).defence;
 }
 
 /** Chance to hit: attacker's accuracy rating / (accuracy rating + defender's defence rating) (D14, D19). */
@@ -102,7 +129,7 @@ export function weaponOf(ch: Character) {
 
 /** Largest hit: 1, plus one per STRENGTH_PER_MAX_HIT Strength levels, plus the damage of worn equipment (D14, D19). */
 export function playerMaxHit(ch: Character): number {
-  return 1 + Math.floor(skillLevel(ch, 'strength') / STRENGTH_PER_MAX_HIT) + equipmentTotals(ch).damage;
+  return 1 + Math.floor(boostedLevel(ch, 'strength') / STRENGTH_PER_MAX_HIT) + equipmentTotals(ch).damage;
 }
 
 export function playerAttackMs(ch: Character): number {

@@ -196,6 +196,8 @@ try {
   await click('[data-slot-play="2"]');
   await page.waitForSelector('#nav .nav');
   check('title: slot 2 starts its own fresh game while slot 1 is kept', await page.evaluate(() => Object.keys(localStorage).filter((k) => /^oathbound-save[^]*$/.test(k) && !k.endsWith('-settings') && !k.endsWith('-last')).length === 2));
+  await click('button.nav[data-page="prayer"]');
+  check('prayer: the page has the altar, the Bury Bones card and every prayer', (await text('#page')).includes('Prayer points') && (await page.locator('[data-card="bury_bones"]').count()) === 1 && (await page.locator('[data-prayerrow]').count()) === 32);
   check('no page errors during the run', errors.length === 0, errors.join(' | '));
 } finally {
   await browser.close();

@@ -28,7 +28,7 @@ export const CATCH_UP_STEP_MS = 1000;
 export const AUTOSAVE_SECONDS = 10;
 
 /** Save format version; bump it and add a migration in core/save.ts when the shape of the state changes (D2). */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 /** Browser save slot of the released page; the playtest page under /dev/ uses its own (D12). */
 export const SAVE_KEY = 'oathbound-save';
@@ -71,6 +71,15 @@ export const LOOT_SLOTS = 20;
  * level 99 is brought toward the designer's 60 hours without changing every monster.
  */
 export const COMBAT_XP_MULTIPLIER = 0.62;
+
+/** Prayer drain (D50): a prayer with OSRS drain value d loses one prayer point every PRAYER_DRAIN_UNIT_SECONDS / d seconds while its character is in a fight. Several prayers add their values. */
+export const PRAYER_DRAIN_UNIT_SECONDS = 36;
+
+/** Redemption heals this fraction of maximum hit points (D50). */
+export const REDEMPTION_HEAL = 0.25;
+
+/** Redemption triggers when a hit leaves you below this percent of maximum hit points (D50). */
+export const REDEMPTION_PERCENT = 10;
 
 /** A drop with a chance below this counts as rare and raises a notice (D22). */
 export const RARE_DROP_CHANCE = 0.1;

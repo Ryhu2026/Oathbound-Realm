@@ -48,6 +48,12 @@ export interface Character {
   abilityCdMs: Record<string, number>;
   /** The abilities on this character's bar, in key order (D49). null means automatic: the first unlocked ones. */
   abilityBar: string[] | null;
+  /** The prayers switched on (D50). They drain only while this character fights. */
+  prayers: string[];
+  /** Prayer points left; the most is the Prayer level. */
+  prayerPoints: number;
+  /** Milliseconds until the next prayer point drains. */
+  prayerMs: number;
   /** The last lines of the fight, newest last. */
   log: string[];
   /** Loot dropped in the current fight and not collected yet: one stack per item type, at most LOOT_SLOTS stacks. Lost when the fight ends (D21). */
@@ -89,7 +95,7 @@ export function newCharacter(id: string, name: string): Character {
   skillXp.hitpoints = totalXpForLevel(START_HITPOINTS_LEVEL);
   const equipment: Record<string, string | null> = {};
   for (const slot of EQUIPMENT_SLOTS) equipment[slot] = null;
-  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, abilityBar: null, log: [], loot: [], food: null, lootLog: [] };
+  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, abilityBar: null, prayers: [], prayerPoints: 1, prayerMs: 0, log: [], loot: [], food: null, lootLog: [] };
 }
 
 export function newGame(nowMs: number, seed = 1): GameState {

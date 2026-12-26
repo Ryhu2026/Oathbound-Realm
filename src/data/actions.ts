@@ -53,6 +53,7 @@ export const ACTIONS: readonly SkillAction[] = [
   { id: 'smith_steel_shield', skill: 'smithing', name: 'Steel Shield', level: 36, seconds: 8, xp: 80, inputs: [{ item: 'steel_bar', qty: 2 }], outputs: [{ item: 'steel_shield', qty: 1 }] },
   { id: 'smith_steel_legs', skill: 'smithing', name: 'Steel Legs', level: 37, seconds: 8, xp: 80, inputs: [{ item: 'steel_bar', qty: 2 }], outputs: [{ item: 'steel_legs', qty: 1 }] },
   { id: 'smith_steel_body', skill: 'smithing', name: 'Steel Body', level: 38, seconds: 9, xp: 120, inputs: [{ item: 'steel_bar', qty: 3 }], outputs: [{ item: 'steel_body', qty: 1 }] },
+  { id: 'bury_bones', skill: 'prayer', name: 'Bury Bones', level: 1, seconds: 2, xp: 5, inputs: [{ item: 'bones', qty: 1 }], outputs: [] },
 ];
 
 export const ACTION_BY_ID: Record<string, SkillAction> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));

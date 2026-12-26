@@ -8,7 +8,7 @@ XP needed to go from level L to L+1 is `EARLY_XP_BASE × EARLY_XP_GROWTH^(L−1)
 
 ## Skill list
 
-There are 7 skills.
+There are 8 skills.
 
 | Id | Name | Kind |
 |---|---|---|
@@ -19,14 +19,19 @@ There are 7 skills.
 | strength | Strength | combat |
 | defence | Defence | combat |
 | hitpoints | Hitpoints | combat |
+| prayer | Prayer | support |
 
 Combat skills have no actions of their own; they are trained by fighting (COMBAT.md). Attack raises the chance to hit, Strength the largest hit, Defence lowers the chance to be hit, and Hitpoints the maximum hit points. A new character starts with Hitpoints at level 10 and everything else at level 1 (D14).
+
+## Prayer
+
+Prayer is a support skill (D50): it sits under COMBAT in the panel but is trained like a crafting skill, by burying bones (the action above; the bones come from monster drops). Its page also holds the prayer list and the altar; the prayers themselves are in COMBAT.md. Offering bones at the altar refills prayer points and gives no XP; burying gives XP and no points. Prayer points are at most the Prayer level. The XP and times are placeholders until the balance pass (D6).
 
 ## Planned skills
 
 Skills the designer has named that have no mechanics yet (D18). Each has a place in the sidebar under PLANNED and a placeholder page; none can be trained, none is saved, none counts in the skill list above. This is not the full list; more will follow. When one gets mechanics it moves to `src/data/skills.ts` with its actions.
 
-There are 7 planned skills.
+There are 6 planned skills.
 
 | Id | Name | What it will do |
 |---|---|---|
@@ -34,7 +39,6 @@ There are 7 planned skills.
 | cooking | Cooking | Cook different resources to make them edible. |
 | farming | Farming | Plant seeds to get the resulting plants. |
 | archaeology | Archaeology | Search for long-lost relics. |
-| prayer | Prayer | Activate prayers to get beneficial effects. |
 | runecrafting | Runecrafting | Craft your own magical runes. |
 | thieving | Thieving | Pickpocket and open chests to get additional gold or materials. |
 
@@ -85,3 +89,4 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smith_steel_shield | smithing | Steel Shield | 36 | 8 | 80 | 2 steel_bar | 1 steel_shield |
 | smith_steel_legs | smithing | Steel Legs | 37 | 8 | 80 | 2 steel_bar | 1 steel_legs |
 | smith_steel_body | smithing | Steel Body | 38 | 9 | 120 | 3 steel_bar | 1 steel_body |
+| bury_bones | prayer | Bury Bones | 1 | 2 | 5 | 1 bones | none |

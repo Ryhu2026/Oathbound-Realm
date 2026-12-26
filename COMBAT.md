@@ -191,3 +191,49 @@ Usable only in a fight and only in an active session; each has its own cooldown,
 | second_wind | Second Wind | second_wind | 30 | 0.3 | Attack level 5 |
 
 Power Strike: your next attack deals triple damage if it hits (the attack is used up either way). Second Wind: heal 30% of maximum hit points, rounded up.
+
+## Prayers
+
+The Prayer skill (SKILLS.md) is trained by burying bones. A character holds at most as many prayer points as its Prayer level, and a new character starts with 1. The page of the skill lists the prayers; the list, the levels and the percentages come from the Old School RuneScape prayer list the designer pointed to (D50), and are placeholders until the balance pass.
+
+- A prayer is switched on by hand and needs its level and at least one prayer point. It works without an active session.
+- A prayer with drain value d loses one prayer point every `PRAYER_DRAIN_UNIT_SECONDS` / d seconds, and prayers that are on add their values. Points drain **only while that character is in a fight**, offline too (the drain is part of the same catch-up). At 0 points every prayer switches off.
+- Offering bones at the altar gives `bones` 2 prayer points each, up to the most the level holds; the bones come from the shared Bank. A prayer potion is planned for later (backlog).
+- Attack, Strength and Defence prayers raise that skill's level for fights by the percentage, rounded down; the best one on each skill counts. They do not change the combat level. Prayers of one group cannot be on together (the Groups column), which is why Piety replaces the three small ones.
+- Rapid Heal makes hit points regenerate twice as fast. Redemption heals 25% of maximum hit points when a hit leaves you under 10%, then empties the prayer points.
+- Works = no means the game has no mechanic for it yet, so the prayer cannot be switched on: Ranged and Magic prayers wait for those combat styles; Protect from a style, Protect Item, Rapid Restore, Retribution, Smite and Preserve need things the game does not have.
+
+| Id | Name | Level | Drain | Groups | Effects | Works |
+|---|---|---|---|---|---|---|
+| thick_skin | Thick Skin | 1 | 1 | defence | defence 5 | yes |
+| burst_of_strength | Burst of Strength | 4 | 1 | strength | strength 5 | yes |
+| clarity_of_thought | Clarity of Thought | 7 | 1 | attack | attack 5 | yes |
+| sharp_eye | Sharp Eye | 8 | 1 | ranged | ranged 5 | no |
+| mystic_will | Mystic Will | 9 | 1 | magic | magic 5 | no |
+| rock_skin | Rock Skin | 10 | 6 | defence | defence 10 | yes |
+| superhuman_strength | Superhuman Strength | 13 | 6 | strength | strength 10 | yes |
+| improved_reflexes | Improved Reflexes | 16 | 6 | attack | attack 10 | yes |
+| rapid_restore | Rapid Restore | 19 | 1 | - | later | no |
+| rapid_heal | Rapid Heal | 22 | 2 | - | regen 0.5 | yes |
+| protect_item | Protect Item | 25 | 2 | - | later | no |
+| hawk_eye | Hawk Eye | 26 | 6 | ranged | ranged 10 | no |
+| mystic_lore | Mystic Lore | 27 | 6 | magic | magic 10 | no |
+| steel_skin | Steel Skin | 28 | 12 | defence | defence 15 | yes |
+| ultimate_strength | Ultimate Strength | 31 | 12 | strength | strength 15 | yes |
+| incredible_reflexes | Incredible Reflexes | 34 | 12 | attack | attack 15 | yes |
+| protect_from_magic | Protect from Magic | 37 | 12 | overhead | later | no |
+| protect_from_missiles | Protect from Missiles | 40 | 12 | overhead | later | no |
+| protect_from_melee | Protect from Melee | 43 | 12 | overhead | later | no |
+| eagle_eye | Eagle Eye | 44 | 12 | ranged | ranged 15 | no |
+| mystic_might | Mystic Might | 45 | 12 | magic | magic 15 | no |
+| retribution | Retribution | 46 | 3 | overhead | later | no |
+| redemption | Redemption | 49 | 6 | overhead | redemption | yes |
+| smite | Smite | 52 | 18 | overhead | later | no |
+| preserve | Preserve | 55 | 2 | - | later | no |
+| chivalry | Chivalry | 60 | 12 | attack, strength, defence | attack 15, strength 18, defence 20 | yes |
+| deadeye | Deadeye | 62 | 12 | ranged, defence | ranged 18, defence 5 | no |
+| mystic_vigour | Mystic Vigour | 63 | 12 | magic, defence | magic 18, defence 5 | no |
+| piety | Piety | 70 | 24 | attack, strength, defence | attack 20, strength 23, defence 25 | yes |
+| rigour | Rigour | 74 | 24 | ranged, defence | ranged 23, defence 25 | no |
+| augury | Augury | 77 | 24 | magic, defence | magic 25, defence 25 | no |
+| zeal | Zeal | 84 | 24 | attack, strength, defence | attack 25, strength 28, defence 25 | yes |

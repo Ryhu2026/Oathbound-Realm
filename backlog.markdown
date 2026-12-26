@@ -21,6 +21,8 @@ Everything the designer pushed to later, so no idea is lost. Nothing here is bui
 - **Ranged defence and effectiveness tables (P46):** ranged works like melee for now; the tables of what is strong or weak against what come later.
 - **Advanced and utility spells (P44):** only the basic elemental spells are planned; everything else is later.
 - **Special runes (P43):** beyond the base element runes.
+- **Prayers with no mechanic yet (D50):** Protect from Magic, Missiles and Melee, Protect Item, Rapid Restore, Retribution, Smite and Preserve are listed but cannot be switched on. Ranged and Magic prayers switch on when those styles exist (Batch 9).
+- **More bone types (D50):** only plain Bones exist; bigger bones that give more XP and more prayer points are later. Prayer XP and the points per bone are placeholders.
 - **Prayer potion (Q7):** a second way to refill prayer points, to be designed. Bones refill points first.
 
 - **Remove the combat XP scaling (D48):** eventually drop `COMBAT_XP_MULTIPLIER` and set combat levelling only through each monster's own XP value. The 10 h (level 50) and 60 h (level 99) targets are a guideline, not a hard rule.

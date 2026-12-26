@@ -1,11 +1,11 @@
 // Combat (D14): a visible fight, one attack at a time, advanced event by event so the result does not
 // depend on how big a tick is. The browser (small ticks) and offline catch-up (1 s ticks) agree exactly.
 import { ABILITY_BY_ID } from '../data/abilities';
-import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECONDS, RARE_DROP_CHANCE, REGEN_FRACTION, REGEN_INTERVAL_SECONDS } from '../data/constants';
+import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECONDS, RARE_DROP_CHANCE, REDEMPTION_HEAL, REDEMPTION_PERCENT, REGEN_FRACTION } from '../data/constants';
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { eatOne } from './food';
-import { needsActivePlay, playerHitChance, killXp, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { activePrayers, prayerIntervalMs, regenIntervalMs, needsActivePlay, playerHitChance, killXp, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
@@ -87,6 +87,12 @@ function monsterAttack(state: GameState, ch: Character, report: TickReport): voi
   ch.hp -= dmg;
   say(ch, `The ${m.name} hits you for ${dmg}.`);
   if (ch.hp > 0) {
+    // Redemption (D50): a hit that leaves you low heals you and empties the prayer points.
+    if (activePrayers(ch).some((p) => p.effects.redemption) && ch.hp * 100 < maxHp(ch) * REDEMPTION_PERCENT) {
+      ch.hp = Math.min(maxHp(ch), ch.hp + Math.ceil(maxHp(ch) * REDEMPTION_HEAL));
+      say(ch, 'Redemption heals you.');
+      prayersFade(ch);
+    }
     // Auto-eat (D34): only once bought, only below the threshold, and it needs no active play.
     if (autoEatUnlocked(state) && ch.hp * 100 < maxHp(ch) * AUTO_EAT_PERCENT) {
       const name = ch.food ? ITEM_BY_ID[ch.food]?.name : '';
@@ -110,9 +116,17 @@ function logDrop(ch: Character, e: LootLogEntry): void {
   if (ch.lootLog.length > LOOT_LOG_SIZE) ch.lootLog.splice(0, ch.lootLog.length - LOOT_LOG_SIZE);
 }
 
+/** The prayer points ran out: every prayer switches off (D50). */
+function prayersFade(ch: Character): void {
+  ch.prayerPoints = 0;
+  ch.prayers = [];
+  ch.prayerMs = 0;
+  say(ch, 'Your prayer points run out and your prayers fade.');
+}
+
 function regen(ch: Character): void {
   const top = maxHp(ch);
-  ch.regenMs = Math.round(REGEN_INTERVAL_SECONDS * 1000);
+  ch.regenMs = regenIntervalMs(ch);
   ch.hp = Math.min(top, ch.hp + Math.ceil(top * REGEN_FRACTION));
 }
 
@@ -128,10 +142,16 @@ export function advanceCharacter(state: GameState, ch: Character, dtMs: number, 
     if (ch.hp > top) ch.hp = top;
     const healing = ch.hp < top;
     if (!healing) ch.regenMs = 0;
-    else if (ch.regenMs <= 0) ch.regenMs = Math.round(REGEN_INTERVAL_SECONDS * 1000);
+    else if (ch.regenMs <= 0) ch.regenMs = regenIntervalMs(ch);
 
     const timers: number[] = [];
     if (healing) timers.push(ch.regenMs);
+    // Prayers drain only while the fight runs (D50).
+    const draining = !!c && ch.prayerPoints > 0 && prayerIntervalMs(ch) > 0;
+    if (draining) {
+      if (ch.prayerMs <= 0) ch.prayerMs = prayerIntervalMs(ch);
+      timers.push(ch.prayerMs);
+    }
     if (c) {
       if (c.respawnMs > 0) timers.push(c.respawnMs);
       else timers.push(c.playerMs, c.monsterMs);
@@ -140,6 +160,7 @@ export function advanceCharacter(state: GameState, ch: Character, dtMs: number, 
     const step = Math.min(left, ...timers);
     left -= step;
     if (healing) ch.regenMs -= step;
+    if (draining) ch.prayerMs -= step;
     if (c) {
       if (c.respawnMs > 0) c.respawnMs -= step;
       else {
@@ -158,6 +179,11 @@ export function advanceCharacter(state: GameState, ch: Character, dtMs: number, 
       ch.combat.playerMs = playerAttackMs(ch);
       ch.combat.monsterMs = Math.round(m.attackSeconds * 1000);
       say(ch, `A ${m.name} appears.`);
+    }
+    if (draining && ch.prayerMs <= 0) {
+      ch.prayerPoints -= 1;
+      ch.prayerMs = prayerIntervalMs(ch);
+      if (ch.prayerPoints <= 0) prayersFade(ch);
     }
     if (healing && ch.regenMs <= 0) regen(ch);
   }

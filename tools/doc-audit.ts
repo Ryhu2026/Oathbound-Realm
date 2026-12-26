@@ -8,6 +8,7 @@ import { SKILLS } from '../src/data/skills';
 import { PLANNED_SKILLS } from '../src/data/planned-skills';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID } from '../src/data/items';
 import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
+import { PRAYERS, PRAYER_BY_ID, BONES, prayerWorks } from '../src/data/prayers';
 import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, unlockText, type Ability } from '../src/data/abilities';
 import { AREAS, COMBAT_TABS, areaOfMonster } from '../src/data/areas';
 import { GOALS } from '../src/data/goals';
@@ -24,10 +25,10 @@ import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
 import { tick, emptyReport } from '../src/core/tick';
 import { SAVE_SLOT_COUNT, slotKey, slotSummary } from '../src/core/slots';
-import { buyAbility, setAbilitySlot, eat, setFood, renameCharacter, deleteCharacter, startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility, collectLoot } from '../src/core/commands';
+import { offerBones, setPrayer, buyAbility, setAbilitySlot, eat, setFood, renameCharacter, deleteCharacter, startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility, collectLoot } from '../src/core/commands';
 import { bankCount } from '../src/core/loot';
 import { catchUp } from '../src/core/offline';
-import { abilityUnlocked, barAbilities, playerHitChance, killXp, accuracyRating, averageHit, damageReduction, reducedDamage, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
+import { boostedLevel, maxPrayerPoints, prayerIntervalMs, prayerDrainPerSecond, regenIntervalMs, abilityUnlocked, barAbilities, playerHitChance, killXp, accuracyRating, averageHit, damageReduction, reducedDamage, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
 import { xpToNext, totalXpForLevel, levelForXp } from '../src/core/xp';
 import { pushEvent, type GameEvent } from '../src/core/events';
@@ -87,7 +88,7 @@ const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Milestones', 'Smithing by metal', 'Actions'],
   'ITEMS.md': ['Item list', 'Item card', 'Food', 'Selling and the Bank', 'Slots', 'Equipment'],
-  'COMBAT.md': ['Rules', 'Areas', 'Bosses', 'Monsters', 'Loot tables', 'Active abilities'],
+  'COMBAT.md': ['Rules', 'Areas', 'Bosses', 'Monsters', 'Loot tables', 'Active abilities', 'Prayers'],
   'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Statistics', 'Goals', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
   'CLAUDE.md': ['The rule that matters most', 'Framework first', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
@@ -187,7 +188,7 @@ for (const a of ACTIONS) for (const s of [...a.inputs, ...a.outputs]) check(`act
 for (const it of ITEMS) check(`item ${it.id} is made by an action or dropped by a monster`, ACTIONS.some((a) => a.outputs.some((o) => o.item === it.id)) || MONSTERS.some((m) => m.loot.some((d) => d.item === it.id)));
 for (const a of ACTIONS) for (const inp of a.inputs) {
   const makers = ACTIONS.filter((m) => m.outputs.some((o) => o.item === inp.item));
-  check(`action ${a.id}: ${inp.item} can be made at or below level ${a.level} or by a level-1 action`, makers.length > 0);
+  check(`action ${a.id}: ${inp.item} can be made at or below level ${a.level} or by a level-1 action, or dropped by a monster`, makers.length > 0 || MONSTERS.some((m) => m.loot.some((d) => d.item === inp.item)));
 }
 
 
@@ -243,6 +244,13 @@ check('COMBAT.md lists every ability exactly once', abilityRows.length === ABILI
 for (const a of ABILITIES) {
   const row = abilityRows.find((r) => r[0] === a.id);
   check(`ability ${a.id} documented`, !!row && row[1] === a.name && row[2] === a.effect && row[3] === String(a.cooldownSeconds) && row[4] === String(a.amount) && row[5] === unlockText(a.unlock));
+}
+const prayerRows = tableUnder(combatDoc, 'Prayers');
+check('COMBAT.md lists every prayer exactly once', prayerRows.length === PRAYERS.length);
+for (const p of PRAYERS) {
+  const row = prayerRows.find((r) => r[0] === p.id);
+  const eff = Object.entries(p.effects).map(([k, v]) => (v === true ? k : `${k} ${v}`)).join(', ');
+  check(`prayer ${p.id} documented`, !!row && row[1] === p.name && row[2] === String(p.level) && row[3] === String(p.drain) && row[4] === (p.groups.join(', ') || '-') && row[5] === eff && row[6] === (prayerWorks(p) ? 'yes' : 'no'));
 }
 const gearRows = tableUnder(read('ITEMS.md'), 'Equipment');
 const gear = ITEMS.filter((i) => i.equipment);
@@ -1007,7 +1015,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check(`item ${it.id} has a description that matches ITEMS.md`, it.description.length > 10 && itemRows.find((r) => r[0] === it.id)?.[4] === it.description);
   }
   check('item card: sources are read from the tables (actions and monster drops)', itemSources('copper_ore').includes('Mining: Copper Ore') && itemSources('bones').includes('Rat drop (100%)') && itemSources('bronze_sword').includes('Farm Hand drop (4%)') && itemSources('bronze_sword').includes('Smithing: Bronze Sword'), JSON.stringify([itemSources('bones'), itemSources('bronze_sword')]));
-  check('item card: uses are read from the tables (crafting inputs, the slot an item is worn in)', itemUses('copper_ore').includes('Smithing: Bronze Bar') && itemUses('bronze_sword').includes('Worn in the weapon slot') && itemUses('bones').length === 0);
+  check('item card: uses are read from the tables (crafting inputs, the slot an item is worn in)', itemUses('copper_ore').includes('Smithing: Bronze Bar') && itemUses('bronze_sword').includes('Worn in the weapon slot') && itemUses('bones').join() === 'Prayer: Bury Bones');
   check('item card: Bank tiles and loot cells open it; the card has a Wear button and closes on Escape', /data-info="\$\{i\.id\}"/.test(ui) && /data-info="\$\{l\.item\}"/.test(ui) && /Wear \(\$\{ch\.name\}\)/.test(ui) && /ev\.key === 'Escape'/.test(ui));
   check('item card: a "Needs" line carries a tooltip for each input', /data-needs="\$\{a\.id\}" title="/.test(ui));
   check('item card: ITEMS.md describes it', /^## Item card/m.test(itemsDoc));
@@ -1478,6 +1486,86 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('slots: an unreadable save gives no summary instead of an error', slotSummary('not a save') === null && slotSummary('{"version":999}') === null);
   check('title: the game opens on the title screen, the frame loop does not tick there, and saving only happens in a game', /let screen: 'title' \| 'game' = 'title'/.test(ui) && /if \(screen === 'title'\) \{\s*render\(\);\s*requestAnimationFrame\(frame\);\s*return;/.test(ui) && /if \(screen === 'game'\) localStorage\.setItem\(saveKey\(\)/.test(ui));
   check('title: the Menu button saves and goes back to the slots; erasing asks for the word ERASE', /id="menu"/.test(read('index.html')) && /leaveToTitle\(\)/.test(ui) && /=== 'ERASE'/.test(ui));
+  // D50: Prayer
+  const lvlXp = (n: number) => totalXpForLevel(n);
+  const prayerChar = (prayer: number, points = prayer) => {
+    const g = armed();
+    g.characters[0].skillXp.prayer = lvlXp(prayer);
+    g.characters[0].prayerPoints = points;
+    return g;
+  };
+  const m12 = JSON.parse(serialize(newGame(T)));
+  m12.version = 12;
+  for (const c of m12.characters) { delete c.skillXp.prayer; delete c.prayers; delete c.prayerPoints; delete c.prayerMs; }
+  const mm12 = deserialize(JSON.stringify(m12));
+  check('save: a version-12 save gets Prayer level 1 with one point and no prayers on', mm12.version === C.SAVE_VERSION && mm12.characters.every((c) => c.skillXp.prayer === 0 && c.prayers.length === 0 && c.prayerPoints === 1 && c.prayerMs === 0));
+  check('prayer: a new character has Prayer level 1, one point and no prayer on', newGame(T0, 1).characters[0].prayerPoints === 1 && newGame(T0, 1).characters[0].prayers.length === 0 && maxPrayerPoints(newGame(T0, 1).characters[0]) === 1);
+  check('prayer: there are 32 prayers with unique ids, and the list has Thick Skin at level 1 and Zeal at level 84', PRAYERS.length === 32 && new Set(PRAYERS.map((x) => x.id)).size === 32 && PRAYER_BY_ID.thick_skin.level === 1 && PRAYER_BY_ID.zeal.level === 84);
+  check('prayer: only prayers with a mechanic can be switched on', PRAYERS.filter((x) => prayerWorks(x)).map((x) => x.id).every((id) => ['thick_skin', 'burst_of_strength', 'clarity_of_thought', 'rock_skin', 'superhuman_strength', 'improved_reflexes', 'rapid_heal', 'steel_skin', 'ultimate_strength', 'incredible_reflexes', 'redemption', 'chivalry', 'piety', 'zeal'].includes(id)) && PRAYERS.filter((x) => prayerWorks(x)).length === 14);
+  const pg = prayerChar(1);
+  check('prayer: a prayer above the Prayer level is refused', !setPrayer(pg, 'c1', 'rock_skin', true).ok && pg.characters[0].prayers.length === 0);
+  check('prayer: a prayer with no mechanic, a bad id and no points are refused', !setPrayer(prayerChar(99), 'c1', 'protect_from_melee', true).ok && !setPrayer(prayerChar(99), 'c1', 'sharp_eye', true).ok && !setPrayer(prayerChar(99), 'c1', 'nope', true).ok && !setPrayer(prayerChar(99, 0), 'c1', 'thick_skin', true).ok);
+  check('prayer: Thick Skin can be switched on at level 1 and off again', setPrayer(pg, 'c1', 'thick_skin', true).ok && pg.characters[0].prayers.join() === 'thick_skin' && setPrayer(pg, 'c1', 'thick_skin', false).ok && pg.characters[0].prayers.length === 0);
+  const bg = prayerChar(99);
+  const bc = bg.characters[0];
+  bc.skillXp.attack = lvlXp(40);
+  bc.skillXp.strength = lvlXp(40);
+  bc.skillXp.defence = lvlXp(40);
+  const base = { acc: accuracyRating(bc), def: defenceRating(bc), max: playerMaxHit(bc), cl: combatLevel(bc) };
+  setPrayer(bg, 'c1', 'steel_skin', true);
+  check('prayer: Steel Skin raises the defence level used by 15%, rounded down, and nothing else', defenceRating(bc) === base.def + 6 && accuracyRating(bc) === base.acc && playerMaxHit(bc) === base.max && boostedLevel(bc, 'defence') === 46);
+  setPrayer(bg, 'c1', 'incredible_reflexes', true);
+  setPrayer(bg, 'c1', 'ultimate_strength', true);
+  check('prayer: the Attack and Strength prayers raise the hit chance rating and the largest hit', accuracyRating(bc) === base.acc + 6 && playerMaxHit(bc) === base.max + 3 && bc.prayers.length === 3);
+  check('prayer: boosts do not change the combat level', combatLevel(bc) === base.cl);
+  setPrayer(bg, 'c1', 'rock_skin', true);
+  check('prayer: a prayer of the same group replaces the one that was on', bc.prayers.includes('rock_skin') && !bc.prayers.includes('steel_skin') && bc.prayers.length === 3 && defenceRating(bc) === base.def + 4);
+  setPrayer(bg, 'c1', 'piety', true);
+  check('prayer: Piety replaces the Attack, Strength and Defence prayers', bc.prayers.join() === 'piety' && boostedLevel(bc, 'attack') === 48 && boostedLevel(bc, 'strength') === 49 && boostedLevel(bc, 'defence') === 50);
+  setPrayer(bg, 'c1', 'rapid_heal', true);
+  check('prayer: Rapid Heal does not replace Piety and halves the regeneration interval', bc.prayers.join() === 'piety,rapid_heal' && regenIntervalMs(bc) === Math.round(C.REGEN_INTERVAL_SECONDS * 1000 * 0.5) && regenIntervalMs(prayerChar(99).characters[0]) === C.REGEN_INTERVAL_SECONDS * 1000);
+  const dr = prayerChar(10, 5);
+  setPrayer(dr, 'c1', 'thick_skin', true);
+  check('prayer: the drain interval is 36 s divided by the drain value, and values add', prayerIntervalMs(dr.characters[0]) === 36_000 && prayerDrainPerSecond(dr.characters[0]) === 1 / 36 && (setPrayer(dr, 'c1', 'burst_of_strength', true), prayerIntervalMs(dr.characters[0]) === 18_000));
+  setPrayer(dr, 'c1', 'burst_of_strength', false);
+  tick(dr, 100_000, { active: false });
+  check('prayer: points do not drain while the character is not in a fight', dr.characters[0].prayerPoints === 5);
+  startFight(dr, 'c1', 't_rat');
+  dr.characters[0].skillXp.hitpoints = lvlXp(99);
+  dr.characters[0].hp = maxHp(dr.characters[0]);
+  const drOff = JSON.parse(JSON.stringify(dr));
+  tick(dr, 100_000, { active: false });
+  check('prayer: a fight drains one point per 36 s, with no active session needed', dr.characters[0].prayerPoints === 3 && dr.characters[0].prayers.join() === 'thick_skin');
+  catchUp(drOff, drOff.lastSeenMs + 100_000);
+  check('prayer: offline catch-up drains the same as playing', drOff.characters[0].prayerPoints === 3);
+  tick(dr, 80_000, { active: false });
+  check('prayer: at 0 points every prayer switches off and the log says so', dr.characters[0].prayerPoints === 0 && dr.characters[0].prayers.length === 0 && dr.characters[0].log.some((l) => l.includes('prayers fade')) && (tick(dr, 100_000, { active: false }), dr.characters[0].prayerPoints === 0));
+  const rd = prayerChar(49, 49);
+  rd.characters[0].skillXp.hitpoints = lvlXp(10);
+  setPrayer(rd, 'c1', 'redemption', true);
+  startFight(rd, 'c1', 't_rat');
+  rd.characters[0].hp = 5;
+  let redeemed = false;
+  for (let t = 0; t < 120_000 && !redeemed; t += 100) {
+    tick(rd, 100, { active: false });
+    redeemed = rd.characters[0].log.some((l) => l === 'Redemption heals you.');
+  }
+  check('prayer: Redemption heals 25% of maximum hit points when a hit leaves you under 10%, and empties the points', redeemed && rd.characters[0].prayerPoints === 0 && rd.characters[0].prayers.length === 0 && rd.characters[0].hp > 5);
+  const of = prayerChar(10, 0);
+  of.account.bank.bones = 5;
+  check('prayer: offering one bones refills 2 points and takes the bones from the Bank', offerBones(of, 'c1', 1).ok && of.characters[0].prayerPoints === BONES.bones.points && of.account.bank.bones === 4);
+  check('prayer: offering stops at the Prayer level and keeps the rest of the bones', offerBones(of, 'c1', 10).ok && of.characters[0].prayerPoints === 10 && of.account.bank.bones === 0 && !offerBones(of, 'c1', 1).ok);
+  const ofl = prayerChar(10, 9);
+  ofl.account.bank.bones = 5;
+  check('prayer: offering never takes more bones than the missing points need', offerBones(ofl, 'c1', 5).ok && ofl.characters[0].prayerPoints === 10 && ofl.account.bank.bones === 4);
+  check('prayer: offering with no bones or a bad amount is refused', !offerBones(prayerChar(10, 0), 'c1', 1).ok && !offerBones(of, 'c1', 0).ok && !offerBones(of, 'c1', 1.5).ok);
+  const bu = armed();
+  bu.account.bank.bones = 3;
+  startAction(bu, 'c1', 'bury_bones');
+  tick(bu, 6000, { active: false });
+  check('prayer: burying bones gives Prayer XP, takes the bones and works idle', bu.characters[0].skillXp.prayer === 3 * ACTION_BY_ID.bury_bones.xp && bu.account.bank.bones === 0 && bu.characters[0].prayerPoints === 1);
+  check('prayer: the Prayer page has the altar and one button per prayer, offering and switching go through the commands', /prayerPanel\(ch\)/.test(ui) && /data-offer=/.test(ui) && /data-prayer="\$\{p\.id\}"/.test(ui) && /offerBones\(state, selected/.test(ui) && /setPrayer\(state, selected/.test(ui));
+  check('prayer: Prayer sits under COMBAT in the panel and is no longer planned', navTree().some((n) => isGroup(n) && n.id === 'combat' && n.items.some((i) => i.id === 'prayer')) && !PLANNED_SKILLS.some((x) => x.id === 'prayer'));
   check('shop page: the price shown and the price asked in the confirm are the scaled price', /const price = unlockPrice\(u, count\);/.test(ui) && /\$\{price\}<\/span>\$\{state_\}/.test(ui) && /unlockPrice\(u, ownedCount\(state, u\.id\)\)/.test(ui));
   check('shop: in the panel, with the coin icon, and key 6', navPages().includes(SHOP_PAGE) && PAGE_ICON[SHOP_PAGE] === 'coin' && shortcutKey(SHOP_PAGE) === 6);
   check('panel: the counts beside the rows are the right ones', /\[SHOP_PAGE\]: `\$\{bankCount\(state, 'coins'\)\}`/.test(ui) && /\[GOALS_PAGE\]: `\$\{state\.account\.goals\.length\}\/\$\{GOALS\.length\}`/.test(ui));

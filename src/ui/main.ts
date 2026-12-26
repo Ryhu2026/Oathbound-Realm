@@ -1,6 +1,7 @@
 // Browser front end: the skeleton of the final layout (D16), after Melvor Idle's: a left sidebar with sections and a right pane
 // with one page at a time, skill pages as a grid of action cards. Art: Parchment & Ink and flat icons.
 // It renders state and calls core commands; it never changes state itself (D2).
+import { BONES, PRAYERS, prayerWorks } from '../data/prayers';
 import { ABILITIES, ABILITY_BAR_SLOTS, unlockText } from '../data/abilities';
 import { ACTIONS, ACTION_BY_ID, METALS, metalOf } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
@@ -14,7 +15,7 @@ import { GOALS } from '../data/goals';
 import { UNLOCKS, UNLOCK_BY_ID, effectText, unlockPrice } from '../data/unlocks';
 import { goalDone, goalProgress, goalText } from '../core/goals';
 import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
-import { buyAbility, setAbilitySlot, buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { offerBones, setPrayer, buyAbility, setAbilitySlot, buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { activityProgress, describeActivity, activityOf } from '../core/activity';
 import { awaySummary, type AwaySummary } from '../core/away';
 import type { GameEvent } from '../core/events';
@@ -23,7 +24,7 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { boostedLevel, maxPrayerPoints, abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { SAVE_SLOT_COUNT, slotKey, slotSummary, type SlotSummary } from '../core/slots';
 import { newGame, type GameState } from '../core/state';
@@ -253,18 +254,18 @@ function renderSkillPage(ch: Char, skillId: string): void {
       if (lvl < a.level) {
         return `<div class="card locked">${iconHtml(ACTION_ICON[a.id], a.name, 84, true)}<span class="name">Locked</span><span class="chip level">Level ${a.level}</span><span class="dim small">${a.name} · ${a.xp} XP</span></div>`;
       }
-      const tag = ITEM_BY_ID[a.outputs[0].item].tag;
+      const tag = ITEM_BY_ID[(a.outputs[0] ?? a.inputs[0]).item].tag;
       const needs = a.inputs.length
         ? `<span class="needs" data-needs="${a.id}" title="${a.inputs.map((i) => itemTip(i.item)).join(' | ')}">Needs ${a.inputs.map((i) => `${i.qty} ${ITEM_BY_ID[i.item].name} (have <b data-bank="${i.item}"></b>)`).join(', ')}</span>`
         : '';
       return `<button class="card" data-action="${a.id}" data-card="${a.id}">
         <span class="verb">${VERB[sk.id] ?? ''}</span><span class="name">${a.name}</span>
         <span class="chips"><span class="chip">${tag}</span><span class="chip">${a.xp} XP</span><span class="chip">${a.seconds} s</span></span>
-        ${iconHtml(ACTION_ICON[a.id] ?? ITEM_ICON[a.outputs[0].item], a.name, 84)}
+        ${iconHtml(ACTION_ICON[a.id] ?? ITEM_ICON[(a.outputs[0] ?? a.inputs[0]).item], a.name, 84)}
         ${needs}
         <span class="bar"><span data-prog="${a.id}"></span></span>
         <span class="owned">${a.outputs.map((o) => `${iconHtml(ITEM_ICON[o.item], ITEM_BY_ID[o.item].name, 18)} <b data-bank="${o.item}"></b> ${ITEM_BY_ID[o.item].name} in bank`).join(' · ')}</span>
-        <span class="foot"><span>+${stacksText(a.outputs)}</span><span data-state="${a.id}"></span></span>
+        <span class="foot"><span>${a.outputs.length ? `+${stacksText(a.outputs)}` : 'Prayer XP'}</span><span data-state="${a.id}"></span></span>
       </button>`;
     })
     .join('');
@@ -280,8 +281,25 @@ function renderSkillPage(ch: Char, skillId: string): void {
       <span class="stat">XP per hour <b data-rate="${sk.id}"></b></span><span class="stat">Next level in <b data-eta="${sk.id}"></b></span><span class="stat">Next unlock <b data-nextunlock="${sk.id}"></b></span>
       <span class="bar xp wide"><span data-xp="${sk.id}"></span></span></section>
     <p><button data-milestones>Milestones ${milestonesOpen ? '▴' : '▾'}</button></p>${milestonesOpen ? milestonePanel(sk.id, lvl) : ''}${note}
-    ${metalTabs}<div class="grid">${cards}</div>`,
+    ${sk.id === 'prayer' ? prayerPanel(ch) : ''}${metalTabs}<div class="grid">${cards}</div>`,
   );
+}
+
+/** The prayer list and the altar (D50): points, offering bones, and one button per prayer. */
+function prayerPanel(ch: Char): string {
+  const lvl = skillLevel(ch, 'prayer');
+  const bones = bankCount(state, 'bones');
+  const rows = PRAYERS.map((p) => {
+    const on = ch.prayers.includes(p.id);
+    const works = prayerWorks(p);
+    const locked = lvl < p.level;
+    const note = !works ? '<span class="dim">no effect in the game yet</span>' : locked ? `<span class="chip level">Level ${p.level}</span>` : `<button data-prayer="${p.id}"${ch.prayerPoints <= 0 && !on ? ' disabled' : ''}>${on ? 'Switch off' : 'Switch on'}</button>`;
+    return `<div class="goalrow${on ? ' done' : ''}${locked || !works ? ' dim' : ''}" data-prayerrow="${p.id}"><span><b>${p.name}</b> <span class="dim">level ${p.level} · drain ${p.drain}<br>${p.text}</span></span>${note}</div>`;
+  }).join('');
+  return `<section class="panel"><h3>Prayer points <span data-prayerpts>${ch.prayerPoints}/${maxPrayerPoints(ch)}</span></h3>
+    <p class="dim">Prayers drain points only while ${ch.name} is in a fight, also while you are away. At 0 they switch off. Offering bones at the altar refills ${BONES.bones.points} points each; burying them trains Prayer.</p>
+    <p><button data-offer="1"${bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : ''}>Offer 1 bones</button> <button data-offer="10"${bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : ''}>Offer up to 10</button> <span class="dim">you have ${bones} in the Bank</span></p></section>
+    <section class="panel"><h3>Prayers</h3>${rows}</section>`;
 }
 
 function milestonePanel(skillId: string, lvl: number): string {
@@ -477,9 +495,9 @@ function renderBankPage(): void {
 /** The player's own combat numbers with where each comes from (D19). */
 function statsPanel(ch: Char): string {
   const g = equipmentTotals(ch);
-  const atk = skillLevel(ch, 'attack');
-  const def = skillLevel(ch, 'defence');
-  const str = skillLevel(ch, 'strength');
+  const atk = boostedLevel(ch, 'attack');
+  const def = boostedLevel(ch, 'defence');
+  const str = boostedLevel(ch, 'strength');
   const max = playerMaxHit(ch);
   const row = (k: string, v: string, why: string) => `<dt>${k}</dt><dd><b>${v}</b> <span class="dim">${why}</span></dd>`;
   return `<h3>Your combat stats</h3><dl class="stats wide">
@@ -615,7 +633,7 @@ function renderAdventure(ch: Char): void {
   put('[data-lootcount]', (el) => (el.textContent = `${ch.loot.length}/${LOOT_SLOTS}`));
   put('[data-collect]', (el) => ((el as HTMLButtonElement).disabled = ch.loot.length === 0));
   put('[data-combatlevel]', (el) => (el.textContent = String(combatLevel(ch))));
-  put('[data-php]', (el) => (el.textContent = `${Math.ceil(ch.hp)} / ${maxHp(ch)} HP`));
+  put('[data-php]', (el) => (el.textContent = `${Math.ceil(ch.hp)} / ${maxHp(ch)} HP${ch.prayers.length ? ` · Prayer ${ch.prayerPoints}/${maxPrayerPoints(ch)}` : ''}`));
   put('[data-pbar]', (el) => (el.style.width = pct(ch.hp, maxHp(ch))));
   put('[data-mhp]', (el) => (el.textContent = c && m ? `${Math.max(0, c.monsterHp)} / ${m.hitpoints} HP` : ''));
   put('[data-mbar]', (el) => (el.style.width = c && m ? pct(c.monsterHp, m.hitpoints) : '0%'));
@@ -978,6 +996,12 @@ document.addEventListener('click', (ev) => {
     const [slotText, abId] = t.dataset.barSet.split(':');
     setAbilitySlot(state, selected, Number(slotText), abId || null);
   }
+  if (t.dataset.prayer) {
+    const ch = state.characters.find((c) => c.id === selected)!;
+    const res = setPrayer(state, selected, t.dataset.prayer, !ch.prayers.includes(t.dataset.prayer));
+    if (!res.ok) notice = `Cannot use that prayer: ${res.reason}.`;
+  }
+  if (t.dataset.offer) offerBones(state, selected, Number(t.dataset.offer));
   if (t.dataset.buyAbility) buyAbility(state, t.dataset.buyAbility);
   if (t.dataset.ability) useAbility(state, selected, t.dataset.ability, isActive());
   if (t.dataset.action && ACTION_BY_ID[t.dataset.action]) {

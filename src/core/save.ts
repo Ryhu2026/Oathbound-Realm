@@ -116,6 +116,17 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 12;
     return old;
   },
+  // Version 13 adds the Prayer skill: no prayers on, one point (the most a level 1 Prayer holds) (D50).
+  12: (old) => {
+    for (const c of old.characters) {
+      c.skillXp.prayer = 0;
+      c.prayers = [];
+      c.prayerPoints = 1;
+      c.prayerMs = 0;
+    }
+    old.version = 13;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {
