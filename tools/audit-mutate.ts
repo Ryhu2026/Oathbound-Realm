@@ -462,6 +462,8 @@ const M: Mutation[] = [
   { name: 'save: the version 10 migration keeps kill counts of removed monsters', file: 'src/core/save.ts', from: 'if (known.has(id)) kills[id] = n;', to: 'kills[id] = n;' },
   { name: 'icons: a monster is both drawn and on the icon backlog', file: 'src/ui/look.ts', from: 'export const ICON_BACKLOG: readonly string[] = [];', to: "export const ICON_BACKLOG: readonly string[] = ['chicken'];" },
   { name: 'icons: a monster has neither an icon nor a backlog entry', file: 'src/ui/look.ts', from: "  chicken: 'chicken',\n", to: '' },
+  { name: 'icons: the fishing skill loses its icon', file: 'src/ui/look.ts', from: "  fishing: 'skill_fishing',\n", to: '' },
+  { name: 'icons: the magic skill points at another file', file: 'src/ui/look.ts', from: "magic: 'skill_magic'", to: "magic: 'skill_ranged'" },
   { name: 'tiers: a tier needs no ore for its bar', file: 'src/data/tiers.ts', from: "inputs: [{ item: `${id}_ore`, qty: 1 }, { item: 'coal', qty: 3 }]", to: "inputs: [{ item: 'coal', qty: 3 }]" },
   { name: 'tiers: gear unlocks with its bar', file: 'src/data/tiers.ts', from: 'level: t.level + offset,', to: 'level: t.level,' },
   { name: 'tiers: the tier icons are not mapped', file: 'src/ui/look.ts', from: '...Object.fromEntries(tierItems().map((i) => [i.id, i.id])),', to: '' },

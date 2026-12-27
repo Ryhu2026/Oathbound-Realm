@@ -142,6 +142,15 @@ export const SKILL_ICON: Record<string, string> = {
   strength: 'arm',
   defence: 'shield',
   hitpoints: 'heart',
+  fishing: 'skill_fishing',
+  cooking: 'skill_cooking',
+  thieving: 'skill_thieving',
+  archaeology: 'skill_archaeology',
+  farming: 'skill_farming',
+  runecrafting: 'skill_runecrafting',
+  ranged: 'skill_ranged',
+  magic: 'skill_magic',
+  prayer: 'skill_prayer',
 };
 
 /** Icon file by page id, for pages that are not skills (D30). The Shop page does not exist yet; its icon is ready. */
