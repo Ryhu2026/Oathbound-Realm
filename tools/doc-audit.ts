@@ -19,6 +19,7 @@ import { GOALS } from '../src/data/goals';
 import { UNLOCKS, effectText, unlockPrice } from '../src/data/unlocks';
 import { buyUnlock } from '../src/core/commands';
 import { METALS, metalOf, ACTION_GROUPS, failChance, actionsOf } from '../src/data/actions';
+import { PLACEHOLDER_TIERS, tierId } from '../src/data/tiers';
 import { SHOP_PAGE } from '../src/ui/nav';
 import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
 import { GOALS_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey } from '../src/ui/nav';
@@ -977,7 +978,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const list = milestones(sk.id);
     check(`milestones: ${sk.id} lists every action in level order`, list.length === ACTIONS.filter((a) => a.skill === sk.id).length && list.every((m, i) => i === 0 || list[i - 1].level <= m.level));
   }
-  check('milestones: the next one is the first above the level', nextMilestone('mining', 1)?.level === 15 && nextMilestone('mining', 15)?.level === 30 && nextMilestone('mining', 30) === null);
+  check('milestones: the next one is the first above the level', nextMilestone('mining', 1)?.level === 15 && nextMilestone('mining', 15)?.level === 30 && nextMilestone('mining', 30)?.level === 40 && nextMilestone('mining', 88) === null);
   check('milestones: each combat skill says what a level does, with the real numbers', SKILLS.filter((x) => x.kind === 'combat').every((x) => !!COMBAT_EFFECT[x.id]) && COMBAT_EFFECT.hitpoints.includes(String(C.HP_PER_LEVEL)) && COMBAT_EFFECT.strength.includes(String(C.STRENGTH_PER_MAX_HIT)) && COMBAT_EFFECT.attack.includes(String(C.ACCURACY_PAD)));
   check('milestones: SKILLS.md describes the Milestones panel and the combat effects', /^## Milestones/m.test(skillsDoc) && skillsDoc.includes('Hitpoints adds 5 maximum hit points per level'));
 
@@ -1353,6 +1354,20 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const mine = smith.filter((a) => metalOf(a) === m);
     check(`smithing: ${m} shows its bar and only its own items`, mine.some((a) => a.id === `smelt_${m}_bar`) && mine.every((a) => a.id === `smelt_${m}_bar` || (a.inputs.length === 1 && a.inputs[0].item === `${m}_bar`)) && mine.length >= 2);
   }
+  // placeholder tiers (D59)
+  check('tiers: five placeholder tiers numbered 4 to 8 with rising levels', PLACEHOLDER_TIERS.length === 5 && PLACEHOLDER_TIERS.every((t, i) => t.n === i + 4 && (i === 0 || t.level > PLACEHOLDER_TIERS[i - 1].level)) && PLACEHOLDER_TIERS[0].level > 38);
+  for (const t of PLACEHOLDER_TIERS) {
+    const id = tierId(t);
+    const tree = ACTION_BY_ID[`chop_${id}_tree`], ore = ACTION_BY_ID[`mine_${id}_ore`], bar = ACTION_BY_ID[`smelt_${id}_bar`];
+    check(`tiers: ${id} has a tree, an ore and a bar at level ${t.level}`, !!tree && !!ore && !!bar && tree.level === t.level && ore.level === t.level && bar.level === t.level);
+    check(`tiers: ${id} bar uses its own ore and its logs and ore exist`, bar?.inputs[0]?.item === `${id}_ore` && !!ITEM_BY_ID[`${id}_logs`] && !!ITEM_BY_ID[`${id}_ore`] && bar.outputs[0]?.item === `${id}_bar`);
+    const pieces = ACTIONS.filter((a) => a.id.startsWith(`smith_${id}_`));
+    check(`tiers: ${id} has seven gear pieces, each unlocking after its bar`, pieces.length === 7 && pieces.every((a) => a.level > t.level && a.inputs[0]?.item === `${id}_bar`));
+    check(`tiers: ${id} gear beats the tier below`, t.n === 4 || (ITEM_BY_ID[`${id}_sword`].equipment?.stats.damage ?? 0) > (ITEM_BY_ID[`tier${t.n - 1}_sword`].equipment?.stats.damage ?? 0));
+  }
+  check('tiers: the highest placeholder level is under 99', Math.max(...ACTIONS.filter((a) => a.id.includes('tier')).map((a) => a.level)) < 99);
+  check('tiers: the smithing tab for a placeholder tier reads "Tier 4"', /`Tier \$\{m\.slice\(4\)\}`/.test(ui));
+  check('icons: nothing is left on the backlog and every tier item has its own icon file', ICON_BACKLOG.length === 0 && ITEMS.filter((i) => i.id.startsWith('tier')).every((i) => ITEM_ICON[i.id] === i.id && existsSync(join(ROOT, 'src/assets/icons', `${i.id}.png`))));
   check('smithing: the tabs together cover every smithing action once', METALS.reduce((n, m) => n + smith.filter((a) => metalOf(a) === m).length, 0) === smith.length);
   check('smithing page: tabs, only the chosen metal is listed, the choice is remembered', /data-metal="\$\{m\}"/.test(ui) && /all\.filter\(\(a\) => metalOf\(a\) === settings\.smithMetal\)/.test(ui) && /settings\.smithMetal = t\.dataset\.metal;\n    saveSettings\(settingsKey, settings\);/.test(ui));
   check('SKILLS.md describes the metal tabs', /## Smithing by metal/.test(read('SKILLS.md')));

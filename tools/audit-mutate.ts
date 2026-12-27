@@ -317,7 +317,7 @@ const M: Mutation[] = [
   { name: 'smithing: smelting counts as the wrong metal', file: 'src/data/actions.ts', from: "a.id.startsWith('smelt_') ? bar(a.outputs[0]?.item)", to: "a.id.startsWith('smelt_') ? bar(a.inputs[0]?.item)" },
   { name: 'smithing: the page lists every metal at once', file: 'src/ui/main.ts', from: 'all.filter((a) => metalOf(a) === settings.smithMetal)', to: 'all' },
   { name: 'smithing: the tab choice is not remembered', file: 'src/ui/main.ts', from: '    settings.smithMetal = t.dataset.metal;\n    saveSettings(settingsKey, settings);\n', to: '' },
-  { name: 'smithing: a fourth metal is listed without actions', file: 'src/data/actions.ts', from: "['bronze', 'iron', 'steel']", to: "['bronze', 'iron', 'steel', 'mithril']" },
+  { name: 'smithing: a fourth metal is listed without actions', file: 'src/data/actions.ts', from: "...PLACEHOLDER_TIERS.map(tierId)]", to: "...PLACEHOLDER_TIERS.map(tierId), 'mithril']" },
   { name: 'shop: coins are not taken', file: 'src/core/commands.ts', from: '  state.account.bank.coins -= price;\n', to: '' },
   { name: 'shop: the price check is off by one', file: 'src/core/commands.ts', from: "(state.account.bank.coins ?? 0) < price", to: "(state.account.bank.coins ?? 0) <= price" },
     { name: 'food: eating does not heal', file: 'src/core/food.ts', from: 'ch.hp += healed;', to: 'ch.hp += 0;' },
@@ -460,8 +460,12 @@ const M: Mutation[] = [
   { name: 'save: the version 10 migration forgets the Wolf Meat rename', file: 'src/core/save.ts', from: "const ren = (id: string) => (id === 'wolf_meat' ? 'beef' : id);", to: 'const ren = (id: string) => id;' },
   { name: 'save: the version 10 migration keeps a fight against a removed monster', file: 'src/core/save.ts', from: 'if (c.combat && !known.has(c.combat.monsterId)) c.combat = null;', to: '' },
   { name: 'save: the version 10 migration keeps kill counts of removed monsters', file: 'src/core/save.ts', from: 'if (known.has(id)) kills[id] = n;', to: 'kills[id] = n;' },
-  { name: 'icons: a monster is both drawn and on the icon backlog', file: 'src/ui/look.ts', from: "export const ICON_BACKLOG: readonly string[] = [\n  'chicken',", to: "export const ICON_BACKLOG: readonly string[] = [\n  'rat', 'chicken'," },
-  { name: 'icons: a monster has neither an icon nor a backlog entry', file: 'src/ui/look.ts', from: "'chicken', 'duck',", to: "'duck'," },
+  { name: 'icons: a monster is both drawn and on the icon backlog', file: 'src/ui/look.ts', from: 'export const ICON_BACKLOG: readonly string[] = [];', to: "export const ICON_BACKLOG: readonly string[] = ['chicken'];" },
+  { name: 'icons: a monster has neither an icon nor a backlog entry', file: 'src/ui/look.ts', from: "  chicken: 'chicken',\n", to: '' },
+  { name: 'tiers: a tier needs no ore for its bar', file: 'src/data/tiers.ts', from: "inputs: [{ item: `${id}_ore`, qty: 1 }, { item: 'coal', qty: 3 }]", to: "inputs: [{ item: 'coal', qty: 3 }]" },
+  { name: 'tiers: gear unlocks with its bar', file: 'src/data/tiers.ts', from: 'level: t.level + offset,', to: 'level: t.level,' },
+  { name: 'tiers: the tier icons are not mapped', file: 'src/ui/look.ts', from: '...Object.fromEntries(tierItems().map((i) => [i.id, i.id])),', to: '' },
+  { name: 'tiers: a tab says Tier4 instead of Tier 4', file: 'src/ui/main.ts', from: '`Tier ${m.slice(4)}`', to: 'm[0].toUpperCase() + m.slice(1)' },
   { name: 'ui: the fight card shows damage per second again', file: 'src/ui/main.ts', from: '${matchupRows(ch, mo)}</dl>', to: "${matchupRows(ch, mo)}${statRow('Damage/s you deal', playerDps(ch, mo).toFixed(2))}</dl>" },
 ];
 

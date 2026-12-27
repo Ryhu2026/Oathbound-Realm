@@ -130,9 +130,11 @@ try {
   // Smithing by metal
   await click('button.nav[data-page="smithing"]');
   const cardsOf = async () => (await page.locator('[data-card], .card.locked').allInnerTexts()).join(' ');
-  check('smithing: the bronze tab shows no iron or steel items', !/Iron |Steel /.test(await cardsOf()) && (await page.locator('[data-metal]').count()) === 3);
+  check('smithing: the bronze tab shows no iron or steel items', !/Iron |Steel /.test(await cardsOf()) && (await page.locator('[data-metal]').count()) === 8);
   await click('[data-metal="steel"]');
   check('smithing: the steel tab shows steel only', /Steel/.test(await text('.grid')) && !/Bronze|Iron/.test(await text('.grid')), await text('.grid'));
+  await click('[data-metal="tier4"]');
+  check('smithing: the tier 4 tab shows its placeholder bar and gear only', /Tier 4/.test(await text('.grid')) && !/Steel|Tier 5/.test(await text('.grid')), await text('.grid'));
   await click('[data-metal="bronze"]');
 
   // Characters (D35): a dialog, not a prompt box

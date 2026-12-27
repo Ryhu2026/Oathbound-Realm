@@ -1,5 +1,6 @@
 // Skill actions table (SKILLS.md). One row per thing a character can do in a skill. Skills and actions are the first slice (D13); numbers are placeholders (D6).
 
+import { tierActions, PLACEHOLDER_TIERS, tierId } from './tiers';
 import { FAIL_DROP_PER_LEVEL, FAIL_MIN } from './constants';
 
 export interface ItemStack {
@@ -115,6 +116,7 @@ export const ACTIONS: readonly SkillAction[] = [
   { id: 'dig_4_1', skill: 'archaeology', name: 'Relic 4-1', level: 60, seconds: 8, xp: 102, group: 'site_4', inputs: [], outputs: [{ item: 'relic_4_1', qty: 1 }] },
   { id: 'dig_4_2', skill: 'archaeology', name: 'Relic 4-2', level: 70, seconds: 9, xp: 118, group: 'site_4', inputs: [], outputs: [{ item: 'relic_4_2', qty: 1 }] },
   { id: 'dig_4_3', skill: 'archaeology', name: 'Relic 4-3', level: 80, seconds: 10, xp: 134, group: 'site_4', inputs: [], outputs: [{ item: 'relic_4_3', qty: 1 }] },
+  ...tierActions(),
 ];
 
 /** Skills whose page shows one group of actions at a time, such as the four fishing areas (D51). Smithing keeps its own metal tabs (D31). */
@@ -142,11 +144,11 @@ export function failChance(a: SkillAction, level: number): number {
 export const ACTION_BY_ID: Record<string, SkillAction> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
 
 /** The metals smithing is sorted by, lowest first (D31). Each has a bar; the smithing page shows one metal at a time. */
-export const METALS: readonly string[] = ['bronze', 'iron', 'steel'];
+export const METALS: readonly string[] = ['bronze', 'iron', 'steel', ...PLACEHOLDER_TIERS.map(tierId)];
 
 /** The metal an action belongs to: a smelting action by the bar it makes, a smithing action by the bar it uses (D31). */
 export function metalOf(a: SkillAction): string | undefined {
-  const bar = (item: string | undefined) => /^([a-z]+)_bar$/.exec(item ?? '')?.[1];
+  const bar = (item: string | undefined) => /^([a-z0-9]+)_bar$/.exec(item ?? '')?.[1];
   if (a.skill !== 'smithing') return undefined;
   return a.id.startsWith('smelt_') ? bar(a.outputs[0]?.item) : bar(a.inputs.find((i) => bar(i.item))?.item);
 }

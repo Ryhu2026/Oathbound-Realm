@@ -88,6 +88,9 @@ const openInfo = new Set<string>();
 let equipSlot: EquipmentSlot | null = null;
 
 /** Read one slot: a loaded save (caught up to now) or a new game when the slot is empty. */
+/** A metal tab's name: bronze becomes Bronze, a placeholder tier4 becomes Tier 4 (D59). */
+const metalName = (m: string): string => (/^tier\d+$/.test(m) ? `Tier ${m.slice(4)}` : m[0].toUpperCase() + m.slice(1));
+
 function load(n: number): GameState {
   const now = Date.now();
   try {
@@ -255,7 +258,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
     ? `<div class="metaltabs" role="tablist">${groups.map((g) => `<button role="tab" class="${g.id === settings.groupTab[sk.id] ? 'sel' : ''}" aria-selected="${g.id === settings.groupTab[sk.id]}" data-spot="${g.id}">${g.name}</button>`).join('')}</div>`
     : '';
   const metalTabs = metals.length
-    ? `<div class="metaltabs" role="tablist">${metals.map((m) => `<button role="tab" class="${m === settings.smithMetal ? 'sel' : ''}" aria-selected="${m === settings.smithMetal}" data-metal="${m}">${iconHtml(undefined, m[0].toUpperCase() + m.slice(1), 22)} ${m[0].toUpperCase() + m.slice(1)} <span class="dim">(<b data-bank="${m}_bar"></b> bars)</span></button>`).join('')}</div>`
+    ? `<div class="metaltabs" role="tablist">${metals.map((m) => `<button role="tab" class="${m === settings.smithMetal ? 'sel' : ''}" aria-selected="${m === settings.smithMetal}" data-metal="${m}">${iconHtml(ITEM_ICON[`${m}_bar`], metalName(m), 22)} ${metalName(m)} <span class="dim">(<b data-bank="${m}_bar"></b> bars)</span></button>`).join('')}</div>`
     : '';
   const cards = actions
     .map((a) => {

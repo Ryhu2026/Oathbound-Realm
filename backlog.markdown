@@ -35,7 +35,7 @@ Everything the designer pushed to later, so no idea is lost. Nothing here is bui
 - **Auto-collect (Q10):** an upgrade or an item that collects loot automatically. Planned as a reward, later. No auto-collect from the start.
 - **Bank tools (P52):** extra tools for managing a full Bank.
 - **Shop unlock items (P53):** the Unlocks section exists and is empty. The designer will say what goes there.
-- **Higher-tier gathering and crafting content (P51):** the designer will supply names, XP values and level requirements; until then placeholders only.
+- **Higher-tier gathering and crafting content (P51):** the designer will supply names, XP values and level requirements; until then placeholders only. Done as five placeholder tiers (Tier 4 to Tier 8, levels 40 to 88) in `src/data/tiers.ts` (D59): replace a row there with the real name, level and XP. Levels 96 to 99 have no placeholder above them yet.
 - **Tomb key, seed pouch and charm uses:** items whose use is not decided yet.
 - **Cooking fuel and burning (D51):** cooking takes no fuel and nothing burns; a burn chance and logs as fuel are later.
 - **Thieving extras (D52):** a stun or damage on failure, more targets and loot tables.
@@ -58,6 +58,6 @@ Everything the designer pushed to later, so no idea is lost. Nothing here is bui
 
 ## Look and feel
 
-- **Icons (P55):** the items, monsters and skills that still show no icon. The list is `ICON_BACKLOG` in `src/ui/look.ts`; icons for it are in the plan.
+- **Icons (P55):** the items, monsters and skills that still show no icon. The list is `ICON_BACKLOG` in `src/ui/look.ts`; drawn in Batch 10 (D59), so the list is empty. The icons are flat shapes drawn in code (`tools/icons/make-backlog.py`) and can be swapped file by file for better art.
 - **Skill and fight animations** in each skill's section.
 - **More combat stats (D19):** critical hit chance and multiplier, attack-speed bonus on gear, extra maximum hit points on gear.

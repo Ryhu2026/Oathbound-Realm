@@ -177,6 +177,56 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | dig_4_1 | archaeology | Relic 4-1 | 60 | 8 | 102 | none | 1 relic_4_1 |
 | dig_4_2 | archaeology | Relic 4-2 | 70 | 9 | 118 | none | 1 relic_4_2 |
 | dig_4_3 | archaeology | Relic 4-3 | 80 | 10 | 134 | none | 1 relic_4_3 |
+| chop_tier4_tree | woodcutting | Tier 4 Tree | 40 | 6 | 75 | none | 1 tier4_logs |
+| mine_tier4_ore | mining | Tier 4 Ore | 40 | 6 | 50 | none | 1 tier4_ore |
+| smelt_tier4_bar | smithing | Tier 4 Bar | 40 | 6 | 36 | 1 tier4_ore, 3 coal | 1 tier4_bar |
+| smith_tier4_sword | smithing | Tier 4 Sword | 43 | 8 | 128 | 2 tier4_bar | 1 tier4_sword |
+| smith_tier4_helmet | smithing | Tier 4 Helmet | 43 | 8 | 80 | 1 tier4_bar | 1 tier4_helmet |
+| smith_tier4_boots | smithing | Tier 4 Boots | 44 | 8 | 80 | 1 tier4_bar | 1 tier4_boots |
+| smith_tier4_gloves | smithing | Tier 4 Gloves | 45 | 8 | 80 | 1 tier4_bar | 1 tier4_gloves |
+| smith_tier4_shield | smithing | Tier 4 Shield | 46 | 9 | 128 | 2 tier4_bar | 1 tier4_shield |
+| smith_tier4_legs | smithing | Tier 4 Legs | 47 | 9 | 128 | 2 tier4_bar | 1 tier4_legs |
+| smith_tier4_body | smithing | Tier 4 Body | 48 | 9 | 192 | 3 tier4_bar | 1 tier4_body |
+| chop_tier5_tree | woodcutting | Tier 5 Tree | 52 | 7 | 105 | none | 1 tier5_logs |
+| mine_tier5_ore | mining | Tier 5 Ore | 52 | 7 | 70 | none | 1 tier5_ore |
+| smelt_tier5_bar | smithing | Tier 5 Bar | 52 | 7 | 50 | 1 tier5_ore, 3 coal | 1 tier5_bar |
+| smith_tier5_sword | smithing | Tier 5 Sword | 55 | 9 | 176 | 2 tier5_bar | 1 tier5_sword |
+| smith_tier5_helmet | smithing | Tier 5 Helmet | 55 | 9 | 110 | 1 tier5_bar | 1 tier5_helmet |
+| smith_tier5_boots | smithing | Tier 5 Boots | 56 | 9 | 110 | 1 tier5_bar | 1 tier5_boots |
+| smith_tier5_gloves | smithing | Tier 5 Gloves | 57 | 9 | 110 | 1 tier5_bar | 1 tier5_gloves |
+| smith_tier5_shield | smithing | Tier 5 Shield | 58 | 10 | 176 | 2 tier5_bar | 1 tier5_shield |
+| smith_tier5_legs | smithing | Tier 5 Legs | 59 | 10 | 176 | 2 tier5_bar | 1 tier5_legs |
+| smith_tier5_body | smithing | Tier 5 Body | 60 | 10 | 264 | 3 tier5_bar | 1 tier5_body |
+| chop_tier6_tree | woodcutting | Tier 6 Tree | 64 | 8 | 135 | none | 1 tier6_logs |
+| mine_tier6_ore | mining | Tier 6 Ore | 64 | 8 | 90 | none | 1 tier6_ore |
+| smelt_tier6_bar | smithing | Tier 6 Bar | 64 | 8 | 64 | 1 tier6_ore, 3 coal | 1 tier6_bar |
+| smith_tier6_sword | smithing | Tier 6 Sword | 67 | 10 | 224 | 2 tier6_bar | 1 tier6_sword |
+| smith_tier6_helmet | smithing | Tier 6 Helmet | 67 | 10 | 140 | 1 tier6_bar | 1 tier6_helmet |
+| smith_tier6_boots | smithing | Tier 6 Boots | 68 | 10 | 140 | 1 tier6_bar | 1 tier6_boots |
+| smith_tier6_gloves | smithing | Tier 6 Gloves | 69 | 10 | 140 | 1 tier6_bar | 1 tier6_gloves |
+| smith_tier6_shield | smithing | Tier 6 Shield | 70 | 11 | 224 | 2 tier6_bar | 1 tier6_shield |
+| smith_tier6_legs | smithing | Tier 6 Legs | 71 | 11 | 224 | 2 tier6_bar | 1 tier6_legs |
+| smith_tier6_body | smithing | Tier 6 Body | 72 | 11 | 336 | 3 tier6_bar | 1 tier6_body |
+| chop_tier7_tree | woodcutting | Tier 7 Tree | 76 | 9 | 165 | none | 1 tier7_logs |
+| mine_tier7_ore | mining | Tier 7 Ore | 76 | 9 | 110 | none | 1 tier7_ore |
+| smelt_tier7_bar | smithing | Tier 7 Bar | 76 | 9 | 78 | 1 tier7_ore, 3 coal | 1 tier7_bar |
+| smith_tier7_sword | smithing | Tier 7 Sword | 79 | 11 | 272 | 2 tier7_bar | 1 tier7_sword |
+| smith_tier7_helmet | smithing | Tier 7 Helmet | 79 | 11 | 170 | 1 tier7_bar | 1 tier7_helmet |
+| smith_tier7_boots | smithing | Tier 7 Boots | 80 | 11 | 170 | 1 tier7_bar | 1 tier7_boots |
+| smith_tier7_gloves | smithing | Tier 7 Gloves | 81 | 11 | 170 | 1 tier7_bar | 1 tier7_gloves |
+| smith_tier7_shield | smithing | Tier 7 Shield | 82 | 12 | 272 | 2 tier7_bar | 1 tier7_shield |
+| smith_tier7_legs | smithing | Tier 7 Legs | 83 | 12 | 272 | 2 tier7_bar | 1 tier7_legs |
+| smith_tier7_body | smithing | Tier 7 Body | 84 | 12 | 408 | 3 tier7_bar | 1 tier7_body |
+| chop_tier8_tree | woodcutting | Tier 8 Tree | 88 | 10 | 195 | none | 1 tier8_logs |
+| mine_tier8_ore | mining | Tier 8 Ore | 88 | 10 | 130 | none | 1 tier8_ore |
+| smelt_tier8_bar | smithing | Tier 8 Bar | 88 | 10 | 92 | 1 tier8_ore, 3 coal | 1 tier8_bar |
+| smith_tier8_sword | smithing | Tier 8 Sword | 91 | 12 | 320 | 2 tier8_bar | 1 tier8_sword |
+| smith_tier8_helmet | smithing | Tier 8 Helmet | 91 | 12 | 200 | 1 tier8_bar | 1 tier8_helmet |
+| smith_tier8_boots | smithing | Tier 8 Boots | 92 | 12 | 200 | 1 tier8_bar | 1 tier8_boots |
+| smith_tier8_gloves | smithing | Tier 8 Gloves | 93 | 12 | 200 | 1 tier8_bar | 1 tier8_gloves |
+| smith_tier8_shield | smithing | Tier 8 Shield | 94 | 13 | 320 | 2 tier8_bar | 1 tier8_shield |
+| smith_tier8_legs | smithing | Tier 8 Legs | 95 | 13 | 320 | 2 tier8_bar | 1 tier8_legs |
+| smith_tier8_body | smithing | Tier 8 Body | 96 | 13 | 480 | 3 tier8_bar | 1 tier8_body |
 
 ## Ranged and Magic
 

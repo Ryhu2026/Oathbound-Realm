@@ -1,3 +1,4 @@
+import { tierItems } from '../data/tiers';
 import type { EquipmentSlot, Item } from '../data/items';
 
 // How things look (D16): verbs on cards, which flat icon belongs to which action, item or skill.
@@ -56,6 +57,80 @@ export const ITEM_ICON: Record<string, string> = {
   steel_shield: 'steel_shield',
   steel_legs: 'steel_legs',
   steel_body: 'steel_body',
+  egg: 'egg',
+  cave_mushroom: 'cave_mushroom',
+  crab_meat: 'crab_meat',
+  feather: 'feather',
+  cowhide: 'cowhide',
+  grain: 'grain',
+  seed_pouch: 'seed_pouch',
+  tattered_cloth: 'tattered_cloth',
+  ectoplasm: 'ectoplasm',
+  tomb_key: 'tomb_key',
+  ore_nugget: 'ore_nugget',
+  crude_club: 'crude_club',
+  chitin: 'chitin',
+  swamp_herb: 'swamp_herb',
+  poison_sac: 'poison_sac',
+  fen_charm: 'fen_charm',
+  shortbow: 'shortbow',
+  longbow: 'longbow',
+  composite_bow: 'composite_bow',
+  apprentice_staff: 'apprentice_staff',
+  mage_staff: 'mage_staff',
+  battle_staff: 'battle_staff',
+  bronze_arrow: 'bronze_arrow',
+  iron_arrow: 'iron_arrow',
+  steel_arrow: 'steel_arrow',
+  relic_1_1: 'relic_1_1',
+  relic_1_2: 'relic_1_2',
+  relic_1_3: 'relic_1_3',
+  relic_2_1: 'relic_2_1',
+  relic_2_2: 'relic_2_2',
+  relic_2_3: 'relic_2_3',
+  relic_3_1: 'relic_3_1',
+  relic_3_2: 'relic_3_2',
+  relic_3_3: 'relic_3_3',
+  relic_4_1: 'relic_4_1',
+  relic_4_2: 'relic_4_2',
+  relic_4_3: 'relic_4_3',
+  rune_essence: 'rune_essence',
+  air_rune: 'air_rune',
+  water_rune: 'water_rune',
+  earth_rune: 'earth_rune',
+  fire_rune: 'fire_rune',
+  raw_carp: 'raw_carp',
+  cooked_carp: 'cooked_carp',
+  raw_tench: 'raw_tench',
+  cooked_tench: 'cooked_tench',
+  raw_eel: 'raw_eel',
+  cooked_eel: 'cooked_eel',
+  raw_trout: 'raw_trout',
+  cooked_trout: 'cooked_trout',
+  raw_salmon: 'raw_salmon',
+  cooked_salmon: 'cooked_salmon',
+  raw_pike: 'raw_pike',
+  cooked_pike: 'cooked_pike',
+  raw_shrimp: 'raw_shrimp',
+  cooked_shrimp: 'cooked_shrimp',
+  raw_sardine: 'raw_sardine',
+  cooked_sardine: 'cooked_sardine',
+  raw_herring: 'raw_herring',
+  cooked_herring: 'cooked_herring',
+  raw_crab: 'raw_crab',
+  cooked_crab: 'cooked_crab',
+  raw_lobster: 'raw_lobster',
+  cooked_lobster: 'cooked_lobster',
+  raw_tuna: 'raw_tuna',
+  cooked_tuna: 'cooked_tuna',
+  raw_swordfish: 'raw_swordfish',
+  cooked_swordfish: 'cooked_swordfish',
+  raw_king_crab: 'raw_king_crab',
+  cooked_king_crab: 'cooked_king_crab',
+  raw_shark: 'raw_shark',
+  cooked_shark: 'cooked_shark',
+  // Placeholder tiers 4 to 8 (D59) are tinted from the steel set; see tiers.ts
+  ...Object.fromEntries(tierItems().map((i) => [i.id, i.id])),
 };
 
 /** Icon file by skill id (sidebar). */
@@ -75,20 +150,31 @@ export const PAGE_ICON: Record<string, string> = { bank: 'chest', shop: 'coin' }
 /** Icon file by monster id (D38). */
 export const MONSTER_ICON: Record<string, string> = {
   rat: 'rat', skeleton: 'skeleton', cave_goblin: 'goblin', stone_ogre: 'ogre', deep_troll: 'troll',
+  chicken: 'chicken',
+  duck: 'duck',
+  cow: 'cow',
+  farm_hand: 'farm_hand',
+  master_farmer: 'master_farmer',
+  zombie: 'zombie',
+  ghost: 'ghost',
+  spectre: 'spectre',
+  necromancer: 'necromancer',
+  tunnel_rat: 'tunnel_rat',
+  hobgoblin: 'hobgoblin',
+  cavern_wyrm: 'cavern_wyrm',
+  mire_crab: 'mire_crab',
+  bog_toad: 'bog_toad',
+  reed_stalker: 'reed_stalker',
+  drowned_pikeman: 'drowned_pikeman',
+  fen_hag: 'fen_hag',
+  swamp_hydra: 'swamp_hydra',
 };
 
 /**
  * Monsters and items that have no icon yet, on the designer's backlog (D44). The pages show a letter tile for them. When an icon is
  * drawn, add it to the map above and delete the id here; the audit fails if an id is in both or in neither.
  */
-export const ICON_BACKLOG: readonly string[] = [
-  'chicken', 'duck', 'cow', 'farm_hand', 'master_farmer', 'zombie', 'ghost', 'spectre', 'necromancer', 'tunnel_rat', 'hobgoblin', 'cavern_wyrm',
-  'mire_crab', 'bog_toad', 'reed_stalker', 'drowned_pikeman', 'fen_hag', 'swamp_hydra',
-  'egg', 'cave_mushroom', 'crab_meat', 'feather', 'cowhide', 'grain', 'seed_pouch', 'tattered_cloth', 'ectoplasm', 'tomb_key', 'ore_nugget', 'crude_club',
-  'chitin', 'swamp_herb', 'poison_sac', 'fen_charm',
-  'shortbow', 'longbow', 'composite_bow', 'apprentice_staff', 'mage_staff', 'battle_staff', 'bronze_arrow', 'iron_arrow', 'steel_arrow',
-  'relic_1_1', 'relic_1_2', 'relic_1_3', 'relic_2_1', 'relic_2_2', 'relic_2_3', 'relic_3_1', 'relic_3_2', 'relic_3_3', 'relic_4_1', 'relic_4_2', 'relic_4_3', 'rune_essence', 'air_rune', 'water_rune', 'earth_rune', 'fire_rune', 'raw_carp', 'cooked_carp', 'raw_tench', 'cooked_tench', 'raw_eel', 'cooked_eel', 'raw_trout', 'cooked_trout', 'raw_salmon', 'cooked_salmon', 'raw_pike', 'cooked_pike', 'raw_shrimp', 'cooked_shrimp', 'raw_sardine', 'cooked_sardine', 'raw_herring', 'cooked_herring', 'raw_crab', 'cooked_crab', 'raw_lobster', 'cooked_lobster', 'raw_tuna', 'cooked_tuna', 'raw_swordfish', 'cooked_swordfish', 'raw_king_crab', 'cooked_king_crab', 'raw_shark', 'cooked_shark',
-];
+export const ICON_BACKLOG: readonly string[] = [];
 
 /** Icon file by equipment slot: a plain silhouette shown while the slot is empty (D38). */
 export const SLOT_ICON: Record<string, string> = {

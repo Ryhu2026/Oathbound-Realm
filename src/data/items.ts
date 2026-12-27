@@ -1,5 +1,7 @@
 // Items table (ITEMS.md). Placeholder content (D6).
 
+import { tierItems } from './tiers';
+
 export type EquipmentSlot = 'helmet' | 'cape' | 'amulet' | 'weapon' | 'body' | 'shield' | 'legs' | 'gloves' | 'boots' | 'ring';
 
 /** Every slot a character has (D20). Weapons and six armor slots have items so far (D14, D25). A new slot is a name here plus a name in src/ui/look.ts. */
@@ -166,6 +168,7 @@ export const ITEMS: readonly Item[] = [
   { id: 'steel_arrow', name: 'Steel Arrow', tag: 'Ammo', description: 'A steel-tipped arrow, the best arrow so far.', value: 4, ammo: { damage: 3 } },
   { id: 'coins', name: 'Coins', tag: 'Currency', description: 'The common currency of the realm.', value: 1 },
   { id: 'bones', name: 'Bones', tag: 'Bones', description: 'Bones left by a fallen monster.', value: 2 },
+  ...tierItems(),
 ];
 
 export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));

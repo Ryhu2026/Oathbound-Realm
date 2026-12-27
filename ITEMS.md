@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 109 items.
+There are 159 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -119,6 +119,56 @@ There are 109 items.
 | steel_arrow | Steel Arrow | Ammo | Hobgoblin, Drowned Pikeman drop | A steel-tipped arrow, the best arrow so far. | 4 |
 | coins | Coins | Currency | Monster loot | The common currency of the realm. | 1 |
 | bones | Bones | Bones | Monster loot | Bones left by a fallen monster. | 2 |
+| tier4_logs | Tier 4 Logs | Logs | Woodcutting: Tier 4 Tree | Placeholder logs from a Tier 4 Tree. The designer will supply the real name. | 13 |
+| tier4_ore | Tier 4 Ore | Ore | Mining: Tier 4 Ore | Placeholder ore of tier 4. The designer will supply the real name. | 13 |
+| tier4_bar | Tier 4 Bar | Bar | Smithing: Tier 4 Bar | A placeholder bar of tier 4. The designer will supply the real name. | 56 |
+| tier4_sword | Tier 4 Sword | Weapon | Smithing: Tier 4 Sword | A placeholder sword of tier 4. The designer will supply the real name. | 224 |
+| tier4_helmet | Tier 4 Helmet | Armor | Smithing: Tier 4 Helmet | A placeholder helmet of tier 4. The designer will supply the real name. | 56 |
+| tier4_boots | Tier 4 Boots | Armor | Smithing: Tier 4 Boots | A placeholder boots of tier 4. The designer will supply the real name. | 56 |
+| tier4_gloves | Tier 4 Gloves | Armor | Smithing: Tier 4 Gloves | A placeholder gloves of tier 4. The designer will supply the real name. | 56 |
+| tier4_shield | Tier 4 Shield | Armor | Smithing: Tier 4 Shield | A placeholder shield of tier 4. The designer will supply the real name. | 112 |
+| tier4_legs | Tier 4 Legs | Armor | Smithing: Tier 4 Legs | A placeholder legs of tier 4. The designer will supply the real name. | 112 |
+| tier4_body | Tier 4 Body | Armor | Smithing: Tier 4 Body | A placeholder body of tier 4. The designer will supply the real name. | 168 |
+| tier5_logs | Tier 5 Logs | Logs | Woodcutting: Tier 5 Tree | Placeholder logs from a Tier 5 Tree. The designer will supply the real name. | 17 |
+| tier5_ore | Tier 5 Ore | Ore | Mining: Tier 5 Ore | Placeholder ore of tier 5. The designer will supply the real name. | 18 |
+| tier5_bar | Tier 5 Bar | Bar | Smithing: Tier 5 Bar | A placeholder bar of tier 5. The designer will supply the real name. | 72 |
+| tier5_sword | Tier 5 Sword | Weapon | Smithing: Tier 5 Sword | A placeholder sword of tier 5. The designer will supply the real name. | 288 |
+| tier5_helmet | Tier 5 Helmet | Armor | Smithing: Tier 5 Helmet | A placeholder helmet of tier 5. The designer will supply the real name. | 72 |
+| tier5_boots | Tier 5 Boots | Armor | Smithing: Tier 5 Boots | A placeholder boots of tier 5. The designer will supply the real name. | 72 |
+| tier5_gloves | Tier 5 Gloves | Armor | Smithing: Tier 5 Gloves | A placeholder gloves of tier 5. The designer will supply the real name. | 72 |
+| tier5_shield | Tier 5 Shield | Armor | Smithing: Tier 5 Shield | A placeholder shield of tier 5. The designer will supply the real name. | 144 |
+| tier5_legs | Tier 5 Legs | Armor | Smithing: Tier 5 Legs | A placeholder legs of tier 5. The designer will supply the real name. | 144 |
+| tier5_body | Tier 5 Body | Armor | Smithing: Tier 5 Body | A placeholder body of tier 5. The designer will supply the real name. | 216 |
+| tier6_logs | Tier 6 Logs | Logs | Woodcutting: Tier 6 Tree | Placeholder logs from a Tier 6 Tree. The designer will supply the real name. | 21 |
+| tier6_ore | Tier 6 Ore | Ore | Mining: Tier 6 Ore | Placeholder ore of tier 6. The designer will supply the real name. | 23 |
+| tier6_bar | Tier 6 Bar | Bar | Smithing: Tier 6 Bar | A placeholder bar of tier 6. The designer will supply the real name. | 88 |
+| tier6_sword | Tier 6 Sword | Weapon | Smithing: Tier 6 Sword | A placeholder sword of tier 6. The designer will supply the real name. | 352 |
+| tier6_helmet | Tier 6 Helmet | Armor | Smithing: Tier 6 Helmet | A placeholder helmet of tier 6. The designer will supply the real name. | 88 |
+| tier6_boots | Tier 6 Boots | Armor | Smithing: Tier 6 Boots | A placeholder boots of tier 6. The designer will supply the real name. | 88 |
+| tier6_gloves | Tier 6 Gloves | Armor | Smithing: Tier 6 Gloves | A placeholder gloves of tier 6. The designer will supply the real name. | 88 |
+| tier6_shield | Tier 6 Shield | Armor | Smithing: Tier 6 Shield | A placeholder shield of tier 6. The designer will supply the real name. | 176 |
+| tier6_legs | Tier 6 Legs | Armor | Smithing: Tier 6 Legs | A placeholder legs of tier 6. The designer will supply the real name. | 176 |
+| tier6_body | Tier 6 Body | Armor | Smithing: Tier 6 Body | A placeholder body of tier 6. The designer will supply the real name. | 264 |
+| tier7_logs | Tier 7 Logs | Logs | Woodcutting: Tier 7 Tree | Placeholder logs from a Tier 7 Tree. The designer will supply the real name. | 25 |
+| tier7_ore | Tier 7 Ore | Ore | Mining: Tier 7 Ore | Placeholder ore of tier 7. The designer will supply the real name. | 28 |
+| tier7_bar | Tier 7 Bar | Bar | Smithing: Tier 7 Bar | A placeholder bar of tier 7. The designer will supply the real name. | 104 |
+| tier7_sword | Tier 7 Sword | Weapon | Smithing: Tier 7 Sword | A placeholder sword of tier 7. The designer will supply the real name. | 416 |
+| tier7_helmet | Tier 7 Helmet | Armor | Smithing: Tier 7 Helmet | A placeholder helmet of tier 7. The designer will supply the real name. | 104 |
+| tier7_boots | Tier 7 Boots | Armor | Smithing: Tier 7 Boots | A placeholder boots of tier 7. The designer will supply the real name. | 104 |
+| tier7_gloves | Tier 7 Gloves | Armor | Smithing: Tier 7 Gloves | A placeholder gloves of tier 7. The designer will supply the real name. | 104 |
+| tier7_shield | Tier 7 Shield | Armor | Smithing: Tier 7 Shield | A placeholder shield of tier 7. The designer will supply the real name. | 208 |
+| tier7_legs | Tier 7 Legs | Armor | Smithing: Tier 7 Legs | A placeholder legs of tier 7. The designer will supply the real name. | 208 |
+| tier7_body | Tier 7 Body | Armor | Smithing: Tier 7 Body | A placeholder body of tier 7. The designer will supply the real name. | 312 |
+| tier8_logs | Tier 8 Logs | Logs | Woodcutting: Tier 8 Tree | Placeholder logs from a Tier 8 Tree. The designer will supply the real name. | 29 |
+| tier8_ore | Tier 8 Ore | Ore | Mining: Tier 8 Ore | Placeholder ore of tier 8. The designer will supply the real name. | 33 |
+| tier8_bar | Tier 8 Bar | Bar | Smithing: Tier 8 Bar | A placeholder bar of tier 8. The designer will supply the real name. | 120 |
+| tier8_sword | Tier 8 Sword | Weapon | Smithing: Tier 8 Sword | A placeholder sword of tier 8. The designer will supply the real name. | 480 |
+| tier8_helmet | Tier 8 Helmet | Armor | Smithing: Tier 8 Helmet | A placeholder helmet of tier 8. The designer will supply the real name. | 120 |
+| tier8_boots | Tier 8 Boots | Armor | Smithing: Tier 8 Boots | A placeholder boots of tier 8. The designer will supply the real name. | 120 |
+| tier8_gloves | Tier 8 Gloves | Armor | Smithing: Tier 8 Gloves | A placeholder gloves of tier 8. The designer will supply the real name. | 120 |
+| tier8_shield | Tier 8 Shield | Armor | Smithing: Tier 8 Shield | A placeholder shield of tier 8. The designer will supply the real name. | 240 |
+| tier8_legs | Tier 8 Legs | Armor | Smithing: Tier 8 Legs | A placeholder legs of tier 8. The designer will supply the real name. | 240 |
+| tier8_body | Tier 8 Body | Armor | Smithing: Tier 8 Body | A placeholder body of tier 8. The designer will supply the real name. | 360 |
 
 ## Item card
 
@@ -217,3 +267,38 @@ The stats of everything worn add up. Only weapons have an attack speed; every ot
 | steel_shield | shield | 0 | 0 | 9 | 5 | - |
 | steel_legs | legs | 0 | 0 | 9 | 5 | - |
 | steel_body | body | 0 | 0 | 15 | 8 | - |
+| tier4_sword | weapon | 8 | 16 | 0 | 0 | 2.4 |
+| tier4_helmet | helmet | 0 | 0 | 8 | 4 | - |
+| tier4_boots | boots | 0 | 0 | 4 | 2 | - |
+| tier4_gloves | gloves | 0 | 0 | 4 | 2 | - |
+| tier4_shield | shield | 0 | 0 | 12 | 6 | - |
+| tier4_legs | legs | 0 | 0 | 12 | 6 | - |
+| tier4_body | body | 0 | 0 | 20 | 10 | - |
+| tier5_sword | weapon | 10 | 20 | 0 | 0 | 2.4 |
+| tier5_helmet | helmet | 0 | 0 | 10 | 5 | - |
+| tier5_boots | boots | 0 | 0 | 5 | 3 | - |
+| tier5_gloves | gloves | 0 | 0 | 5 | 3 | - |
+| tier5_shield | shield | 0 | 0 | 15 | 8 | - |
+| tier5_legs | legs | 0 | 0 | 15 | 8 | - |
+| tier5_body | body | 0 | 0 | 25 | 13 | - |
+| tier6_sword | weapon | 12 | 24 | 0 | 0 | 2.4 |
+| tier6_helmet | helmet | 0 | 0 | 12 | 6 | - |
+| tier6_boots | boots | 0 | 0 | 6 | 3 | - |
+| tier6_gloves | gloves | 0 | 0 | 6 | 3 | - |
+| tier6_shield | shield | 0 | 0 | 18 | 9 | - |
+| tier6_legs | legs | 0 | 0 | 18 | 9 | - |
+| tier6_body | body | 0 | 0 | 30 | 15 | - |
+| tier7_sword | weapon | 14 | 28 | 0 | 0 | 2.4 |
+| tier7_helmet | helmet | 0 | 0 | 14 | 7 | - |
+| tier7_boots | boots | 0 | 0 | 7 | 4 | - |
+| tier7_gloves | gloves | 0 | 0 | 7 | 4 | - |
+| tier7_shield | shield | 0 | 0 | 21 | 11 | - |
+| tier7_legs | legs | 0 | 0 | 21 | 11 | - |
+| tier7_body | body | 0 | 0 | 35 | 18 | - |
+| tier8_sword | weapon | 16 | 32 | 0 | 0 | 2.4 |
+| tier8_helmet | helmet | 0 | 0 | 16 | 8 | - |
+| tier8_boots | boots | 0 | 0 | 8 | 4 | - |
+| tier8_gloves | gloves | 0 | 0 | 8 | 4 | - |
+| tier8_shield | shield | 0 | 0 | 24 | 12 | - |
+| tier8_legs | legs | 0 | 0 | 24 | 12 | - |
+| tier8_body | body | 0 | 0 | 40 | 20 | - |
