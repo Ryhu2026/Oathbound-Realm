@@ -1,63 +1,129 @@
 # Backlog
 
-Everything the designer pushed to later, so no idea is lost. Nothing here is built. When an item is built it moves out of this file and its reasoning goes to `DECISIONS.md`. Proposal numbers (P) and question numbers (Q) refer to the design proposals documents in the Project.
+Everything that is decided to come later, so no idea is lost. Nothing in this file is built. When an item is built it leaves this file and its reasoning goes to `DECISIONS.md`. P and Q numbers refer to the design proposals documents in the Project.
 
-## Order of work the designer set
+Every entry has the same shape: a title with its references, **Open** (what is still to decide or do) and **Now** (what exists today).
 
-1. Build everything in the current plan first (prayer, the remaining skills, ranged and magic).
-2. Balance tuning and classification of elites and bosses.
+## Order of work (designer)
+
+1. Finish the current plan (done through Batch 10).
+2. Balance tuning, and the boss and elite classification.
 3. The first-run guide, as the very last action.
-4. A first promote of `main`, only when the designer says so (P56).
+4. Promote `main`, only when the designer says so (P56).
 
 ## Combat
 
-- **Boss and elite classification (P35, Q12):** no monster is a boss or elite now. The designer will classify every monster once everything else is built.
-- **The Swamp Hydra as a progress boss (Q3, Q4):** it is meant to become the one progress boss, and beating it should unlock something (a fifth area was floated). Balance tuning, low priority.
-- **Ability balance (Q5):** numbers, cooldowns and costs of the abilities. The framework exists (D49); the balance pass comes later.
-- **Special abilities:** abilities that are bought in the Shop or dropped by bosses. The unlock rules exist; no ability uses them yet.
-- **Status effects (P47):** poison, bleed, stun and similar effects on fights.
-- **Jewelry slots and charm use (P48):** rings and amulets, and what charms do.
-- **Area equipment sets (P49):** a set bonus for gear found in one area.
-- **Ranged defence and effectiveness tables (P46):** ranged works like melee for now; the tables of what is strong or weak against what come later.
-- **Crafting skill for bows, staves and arrows (D56):** a later crafting skill will make the early and middle bows, staves and arrows; the best ones stay drops.
-- **Level requirements for weapons, and spell damage that grows (D55):** bows and staves need no level to wear yet, and a spell's damage does not grow with the Magic level (the level only unlocks stronger spells).
-- **Ranged and Magic balance (D55):** the style skills get one share of the kill XP and do the work of two melee skills, so they may level too fast; measure with the simulator. Arrow and rune costs are placeholders.
-- **Advanced and utility spells (P44):** only the basic elemental spells are planned; everything else is later.
-- **Special runes (P43):** beyond the base element runes.
-- **Prayers with no mechanic yet (D50):** Protect from Magic, Missiles and Melee, Protect Item, Rapid Restore, Retribution, Smite and Preserve are listed but cannot be switched on. The Ranged and Magic prayers work since Batch 9 (D55); Magic prayers only boost accuracy, since Defence is one skill.
-- **More bone types (D50):** only plain Bones exist; bigger bones that give more XP and more prayer points are later. Prayer XP and the points per bone are placeholders.
-- **Prayer potion (Q7):** a second way to refill prayer points, to be designed. Bones refill points first.
-
-- **Remove the combat XP scaling (D48):** eventually drop `COMBAT_XP_MULTIPLIER` and set combat levelling only through each monster's own XP value. The 10 h (level 50) and 60 h (level 99) targets are a guideline, not a hard rule.
+- **Boss and elite classification (P35, Q12)**
+  - Open: decide which monsters get a boss or elite tag.
+  - Now: the framework exists; no monster is tagged.
+- **Swamp Hydra as the progress boss (Q3, Q4)**
+  - Open: make it the one progress boss and decide what beating it unlocks (a fifth area was floated).
+  - Now: a normal monster.
+- **Ability balance (Q5)**
+  - Open: numbers, cooldowns and costs.
+  - Now: the framework exists (D49); the values are placeholders.
+- **Special abilities**
+  - Open: abilities bought in the Shop or dropped by bosses; which ones.
+  - Now: the unlock rules exist; no ability uses them.
+- **Status effects (P47)**
+  - Open: poison, bleed, stun and similar effects in fights.
+  - Now: none.
+- **Jewelry slots and charm use (P48)**
+  - Open: rings and amulets, and what charms do.
+  - Now: no jewelry slots; charms are only items.
+- **Area equipment sets (P49)**
+  - Open: a set bonus for gear found in one area.
+  - Now: none.
+- **Critical hits and more gear stats (D19)**
+  - Open: critical hit chance and multiplier, attack speed on gear, extra maximum hit points on gear.
+  - Now: gear gives damage, accuracy, defence and damage reduction.
+- **Ranged defence and effectiveness tables (P46)**
+  - Open: what is strong or weak against what.
+  - Now: ranged works like melee for defence.
+- **Crafting skill for bows, staves and arrows (D56)**
+  - Open: a new skill that makes the early and middle ones; the best stay drop-only.
+  - Now: bows, staves and arrows come from drops and the Shop.
+- **Weapon level requirements and growing spell damage (D55)**
+  - Open: levels needed to wield a bow or staff; spell damage that rises with Magic level.
+  - Now: no requirements; the level only unlocks stronger spells.
+- **Ranged and Magic balance (D55)**
+  - Open: measure with the simulator; arrow and rune costs.
+  - Now: the style skill gets a full share of kill XP and may level too fast.
+- **Advanced and utility spells (P44), special runes (P43)**
+  - Open: everything beyond the basic elemental spells and the four element runes.
+  - Now: four strike spells.
+- **Prayers with no mechanic (D50)**
+  - Open: Protect from Magic, Missiles and Melee, Protect Item, Rapid Restore, Retribution, Smite and Preserve.
+  - Now: listed but cannot be switched on; the other 24 work.
+- **More bone types and a prayer potion (D50, Q7)**
+  - Open: bigger bones for more XP and points; a second way to refill prayer points.
+  - Now: plain Bones only; they refill points first.
+- **Remove the combat XP scaling (D48)**
+  - Open: drop `COMBAT_XP_MULTIPLIER` and level combat only through each monster's own XP value. The 10 h (level 50) and 60 h (level 99) targets are a guideline, not a rule.
+  - Now: the multiplier is in use.
 
 ## Economy and items
 
-- **Auto-collect (Q10):** an upgrade or an item that collects loot automatically. Planned as a reward, later. No auto-collect from the start.
-- **Bank tools (P52):** extra tools for managing a full Bank.
-- **Shop unlock items (P53):** the Unlocks section exists and is empty. The designer will say what goes there.
-- **Higher-tier gathering and crafting content (P51):** the designer will supply names, XP values and level requirements; until then placeholders only. Done as five placeholder tiers (Tier 4 to Tier 8, levels 40 to 88) in `src/data/tiers.ts` (D59): replace a row there with the real name, level and XP. Levels 96 to 99 have no placeholder above them yet.
-- **Tomb key, seed pouch and charm uses:** items whose use is not decided yet.
-- **Cooking fuel and burning (D51):** cooking takes no fuel and nothing burns; a burn chance and logs as fuel are later.
-- **Thieving extras (D52):** a stun or damage on failure, more targets and loot tables.
-- **More farm plots, a watering can and seed sources (D54).**
-- **Farming seeds (P41):** the plots exist with plant, water and harvest buttons; the seeds come later.
-- **Archaeology dig-site names (P45):** placeholders until the designer supplies the names.
-- **Ways to earn character slots and offline hours (D3).**
+- **Real content for the placeholder tiers (P51, D59)**
+  - Open: names, levels and XP for trees, ores and metals; levels 96 to 99 have no placeholder above them.
+  - Now: Tier 4 to Tier 8 (levels 40 to 88) in `src/data/tiers.ts`; change a row to replace it.
+- **Shop unlock items (P53)**
+  - Open: what goes into the Unlocks section.
+  - Now: the section exists and is empty.
+- **Auto-collect (Q10)**
+  - Open: an upgrade or item that collects loot; planned as a reward.
+  - Now: none.
+- **Bank tools (P52)**
+  - Open: tools for managing a full Bank.
+  - Now: a slot limit and selling.
+- **Items with no use yet**
+  - Open: what the Tomb key, Seed pouch and charms do.
+  - Now: items only.
+- **Cooking fuel and burning (D51)**
+  - Open: a burn chance and logs as fuel.
+  - Now: cooking takes no fuel and nothing burns.
+- **Thieving extras (D52)**
+  - Open: a stun or damage on failure, more targets and loot tables.
+  - Now: success or failure only.
+- **Farming (D54, P41)**
+  - Open: seeds and their sources, more plots, a watering can.
+  - Now: three plots with plant, water and harvest buttons; no seeds exist.
+- **Archaeology dig sites (P45)**
+  - Open: the designer supplies the site names.
+  - Now: placeholder names.
+- **Character slots and offline hours (D3)**
+  - Open: ways to earn more.
+  - Now: three slots, a 12 h base offline cap.
 
 ## Progression and play
 
-- **Active-session bonuses (P54):** passives or unlocks that reward playing with the game open (for example double kills while active).
-- **Mastery (P16):** a per-action mastery system.
-- **First-run guide (P29, P55):** a short guide for a new player. The very last action.
+- **Active-session bonuses (P54)**
+  - Open: passives or unlocks that reward playing with the game open, for example double kills while active.
+  - Now: only the active abilities.
+- **Mastery (P16)**
+  - Open: a per-action mastery system.
+  - Now: none.
+- **First-run guide (P29, P55)**
+  - Open: a short guide for a new player; the very last action.
+  - Now: none.
 
 ## Saves and platform
 
-- **Hosted or cloud saves (Q1):** saves are local to the browser for now.
-- **Windows installer (D5):** via Tauri, once the game is playable end to end.
-- **Big numbers (D2):** `break_eternity.js` when values approach 10^15.
+- **Cloud saves (Q1)**
+  - Open: hosted saves.
+  - Now: saves stay in the browser, with export and import.
+- **Windows installer (D5)**
+  - Open: build with Tauri once the game is playable end to end.
+  - Now: browser only.
+- **Big numbers (D2)**
+  - Open: `break_eternity.js` when values approach 10^15.
+  - Now: plain numbers.
 
 ## Look and feel
 
-- **Icons (P55):** the items, monsters and skills that still show no icon. The list is `ICON_BACKLOG` in `src/ui/look.ts`; drawn in Batch 10 (D59), so the list is empty. The icons are flat shapes drawn in code (`tools/icons/make-backlog.py`) and can be swapped file by file for better art.
-- **Skill and fight animations** in each skill's section.
-- **More combat stats (D19):** critical hit chance and multiplier, attack-speed bonus on gear, extra maximum hit points on gear.
+- **Better icon art (P55)**
+  - Open: replace the code-drawn icons file by file with finished art.
+  - Now: every item, monster, skill and sidebar page has a flat icon (D59 to D61); `ICON_BACKLOG` is empty.
+- **Skill and fight animations**
+  - Open: animations in each skill's section.
+  - Now: none.
