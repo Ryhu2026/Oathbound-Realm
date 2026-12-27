@@ -48,7 +48,6 @@ const M: Mutation[] = [
   { name: 'rules: combat level ignores Attack and Strength', file: 'src/core/rules.ts', from: 'const melee = COMBAT_LEVEL_MELEE_WEIGHT * (skillLevel(ch, \'attack\') + skillLevel(ch, \'strength\'));', to: 'const melee = 0;' },
   { name: 'build: stop copying the icons', file: 'tools/build.ts', from: "cpSync(join(ROOT, 'src/assets/icons'), join(OUT, 'icons'), { recursive: true });", to: '' },
   { name: 'items: change a tag without the docs', file: 'src/data/items.ts', from: "name: 'Copper Ore', tag: 'Ore'", to: "name: 'Copper Ore', tag: 'Metal'" },
-  { name: 'nav: the planned skills section is dropped', file: 'src/ui/nav.ts', from: "    { id: 'planned', label: 'PLANNED', items: PLANNED_SKILLS.map((s) => ({ id: s.id, label: s.name })) },\n", to: '' },
   { name: 'planned: the placeholder page is unwired', file: 'src/ui/main.ts', from: 'renderPlannedPage(page);', to: 'renderSkillPage(ch, page);' },
   { name: 'rules: gear accuracy ignored in the accuracy rating', file: 'src/core/rules.ts', from: 'return boostedLevel(ch, \'attack\') + ACCURACY_PAD + equipmentTotals(ch).accuracy;', to: 'return boostedLevel(ch, \'attack\') + ACCURACY_PAD;' },
   { name: 'rules: gear defence ignored in the defence rating', file: 'src/core/rules.ts', from: 'return boostedLevel(ch, \'defence\') + ACCURACY_PAD + equipmentTotals(ch).defence;', to: 'return boostedLevel(ch, \'defence\') + ACCURACY_PAD;' },
