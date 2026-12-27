@@ -6,16 +6,16 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 53 items.
+There are 100 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
 | normal_logs | Normal Logs | Logs | Woodcutting: Normal Tree | Plain timber from an ordinary tree. | 2 |
 | oak_logs | Oak Logs | Logs | Woodcutting: Oak Tree | Hard, dense wood from an oak. | 5 |
 | willow_logs | Willow Logs | Logs | Woodcutting: Willow Tree | Pale, flexible wood from a willow. | 9 |
-| copper_ore | Copper Ore | Ore | Mining: Copper Ore | Soft reddish ore. Smelted with tin it makes bronze. | 3 |
+| copper_ore | Copper Ore | Ore | Mining: Copper Ore; Thieving: Rusty Chest | Soft reddish ore. Smelted with tin it makes bronze. | 3 |
 | tin_ore | Tin Ore | Ore | Mining: Tin Ore | Pale grey ore. Smelted with copper it makes bronze. | 3 |
-| iron_ore | Iron Ore | Ore | Mining: Iron Ore; Hobgoblin drop | Heavy ore that smelts into iron. | 8 |
+| iron_ore | Iron Ore | Ore | Mining: Iron Ore; Thieving: Ironbound Chest; Hobgoblin drop | Heavy ore that smelts into iron. | 8 |
 | coal | Coal | Ore | Mining: Coal; Monster drop | Black fuel and the second ingredient of steel. | 12 |
 | bronze_bar | Bronze Bar | Bar | Smithing: Bronze Bar | A bar of bronze, the first metal a smith works. | 10 |
 | iron_bar | Iron Bar | Bar | Smithing: Iron Bar; Stone Ogre drop | A bar of iron, stronger than bronze. | 24 |
@@ -61,6 +61,53 @@ There are 53 items.
 | swamp_herb | Swamp Herb | Herb | Monster drop | A bitter herb that grows in the reeds. | 12 |
 | poison_sac | Poison Sac | Material | Monster drop | A gland full of green venom. Handle with care. | 22 |
 | fen_charm | Fen Charm | Charm | Fen Hag, Swamp Hydra drop | A charm of reeds and bone. It has no effect yet. | 60 |
+| raw_carp | Raw Carp | Fish | Fishing: Carp | A carp that has not been cooked. Cook it to eat it. | 2 |
+| cooked_carp | Cooked Carp | Food | Cooking: Carp | A cooked carp. It heals hit points. | 4 |
+| raw_tench | Raw Tench | Fish | Fishing: Tench | A tench that has not been cooked. Cook it to eat it. | 4 |
+| cooked_tench | Cooked Tench | Food | Cooking: Tench | A cooked tench. It heals hit points. | 6 |
+| raw_eel | Raw Eel | Fish | Fishing: Eel | A eel that has not been cooked. Cook it to eat it. | 5 |
+| cooked_eel | Cooked Eel | Food | Cooking: Eel | A cooked eel. It heals hit points. | 9 |
+| raw_trout | Raw Trout | Fish | Fishing: Trout | A trout that has not been cooked. Cook it to eat it. | 6 |
+| cooked_trout | Cooked Trout | Food | Cooking: Trout | A cooked trout. It heals hit points. | 10 |
+| raw_salmon | Raw Salmon | Fish | Fishing: Salmon | A salmon that has not been cooked. Cook it to eat it. | 7 |
+| cooked_salmon | Cooked Salmon | Food | Cooking: Salmon | A cooked salmon. It heals hit points. | 13 |
+| raw_pike | Raw Pike | Fish | Fishing: Pike | A pike that has not been cooked. Cook it to eat it. | 9 |
+| cooked_pike | Cooked Pike | Food | Cooking: Pike | A cooked pike. It heals hit points. | 17 |
+| raw_shrimp | Raw Shrimp | Fish | Fishing: Shrimp | A shrimp that has not been cooked. Cook it to eat it. | 2 |
+| cooked_shrimp | Cooked Shrimp | Food | Cooking: Shrimp | A cooked shrimp. It heals hit points. | 4 |
+| raw_sardine | Raw Sardine | Fish | Fishing: Sardine | A sardine that has not been cooked. Cook it to eat it. | 3 |
+| cooked_sardine | Cooked Sardine | Food | Cooking: Sardine | A cooked sardine. It heals hit points. | 5 |
+| raw_herring | Raw Herring | Fish | Fishing: Herring | A herring that has not been cooked. Cook it to eat it. | 4 |
+| cooked_herring | Cooked Herring | Food | Cooking: Herring | A cooked herring. It heals hit points. | 6 |
+| raw_crab | Raw Crab | Fish | Fishing: Crab | A crab that has not been cooked. Cook it to eat it. | 6 |
+| cooked_crab | Cooked Crab | Food | Cooking: Crab | A cooked crab. It heals hit points. | 12 |
+| raw_lobster | Raw Lobster | Fish | Fishing: Lobster | A lobster that has not been cooked. Cook it to eat it. | 10 |
+| cooked_lobster | Cooked Lobster | Food | Cooking: Lobster | A cooked lobster. It heals hit points. | 20 |
+| raw_tuna | Raw Tuna | Fish | Fishing: Tuna | A tuna that has not been cooked. Cook it to eat it. | 14 |
+| cooked_tuna | Cooked Tuna | Food | Cooking: Tuna | A cooked tuna. It heals hit points. | 26 |
+| raw_swordfish | Raw Swordfish | Fish | Fishing: Swordfish | A swordfish that has not been cooked. Cook it to eat it. | 18 |
+| cooked_swordfish | Cooked Swordfish | Food | Cooking: Swordfish | A cooked swordfish. It heals hit points. | 34 |
+| raw_king_crab | Raw King Crab | Fish | Fishing: King Crab | A king crab that has not been cooked. Cook it to eat it. | 21 |
+| cooked_king_crab | Cooked King Crab | Food | Cooking: King Crab | A cooked king crab. It heals hit points. | 39 |
+| raw_shark | Raw Shark | Fish | Fishing: Shark | A shark that has not been cooked. Cook it to eat it. | 27 |
+| cooked_shark | Cooked Shark | Food | Cooking: Shark | A cooked shark. It heals hit points. | 49 |
+| rune_essence | Rune Essence | Material | Mining: Rune Essence | A pale stone that hums with power. It is shaped into runes. | 2 |
+| air_rune | Air Rune | Rune | Runecrafting: Air Rune | A rune of the air element. Spells will use it. | 3 |
+| water_rune | Water Rune | Rune | Runecrafting: Water Rune | A rune of the water element. Spells will use it. | 3 |
+| earth_rune | Earth Rune | Rune | Runecrafting: Earth Rune | A rune of the earth element. Spells will use it. | 3 |
+| fire_rune | Fire Rune | Rune | Runecrafting: Fire Rune | A rune of the fire element. Spells will use it. | 3 |
+| relic_1_1 | Relic 1-1 | Relic | Archaeology: Relic 1-1 | A placeholder relic from Dig Site 1. The designer will name it. | 4 |
+| relic_1_2 | Relic 1-2 | Relic | Archaeology: Relic 1-2 | A placeholder relic from Dig Site 1. The designer will name it. | 11 |
+| relic_1_3 | Relic 1-3 | Relic | Archaeology: Relic 1-3 | A placeholder relic from Dig Site 1. The designer will name it. | 19 |
+| relic_2_1 | Relic 2-1 | Relic | Archaeology: Relic 2-1 | A placeholder relic from Dig Site 2. The designer will name it. | 23 |
+| relic_2_2 | Relic 2-2 | Relic | Archaeology: Relic 2-2 | A placeholder relic from Dig Site 2. The designer will name it. | 31 |
+| relic_2_3 | Relic 2-3 | Relic | Archaeology: Relic 2-3 | A placeholder relic from Dig Site 2. The designer will name it. | 39 |
+| relic_3_1 | Relic 3-1 | Relic | Archaeology: Relic 3-1 | A placeholder relic from Dig Site 3. The designer will name it. | 43 |
+| relic_3_2 | Relic 3-2 | Relic | Archaeology: Relic 3-2 | A placeholder relic from Dig Site 3. The designer will name it. | 51 |
+| relic_3_3 | Relic 3-3 | Relic | Archaeology: Relic 3-3 | A placeholder relic from Dig Site 3. The designer will name it. | 59 |
+| relic_4_1 | Relic 4-1 | Relic | Archaeology: Relic 4-1 | A placeholder relic from Dig Site 4. The designer will name it. | 63 |
+| relic_4_2 | Relic 4-2 | Relic | Archaeology: Relic 4-2 | A placeholder relic from Dig Site 4. The designer will name it. | 73 |
+| relic_4_3 | Relic 4-3 | Relic | Archaeology: Relic 4-3 | A placeholder relic from Dig Site 4. The designer will name it. | 83 |
 | coins | Coins | Currency | Monster loot | The common currency of the realm. | 1 |
 | bones | Bones | Bones | Monster loot | Bones left by a fallen monster. | 2 |
 
@@ -81,6 +128,21 @@ Food (D34) is an item with a `heal` value: eating one piece heals that many hit 
 | cave_mushroom | 16 |
 | roast_boar | 25 |
 | crab_meat | 35 |
+| cooked_carp | 3 |
+| cooked_tench | 5 |
+| cooked_eel | 7 |
+| cooked_trout | 8 |
+| cooked_salmon | 10 |
+| cooked_pike | 13 |
+| cooked_shrimp | 3 |
+| cooked_sardine | 4 |
+| cooked_herring | 5 |
+| cooked_crab | 9 |
+| cooked_lobster | 15 |
+| cooked_tuna | 20 |
+| cooked_swordfish | 26 |
+| cooked_king_crab | 30 |
+| cooked_shark | 38 |
 
 ## Selling and the Bank
 

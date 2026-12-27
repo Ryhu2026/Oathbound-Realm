@@ -1,7 +1,8 @@
 // The one simulation step (D2). The browser game, the simulator and offline catch-up all call this.
 import { markReport, recordStats } from './stats';
 import { checkGoals } from './goals';
-import { ACTIONS, ACTION_BY_ID } from '../data/actions';
+import { ACTIONS, ACTION_BY_ID, failChance } from '../data/actions';
+import { nextRandom } from './rng';
 import { SKILLS } from '../data/skills';
 import { pushEvent } from './events';
 import { credit, creditCompletion, emptyReport, type TickReport } from './report';
@@ -67,6 +68,12 @@ function stepCharacter(state: GameState, ch: Character, dtMs: number, report: Ti
     }
     ch.action.progressMs -= durationMs;
     for (const s of action.inputs) bank[s.item] -= s.qty;
+    // A risky action (thieving) can fail: the time is spent and nothing comes of it (D52).
+    if (action.risk !== undefined) {
+      const [roll, next] = nextRandom(state.rng);
+      state.rng = next;
+      if (roll < failChance(action, skillLevel(ch, action.skill))) continue;
+    }
     for (const s of action.outputs) {
       add(bank, s.item, s.qty);
       credit(report, ch.id, 'items', s.item, s.qty);

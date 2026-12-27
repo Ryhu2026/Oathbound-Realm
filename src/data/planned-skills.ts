@@ -9,10 +9,5 @@ export interface PlannedSkill {
 }
 
 export const PLANNED_SKILLS: readonly PlannedSkill[] = [
-  { id: 'fishing', name: 'Fishing', summary: 'Fish to get food.' },
-  { id: 'cooking', name: 'Cooking', summary: 'Cook different resources to make them edible.' },
   { id: 'farming', name: 'Farming', summary: 'Plant seeds to get the resulting plants.' },
-  { id: 'archaeology', name: 'Archaeology', summary: 'Search for long-lost relics.' },
-  { id: 'runecrafting', name: 'Runecrafting', summary: 'Craft your own magical runes.' },
-  { id: 'thieving', name: 'Thieving', summary: 'Pickpocket and open chests to get additional gold or materials.' },
 ];

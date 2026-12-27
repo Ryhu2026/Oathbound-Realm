@@ -8,13 +8,18 @@ XP needed to go from level L to L+1 is `EARLY_XP_BASE × EARLY_XP_GROWTH^(L−1)
 
 ## Skill list
 
-There are 8 skills.
+There are 13 skills.
 
 | Id | Name | Kind |
 |---|---|---|
 | woodcutting | Woodcutting | gathering |
 | mining | Mining | gathering |
 | smithing | Smithing | crafting |
+| fishing | Fishing | gathering |
+| cooking | Cooking | crafting |
+| thieving | Thieving | gathering |
+| archaeology | Archaeology | gathering |
+| runecrafting | Runecrafting | crafting |
 | attack | Attack | combat |
 | strength | Strength | combat |
 | defence | Defence | combat |
@@ -27,20 +32,40 @@ Combat skills have no actions of their own; they are trained by fighting (COMBAT
 
 Prayer is a support skill (D50): it sits under COMBAT in the panel but is trained like a crafting skill, by burying bones (the action above; the bones come from monster drops). Its page also holds the prayer list and the altar; the prayers themselves are in COMBAT.md. Offering bones at the altar refills prayer points and gives no XP; burying gives XP and no points. Prayer points are at most the Prayer level. The XP and times are placeholders until the balance pass (D6).
 
+## Fishing and Cooking
+
+Fishing (gathering) and Cooking (crafting) came in with D51. The Fishing page has four areas as tabs: **Pond** (carp, tench, eel), **River** (trout, salmon, pike), **Coast** (shrimp, sardine, herring, crab, lobster) and **Ocean** (tuna, swordfish, king crab, shark). Fish and crustaceans sit where they could really be found; the level needed grows across the areas, and an area is never locked, only its fish are. Every catch gives one raw item; Cooking turns one raw item into one cooked item that is food (ITEMS.md, Food). Cooking takes no fuel and nothing burns yet; both are in the backlog. All levels, times, XP, heal values and prices are placeholders until the balance pass (D6). Cooked food is eaten in a fight like any food (D34).
+
+## Thieving and Runecrafting
+
+**Thieving (gathering, D52)** has eight targets in the Actions table: five people to pickpocket and two chests to open, from a villager at level 1 to a knight at level 60. Most give coins; the chests also give ore. The targets are of my own making, in the order of difficulty a thieving skill usually has; they are not a copy of any other game's list. A try can fail: each action has a *risk*, the chance to fail at the required level, and the chance falls `FAIL_DROP_PER_LEVEL` per level above the requirement and never below `FAIL_MIN`. A failure costs its time and gives nothing, no XP and no coins, and nothing worse happens, so it stays idle-safe. The roll uses the seeded random numbers, so offline catch-up matches playing.
+
+| Id | Risk |
+|---|---|
+| pickpocket_villager | 0.3 |
+| pickpocket_farmer | 0.35 |
+| open_rusty_chest | 0.35 |
+| pickpocket_merchant | 0.4 |
+| pickpocket_guard | 0.45 |
+| open_ironbound_chest | 0.45 |
+| pickpocket_noble | 0.5 |
+| pickpocket_knight | 0.5 |
+
+**Runecrafting (crafting, D52)** turns Rune Essence into runes of the four base elements: air at level 1, water at 5, earth at 9 and fire at 14, two runes per essence. Rune Essence is mined by the Mining skill (level 1). The runes do nothing yet: spells will use them (Batch 9). Special runes are in the backlog.
+
+## Archaeology
+
+Archaeology (gathering, D53) works like Fishing: its page has four dig sites as tabs, each with three finds, and every find is a relic item. **All names are placeholders** (Dig Site 1 to 4, Relic 1-1 to 4-3); the designer will supply the real ones. The levels rise across the sites (site 1 from level 1, site 4 up to level 80) and the times, XP and prices are placeholders too (D6). Relics have no use yet except selling.
+
 ## Planned skills
 
 Skills the designer has named that have no mechanics yet (D18). Each has a place in the sidebar under PLANNED and a placeholder page; none can be trained, none is saved, none counts in the skill list above. This is not the full list; more will follow. When one gets mechanics it moves to `src/data/skills.ts` with its actions.
 
-There are 6 planned skills.
+There are 1 planned skills.
 
 | Id | Name | What it will do |
 |---|---|---|
-| fishing | Fishing | Fish to get food. |
-| cooking | Cooking | Cook different resources to make them edible. |
 | farming | Farming | Plant seeds to get the resulting plants. |
-| archaeology | Archaeology | Search for long-lost relics. |
-| runecrafting | Runecrafting | Craft your own magical runes. |
-| thieving | Thieving | Pickpocket and open chests to get additional gold or materials. |
 
 ## Milestones
 
@@ -90,3 +115,58 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smith_steel_legs | smithing | Steel Legs | 37 | 8 | 80 | 2 steel_bar | 1 steel_legs |
 | smith_steel_body | smithing | Steel Body | 38 | 9 | 120 | 3 steel_bar | 1 steel_body |
 | bury_bones | prayer | Bury Bones | 1 | 2 | 5 | 1 bones | none |
+| fish_carp | fishing | Carp | 1 | 3 | 8 | none | 1 raw_carp |
+| fish_tench | fishing | Tench | 12 | 4 | 18 | none | 1 raw_tench |
+| fish_eel | fishing | Eel | 22 | 5 | 32 | none | 1 raw_eel |
+| fish_trout | fishing | Trout | 15 | 4 | 24 | none | 1 raw_trout |
+| fish_salmon | fishing | Salmon | 25 | 5 | 40 | none | 1 raw_salmon |
+| fish_pike | fishing | Pike | 35 | 6 | 60 | none | 1 raw_pike |
+| fish_shrimp | fishing | Shrimp | 1 | 3 | 8 | none | 1 raw_shrimp |
+| fish_sardine | fishing | Sardine | 8 | 3 | 14 | none | 1 raw_sardine |
+| fish_herring | fishing | Herring | 15 | 4 | 22 | none | 1 raw_herring |
+| fish_crab | fishing | Crab | 25 | 5 | 38 | none | 1 raw_crab |
+| fish_lobster | fishing | Lobster | 40 | 6 | 70 | none | 1 raw_lobster |
+| fish_tuna | fishing | Tuna | 35 | 6 | 65 | none | 1 raw_tuna |
+| fish_swordfish | fishing | Swordfish | 50 | 7 | 100 | none | 1 raw_swordfish |
+| fish_king_crab | fishing | King Crab | 60 | 8 | 130 | none | 1 raw_king_crab |
+| fish_shark | fishing | Shark | 70 | 9 | 160 | none | 1 raw_shark |
+| cook_carp | cooking | Carp | 1 | 3 | 12 | 1 raw_carp | 1 cooked_carp |
+| cook_tench | cooking | Tench | 12 | 3 | 27 | 1 raw_tench | 1 cooked_tench |
+| cook_eel | cooking | Eel | 22 | 3 | 48 | 1 raw_eel | 1 cooked_eel |
+| cook_trout | cooking | Trout | 15 | 3 | 36 | 1 raw_trout | 1 cooked_trout |
+| cook_salmon | cooking | Salmon | 25 | 3 | 60 | 1 raw_salmon | 1 cooked_salmon |
+| cook_pike | cooking | Pike | 35 | 3 | 90 | 1 raw_pike | 1 cooked_pike |
+| cook_shrimp | cooking | Shrimp | 1 | 3 | 12 | 1 raw_shrimp | 1 cooked_shrimp |
+| cook_sardine | cooking | Sardine | 8 | 3 | 21 | 1 raw_sardine | 1 cooked_sardine |
+| cook_herring | cooking | Herring | 15 | 3 | 33 | 1 raw_herring | 1 cooked_herring |
+| cook_crab | cooking | Crab | 25 | 3 | 57 | 1 raw_crab | 1 cooked_crab |
+| cook_lobster | cooking | Lobster | 40 | 3 | 105 | 1 raw_lobster | 1 cooked_lobster |
+| cook_tuna | cooking | Tuna | 35 | 3 | 98 | 1 raw_tuna | 1 cooked_tuna |
+| cook_swordfish | cooking | Swordfish | 50 | 3 | 150 | 1 raw_swordfish | 1 cooked_swordfish |
+| cook_king_crab | cooking | King Crab | 60 | 3 | 195 | 1 raw_king_crab | 1 cooked_king_crab |
+| cook_shark | cooking | Shark | 70 | 3 | 240 | 1 raw_shark | 1 cooked_shark |
+| pickpocket_villager | thieving | Villager | 1 | 2 | 8 | none | 6 coins |
+| pickpocket_farmer | thieving | Farmer | 10 | 3 | 20 | none | 14 coins |
+| open_rusty_chest | thieving | Rusty Chest | 15 | 4 | 34 | none | 20 coins, 2 copper_ore |
+| pickpocket_merchant | thieving | Merchant | 20 | 3 | 36 | none | 30 coins |
+| pickpocket_guard | thieving | Guard | 32 | 4 | 60 | none | 55 coins |
+| open_ironbound_chest | thieving | Ironbound Chest | 40 | 5 | 85 | none | 70 coins, 2 iron_ore |
+| pickpocket_noble | thieving | Noble | 45 | 4 | 95 | none | 100 coins |
+| pickpocket_knight | thieving | Knight | 60 | 5 | 140 | none | 160 coins |
+| mine_rune_essence | mining | Rune Essence | 1 | 3 | 5 | none | 1 rune_essence |
+| craft_air_rune | runecrafting | Air Rune | 1 | 2 | 5 | 1 rune_essence | 2 air_rune |
+| craft_water_rune | runecrafting | Water Rune | 5 | 2 | 8 | 1 rune_essence | 2 water_rune |
+| craft_earth_rune | runecrafting | Earth Rune | 9 | 2 | 12 | 1 rune_essence | 2 earth_rune |
+| craft_fire_rune | runecrafting | Fire Rune | 14 | 2 | 17 | 1 rune_essence | 2 fire_rune |
+| dig_1_1 | archaeology | Relic 1-1 | 1 | 5 | 7 | none | 1 relic_1_1 |
+| dig_1_2 | archaeology | Relic 1-2 | 8 | 6 | 18 | none | 1 relic_1_2 |
+| dig_1_3 | archaeology | Relic 1-3 | 16 | 7 | 31 | none | 1 relic_1_3 |
+| dig_2_1 | archaeology | Relic 2-1 | 20 | 6 | 38 | none | 1 relic_2_1 |
+| dig_2_2 | archaeology | Relic 2-2 | 28 | 7 | 50 | none | 1 relic_2_2 |
+| dig_2_3 | archaeology | Relic 2-3 | 36 | 8 | 63 | none | 1 relic_2_3 |
+| dig_3_1 | archaeology | Relic 3-1 | 40 | 7 | 70 | none | 1 relic_3_1 |
+| dig_3_2 | archaeology | Relic 3-2 | 48 | 8 | 82 | none | 1 relic_3_2 |
+| dig_3_3 | archaeology | Relic 3-3 | 56 | 9 | 95 | none | 1 relic_3_3 |
+| dig_4_1 | archaeology | Relic 4-1 | 60 | 8 | 102 | none | 1 relic_4_1 |
+| dig_4_2 | archaeology | Relic 4-2 | 70 | 9 | 118 | none | 1 relic_4_2 |
+| dig_4_3 | archaeology | Relic 4-3 | 80 | 10 | 134 | none | 1 relic_4_3 |

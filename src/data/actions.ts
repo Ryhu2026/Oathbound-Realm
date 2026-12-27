@@ -1,5 +1,7 @@
 // Skill actions table (SKILLS.md). One row per thing a character can do in a skill. Skills and actions are the first slice (D13); numbers are placeholders (D6).
 
+import { FAIL_DROP_PER_LEVEL, FAIL_MIN } from './constants';
+
 export interface ItemStack {
   item: string;
   qty: number;
@@ -15,6 +17,10 @@ export interface SkillAction {
   seconds: number;
   /** Skill XP per completion. */
   xp: number;
+  /** The sub-page of a skill that shows this action, for skills with ACTION_GROUPS (fishing areas). */
+  group?: string;
+  /** Chance to fail at the required level (D52). A failed try takes its time and gives nothing; the chance falls with levels above the requirement. */
+  risk?: number;
   /** Taken from the shared bank per completion; the action waits if they are missing. */
   inputs: readonly ItemStack[];
   /** Added to the shared bank per completion. */
@@ -54,7 +60,84 @@ export const ACTIONS: readonly SkillAction[] = [
   { id: 'smith_steel_legs', skill: 'smithing', name: 'Steel Legs', level: 37, seconds: 8, xp: 80, inputs: [{ item: 'steel_bar', qty: 2 }], outputs: [{ item: 'steel_legs', qty: 1 }] },
   { id: 'smith_steel_body', skill: 'smithing', name: 'Steel Body', level: 38, seconds: 9, xp: 120, inputs: [{ item: 'steel_bar', qty: 3 }], outputs: [{ item: 'steel_body', qty: 1 }] },
   { id: 'bury_bones', skill: 'prayer', name: 'Bury Bones', level: 1, seconds: 2, xp: 5, inputs: [{ item: 'bones', qty: 1 }], outputs: [] },
+  { id: 'fish_carp', skill: 'fishing', name: 'Carp', level: 1, seconds: 3, xp: 8, group: 'pond', inputs: [], outputs: [{ item: 'raw_carp', qty: 1 }] },
+  { id: 'fish_tench', skill: 'fishing', name: 'Tench', level: 12, seconds: 4, xp: 18, group: 'pond', inputs: [], outputs: [{ item: 'raw_tench', qty: 1 }] },
+  { id: 'fish_eel', skill: 'fishing', name: 'Eel', level: 22, seconds: 5, xp: 32, group: 'pond', inputs: [], outputs: [{ item: 'raw_eel', qty: 1 }] },
+  { id: 'fish_trout', skill: 'fishing', name: 'Trout', level: 15, seconds: 4, xp: 24, group: 'river', inputs: [], outputs: [{ item: 'raw_trout', qty: 1 }] },
+  { id: 'fish_salmon', skill: 'fishing', name: 'Salmon', level: 25, seconds: 5, xp: 40, group: 'river', inputs: [], outputs: [{ item: 'raw_salmon', qty: 1 }] },
+  { id: 'fish_pike', skill: 'fishing', name: 'Pike', level: 35, seconds: 6, xp: 60, group: 'river', inputs: [], outputs: [{ item: 'raw_pike', qty: 1 }] },
+  { id: 'fish_shrimp', skill: 'fishing', name: 'Shrimp', level: 1, seconds: 3, xp: 8, group: 'coast', inputs: [], outputs: [{ item: 'raw_shrimp', qty: 1 }] },
+  { id: 'fish_sardine', skill: 'fishing', name: 'Sardine', level: 8, seconds: 3, xp: 14, group: 'coast', inputs: [], outputs: [{ item: 'raw_sardine', qty: 1 }] },
+  { id: 'fish_herring', skill: 'fishing', name: 'Herring', level: 15, seconds: 4, xp: 22, group: 'coast', inputs: [], outputs: [{ item: 'raw_herring', qty: 1 }] },
+  { id: 'fish_crab', skill: 'fishing', name: 'Crab', level: 25, seconds: 5, xp: 38, group: 'coast', inputs: [], outputs: [{ item: 'raw_crab', qty: 1 }] },
+  { id: 'fish_lobster', skill: 'fishing', name: 'Lobster', level: 40, seconds: 6, xp: 70, group: 'coast', inputs: [], outputs: [{ item: 'raw_lobster', qty: 1 }] },
+  { id: 'fish_tuna', skill: 'fishing', name: 'Tuna', level: 35, seconds: 6, xp: 65, group: 'ocean', inputs: [], outputs: [{ item: 'raw_tuna', qty: 1 }] },
+  { id: 'fish_swordfish', skill: 'fishing', name: 'Swordfish', level: 50, seconds: 7, xp: 100, group: 'ocean', inputs: [], outputs: [{ item: 'raw_swordfish', qty: 1 }] },
+  { id: 'fish_king_crab', skill: 'fishing', name: 'King Crab', level: 60, seconds: 8, xp: 130, group: 'ocean', inputs: [], outputs: [{ item: 'raw_king_crab', qty: 1 }] },
+  { id: 'fish_shark', skill: 'fishing', name: 'Shark', level: 70, seconds: 9, xp: 160, group: 'ocean', inputs: [], outputs: [{ item: 'raw_shark', qty: 1 }] },
+  { id: 'cook_carp', skill: 'cooking', name: 'Carp', level: 1, seconds: 3, xp: 12, inputs: [{ item: 'raw_carp', qty: 1 }], outputs: [{ item: 'cooked_carp', qty: 1 }] },
+  { id: 'cook_tench', skill: 'cooking', name: 'Tench', level: 12, seconds: 3, xp: 27, inputs: [{ item: 'raw_tench', qty: 1 }], outputs: [{ item: 'cooked_tench', qty: 1 }] },
+  { id: 'cook_eel', skill: 'cooking', name: 'Eel', level: 22, seconds: 3, xp: 48, inputs: [{ item: 'raw_eel', qty: 1 }], outputs: [{ item: 'cooked_eel', qty: 1 }] },
+  { id: 'cook_trout', skill: 'cooking', name: 'Trout', level: 15, seconds: 3, xp: 36, inputs: [{ item: 'raw_trout', qty: 1 }], outputs: [{ item: 'cooked_trout', qty: 1 }] },
+  { id: 'cook_salmon', skill: 'cooking', name: 'Salmon', level: 25, seconds: 3, xp: 60, inputs: [{ item: 'raw_salmon', qty: 1 }], outputs: [{ item: 'cooked_salmon', qty: 1 }] },
+  { id: 'cook_pike', skill: 'cooking', name: 'Pike', level: 35, seconds: 3, xp: 90, inputs: [{ item: 'raw_pike', qty: 1 }], outputs: [{ item: 'cooked_pike', qty: 1 }] },
+  { id: 'cook_shrimp', skill: 'cooking', name: 'Shrimp', level: 1, seconds: 3, xp: 12, inputs: [{ item: 'raw_shrimp', qty: 1 }], outputs: [{ item: 'cooked_shrimp', qty: 1 }] },
+  { id: 'cook_sardine', skill: 'cooking', name: 'Sardine', level: 8, seconds: 3, xp: 21, inputs: [{ item: 'raw_sardine', qty: 1 }], outputs: [{ item: 'cooked_sardine', qty: 1 }] },
+  { id: 'cook_herring', skill: 'cooking', name: 'Herring', level: 15, seconds: 3, xp: 33, inputs: [{ item: 'raw_herring', qty: 1 }], outputs: [{ item: 'cooked_herring', qty: 1 }] },
+  { id: 'cook_crab', skill: 'cooking', name: 'Crab', level: 25, seconds: 3, xp: 57, inputs: [{ item: 'raw_crab', qty: 1 }], outputs: [{ item: 'cooked_crab', qty: 1 }] },
+  { id: 'cook_lobster', skill: 'cooking', name: 'Lobster', level: 40, seconds: 3, xp: 105, inputs: [{ item: 'raw_lobster', qty: 1 }], outputs: [{ item: 'cooked_lobster', qty: 1 }] },
+  { id: 'cook_tuna', skill: 'cooking', name: 'Tuna', level: 35, seconds: 3, xp: 98, inputs: [{ item: 'raw_tuna', qty: 1 }], outputs: [{ item: 'cooked_tuna', qty: 1 }] },
+  { id: 'cook_swordfish', skill: 'cooking', name: 'Swordfish', level: 50, seconds: 3, xp: 150, inputs: [{ item: 'raw_swordfish', qty: 1 }], outputs: [{ item: 'cooked_swordfish', qty: 1 }] },
+  { id: 'cook_king_crab', skill: 'cooking', name: 'King Crab', level: 60, seconds: 3, xp: 195, inputs: [{ item: 'raw_king_crab', qty: 1 }], outputs: [{ item: 'cooked_king_crab', qty: 1 }] },
+  { id: 'cook_shark', skill: 'cooking', name: 'Shark', level: 70, seconds: 3, xp: 240, inputs: [{ item: 'raw_shark', qty: 1 }], outputs: [{ item: 'cooked_shark', qty: 1 }] },
+  { id: 'pickpocket_villager', skill: 'thieving', name: 'Villager', level: 1, seconds: 2, xp: 8, risk: 0.3, inputs: [], outputs: [{ item: 'coins', qty: 6 }] },
+  { id: 'pickpocket_farmer', skill: 'thieving', name: 'Farmer', level: 10, seconds: 3, xp: 20, risk: 0.35, inputs: [], outputs: [{ item: 'coins', qty: 14 }] },
+  { id: 'open_rusty_chest', skill: 'thieving', name: 'Rusty Chest', level: 15, seconds: 4, xp: 34, risk: 0.35, inputs: [], outputs: [{ item: 'coins', qty: 20 }, { item: 'copper_ore', qty: 2 }] },
+  { id: 'pickpocket_merchant', skill: 'thieving', name: 'Merchant', level: 20, seconds: 3, xp: 36, risk: 0.4, inputs: [], outputs: [{ item: 'coins', qty: 30 }] },
+  { id: 'pickpocket_guard', skill: 'thieving', name: 'Guard', level: 32, seconds: 4, xp: 60, risk: 0.45, inputs: [], outputs: [{ item: 'coins', qty: 55 }] },
+  { id: 'open_ironbound_chest', skill: 'thieving', name: 'Ironbound Chest', level: 40, seconds: 5, xp: 85, risk: 0.45, inputs: [], outputs: [{ item: 'coins', qty: 70 }, { item: 'iron_ore', qty: 2 }] },
+  { id: 'pickpocket_noble', skill: 'thieving', name: 'Noble', level: 45, seconds: 4, xp: 95, risk: 0.5, inputs: [], outputs: [{ item: 'coins', qty: 100 }] },
+  { id: 'pickpocket_knight', skill: 'thieving', name: 'Knight', level: 60, seconds: 5, xp: 140, risk: 0.5, inputs: [], outputs: [{ item: 'coins', qty: 160 }] },
+  { id: 'mine_rune_essence', skill: 'mining', name: 'Rune Essence', level: 1, seconds: 3, xp: 5, inputs: [], outputs: [{ item: 'rune_essence', qty: 1 }] },
+  { id: 'craft_air_rune', skill: 'runecrafting', name: 'Air Rune', level: 1, seconds: 2, xp: 5, inputs: [{ item: 'rune_essence', qty: 1 }], outputs: [{ item: 'air_rune', qty: 2 }] },
+  { id: 'craft_water_rune', skill: 'runecrafting', name: 'Water Rune', level: 5, seconds: 2, xp: 8, inputs: [{ item: 'rune_essence', qty: 1 }], outputs: [{ item: 'water_rune', qty: 2 }] },
+  { id: 'craft_earth_rune', skill: 'runecrafting', name: 'Earth Rune', level: 9, seconds: 2, xp: 12, inputs: [{ item: 'rune_essence', qty: 1 }], outputs: [{ item: 'earth_rune', qty: 2 }] },
+  { id: 'craft_fire_rune', skill: 'runecrafting', name: 'Fire Rune', level: 14, seconds: 2, xp: 17, inputs: [{ item: 'rune_essence', qty: 1 }], outputs: [{ item: 'fire_rune', qty: 2 }] },
+  { id: 'dig_1_1', skill: 'archaeology', name: 'Relic 1-1', level: 1, seconds: 5, xp: 7, group: 'site_1', inputs: [], outputs: [{ item: 'relic_1_1', qty: 1 }] },
+  { id: 'dig_1_2', skill: 'archaeology', name: 'Relic 1-2', level: 8, seconds: 6, xp: 18, group: 'site_1', inputs: [], outputs: [{ item: 'relic_1_2', qty: 1 }] },
+  { id: 'dig_1_3', skill: 'archaeology', name: 'Relic 1-3', level: 16, seconds: 7, xp: 31, group: 'site_1', inputs: [], outputs: [{ item: 'relic_1_3', qty: 1 }] },
+  { id: 'dig_2_1', skill: 'archaeology', name: 'Relic 2-1', level: 20, seconds: 6, xp: 38, group: 'site_2', inputs: [], outputs: [{ item: 'relic_2_1', qty: 1 }] },
+  { id: 'dig_2_2', skill: 'archaeology', name: 'Relic 2-2', level: 28, seconds: 7, xp: 50, group: 'site_2', inputs: [], outputs: [{ item: 'relic_2_2', qty: 1 }] },
+  { id: 'dig_2_3', skill: 'archaeology', name: 'Relic 2-3', level: 36, seconds: 8, xp: 63, group: 'site_2', inputs: [], outputs: [{ item: 'relic_2_3', qty: 1 }] },
+  { id: 'dig_3_1', skill: 'archaeology', name: 'Relic 3-1', level: 40, seconds: 7, xp: 70, group: 'site_3', inputs: [], outputs: [{ item: 'relic_3_1', qty: 1 }] },
+  { id: 'dig_3_2', skill: 'archaeology', name: 'Relic 3-2', level: 48, seconds: 8, xp: 82, group: 'site_3', inputs: [], outputs: [{ item: 'relic_3_2', qty: 1 }] },
+  { id: 'dig_3_3', skill: 'archaeology', name: 'Relic 3-3', level: 56, seconds: 9, xp: 95, group: 'site_3', inputs: [], outputs: [{ item: 'relic_3_3', qty: 1 }] },
+  { id: 'dig_4_1', skill: 'archaeology', name: 'Relic 4-1', level: 60, seconds: 8, xp: 102, group: 'site_4', inputs: [], outputs: [{ item: 'relic_4_1', qty: 1 }] },
+  { id: 'dig_4_2', skill: 'archaeology', name: 'Relic 4-2', level: 70, seconds: 9, xp: 118, group: 'site_4', inputs: [], outputs: [{ item: 'relic_4_2', qty: 1 }] },
+  { id: 'dig_4_3', skill: 'archaeology', name: 'Relic 4-3', level: 80, seconds: 10, xp: 134, group: 'site_4', inputs: [], outputs: [{ item: 'relic_4_3', qty: 1 }] },
 ];
+
+/** Skills whose page shows one group of actions at a time, such as the four fishing areas (D51). Smithing keeps its own metal tabs (D31). */
+export const ACTION_GROUPS: Record<string, readonly { id: string; name: string }[]> = {
+  fishing: [
+    { id: 'pond', name: 'Pond' },
+    { id: 'river', name: 'River' },
+    { id: 'coast', name: 'Coast' },
+    { id: 'ocean', name: 'Ocean' },
+  ],
+  archaeology: [
+    { id: 'site_1', name: 'Dig Site 1' },
+    { id: 'site_2', name: 'Dig Site 2' },
+    { id: 'site_3', name: 'Dig Site 3' },
+    { id: 'site_4', name: 'Dig Site 4' },
+  ],
+};
+
+/** The failure chance of a risky action for a skill level (D52): it falls THIEVING_FAIL_DROP_PER_LEVEL per level above the requirement, but never below THIEVING_MIN_FAIL. */
+export function failChance(a: SkillAction, level: number): number {
+  if (a.risk === undefined) return 0;
+  return Math.max(FAIL_MIN, a.risk - FAIL_DROP_PER_LEVEL * Math.max(0, level - a.level));
+}
 
 export const ACTION_BY_ID: Record<string, SkillAction> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
 

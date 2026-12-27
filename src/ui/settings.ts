@@ -9,9 +9,11 @@ export interface Settings {
   bankTag: string;
   /** The metal shown on the Smithing page (D31). */
   smithMetal: string;
+  /** The group tab chosen on each skill page that has groups, such as the fishing area (D51). */
+  groupTab: Record<string, string>;
 }
 
-export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true, bankSort: 'newest', bankTag: 'all', smithMetal: 'bronze' };
+export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true, bankSort: 'newest', bankTag: 'all', smithMetal: 'bronze', groupTab: {} };
 
 export const settingsKeyFor = (saveKey: string): string => `${saveKey}-settings`;
 

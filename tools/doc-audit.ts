@@ -674,7 +674,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     ch.hp = maxHp(ch) - 1;
     eat(g, 'c1');
     check('food: healing stops at the maximum', ch.hp === maxHp(ch));
-    check('food: every food has a heal and a value, and the drops exist', ITEMS.filter((i) => i.food).length === 7 && ITEMS.filter((i) => i.food).every((i) => i.food!.heal > 0 && MONSTERS.some((m) => m.loot.some((d) => d.item === i.id))));
+    check('food: every food has a heal and a value, and it is dropped by a monster or cooked', ITEMS.filter((i) => i.food).length === 22 && ITEMS.filter((i) => i.food).every((i) => i.food!.heal > 0 && (MONSTERS.some((m) => m.loot.some((d) => d.item === i.id)) || ACTIONS.some((x) => x.skill === 'cooking' && x.outputs.some((o) => o.item === i.id)))));
     // auto-eat only once bought, only below the threshold
     const mk = (own: boolean) => {
       const h = armed();

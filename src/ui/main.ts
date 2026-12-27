@@ -3,7 +3,7 @@
 // It renders state and calls core commands; it never changes state itself (D2).
 import { BONES, PRAYERS, prayerWorks } from '../data/prayers';
 import { ABILITIES, ABILITY_BAR_SLOTS, unlockText } from '../data/abilities';
-import { ACTIONS, ACTION_BY_ID, METALS, metalOf } from '../data/actions';
+import { ACTIONS, ACTION_BY_ID, ACTION_GROUPS, failChance, METALS, metalOf } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
 import { ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_CONFIRM_VALUE, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
 import { COMBAT_EFFECT } from '../data/milestones';
@@ -245,7 +245,12 @@ function renderSkillPage(ch: Char, skillId: string): void {
   // Smithing shows one metal at a time (D31): the bar and the items made from it.
   const metals = sk.id === 'smithing' ? METALS : [];
   if (metals.length && !metals.includes(settings.smithMetal)) settings.smithMetal = metals[0];
-  const actions = metals.length ? all.filter((a) => metalOf(a) === settings.smithMetal) : all;
+  const groups = ACTION_GROUPS[sk.id] ?? [];
+  if (groups.length && !groups.some((g) => g.id === settings.groupTab[sk.id])) settings.groupTab[sk.id] = groups[0].id;
+  const actions = metals.length ? all.filter((a) => metalOf(a) === settings.smithMetal) : groups.length ? all.filter((a) => a.group === settings.groupTab[sk.id]) : all;
+  const groupTabs = groups.length
+    ? `<div class="metaltabs" role="tablist">${groups.map((g) => `<button role="tab" class="${g.id === settings.groupTab[sk.id] ? 'sel' : ''}" aria-selected="${g.id === settings.groupTab[sk.id]}" data-group="${g.id}">${g.name}</button>`).join('')}</div>`
+    : '';
   const metalTabs = metals.length
     ? `<div class="metaltabs" role="tablist">${metals.map((m) => `<button role="tab" class="${m === settings.smithMetal ? 'sel' : ''}" aria-selected="${m === settings.smithMetal}" data-metal="${m}">${iconHtml(undefined, m[0].toUpperCase() + m.slice(1), 22)} ${m[0].toUpperCase() + m.slice(1)} <span class="dim">(<b data-bank="${m}_bar"></b> bars)</span></button>`).join('')}</div>`
     : '';
@@ -265,7 +270,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
         ${needs}
         <span class="bar"><span data-prog="${a.id}"></span></span>
         <span class="owned">${a.outputs.map((o) => `${iconHtml(ITEM_ICON[o.item], ITEM_BY_ID[o.item].name, 18)} <b data-bank="${o.item}"></b> ${ITEM_BY_ID[o.item].name} in bank`).join(' · ')}</span>
-        <span class="foot"><span>${a.outputs.length ? `+${stacksText(a.outputs)}` : 'Prayer XP'}</span><span data-state="${a.id}"></span></span>
+        <span class="foot"><span>${a.risk !== undefined ? `${Math.round(failChance(a, lvl) * 100)}% to fail · ` : ''}${a.outputs.length ? `+${stacksText(a.outputs)}` : 'Prayer XP'}</span><span data-state="${a.id}"></span></span>
       </button>`;
     })
     .join('');
@@ -281,7 +286,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
       <span class="stat">XP per hour <b data-rate="${sk.id}"></b></span><span class="stat">Next level in <b data-eta="${sk.id}"></b></span><span class="stat">Next unlock <b data-nextunlock="${sk.id}"></b></span>
       <span class="bar xp wide"><span data-xp="${sk.id}"></span></span></section>
     <p><button data-milestones>Milestones ${milestonesOpen ? '▴' : '▾'}</button></p>${milestonesOpen ? milestonePanel(sk.id, lvl) : ''}${note}
-    ${sk.id === 'prayer' ? prayerPanel(ch) : ''}${metalTabs}<div class="grid">${cards}</div>`,
+    ${sk.id === 'prayer' ? prayerPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards}</div>`,
   );
 }
 
@@ -894,6 +899,10 @@ document.addEventListener('click', (ev) => {
       const r = buyUnlock(state, u.id);
       notice = r.ok ? `Bought ${u.name}.` : `Could not buy: ${r.reason}.`;
     }
+  }
+  if (t.dataset.group) {
+    settings.groupTab[page] = t.dataset.group;
+    saveSettings(settingsKey, settings);
   }
   if (t.dataset.metal) {
     settings.smithMetal = t.dataset.metal;

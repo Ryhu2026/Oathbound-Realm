@@ -72,6 +72,10 @@ export const LOOT_SLOTS = 20;
  */
 export const COMBAT_XP_MULTIPLIER = 0.62;
 
+/** A risky action (thieving) fails with its `risk` chance, which falls by this much per level above its requirement and never below FAIL_MIN (D52). */
+export const FAIL_DROP_PER_LEVEL = 0.01;
+export const FAIL_MIN = 0.05;
+
 /** Prayer drain (D50): a prayer with OSRS drain value d loses one prayer point every PRAYER_DRAIN_UNIT_SECONDS / d seconds while its character is in a fight. Several prayers add their values. */
 export const PRAYER_DRAIN_UNIT_SECONDS = 36;
 

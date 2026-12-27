@@ -398,3 +398,24 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** (1) The drain runs only in fights, so a prayer left on never burns points while you chop trees. (2) Prayers whose mechanic does not exist yet (Ranged and Magic boosts, the protect prayers, Protect Item, Rapid Restore, Retribution, Smite, Preserve) are listed but cannot be switched on; Ranged and Magic prayers switch on in Batch 9. (3) Prayers that share a group (the same stat, or the overhead prayers) replace each other, as in the source list. (4) Offering gives points and no XP; burying gives XP and no points. (5) Only plain Bones exist; bigger bones are in the backlog. (6) Redemption heals 25% of maximum hit points under 10%, since this game's hit points are not the Prayer level. (7) Prayer boosts do not change the combat level. (8) OSRS drain values give one point per 36 s per unit; with the 1-point start a level 1 character gets 36 s of Thick Skin until it levels.
 **Measured / Not measured.** Audit (drain timing, offline equality, boosts, groups, Redemption, offering, save migration). Not measured: how long prayer lasts against the bone supply at a real level, and the Prayer XP rate: all placeholders.
 
+## D51: Fishing and Cooking
+
+**What was asked.** Fishing split into four areas, Pond, River, Coast and Ocean, with fish and crustaceans placed where they could really be found (P39, P40); Cooking to make resources edible.
+**What was done.** Fishing (gathering) has 15 catches in four area tabs on its page; Cooking (crafting) has one action per catch, raw to cooked. Each raw item and each cooked food is a new item (30 in all); cooked ones are food with a heal value and are eaten in fights like any food. The tabs come from `ACTION_GROUPS` and an action's `group`, a general mechanism that Archaeology's dig sites use next.
+**Decisions of mine.** (1) The Coast has the crustaceans crab and lobster and the Ocean has king crab, so crustaceans are spread by where they live. (2) Cooking takes no fuel and nothing burns; a burn chance and fuel are in the backlog. (3) The cooking level equals the fishing level of the same catch and the cooking XP is 1.5 times the fishing XP. (4) Cooked heal values run from 3 to 38 and raw values are about 0.7 of the heal. All of it is placeholder.
+**Measured / Not measured.** Audit. Not measured: whether fishing keeps up with the food a fight uses, and the XP rates.
+
+## D52: Thieving and Runecrafting
+
+**What was asked.** Thieving like the targets one would expect to progress through, but not simply copied (P42); Runecrafting with runes for all base elements, special runes later (P43).
+**What was done.** Thieving has eight targets (five pickpockets, two chests) with a failure chance that falls with levels; a failed try costs time only. Runecrafting has four base runes made from Rune Essence, which Mining now produces. The new item and skill rows, tables and tests are in the docs and audit.
+**Decisions of mine.** (1) Failure gives no XP and no punishment, so nothing needs the player present. (2) The chance falls by 1 percentage point per level and bottoms at 5%, so even level 99 thieves sometimes fail; all placeholder. (3) Chests give ore as their material. (4) Two runes per essence, so spells in Batch 9 have enough runes; placeholder. (5) The rune items and Rune Essence start without icons (icon backlog).
+**Measured / Not measured.** Audit. Not measured: coin income per hour against the Shop prices.
+
+## D53: Archaeology
+
+**What was asked.** Archaeology built like Fishing with different dig sites; names are placeholders for the designer to replace (P45).
+**What was done.** Four dig sites as tabs (the same `ACTION_GROUPS` as the fishing areas), three relics each, twelve new items, all with placeholder names. Relics only sell.
+**Decisions of mine.** (1) Relics are generic ("Relic 2-3") rather than invented names, so nothing has to be unlearned. (2) Levels run 1 to 80 across the sites. (3) No icons yet (icon backlog).
+**Measured / Not measured.** Audit only.
+
