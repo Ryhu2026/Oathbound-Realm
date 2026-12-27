@@ -153,6 +153,7 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
   check('icons: attack is a silver sword, strength an arm, defence a shield, hitpoints a heart', SKILL_ICON.attack === 'sword_silver' && SKILL_ICON.strength === 'arm' && SKILL_ICON.defence === 'shield' && SKILL_ICON.hitpoints === 'heart');
   check('icons: the Bank is a chest, the Shop and coins a coin', PAGE_ICON.bank === 'chest' && PAGE_ICON.shop === 'coin' && ITEM_ICON.coins === 'coin');
   check('icons: every combat skill and the Bank page have an icon, so no first-letter tile shows for them', ['attack', 'strength', 'defence', 'hitpoints'].every((id) => !!SKILL_ICON[id]) && !!PAGE_ICON[BANK_PAGE]);
+  check('icons: ranged, magic and prayer have their own sidebar icons', ['ranged', 'magic', 'prayer'].every((id) => SKILL_ICON[id] === `skill_${id}`));
   check('icons: every skill has its own sidebar icon file, so no first-letter tile shows for a skill', SKILLS.every((k) => !!SKILL_ICON[k.id] && existsSync(join(ROOT, 'src/assets/icons', `${SKILL_ICON[k.id]}.png`))));
   check('icons: fishing is a reel, cooking a pot, thieving a sack, archaeology a brush, farming a seedling, runecrafting a circle', ['fishing', 'cooking', 'thieving', 'archaeology', 'farming', 'runecrafting'].every((id) => SKILL_ICON[id] === `skill_${id}`));
   check('icons: the panel looks in SKILL_ICON, then PAGE_ICON, then ITEM_ICON', /SKILL_ICON\[id\] \?\? PAGE_ICON\[id\] \?\? ITEM_ICON\[id\]/.test(read('src/ui/main.ts')));
