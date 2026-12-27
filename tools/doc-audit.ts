@@ -1438,6 +1438,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('shop: each Longer Rest adds 2 hours, so 8 in all', stepHours.join() === '2,4,6,8');
   check('shop: a fifth Longer Rest is refused and nothing is charged', (() => { const c = rr.account.bank.coins; const r = buyUnlock(rr, 'rest'); return !r.ok && r.reason === 'all bought' && rr.account.bank.coins === c && ownedCount(rr, 'rest') === 4 && offlineCapHours(rr) - baseHours === 8; })());
   check('shop: Longer Rest costs 3000 then 1.6 times more each time', unlockPrice(restRow, 0) === 3000 && unlockPrice(restRow, 1) === 4800 && unlockPrice(restRow, 3) === 12288 && restRow.maxCount === 4);
+  check('shop page: a fully bought capped row reads All bought and says bought N of the limit', /u\.maxCount !== undefined \? 'All bought' : 'Owned'/.test(ui) && /bought \$\{count\} of \$\{u\.maxCount\}/.test(ui));
   check('shop: the old Longer Rest I and II rows are gone', !UNLOCK_BY_ID.rest_1 && !UNLOCK_BY_ID.rest_2);
   const m16 = JSON.parse(serialize(newGame(T))); m16.version = 16; m16.account.unlocks = ['rest_1', 'bank_slot'];
   const m16b = JSON.parse(serialize(newGame(T))); m16b.version = 16; m16b.account.unlocks = ['rest_1', 'rest_2', 'auto_eat'];
