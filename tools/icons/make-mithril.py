@@ -17,4 +17,11 @@ def tint(src, name, keep_brown=True):
 for piece in ('sword', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body', 'bar'):
     tint('steel_' + piece, 'mithril_' + piece)
 tint('iron', 'mithril_ore', keep_brown=False)   # the ore's nuggets are brown in the iron icon, so they are recoloured too
+
+# Silver (D67): whitish, brighter than the pale grey of tin and the steel bar
+def recolour(src, name, hue, sat, bright, keep_brown=False):
+    global HUE, SAT, BRIGHT
+    HUE, SAT, BRIGHT = hue, sat, bright; tint(src, name, keep_brown)
+recolour('iron', 'silver_ore', 0.6, 0.08, 1.45)
+recolour('steel_bar', 'silver_bar', 0.1, 0.05, 0.98)
 print('done')

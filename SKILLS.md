@@ -87,7 +87,7 @@ The combat skills (Attack, Strength, Defence, Hitpoints) have no actions; their 
 
 ## Smithing by metal
 
-The Smithing page (D31) first asks for a metal: four tabs (then the placeholder tiers 4 to 8): Bronze, Iron, Steel and Mithril, each showing how many bars of that metal you hold. Only that metal's cards are shown: the smelting action that makes its bar and everything smithed from that bar. A smelting action belongs to the metal of the bar it makes, a smithing action to the metal of the bar it uses (`metalOf`). The chosen metal is remembered in the browser. A new metal is a new row in the metal list and its actions; no screen code changes.
+The Smithing page (D31) first asks for a metal: five tabs (then the placeholder tiers 4 to 8): Bronze, Iron, Silver, Steel and Mithril, each showing how many bars of that metal you hold. Only that metal's cards are shown: the smelting action that makes its bar and everything smithed from that bar. A smelting action belongs to the metal of the bar it makes, a smithing action to the metal of the bar it uses (`metalOf`). The chosen metal is remembered in the browser. A new metal is a new row in the metal list and its actions; no screen code changes.
 
 ## Actions
 
@@ -101,10 +101,12 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | mine_copper | mining | Copper Ore | 1 | 3 | 7 | none | 1 copper_ore |
 | mine_tin | mining | Tin Ore | 1 | 3 | 7 | none | 1 tin_ore |
 | mine_iron | mining | Iron Ore | 15 | 4 | 20 | none | 1 iron_ore |
+| mine_silver | mining | Silver Ore | 20 | 3 | 15 | none | 1 silver_ore |
 | mine_coal | mining | Coal | 30 | 5 | 30 | none | 1 coal |
 | mine_mithril | mining | Mithril Ore | 35 | 4 | 35 | none | 1 mithril_ore |
 | smelt_bronze_bar | smithing | Bronze Bar | 1 | 3 | 6 | 1 copper_ore, 1 tin_ore | 1 bronze_bar |
 | smelt_iron_bar | smithing | Iron Bar | 15 | 4 | 12 | 1 iron_ore | 1 iron_bar |
+| smelt_silver_bar | smithing | Silver Bar | 20 | 5 | 15 | 1 silver_ore | 1 silver_bar |
 | smelt_steel_bar | smithing | Steel Bar | 30 | 5 | 22 | 1 iron_ore, 2 coal | 1 steel_bar |
 | smith_bronze_sword | smithing | Bronze Sword | 3 | 5 | 20 | 2 bronze_bar | 1 bronze_sword |
 | smith_iron_sword | smithing | Iron Sword | 18 | 6 | 45 | 2 iron_bar | 1 iron_sword |

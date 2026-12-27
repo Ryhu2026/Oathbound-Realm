@@ -130,7 +130,7 @@ try {
   // Smithing by metal
   await click('button.nav[data-page="smithing"]');
   const cardsOf = async () => (await page.locator('[data-card], .card.locked').allInnerTexts()).join(' ');
-  check('smithing: the bronze tab shows no iron or steel items', !/Iron |Steel /.test(await cardsOf()) && (await page.locator('[data-metal]').count()) === 9);
+  check('smithing: the bronze tab shows no iron or steel items', !/Iron |Steel /.test(await cardsOf()) && (await page.locator('[data-metal]').count()) === 10);
   await click('[data-metal="steel"]');
   check('smithing: the steel tab shows steel only', /Steel/.test(await text('.grid')) && !/Bronze|Iron/.test(await text('.grid')), await text('.grid'));
   await click('[data-metal="mithril"]');
