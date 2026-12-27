@@ -469,3 +469,10 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **What was done.** The six were drawn as asked, in the same flat style, by `tools/icons/make-skills.py`. The audit now fails if any skill has no icon file.
 **Decisions of mine.** (1) Ranged, Magic and Prayer were not named, so I chose a bow with an arrow, a wand with a glowing orb and sparkles, and praying hands under a halo; they can be swapped file by file. (2) The files are named `skill_<id>.png` so they never collide with item icons.
 **Measured / Not measured.** Audit checks on the files and on the six named designs; looked at each icon on a contact sheet. Not checked at the real sidebar size on a screen beyond the smoke test.
+
+## D61: Sidebar icons for the pages that are not skills
+
+**What was asked.** Icons for the remaining sidebar entries: Settings as a cog or two interlocking cogs, Goals as a black and white flag, Statistics as blue, green and red bars, Equipment as a sword over a shield.
+**What was done.** All four were drawn as asked (`tools/icons/make-pages.py`): two meshing cogs, a checkered flag on a pole, three rising bars on a baseline, and a sword laid over a shield. The audit now fails if any sidebar page has no icon.
+**Decisions of mine.** (1) Adventure (Combat) was the one page not named, so it gets two crossed swords, which differ from Equipment's sword over shield; it can be swapped file by file. (2) Files are named `page_<id>.png`. Bank and Shop kept their chest and coin.
+**Measured / Not measured.** Audit checks on the files and the mapping; looked at each icon on a contact sheet. Not checked at the real sidebar size beyond the smoke test.

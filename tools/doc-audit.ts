@@ -156,6 +156,8 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
   check('icons: ranged, magic and prayer have their own sidebar icons', ['ranged', 'magic', 'prayer'].every((id) => SKILL_ICON[id] === `skill_${id}`));
   check('icons: every skill has its own sidebar icon file, so no first-letter tile shows for a skill', SKILLS.every((k) => !!SKILL_ICON[k.id] && existsSync(join(ROOT, 'src/assets/icons', `${SKILL_ICON[k.id]}.png`))));
   check('icons: fishing is a reel, cooking a pot, thieving a sack, archaeology a brush, farming a seedling, runecrafting a circle', ['fishing', 'cooking', 'thieving', 'archaeology', 'farming', 'runecrafting'].every((id) => SKILL_ICON[id] === `skill_${id}`));
+  check('icons: every page of the sidebar has an icon file, so no first-letter tile shows for a page', navPages().every((id) => !!(SKILL_ICON[id] ?? PAGE_ICON[id] ?? ITEM_ICON[id])));
+  check('icons: settings, goals, statistics, equipment and adventure use their own page icons', ['settings', 'goals', 'stats', 'equipment', 'adventure'].every((id) => PAGE_ICON[id] === `page_${id}` && existsSync(join(ROOT, 'src/assets/icons', `page_${id}.png`))));
   check('icons: the panel looks in SKILL_ICON, then PAGE_ICON, then ITEM_ICON', /SKILL_ICON\[id\] \?\? PAGE_ICON\[id\] \?\? ITEM_ICON\[id\]/.test(read('src/ui/main.ts')));
   const png = (f: string) => readFileSync(join(ROOT, 'src/assets/icons', `${f}.png`));
   check('icons: the silver sword is a different picture from the bronze one', !png('sword').equals(png('sword_silver')));

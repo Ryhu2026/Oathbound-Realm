@@ -154,7 +154,9 @@ export const SKILL_ICON: Record<string, string> = {
 };
 
 /** Icon file by page id, for pages that are not skills (D30). The Shop page does not exist yet; its icon is ready. */
-export const PAGE_ICON: Record<string, string> = { bank: 'chest', shop: 'coin' };
+export const PAGE_ICON: Record<string, string> = {
+  bank: 'chest', shop: 'coin', settings: 'page_settings', goals: 'page_goals', stats: 'page_stats', equipment: 'page_equipment', adventure: 'page_adventure',
+};
 
 /** Icon file by monster id (D38). */
 export const MONSTER_ICON: Record<string, string> = {
