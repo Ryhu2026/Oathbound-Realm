@@ -87,7 +87,7 @@ The combat skills (Attack, Strength, Defence, Hitpoints) have no actions; their 
 
 ## Smithing by metal
 
-The Smithing page (D31) first asks for a metal: three tabs, Bronze, Iron and Steel, each showing how many bars of that metal you hold. Only that metal's cards are shown: the smelting action that makes its bar and everything smithed from that bar. A smelting action belongs to the metal of the bar it makes, a smithing action to the metal of the bar it uses (`metalOf`). The chosen metal is remembered in the browser. A new metal is a new row in the metal list and its actions; no screen code changes.
+The Smithing page (D31) first asks for a metal: four tabs (then the placeholder tiers 4 to 8): Bronze, Iron, Steel and Mithril, each showing how many bars of that metal you hold. Only that metal's cards are shown: the smelting action that makes its bar and everything smithed from that bar. A smelting action belongs to the metal of the bar it makes, a smithing action to the metal of the bar it uses (`metalOf`). The chosen metal is remembered in the browser. A new metal is a new row in the metal list and its actions; no screen code changes.
 
 ## Actions
 
@@ -102,6 +102,7 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | mine_tin | mining | Tin Ore | 1 | 3 | 7 | none | 1 tin_ore |
 | mine_iron | mining | Iron Ore | 15 | 4 | 20 | none | 1 iron_ore |
 | mine_coal | mining | Coal | 30 | 5 | 30 | none | 1 coal |
+| mine_mithril | mining | Mithril Ore | 35 | 4 | 35 | none | 1 mithril_ore |
 | smelt_bronze_bar | smithing | Bronze Bar | 1 | 3 | 6 | 1 copper_ore, 1 tin_ore | 1 bronze_bar |
 | smelt_iron_bar | smithing | Iron Bar | 15 | 4 | 12 | 1 iron_ore | 1 iron_bar |
 | smelt_steel_bar | smithing | Steel Bar | 30 | 5 | 22 | 1 iron_ore, 2 coal | 1 steel_bar |
@@ -126,6 +127,14 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smith_steel_shield | smithing | Steel Shield | 36 | 8 | 80 | 2 steel_bar | 1 steel_shield |
 | smith_steel_legs | smithing | Steel Legs | 37 | 8 | 80 | 2 steel_bar | 1 steel_legs |
 | smith_steel_body | smithing | Steel Body | 38 | 9 | 120 | 3 steel_bar | 1 steel_body |
+| smelt_mithril_bar | smithing | Mithril Bar | 35 | 5 | 35 | 1 mithril_ore | 1 mithril_bar |
+| smith_mithril_sword | smithing | Mithril Sword | 38 | 7 | 120 | 2 mithril_bar | 1 mithril_sword |
+| smith_mithril_helmet | smithing | Mithril Helmet | 38 | 7 | 75 | 1 mithril_bar | 1 mithril_helmet |
+| smith_mithril_boots | smithing | Mithril Boots | 39 | 7 | 75 | 1 mithril_bar | 1 mithril_boots |
+| smith_mithril_gloves | smithing | Mithril Gloves | 40 | 7 | 75 | 1 mithril_bar | 1 mithril_gloves |
+| smith_mithril_shield | smithing | Mithril Shield | 41 | 8 | 120 | 2 mithril_bar | 1 mithril_shield |
+| smith_mithril_legs | smithing | Mithril Legs | 42 | 8 | 120 | 2 mithril_bar | 1 mithril_legs |
+| smith_mithril_body | smithing | Mithril Body | 43 | 9 | 180 | 3 mithril_bar | 1 mithril_body |
 | bury_bones | prayer | Bury Bones | 1 | 2 | 5 | 1 bones | none |
 | fish_carp | fishing | Carp | 1 | 3 | 8 | none | 1 raw_carp |
 | fish_tench | fishing | Tench | 12 | 4 | 18 | none | 1 raw_tench |

@@ -991,7 +991,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const list = milestones(sk.id);
     check(`milestones: ${sk.id} lists every action in level order`, list.length === ACTIONS.filter((a) => a.skill === sk.id).length && list.every((m, i) => i === 0 || list[i - 1].level <= m.level));
   }
-  check('milestones: the next one is the first above the level', nextMilestone('mining', 1)?.level === 15 && nextMilestone('mining', 15)?.level === 30 && nextMilestone('mining', 30)?.level === 40 && nextMilestone('mining', 88) === null);
+  check('milestones: the next one is the first above the level', nextMilestone('mining', 1)?.level === 15 && nextMilestone('mining', 15)?.level === 30 && nextMilestone('mining', 30)?.level === 35 && nextMilestone('mining', 35)?.level === 40 && nextMilestone('mining', 88) === null);
   check('milestones: each combat skill says what a level does, with the real numbers', SKILLS.filter((x) => x.kind === 'combat').every((x) => !!COMBAT_EFFECT[x.id]) && COMBAT_EFFECT.hitpoints.includes(String(C.HP_PER_LEVEL)) && COMBAT_EFFECT.strength.includes(String(C.STRENGTH_PER_MAX_HIT)) && COMBAT_EFFECT.attack.includes(String(C.ACCURACY_PAD)));
   check('milestones: SKILLS.md describes the Milestones panel and the combat effects', /^## Milestones/m.test(skillsDoc) && skillsDoc.includes('Hitpoints adds 5 maximum hit points per level'));
 
@@ -1377,6 +1377,16 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const pieces = ACTIONS.filter((a) => a.id.startsWith(`smith_${id}_`));
     check(`tiers: ${id} has seven gear pieces, each unlocking after its bar`, pieces.length === 7 && pieces.every((a) => a.level > t.level && a.inputs[0]?.item === `${id}_bar`));
     check(`tiers: ${id} gear beats the tier below`, t.n === 4 || (ITEM_BY_ID[`${id}_sword`].equipment?.stats.damage ?? 0) > (ITEM_BY_ID[`tier${t.n - 1}_sword`].equipment?.stats.damage ?? 0));
+  }
+  // mithril (D66): a designed metal between steel and the placeholder tiers
+  {
+    const mBar = ACTION_BY_ID['smelt_mithril_bar'];
+    const mPieces = ACTIONS.filter((a) => a.id.startsWith('smith_mithril_'));
+    check('mithril: mined at level 35 for one ore, 4 seconds, 35 XP', ACTION_BY_ID['mine_mithril']?.level === 35 && ACTION_BY_ID['mine_mithril'].seconds === 4 && ACTION_BY_ID['mine_mithril'].xp === 35 && ACTION_BY_ID['mine_mithril'].outputs[0]?.item === 'mithril_ore' && ACTION_BY_ID['mine_mithril'].outputs[0]?.qty === 1);
+    check('mithril: a pure metal, so the bar needs its ore alone and no coal, level 35, 5 seconds', mBar?.level === 35 && mBar.seconds === 5 && mBar.xp === 35 && mBar.inputs.length === 1 && mBar.inputs[0].item === 'mithril_ore' && mBar.inputs[0].qty === 1 && mBar.outputs[0]?.item === 'mithril_bar');
+    check('mithril: seven pieces with the steel bar counts, each unlocking after the bar', mPieces.length === 7 && ['sword', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => { const m = ACTION_BY_ID[`smith_mithril_${k}`]; const st = ACTION_BY_ID[`smith_steel_${k}`]; return !!m && !!st && m.inputs[0].item === 'mithril_bar' && m.inputs[0].qty === st.inputs[0].qty && m.level - 35 === st.level - 30 && m.level > mBar.level; }));
+    check('mithril: the smithing tab sits between steel and tier 4, and its gear beats steel', METALS.indexOf('mithril') === METALS.indexOf('steel') + 1 && METALS.indexOf('tier4') === METALS.indexOf('mithril') + 1 && (ITEM_BY_ID['mithril_sword'].equipment?.stats.damage ?? 0) > (ITEM_BY_ID['steel_sword'].equipment?.stats.damage ?? 0) && ['helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => (ITEM_BY_ID[`mithril_${k}`].equipment?.stats.defence ?? 0) > (ITEM_BY_ID[`steel_${k}`].equipment?.stats.defence ?? 0)));
+    check('mithril: ore 30, bar 60, and every item has its own icon file', ITEM_BY_ID['mithril_ore'].value === 30 && ITEM_BY_ID['mithril_bar'].value === 60 && ITEMS.filter((i) => i.id.startsWith('mithril_')).length === 9 && ITEMS.filter((i) => i.id.startsWith('mithril_')).every((i) => ITEM_ICON[i.id] === i.id && existsSync(join(ROOT, 'src/assets/icons', `${i.id}.png`))));
   }
   check('tiers: the highest placeholder level is under 99', Math.max(...ACTIONS.filter((a) => a.id.includes('tier')).map((a) => a.level)) < 99);
   check('tiers: the smithing tab for a placeholder tier reads "Tier 4"', /`Tier \$\{m\.slice\(4\)\}`/.test(ui));

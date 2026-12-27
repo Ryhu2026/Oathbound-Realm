@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 159 items.
+There are 168 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -17,12 +17,15 @@ There are 159 items.
 | tin_ore | Tin Ore | Ore | Mining: Tin Ore | Pale grey ore. Smelted with copper it makes bronze. | 3 |
 | iron_ore | Iron Ore | Ore | Mining: Iron Ore; Thieving: Ironbound Chest; Hobgoblin drop | Heavy ore that smelts into iron. | 8 |
 | coal | Coal | Ore | Mining: Coal; Monster drop | Black fuel and the second ingredient of steel. | 12 |
+| mithril_ore | Mithril Ore | Ore | Mining: Mithril Ore | A lump of pale blue ore. | 30 |
 | bronze_bar | Bronze Bar | Bar | Smithing: Bronze Bar | A bar of bronze, the first metal a smith works. | 10 |
 | iron_bar | Iron Bar | Bar | Smithing: Iron Bar; Stone Ogre drop | A bar of iron, stronger than bronze. | 24 |
 | steel_bar | Steel Bar | Bar | Smithing: Steel Bar; Monster drop | A bar of steel, iron hardened with coal. | 40 |
+| mithril_bar | Mithril Bar | Bar | Smithing: Mithril Bar | A bar of mithril. | 60 |
 | bronze_sword | Bronze Sword | Weapon | Smithing: Bronze Sword; Farm Hand drop | A plain bronze blade. A weapon for beginners. | 30 |
 | iron_sword | Iron Sword | Weapon | Smithing: Iron Sword; Master Farmer drop | An iron blade that hits harder and truer than bronze. | 80 |
 | steel_sword | Steel Sword | Weapon | Smithing: Steel Sword; Monster drop | A steel blade, the best sword so far. | 160 |
+| mithril_sword | Mithril Sword | Weapon | Smithing: Mithril Sword | A pale blue blade, the best sword so far. | 240 |
 | bronze_helmet | Bronze Helmet | Armor | Smithing: Bronze Helmet | A bronze helmet that guards the head. | 10 |
 | bronze_boots | Bronze Boots | Armor | Smithing: Bronze Boots | A pair of bronze boots. | 10 |
 | bronze_gloves | Bronze Gloves | Armor | Smithing: Bronze Gloves | A pair of bronze gauntlets for the hands. | 10 |
@@ -41,6 +44,12 @@ There are 159 items.
 | steel_shield | Steel Shield | Armor | Smithing: Steel Shield | A steel shield held in the off hand. | 80 |
 | steel_legs | Steel Legs | Armor | Smithing: Steel Legs | A pair of steel greaves that guard the legs. | 80 |
 | steel_body | Steel Body | Armor | Smithing: Steel Body | A steel breastplate, the sturdiest piece of the set. | 120 |
+| mithril_helmet | Mithril Helmet | Armor | Smithing: Mithril Helmet | A mithril helmet that guards the head. | 60 |
+| mithril_boots | Mithril Boots | Armor | Smithing: Mithril Boots | A pair of mithril boots. | 60 |
+| mithril_gloves | Mithril Gloves | Armor | Smithing: Mithril Gloves | A pair of mithril gauntlets for the hands. | 60 |
+| mithril_shield | Mithril Shield | Armor | Smithing: Mithril Shield | A mithril shield held in the off hand. | 120 |
+| mithril_legs | Mithril Legs | Armor | Smithing: Mithril Legs | A pair of mithril greaves that guard the legs. | 120 |
+| mithril_body | Mithril Body | Armor | Smithing: Mithril Body | A mithril breastplate, the sturdiest piece of the set. | 180 |
 | rat_meat | Rat Meat | Food | Rat drop | A scrap of rat meat. Not tasty, but it fills you up. | 3 |
 | bread | Bread | Food | Farm Hand drop | A rough loaf a farm hand was carrying. | 4 |
 | egg | Egg | Food | Chicken, Duck drop | A fresh egg. Better than nothing. | 2 |
@@ -242,6 +251,7 @@ The stats of everything worn add up. Only weapons have an attack speed; every ot
 | bronze_sword | weapon | 2 | 4 | 0 | 0 | 2.4 |
 | iron_sword | weapon | 4 | 8 | 0 | 0 | 2.4 |
 | steel_sword | weapon | 6 | 12 | 0 | 0 | 2.4 |
+| mithril_sword | weapon | 8 | 16 | 0 | 0 | 2.4 |
 | shortbow | weapon | 2 | 3 | 0 | 0 | 2.7 |
 | longbow | weapon | 4 | 7 | 0 | 0 | 2.7 |
 | composite_bow | weapon | 6 | 11 | 0 | 0 | 2.7 |
@@ -267,6 +277,12 @@ The stats of everything worn add up. Only weapons have an attack speed; every ot
 | steel_shield | shield | 0 | 0 | 9 | 5 | - |
 | steel_legs | legs | 0 | 0 | 9 | 5 | - |
 | steel_body | body | 0 | 0 | 15 | 8 | - |
+| mithril_helmet | helmet | 0 | 0 | 8 | 4 | - |
+| mithril_boots | boots | 0 | 0 | 4 | 2 | - |
+| mithril_gloves | gloves | 0 | 0 | 4 | 2 | - |
+| mithril_shield | shield | 0 | 0 | 12 | 6 | - |
+| mithril_legs | legs | 0 | 0 | 12 | 6 | - |
+| mithril_body | body | 0 | 0 | 20 | 10 | - |
 | tier4_sword | weapon | 8 | 16 | 0 | 0 | 2.4 |
 | tier4_helmet | helmet | 0 | 0 | 8 | 4 | - |
 | tier4_boots | boots | 0 | 0 | 4 | 2 | - |

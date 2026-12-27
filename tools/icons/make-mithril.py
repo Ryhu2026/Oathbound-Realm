@@ -1,0 +1,20 @@
+"""Mithril icons (D66): the steel set and the iron ore tinted light blue.
+Run: python3 tools/icons/make-mithril.py   Same recolour as the tiers in make-backlog.py: the metal changes, leather grips and outlines stay."""
+from PIL import Image
+import colorsys
+OUT = 'src/assets/icons/'
+HUE, SAT, BRIGHT = 0.53, 0.85, 1.12   # light blue, clearly bluer than the tier 5 placeholder
+def tint(src, name, keep_brown=True):
+    im = Image.open(OUT + src + '.png').convert('RGBA'); px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a == 0: continue
+            h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+            if keep_brown and s > 0.45 and 0.0 < h < 0.12: continue
+            r2, g2, b2 = colorsys.hls_to_rgb(HUE, min(1, l * BRIGHT), SAT); px[x, y] = (int(r2 * 255), int(g2 * 255), int(b2 * 255), a)
+    im.save(OUT + name + '.png')
+for piece in ('sword', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body', 'bar'):
+    tint('steel_' + piece, 'mithril_' + piece)
+tint('iron', 'mithril_ore', keep_brown=False)   # the ore's nuggets are brown in the iron icon, so they are recoloured too
+print('done')
