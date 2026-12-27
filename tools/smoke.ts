@@ -233,6 +233,7 @@ try {
   check('fishing: the River tab shows river fish only', /Trout/.test(await cardsOf()) && !/Carp/.test(await cardsOf()));
   await page.locator('button.nav[data-page="farming"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
   check('farming: three empty plots that say there are no seeds, and no sign of a harvest', (await page.locator('[data-plot]').count()) === 3 && (await text('#page')).includes('No seeds in the Bank'));
+  check('farming: no combat note, no Open Adventure button, no combat stats, no "undefined"', !/Open Adventure|Your combat stats|trained by fighting|undefined/i.test(await text('#page')), (await text('#page')).slice(0, 300));
   await page.locator('button.nav[data-page="cooking"]').first().dispatchEvent('click');
   await page.waitForTimeout(150);
   { const t = await cardsOf(); check('cooking: the page lists Tench (12) before Trout (15) before Eel (22) before Salmon (25)', t.indexOf('Tench') < t.indexOf('Trout') && t.indexOf('Trout') < t.indexOf('Eel') && t.indexOf('Eel') < t.indexOf('Salmon') && t.indexOf('Carp') < t.indexOf('Tench')); }

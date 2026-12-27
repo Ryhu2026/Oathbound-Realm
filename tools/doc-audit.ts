@@ -158,6 +158,7 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
   check('icons: fishing is a reel, cooking a pot, thieving a sack, archaeology a brush, farming a seedling, runecrafting a circle', ['fishing', 'cooking', 'thieving', 'archaeology', 'farming', 'runecrafting'].every((id) => SKILL_ICON[id] === `skill_${id}`));
   check('icons: every page of the sidebar has an icon file, so no first-letter tile shows for a page', navPages().every((id) => !!(SKILL_ICON[id] ?? PAGE_ICON[id] ?? ITEM_ICON[id])));
   check('icons: settings, goals, statistics, equipment and adventure use their own page icons', ['settings', 'goals', 'stats', 'equipment', 'adventure'].every((id) => PAGE_ICON[id] === `page_${id}` && existsSync(join(ROOT, 'src/assets/icons', `page_${id}.png`))));
+  check('skill pages: only a combat skill shows the trained-by-fighting note, so Farming has no Open Adventure button or combat stats', /const note = actions\.length \|\| sk\.kind !== 'combat'/.test(read('src/ui/main.ts')) && SKILLS.filter((k) => k.kind !== 'combat' && !ACTIONS.some((a) => a.skill === k.id)).every((k) => k.id === 'farming'));
   check('icons: the panel looks in SKILL_ICON, then PAGE_ICON, then ITEM_ICON', /SKILL_ICON\[id\] \?\? PAGE_ICON\[id\] \?\? ITEM_ICON\[id\]/.test(read('src/ui/main.ts')));
   const png = (f: string) => readFileSync(join(ROOT, 'src/assets/icons', `${f}.png`));
   check('icons: the silver sword is a different picture from the bronze one', !png('sword').equals(png('sword_silver')));

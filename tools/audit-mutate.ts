@@ -466,6 +466,7 @@ const M: Mutation[] = [
   { name: 'icons: the magic skill points at another file', file: 'src/ui/look.ts', from: "magic: 'skill_magic'", to: "magic: 'skill_ranged'" },
   { name: 'icons: the goals page loses its icon', file: 'src/ui/look.ts', from: "goals: 'page_goals', ", to: '' },
   { name: 'icons: statistics points at the equipment file', file: 'src/ui/look.ts', from: "stats: 'page_stats'", to: "stats: 'page_equipment'" },
+  { name: 'skill pages: every skill without cards gets the fighting note', file: 'src/ui/main.ts', from: "actions.length || sk.kind !== 'combat'", to: 'actions.length' },
   { name: 'tiers: a tier needs no ore for its bar', file: 'src/data/tiers.ts', from: "inputs: [{ item: `${id}_ore`, qty: 1 }, { item: 'coal', qty: 3 }]", to: "inputs: [{ item: 'coal', qty: 3 }]" },
   { name: 'tiers: gear unlocks with its bar', file: 'src/data/tiers.ts', from: 'level: t.level + offset,', to: 'level: t.level,' },
   { name: 'tiers: the tier icons are not mapped', file: 'src/ui/look.ts', from: '...Object.fromEntries(tierItems().map((i) => [i.id, i.id])),', to: '' },

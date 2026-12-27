@@ -280,7 +280,8 @@ function renderSkillPage(ch: Char, skillId: string): void {
       </button>`;
     })
     .join('');
-  const note = actions.length
+  // Only the combat skills are trained by fighting; a gathering skill with no action cards (Farming) has its own panel and no combat note (D62).
+  const note = actions.length || sk.kind !== 'combat'
     ? ''
     : `<p class="dim">${sk.name} is trained by fighting. <button data-page="${ADVENTURE_PAGE}">Open Adventure</button></p>
       <section class="panel"><h3>What ${sk.name} does</h3><p>${COMBAT_EFFECT[sk.id]}</p>

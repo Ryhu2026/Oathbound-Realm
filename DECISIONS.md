@@ -476,3 +476,10 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **What was done.** All four were drawn as asked (`tools/icons/make-pages.py`): two meshing cogs, a checkered flag on a pole, three rising bars on a baseline, and a sword laid over a shield. The audit now fails if any sidebar page has no icon.
 **Decisions of mine.** (1) Adventure (Combat) was the one page not named, so it gets two crossed swords, which differ from Equipment's sword over shield; it can be swapped file by file. (2) Files are named `page_<id>.png`. Bank and Shop kept their chest and coin.
 **Measured / Not measured.** Audit checks on the files and the mapping; looked at each icon on a contact sheet. Not checked at the real sidebar size beyond the smoke test.
+
+## D62: Farming page no longer shows the combat note and stats
+
+**What was asked.** The Farming page showed an Open Adventure button, a "trained by fighting" note, an "undefined" text and the character's combat stats; none of it belongs to Farming.
+**What was done.** The page showed that block for any skill with no action cards, because Farming has no cards (it has plots). Now only the combat skills get it. Farming shows its plots, as before.
+**Decisions of mine.** (1) The test is the skill's kind, not the card count, so a future card-less gathering skill is safe too. (2) The Milestones button on Farming is unchanged.
+**Measured / Not measured.** An audit check on the rule, a mutation for it, and a smoke check that the real Farming page has none of those texts.
