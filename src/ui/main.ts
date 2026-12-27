@@ -74,6 +74,8 @@ let noteId = 0;
 const samples: Record<string, XpSample[]> = {};
 let sampledAt = 0;
 let milestonesOpen = false;
+/** Whether the Goals list is unfolded (D65); it starts open and a click on its heading folds it. */
+let goalsOpen = true;
 /** The Bank's search box (D24); sort and tag live in the settings. */
 let bankSearch = '';
 /** The page shown in the right-hand pane, and the state of the left-hand panel (D15). */
@@ -491,7 +493,7 @@ function renderGoalsPage(): void {
     return `<div class="goalrow${ok ? ' done' : ''}" data-goal="${g.id}"><span>${ok ? '✔' : '○'}</span><span><b>${g.name}</b><br><span class="dim">${goalText(g, skillName, (id) => MONSTER_BY_ID[id]?.name ?? id)}</span></span>
       <div class="bar"><span style="width:${pct(Math.min(p.have, p.need), p.need)}"></span></div><span class="dim">${Math.min(p.have, p.need)} / ${p.need}</span>${g.reward ? `<span class="chip">${g.reward}</span>` : ''}</div>`;
   }).join('');
-  setHtml($('#page'), `<section class="skillhead"><h2>Goals</h2><span class="stat">Reached <b>${done}</b> of ${GOALS.length}</span></section><section class="panel">${rows}</section>`);
+  setHtml($('#page'), `<section class="skillhead"><h2>Goals</h2><span class="stat">Reached <b>${done}</b> of ${GOALS.length}</span></section><section class="panel"><h3><button data-goals-toggle aria-expanded="${goalsOpen}">Goal list ${goalsOpen ? '▴' : '▾'}</button> <span class="dim small">${goalsOpen ? '' : `${GOALS.length} goals, folded`}</span></h3>${goalsOpen ? rows : ''}</section>`);
 }
 
 function renderSettingsPage(): void {
@@ -1016,6 +1018,7 @@ document.addEventListener('click', (ev) => {
     if (bellOpen) unread = 0;
   } else if (!t.closest('#bellmenu') || t.dataset.page) bellOpen = false;
   if (t.hasAttribute('data-milestones')) milestonesOpen = !milestonesOpen;
+  if (t.hasAttribute('data-goals-toggle')) goalsOpen = !goalsOpen;
   if (t.id === 'menu') leaveToTitle();
   if (t.dataset.slotPlay) enterSlot(Number(t.dataset.slotPlay));
   if (t.dataset.slotExport) {

@@ -479,6 +479,8 @@ const M: Mutation[] = [
   { name: 'crafting: smithing keeps the sword icon', file: 'src/ui/look.ts', from: "smithing: 'skill_smithing'", to: "smithing: 'sword'" },
   { name: 'crafting: the migration leaves Crafting out', file: 'src/core/save.ts', from: "c.skillXp.crafting = 0;", to: "" },
   { name: 'crafting: the page forgets the materials note', file: 'src/ui/main.ts', from: 'Not available yet: the materials are not in the game.', to: 'Not available yet.' },
+  { name: 'goals: the list never folds', file: 'src/ui/main.ts', from: "${goalsOpen ? rows : ''}", to: "${rows}" },
+  { name: 'goals: the toggle does nothing', file: 'src/ui/main.ts', from: "goalsOpen = !goalsOpen;", to: "goalsOpen = goalsOpen;" },
   { name: 'tiers: a tier needs no ore for its bar', file: 'src/data/tiers.ts', from: "inputs: [{ item: `${id}_ore`, qty: 1 }, { item: 'coal', qty: 3 }]", to: "inputs: [{ item: 'coal', qty: 3 }]" },
   { name: 'tiers: gear unlocks with its bar', file: 'src/data/tiers.ts', from: 'level: t.level + offset,', to: 'level: t.level,' },
   { name: 'tiers: the tier icons are not mapped', file: 'src/ui/look.ts', from: '...Object.fromEntries(tierItems().map((i) => [i.id, i.id])),', to: '' },

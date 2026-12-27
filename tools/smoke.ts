@@ -163,6 +163,11 @@ try {
   await click('button.nav[data-page="goals"]');
   check('goals: the page lists the goals', (await page.locator('[data-goal]').count()) >= 10 && (await text('#page')).includes('Reached'));
 
+  await click('[data-goals-toggle]');
+  check('goals: the list folds away and shows the count, and the Reached total stays', (await page.locator('[data-goal]').count()) === 0 && /goals, folded/.test(await text('#page')) && /Reached/.test(await text('#page')));
+  await click('[data-goals-toggle]');
+  check('goals: unfolding brings the list back', (await page.locator('[data-goal]').count()) >= 10);
+
   // Keys
   await click('button.nav[data-page="goals"]');
   await page.keyboard.press('1');

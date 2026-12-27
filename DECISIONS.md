@@ -497,3 +497,10 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **What was done.** Crafting is the 17th skill (crafting kind, level 1 for every character; save version 18 adds it to old saves). Its page has the usual header, milestones button and stats, and a grid of 8 placeholder cards (`src/data/crafting.ts`). Each card shows "Name to come", a level, "Materials needed" with a list such as "2 × Material A", and a note that the materials are not in the game. No card can be started, so nothing is saved or granted. The Smithing icon is now an anvil and Crafting has a hammer over three nails.
 **Decisions of mine.** (1) The recipe rows live in their own data file, not in the Actions table, like the Farming plots, because an action needs real items and the audit checks that. A recipe becomes a real action when its materials exist. (2) Eight cards at levels 1 to 90 with generic Material A, B and C, as placeholders that show the layout. (3) Crafting follows Smithing in the sidebar. (4) Which skill makes bows, staves and arrows (backlog, D56) is still open; this page is where it will go.
 **Measured / Not measured.** Audit checks on the skill, the cards, the icons and the migration. Not measured: XP rates and costs, since none exist yet.
+
+## D65: The Goals list can be folded
+
+**What was asked.** Make the list on the Goals page collapsible.
+**What was done.** The Goals page has a "Goal list" heading button that folds and unfolds the whole list. The list starts open. While folded, the page shows how many goals there are; the "Reached N of M" total in the header stays.
+**Decisions of mine.** (1) One fold for the whole list, since the goals are one flat list with no groups; folding by group or hiding finished goals is possible later. (2) The state is not saved, so the page opens unfolded after a reload.
+**Measured / Not measured.** An audit check on the wiring, two mutations and smoke checks that the list folds and unfolds.
