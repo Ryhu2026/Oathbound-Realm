@@ -5,7 +5,7 @@ import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECO
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { eatOne } from './food';
-import { combatStyle, chosenAmmo, chosenSpell, suppliesLeft, STYLE_SKILLS, activePrayers, prayerIntervalMs, regenIntervalMs, needsActivePlay, playerHitChance, killXp, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { combatStyle, chosenAmmo, chosenSpell, suppliesLeft, trainingSplit, STYLE_SKILLS, activePrayers, prayerIntervalMs, regenIntervalMs, needsActivePlay, playerHitChance, killXp, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
@@ -60,11 +60,11 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
   credit(report, ch.id, 'kills', m.id, 1);
   state.account.kills[m.id] = (state.account.kills[m.id] ?? 0) + 1;
   const xp = killXp(m);
-  // Each style trains its own skills (D55): Attack and Strength, Ranged, or Magic, and always Defence.
-  const trained = style === 'melee' ? ['attack', 'strength', 'defence'] : [STYLE_SKILLS[style].accuracy, 'defence'];
-  for (const id of trained) {
-    ch.skillXp[id] = (ch.skillXp[id] ?? 0) + xp;
-    credit(report, ch.id, 'xp', id, xp);
+  // Each style trains its own skills (D55) and the player may focus on one of them (D57); Hitpoints is always trained.
+  const split = trainingSplit(ch);
+  for (const id of split.skills) {
+    ch.skillXp[id] = (ch.skillXp[id] ?? 0) + xp * split.share;
+    credit(report, ch.id, 'xp', id, xp * split.share);
   }
   const hpXp = Math.floor(xp / 3);
   ch.skillXp.hitpoints = (ch.skillXp.hitpoints ?? 0) + hpXp;

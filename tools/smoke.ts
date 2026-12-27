@@ -71,6 +71,7 @@ try {
   check('notices: a level-up appears in the bell menu', (await page.locator('#bell b').count()) === 1);
   await click('#bell');
   check('notices: the bell menu lists it', (await text('#bellmenu')).includes('Woodcutting level'));
+  check('notices: a row of the bell menu is readable, its text colour differs from its background', await page.evaluate(() => { const e = document.querySelector('#bellmenu .note') as HTMLElement; const c = getComputedStyle(e); return c.color !== c.backgroundColor && c.color !== 'rgba(0, 0, 0, 0)'; }));
 
   // equipment and combat
   await page.fill('#dev-qty', '5');
@@ -114,6 +115,11 @@ try {
   await page.locator('button.nav[data-page="shop"]').first().dispatchEvent('click');
   await page.waitForTimeout(150);
   check('shop: the Gear section sells a bow, a staff and arrows', (await page.locator('[data-buy-gear]').count()) === 3);
+  await page.locator('button.nav[data-page="adventure"]').first().dispatchEvent('click');
+  await page.waitForTimeout(300);
+  check('training: the fight view offers Ranged and Defence or one of them, with the current choice disabled', (await page.locator('[data-set-focus]').count()) === 3 && (await page.locator('[data-set-focus="all"][disabled]').count()) === 1);
+  await click('[data-set-focus="defence"]');
+  check('training: choosing Defence only disables that button', (await page.locator('[data-set-focus="defence"][disabled]').count()) === 1 && (await page.locator('[data-set-focus="all"][disabled]').count()) === 0);
 
   // settings
   await click('button.nav[data-page="settings"]');
@@ -225,6 +231,9 @@ try {
   check('fishing: the River tab shows river fish only', /Trout/.test(await cardsOf()) && !/Carp/.test(await cardsOf()));
   await page.locator('button.nav[data-page="farming"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
   check('farming: three empty plots that say there are no seeds, and no sign of a harvest', (await page.locator('[data-plot]').count()) === 3 && (await text('#page')).includes('No seeds in the Bank'));
+  await page.locator('button.nav[data-page="cooking"]').first().dispatchEvent('click');
+  await page.waitForTimeout(150);
+  { const t = await cardsOf(); check('cooking: the page lists Tench (12) before Trout (15) before Eel (22) before Salmon (25)', t.indexOf('Tench') < t.indexOf('Trout') && t.indexOf('Trout') < t.indexOf('Eel') && t.indexOf('Eel') < t.indexOf('Salmon') && t.indexOf('Carp') < t.indexOf('Tench')); }
   await page.locator('button.nav[data-page="thieving"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
   check('thieving: a card shows its chance to fail', (await text('[data-card="pickpocket_villager"]')).includes('% to fail'));
   check('no page errors during the run', errors.length === 0, errors.join(' | '));

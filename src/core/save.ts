@@ -144,6 +144,11 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 15;
     return old;
   },
+  15: (old) => {
+    for (const c of old.characters) c.focus = 'all';
+    old.version = 16;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

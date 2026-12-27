@@ -14,7 +14,7 @@ import { say } from './combat';
 import { SEED_BY_ITEM } from '../data/farming';
 import { bankHasRoom, collectLoot as moveLoot } from './loot';
 import { BONES, PRAYER_BY_ID, prayerWorks } from '../data/prayers';
-import { maxPrayerPoints, prayerIntervalMs, barAbilities, abilityUnlocked, ownedCount, characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel, combatStyle, chosenAmmo, chosenSpell } from './rules';
+import { maxPrayerPoints, prayerIntervalMs, barAbilities, abilityUnlocked, ownedCount, characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel, combatStyle, chosenAmmo, chosenSpell, FOCUS_CHOICES } from './rules';
 import { newCharacter, type Character, type GameState } from './state';
 
 export type CommandResult = { ok: true } | { ok: false; reason: string };
@@ -157,6 +157,15 @@ export function setSpell(state: GameState, charId: string, spellId: string | nul
     if (skillLevel(ch, 'magic') < sp.level) return { ok: false, reason: `needs Magic level ${sp.level}` };
   }
   ch.spell = spellId;
+  return { ok: true };
+}
+
+/** Choose which combat skill a kill trains (D57): 'all' or one skill. Hitpoints is always trained. */
+export function setFocus(state: GameState, charId: string, focus: string): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (!FOCUS_CHOICES.includes(focus)) return { ok: false, reason: 'no such skill to focus on' };
+  ch.focus = focus;
   return { ok: true };
 }
 

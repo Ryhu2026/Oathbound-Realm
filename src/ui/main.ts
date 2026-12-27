@@ -4,7 +4,7 @@
 import { SEEDS, SEED_BY_ITEM } from '../data/farming';
 import { BONES, PRAYERS, prayerWorks } from '../data/prayers';
 import { ABILITIES, ABILITY_BAR_SLOTS, unlockText } from '../data/abilities';
-import { ACTIONS, ACTION_BY_ID, ACTION_GROUPS, failChance, METALS, metalOf } from '../data/actions';
+import { actionsOf, ACTIONS, ACTION_BY_ID, ACTION_GROUPS, failChance, METALS, metalOf } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
 import { ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_CONFIRM_VALUE, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
 import { COMBAT_EFFECT } from '../data/milestones';
@@ -18,7 +18,7 @@ import { GOALS } from '../data/goals';
 import { UNLOCKS, UNLOCK_BY_ID, effectText, unlockPrice } from '../data/unlocks';
 import { goalDone, goalProgress, goalText } from '../core/goals';
 import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
-import { setAmmo, setSpell, buyGear, harvestPlot, plantSeed, waterPlot, offerBones, setPrayer, buyAbility, setAbilitySlot, buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { setFocus, setAmmo, setSpell, buyGear, harvestPlot, plantSeed, waterPlot, offerBones, setPrayer, buyAbility, setAbilitySlot, buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { activityProgress, describeActivity, activityOf } from '../core/activity';
 import { awaySummary, type AwaySummary } from '../core/away';
 import type { GameEvent } from '../core/events';
@@ -27,7 +27,7 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { combatStyle, chosenAmmo, chosenSpell, suppliesLeft, STYLE_SKILLS, boostedLevel, maxPrayerPoints, abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { STYLE_TRAINING, trainingSplit, combatStyle, chosenAmmo, chosenSpell, suppliesLeft, STYLE_SKILLS, boostedLevel, maxPrayerPoints, abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { SAVE_SLOT_COUNT, slotKey, slotSummary, type SlotSummary } from '../core/slots';
 import { newGame, type GameState } from '../core/state';
@@ -244,7 +244,7 @@ function renderNav(ch: Char): void {
 function renderSkillPage(ch: Char, skillId: string): void {
   const sk = SKILLS.find((x) => x.id === skillId)!;
   const lvl = skillLevel(ch, sk.id);
-  const all = ACTIONS.filter((a) => a.skill === sk.id);
+  const all = actionsOf(sk.id);
   // Smithing shows one metal at a time (D31): the bar and the items made from it.
   const metals = sk.id === 'smithing' ? METALS : [];
   if (metals.length && !metals.includes(settings.smithMetal)) settings.smithMetal = metals[0];
@@ -633,6 +633,7 @@ function renderAdventure(ch: Char): void {
     const gear = gearHtml(ch, true);
     body = `<div class="areabar"><span>${area.name} · fighting <b>${m.name}</b></span>
         <button data-picker>${pickerOpen ? 'Hide enemies ▴' : 'Change enemy ▾'}</button><button data-fight="${m.id}">Stop fighting</button></div>
+      ${focusPanel(ch)}
       ${pickerOpen ? `<div class="grid">${foesOf(area).map((id) => monsterCard(ch, MONSTER_BY_ID[id])).join('')}</div>` : ''}
       <div class="versus">
         <section class="fighter hero"><h3>${ch.name}</h3>
@@ -694,6 +695,16 @@ function renderAdventure(ch: Char): void {
 }
 
 // ---------- Equipment page (D20) ----------
+
+/** Which combat skill a kill trains (D57): every skill of the style, or just one. Hitpoints always trains. */
+function focusPanel(ch: Char): string {
+  const names = STYLE_TRAINING[combatStyle(ch)].map((id) => SKILL_BY_ID[id].name);
+  const cur = trainingSplit(ch);
+  const now = cur.skills.length === 1 ? cur.skills[0] : 'all';
+  const btn = (id: string, label: string) => `<button data-set-focus="${id}"${id === now ? ' disabled' : ''}>${label}</button>`;
+  const options = [btn('all', names.length === 3 ? 'All three' : names.join(' and ')), ...STYLE_TRAINING[combatStyle(ch)].map((id) => btn(id, `${SKILL_BY_ID[id].name} only`))].join(' ');
+  return `<div class="gear focus"><b>Training:</b> ${options} <span class="dim small">The whole XP of a kill goes to what you choose. Hitpoints always trains.</span></div>`;
+}
 
 /** What the chosen arrows or spell can still pay for, in words (D55). */
 function suppliesText(ch: Char): string {
@@ -767,7 +778,7 @@ function renderEquipmentPage(ch: Char): void {
     $('#page'),
     `<section class="skillhead"><h2>Equipment</h2><span class="dim">${ch.name}. Click a slot to see what you can wear there.</span></section>
     <div class="equipwrap"><div class="slotgrid">${grid}</div>
-    <div>${foodPanel(ch)}${suppliesPanel(ch)}${abilityPanel(ch)}${picker}${statsPanel(ch)}</div></div>`,
+    <div>${foodPanel(ch)}<h3>Training</h3>${focusPanel(ch)}${suppliesPanel(ch)}${abilityPanel(ch)}${picker}${statsPanel(ch)}</div></div>`,
   );
 }
 
@@ -943,6 +954,7 @@ document.addEventListener('click', (ev) => {
     notice = r.ok ? '' : `Could not eat: ${r.reason}.`;
   }
   if (t.dataset.setFood !== undefined) setFood(state, selected, t.dataset.setFood || null);
+  if (t.dataset.setFocus) setFocus(state, selected, t.dataset.setFocus);
   if (t.dataset.setAmmo) setAmmo(state, selected, t.dataset.setAmmo);
   if (t.dataset.setSpell) setSpell(state, selected, t.dataset.setSpell);
   if (t.dataset.buyGear) {

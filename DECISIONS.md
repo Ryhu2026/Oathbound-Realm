@@ -441,3 +441,17 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **What was done.** A Gear section in the Shop sells a shortbow, an apprentice staff and bronze arrows by 25. Ten monster drop lines give arrows (bronze, iron, steel) and the better bows and staves.
 **Decisions of mine.** (1) The Shop sells only the first of each, so drops stay worth hunting. (2) Arrows are bought by the bundle so the idle stock can be refilled in one click. (3) Prices and chances are placeholders.
 **Measured / Not measured.** Audit. Not measured: coin income against arrow cost.
+
+## D57: Training focus
+
+**What was asked.** On a melee weapon the player chooses all, only Attack, only Strength or only Defence; Hitpoints always trains; the whole XP goes to the chosen skill. The same for Ranged (Ranged only, Defence only, both) and Magic (Magic only, Defence only, both).
+**What was done.** A per-character focus, chosen with buttons on the Adventure page and the Equipment page. A kill gives the style's skills their XP as before, or, with one skill chosen, gives that skill the whole pool (the shares of all the skills of the style together). Saves move to version 16.
+**Decisions of mine.** (1) "All the XP" is the pool, so focusing never loses XP: three shares with a sword, two with a bow or staff; this is how Melvor does it. (2) One focus value for the character, not one per style; a choice that does not fit the weapon worn counts as all. (3) Hitpoints is unchanged and does not scale with the focus.
+**Measured / Not measured.** Audit. Not measured: how much faster a focused skill levels than the style target.
+
+## D58: Notice colours and page order
+
+**What was asked.** The notices menu showed empty rows; the Cooking page listed a level 25 action before a level 8 one.
+**What was done.** The menu sits inside the header, whose rule made every button's text the same colour as the menu's background; the rows now set their own colours. Every skill page now lists its actions in level order (`actionsOf`), where before the table order of the data decided.
+**Decisions of mine.** (1) The sort is in one helper used by every skill page, not for Cooking only, so no page can show the same mistake. (2) The data table keeps its order (by fish or by area).
+**Measured / Not measured.** Audit and a smoke check of the real colours and of the Cooking order.

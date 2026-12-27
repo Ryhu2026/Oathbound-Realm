@@ -115,6 +115,27 @@ export const STYLE_SKILLS: Record<CombatStyle, { accuracy: 'attack' | 'ranged' |
   magic: { accuracy: 'magic', damage: 'magic' },
 };
 
+/** The skills each style trains by default, and the focus choices it offers besides 'all' (D57). Hitpoints is always trained, whatever the choice. */
+export const STYLE_TRAINING: Record<CombatStyle, readonly string[]> = {
+  melee: ['attack', 'strength', 'defence'],
+  ranged: ['ranged', 'defence'],
+  magic: ['magic', 'defence'],
+};
+
+/** Every value a character's focus can hold. */
+export const FOCUS_CHOICES: readonly string[] = ['all', 'attack', 'strength', 'defence', 'ranged', 'magic'];
+
+/**
+ * The skills a kill trains and how many shares of the XP each gets (D57). With focus 'all' every skill of the style gets one share;
+ * with one skill chosen it gets the whole pool, the shares of all the skills together, so choosing never costs XP.
+ * A focus that does not belong to the style worn (Attack with a bow) counts as 'all'.
+ */
+export function trainingSplit(ch: Character): { skills: string[]; share: number } {
+  const all = STYLE_TRAINING[combatStyle(ch)];
+  if (ch.focus !== 'all' && all.includes(ch.focus)) return { skills: [ch.focus], share: all.length };
+  return { skills: [...all], share: 1 };
+}
+
 /** The spell a magic character will cast: the chosen one, if their Magic level allows it (D55). */
 export function chosenSpell(ch: Character): Spell | undefined {
   const sp = ch.spell ? SPELL_BY_ID[ch.spell] : undefined;

@@ -150,3 +150,6 @@ export function metalOf(a: SkillAction): string | undefined {
   if (a.skill !== 'smithing') return undefined;
   return a.id.startsWith('smelt_') ? bar(a.outputs[0]?.item) : bar(a.inputs.find((i) => bar(i.item))?.item);
 }
+
+/** A skill's actions in level order, so a page never lists a level 25 action before a level 8 one (the table order is by area or by item). */
+export const actionsOf = (skillId: string): SkillAction[] => ACTIONS.filter((a) => a.skill === skillId).sort((a, b) => a.level - b.level);
