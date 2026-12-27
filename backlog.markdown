@@ -19,9 +19,12 @@ Everything the designer pushed to later, so no idea is lost. Nothing here is bui
 - **Jewelry slots and charm use (P48):** rings and amulets, and what charms do.
 - **Area equipment sets (P49):** a set bonus for gear found in one area.
 - **Ranged defence and effectiveness tables (P46):** ranged works like melee for now; the tables of what is strong or weak against what come later.
+- **Crafting skill for bows, staves and arrows (D56):** a later crafting skill will make the early and middle bows, staves and arrows; the best ones stay drops.
+- **Level requirements for weapons, and spell damage that grows (D55):** bows and staves need no level to wear yet, and a spell's damage does not grow with the Magic level (the level only unlocks stronger spells).
+- **Ranged and Magic balance (D55):** the style skills get one share of the kill XP and do the work of two melee skills, so they may level too fast; measure with the simulator. Arrow and rune costs are placeholders.
 - **Advanced and utility spells (P44):** only the basic elemental spells are planned; everything else is later.
 - **Special runes (P43):** beyond the base element runes.
-- **Prayers with no mechanic yet (D50):** Protect from Magic, Missiles and Melee, Protect Item, Rapid Restore, Retribution, Smite and Preserve are listed but cannot be switched on. Ranged and Magic prayers switch on when those styles exist (Batch 9).
+- **Prayers with no mechanic yet (D50):** Protect from Magic, Missiles and Melee, Protect Item, Rapid Restore, Retribution, Smite and Preserve are listed but cannot be switched on. The Ranged and Magic prayers work since Batch 9 (D55); Magic prayers only boost accuracy, since Defence is one skill.
 - **More bone types (D50):** only plain Bones exist; bigger bones that give more XP and more prayer points are later. Prayer XP and the points per bone are placeholders.
 - **Prayer potion (Q7):** a second way to refill prayer points, to be designed. Bones refill points first.
 

@@ -7,9 +7,9 @@ export interface PrayerEffects {
   attack?: number;
   strength?: number;
   defence?: number;
-  /** Ranged attack and Ranged strength: no Ranged skill yet, so it has no effect until Batch 9. */
+  /** Ranged attack and Ranged strength: a percent boost of the Ranged level (D55). */
   ranged?: number;
-  /** Magic attack and defence: no Magic skill yet. */
+  /** Magic attack and defence: a percent boost of the Magic level (D55). Defence has one skill, so only the attack part is used. */
   magic?: number;
   /** Hit point regeneration takes this fraction of the usual interval (Rapid Heal). */
   regen?: number;
@@ -73,7 +73,7 @@ export const PRAYERS: readonly Prayer[] = [
 export const PRAYER_BY_ID: Record<string, Prayer> = Object.fromEntries(PRAYERS.map((p) => [p.id, p]));
 
 /** Does the game have a mechanic for this prayer yet? Ranged and Magic boosts wait for those styles (Batch 9); `later` effects have none. */
-export const prayerWorks = (p: Prayer): boolean => !p.effects.later && p.effects.ranged === undefined && p.effects.magic === undefined;
+export const prayerWorks = (p: Prayer): boolean => !p.effects.later;
 
 /** What one bone offered or buried is worth. Only plain Bones exist so far; other bones are in the backlog. */
 export const BONES: Record<string, { points: number }> = {

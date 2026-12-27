@@ -21,6 +21,8 @@ export const SKILLS: readonly Skill[] = [
   { id: 'attack', name: 'Attack', kind: 'combat' },
   { id: 'strength', name: 'Strength', kind: 'combat' },
   { id: 'defence', name: 'Defence', kind: 'combat' },
+  { id: 'ranged', name: 'Ranged', kind: 'combat' },
+  { id: 'magic', name: 'Magic', kind: 'combat' },
   { id: 'hitpoints', name: 'Hitpoints', kind: 'combat' },
   { id: 'prayer', name: 'Prayer', kind: 'support' },
 ];

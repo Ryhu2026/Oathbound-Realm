@@ -20,9 +20,12 @@ export interface EquipmentStats {
   reduction: number;
 }
 
+/** How a weapon fights (D55). A weapon with no style is melee; a bow is ranged and spends arrows; a staff is magic and casts spells that spend runes. */
+export type CombatStyle = 'melee' | 'ranged' | 'magic';
+
 /** A weapon also has an attack speed; every other slot does not. The union makes a weapon without a speed a type error. */
 export type Equipment =
-  | { slot: 'weapon'; stats: EquipmentStats; speedSeconds: number }
+  | { slot: 'weapon'; stats: EquipmentStats; speedSeconds: number; style?: Exclude<CombatStyle, 'melee'> }
   | { slot: Exclude<EquipmentSlot, 'weapon'>; stats: EquipmentStats };
 
 export interface Item {
@@ -38,12 +41,17 @@ export interface Item {
   equipment?: Equipment;
   /** Present on food: the hit points one piece heals (D34). */
   food?: { heal: number };
+  /** Present on arrows (D55): the damage added to the largest hit of a ranged attack. One arrow is spent per attack. */
+  ammo?: { damage: number };
 }
 
 /** Currency is money, not goods: it cannot be sold (D24). */
 export const isSellable = (item: Item): boolean => item.tag !== 'Currency';
 
 const sword = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 2.4 });
+
+const bow = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 2.7, style: 'ranged' });
+const staff = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 3, style: 'magic' });
 
 /** Armor: no damage, no accuracy, only defence (D25). Placeholder numbers (D6). */
 const armor = (slot: Exclude<EquipmentSlot, 'weapon'>, defence: number): Equipment => ({ slot, stats: { damage: 0, accuracy: 0, defence, reduction: Math.ceil(defence / 2) } });
@@ -131,10 +139,10 @@ export const ITEMS: readonly Item[] = [
   { id: 'raw_shark', name: 'Raw Shark', tag: 'Fish', description: 'A shark that has not been cooked. Cook it to eat it.', value: 27 },
   { id: 'cooked_shark', name: 'Cooked Shark', tag: 'Food', description: 'A cooked shark. It heals hit points.', value: 49, food: { heal: 38 } },
   { id: 'rune_essence', name: 'Rune Essence', tag: 'Material', description: 'A pale stone that hums with power. It is shaped into runes.', value: 2 },
-  { id: 'air_rune', name: 'Air Rune', tag: 'Rune', description: 'A rune of the air element. Spells will use it.', value: 3 },
-  { id: 'water_rune', name: 'Water Rune', tag: 'Rune', description: 'A rune of the water element. Spells will use it.', value: 3 },
-  { id: 'earth_rune', name: 'Earth Rune', tag: 'Rune', description: 'A rune of the earth element. Spells will use it.', value: 3 },
-  { id: 'fire_rune', name: 'Fire Rune', tag: 'Rune', description: 'A rune of the fire element. Spells will use it.', value: 3 },
+  { id: 'air_rune', name: 'Air Rune', tag: 'Rune', description: 'A rune of the air element. Spells spend it.', value: 3 },
+  { id: 'water_rune', name: 'Water Rune', tag: 'Rune', description: 'A rune of the water element. Spells spend it.', value: 3 },
+  { id: 'earth_rune', name: 'Earth Rune', tag: 'Rune', description: 'A rune of the earth element. Spells spend it.', value: 3 },
+  { id: 'fire_rune', name: 'Fire Rune', tag: 'Rune', description: 'A rune of the fire element. Spells spend it.', value: 3 },
   { id: 'relic_1_1', name: 'Relic 1-1', tag: 'Relic', description: 'A placeholder relic from Dig Site 1. The designer will name it.', value: 4 },
   { id: 'relic_1_2', name: 'Relic 1-2', tag: 'Relic', description: 'A placeholder relic from Dig Site 1. The designer will name it.', value: 11 },
   { id: 'relic_1_3', name: 'Relic 1-3', tag: 'Relic', description: 'A placeholder relic from Dig Site 1. The designer will name it.', value: 19 },
@@ -147,6 +155,15 @@ export const ITEMS: readonly Item[] = [
   { id: 'relic_4_1', name: 'Relic 4-1', tag: 'Relic', description: 'A placeholder relic from Dig Site 4. The designer will name it.', value: 63 },
   { id: 'relic_4_2', name: 'Relic 4-2', tag: 'Relic', description: 'A placeholder relic from Dig Site 4. The designer will name it.', value: 73 },
   { id: 'relic_4_3', name: 'Relic 4-3', tag: 'Relic', description: 'A placeholder relic from Dig Site 4. The designer will name it.', value: 83 },
+  { id: 'shortbow', name: 'Shortbow', tag: 'Weapon', description: 'A plain wooden bow. It needs arrows.', value: 40, equipment: bow(2, 3) },
+  { id: 'longbow', name: 'Longbow', tag: 'Weapon', description: 'A tall bow that shoots harder and truer. It needs arrows.', value: 110, equipment: bow(4, 7) },
+  { id: 'composite_bow', name: 'Composite Bow', tag: 'Weapon', description: 'A bow of horn and wood, the best bow so far. It needs arrows.', value: 220, equipment: bow(6, 11) },
+  { id: 'apprentice_staff', name: 'Apprentice Staff', tag: 'Weapon', description: 'A simple staff for a beginner. Spells need runes.', value: 40, equipment: staff(1, 3) },
+  { id: 'mage_staff', name: 'Mage Staff', tag: 'Weapon', description: 'A staff that focuses spells better. Spells need runes.', value: 120, equipment: staff(3, 8) },
+  { id: 'battle_staff', name: 'Battle Staff', tag: 'Weapon', description: 'A heavy staff, the best staff so far. Spells need runes.', value: 240, equipment: staff(5, 12) },
+  { id: 'bronze_arrow', name: 'Bronze Arrow', tag: 'Ammo', description: 'A bronze-tipped arrow. A bow spends one per shot.', value: 1, ammo: { damage: 1 } },
+  { id: 'iron_arrow', name: 'Iron Arrow', tag: 'Ammo', description: 'An iron-tipped arrow that hits harder than bronze.', value: 2, ammo: { damage: 2 } },
+  { id: 'steel_arrow', name: 'Steel Arrow', tag: 'Ammo', description: 'A steel-tipped arrow, the best arrow so far.', value: 4, ammo: { damage: 3 } },
   { id: 'coins', name: 'Coins', tag: 'Currency', description: 'The common currency of the realm.', value: 1 },
   { id: 'bones', name: 'Bones', tag: 'Bones', description: 'Bones left by a fallen monster.', value: 2 },
 ];

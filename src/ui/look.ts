@@ -86,6 +86,7 @@ export const ICON_BACKLOG: readonly string[] = [
   'mire_crab', 'bog_toad', 'reed_stalker', 'drowned_pikeman', 'fen_hag', 'swamp_hydra',
   'egg', 'cave_mushroom', 'crab_meat', 'feather', 'cowhide', 'grain', 'seed_pouch', 'tattered_cloth', 'ectoplasm', 'tomb_key', 'ore_nugget', 'crude_club',
   'chitin', 'swamp_herb', 'poison_sac', 'fen_charm',
+  'shortbow', 'longbow', 'composite_bow', 'apprentice_staff', 'mage_staff', 'battle_staff', 'bronze_arrow', 'iron_arrow', 'steel_arrow',
   'relic_1_1', 'relic_1_2', 'relic_1_3', 'relic_2_1', 'relic_2_2', 'relic_2_3', 'relic_3_1', 'relic_3_2', 'relic_3_3', 'relic_4_1', 'relic_4_2', 'relic_4_3', 'rune_essence', 'air_rune', 'water_rune', 'earth_rune', 'fire_rune', 'raw_carp', 'cooked_carp', 'raw_tench', 'cooked_tench', 'raw_eel', 'cooked_eel', 'raw_trout', 'cooked_trout', 'raw_salmon', 'cooked_salmon', 'raw_pike', 'cooked_pike', 'raw_shrimp', 'cooked_shrimp', 'raw_sardine', 'cooked_sardine', 'raw_herring', 'cooked_herring', 'raw_crab', 'cooked_crab', 'raw_lobster', 'cooked_lobster', 'raw_tuna', 'cooked_tuna', 'raw_swordfish', 'cooked_swordfish', 'raw_king_crab', 'cooked_king_crab', 'raw_shark', 'cooked_shark',
 ];
 

@@ -61,6 +61,10 @@ export interface Character {
   loot: { item: string; qty: number }[];
   /** The food this character eats, taken from the shared Bank; null is none (D34). */
   food: string | null;
+  /** The arrows a ranged weapon spends, from the shared Bank; null is none (D55). */
+  ammo: string | null;
+  /** The spell a magic weapon casts, spending runes from the shared Bank; null is none (D55). */
+  spell: string | null;
   /** The last LOOT_LOG_SIZE drops, newest last: what dropped, whether it was rare, and whether the window was too full to keep it (D37). */
   lootLog: LootLogEntry[];
 }
@@ -107,7 +111,7 @@ export function newCharacter(id: string, name: string): Character {
   skillXp.hitpoints = totalXpForLevel(START_HITPOINTS_LEVEL);
   const equipment: Record<string, string | null> = {};
   for (const slot of EQUIPMENT_SLOTS) equipment[slot] = null;
-  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, abilityBar: null, prayers: [], prayerPoints: 1, prayerMs: 0, log: [], loot: [], food: null, lootLog: [] };
+  return { id, name, skillXp, action: null, hp: START_HITPOINTS_LEVEL * HP_PER_LEVEL, equipment, combat: null, regenMs: 0, abilityCdMs: {}, abilityBar: null, prayers: [], prayerPoints: 1, prayerMs: 0, log: [], loot: [], food: null, ammo: null, spell: null, lootLog: [] };
 }
 
 export function newGame(nowMs: number, seed = 1): GameState {

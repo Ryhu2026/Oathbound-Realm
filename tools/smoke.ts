@@ -94,6 +94,27 @@ try {
   page.once('dialog', (d) => d.dismiss());
   await click('[data-collect]');
 
+  // ranged: a bow needs arrows, and the page says how many attacks they pay for
+  await click('#dev-tab');
+  await page.fill('#dev-qty', '1');
+  await page.selectOption('#dev-item', 'shortbow');
+  await click('#dev-give');
+  await page.fill('#dev-qty', '30');
+  await page.selectOption('#dev-item', 'bronze_arrow');
+  await click('#dev-give');
+  await click('#dev-tab');
+  await page.locator('button.nav[data-page="equipment"]').first().dispatchEvent('click');
+  await page.waitForTimeout(150);
+  if (!(await page.locator('button[data-equip="shortbow"]').count())) await click('[data-slot="weapon"]');
+  await click('button[data-equip="shortbow"]');
+  check('ranged: the Equipment page offers arrows and spells and shows the attacks the arrows pay for', (await text('#page')).includes('Arrows and spells') && /arrows for \d+ attacks?/.test(await text('#page')) && (await page.locator('[data-set-spell]').count()) === 4);
+  await page.locator('button.nav[data-page="adventure"]').first().dispatchEvent('click');
+  await page.waitForTimeout(300);
+  check('ranged: the fight view shows the supplies row', /Supplies\s*arrows for \d+ attacks?/.test(await text('.heroright')));
+  await page.locator('button.nav[data-page="shop"]').first().dispatchEvent('click');
+  await page.waitForTimeout(150);
+  check('shop: the Gear section sells a bow, a staff and arrows', (await page.locator('[data-buy-gear]').count()) === 3);
+
   // settings
   await click('button.nav[data-page="settings"]');
   check('settings: reset stays locked until RESET is typed', await page.locator('#reset').isDisabled());
@@ -127,7 +148,7 @@ try {
   // Shop
   await page.keyboard.press('6');
   await page.waitForTimeout(200);
-  check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]').count()) === 5 && (await page.locator('[data-buy][disabled]').count()) >= 1);
+  check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]:not([data-shoprow^="gear:"])').count()) === 5 && (await page.locator('[data-buy][disabled]').count()) >= 1);
 
   // Goals page
   await click('button.nav[data-page="goals"]');

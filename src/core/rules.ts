@@ -2,7 +2,8 @@
 import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, type Ability } from '../data/abilities';
 import { PRAYER_BY_ID, prayerWorks, type Prayer } from '../data/prayers';
 import { PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, COMBAT_XP_MULTIPLIER, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
-import { ITEM_BY_ID, type EquipmentStats } from '../data/items';
+import { ITEM_BY_ID, type CombatStyle, type EquipmentStats } from '../data/items';
+import { SPELL_BY_ID, type Spell } from '../data/spells';
 import { MONSTER_BY_ID, type Monster } from '../data/monsters';
 import { UNLOCK_BY_ID } from '../data/unlocks';
 import { levelForXp } from './xp';
@@ -56,7 +57,7 @@ export function activePrayers(ch: Character): Prayer[] {
 }
 
 /** A combat skill's level with the best prayer boost on it, rounded down (D50). */
-export function boostedLevel(ch: Character, skillId: 'attack' | 'strength' | 'defence'): number {
+export function boostedLevel(ch: Character, skillId: 'attack' | 'strength' | 'defence' | 'ranged' | 'magic'): number {
   const pct = Math.max(0, ...activePrayers(ch).map((p) => p.effects[skillId] ?? 0));
   return Math.floor((skillLevel(ch, skillId) * (100 + pct)) / 100);
 }
@@ -101,9 +102,48 @@ export function reducedDamage(ch: Character, dmg: number): number {
   return Math.max(1, Math.round((dmg * (100 - damageReduction(ch))) / 100));
 }
 
-/** Accuracy rating: Attack level + ACCURACY_PAD + the accuracy of worn equipment (D19). */
+/** The style the worn weapon fights in (D55): a bow is ranged, a staff is magic, anything else (or nothing) is melee. */
+export function combatStyle(ch: Character): CombatStyle {
+  const e = weaponOf(ch)?.equipment;
+  return e?.slot === 'weapon' && e.style ? e.style : 'melee';
+}
+
+/** The skill whose level sets accuracy for a style, and the one that sets damage: Attack and Strength for melee, one skill for each of the others (D55). */
+export const STYLE_SKILLS: Record<CombatStyle, { accuracy: 'attack' | 'ranged' | 'magic'; damage: 'strength' | 'ranged' | 'magic' }> = {
+  melee: { accuracy: 'attack', damage: 'strength' },
+  ranged: { accuracy: 'ranged', damage: 'ranged' },
+  magic: { accuracy: 'magic', damage: 'magic' },
+};
+
+/** The spell a magic character will cast: the chosen one, if their Magic level allows it (D55). */
+export function chosenSpell(ch: Character): Spell | undefined {
+  const sp = ch.spell ? SPELL_BY_ID[ch.spell] : undefined;
+  return sp && skillLevel(ch, 'magic') >= sp.level ? sp : undefined;
+}
+
+/** The arrows a ranged character will shoot, if the chosen item is really an arrow (D55). */
+export function chosenAmmo(ch: Character) {
+  const it = ch.ammo ? ITEM_BY_ID[ch.ammo] : undefined;
+  return it?.ammo ? it : undefined;
+}
+
+/** Attacks the Bank can still pay for with the chosen arrows or spell (D55): null for melee, which needs nothing. */
+export function suppliesLeft(state: GameState, ch: Character): number | null {
+  const style = combatStyle(ch);
+  if (style === 'melee') return null;
+  const bank = state.account.bank;
+  if (style === 'ranged') {
+    const a = chosenAmmo(ch);
+    return a ? Math.max(0, bank[a.id] ?? 0) : 0;
+  }
+  const sp = chosenSpell(ch);
+  if (!sp) return 0;
+  return Math.max(0, Math.min(...sp.cost.map((c) => Math.floor((bank[c.item] ?? 0) / c.qty))));
+}
+
+/** Accuracy rating: the style's accuracy skill level + ACCURACY_PAD + the accuracy of worn equipment (D19, D55). */
 export function accuracyRating(ch: Character): number {
-  return boostedLevel(ch, 'attack') + ACCURACY_PAD + equipmentTotals(ch).accuracy;
+  return boostedLevel(ch, STYLE_SKILLS[combatStyle(ch)].accuracy) + ACCURACY_PAD + equipmentTotals(ch).accuracy;
 }
 
 /** Defence rating: Defence level + ACCURACY_PAD + the defence of worn equipment (D19). */
@@ -127,9 +167,18 @@ export function weaponOf(ch: Character) {
   return id ? ITEM_BY_ID[id] : undefined;
 }
 
-/** Largest hit: 1, plus one per STRENGTH_PER_MAX_HIT Strength levels, plus the damage of worn equipment (D14, D19). */
+/**
+ * Largest hit (D14, D19, D55). Melee and ranged: 1, plus one per STRENGTH_PER_MAX_HIT levels of the damage skill, plus the damage of worn equipment;
+ * ranged adds the damage of the chosen arrow. Magic: the chosen spell's largest hit plus the damage of worn equipment (0 with no usable spell).
+ */
 export function playerMaxHit(ch: Character): number {
-  return 1 + Math.floor(boostedLevel(ch, 'strength') / STRENGTH_PER_MAX_HIT) + equipmentTotals(ch).damage;
+  const style = combatStyle(ch);
+  if (style === 'magic') {
+    const sp = chosenSpell(ch);
+    return sp ? sp.maxHit + equipmentTotals(ch).damage : 0;
+  }
+  const arrow = style === 'ranged' ? (chosenAmmo(ch)?.ammo?.damage ?? 0) : 0;
+  return 1 + Math.floor(boostedLevel(ch, STYLE_SKILLS[style].damage) / STRENGTH_PER_MAX_HIT) + equipmentTotals(ch).damage + arrow;
 }
 
 export function playerAttackMs(ch: Character): number {
@@ -169,10 +218,11 @@ export function barAbilities(state: GameState, ch: Character): Ability[] {
 /** The XP one kill gives to each combat skill (D48): the monster's XP times COMBAT_XP_MULTIPLIER, at least 1. */
 export const killXp = (m: Monster): number => Math.max(1, Math.round(m.xp * COMBAT_XP_MULTIPLIER));
 
+/** Combat level: Defence and Hitpoints, plus the best of the three styles; Ranged and Magic count twice because one skill does the work of two (D55). */
 export function combatLevel(ch: Character): number {
   const base = COMBAT_LEVEL_BASE_WEIGHT * (skillLevel(ch, 'defence') + skillLevel(ch, 'hitpoints'));
-  const melee = COMBAT_LEVEL_MELEE_WEIGHT * (skillLevel(ch, 'attack') + skillLevel(ch, 'strength'));
-  return Math.floor(base + melee);
+  const style = Math.max(skillLevel(ch, 'attack') + skillLevel(ch, 'strength'), 2 * skillLevel(ch, 'ranged'), 2 * skillLevel(ch, 'magic'));
+  return Math.floor(base + COMBAT_LEVEL_MELEE_WEIGHT * style);
 }
 
 /** Whether the account has bought auto-eat (D34). */

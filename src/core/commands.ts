@@ -3,7 +3,9 @@
 import { NAME_MAX_LENGTH } from '../data/constants';
 import { ABILITY_BAR_SLOTS, ABILITY_BY_ID } from '../data/abilities';
 import { ACTION_BY_ID } from '../data/actions';
-import { ITEM_BY_ID, isSellable } from '../data/items';
+import { ITEM_BY_ID, ITEMS, isSellable } from '../data/items';
+import { SPELLS, SPELL_BY_ID } from '../data/spells';
+import { SHOP_GEAR } from '../data/gear-shop';
 import { eatOne } from './food';
 import { UNLOCK_BY_ID, unlockPrice } from '../data/unlocks';
 import { areaOfMonster } from '../data/areas';
@@ -12,7 +14,7 @@ import { say } from './combat';
 import { SEED_BY_ITEM } from '../data/farming';
 import { bankHasRoom, collectLoot as moveLoot } from './loot';
 import { BONES, PRAYER_BY_ID, prayerWorks } from '../data/prayers';
-import { maxPrayerPoints, prayerIntervalMs, barAbilities, abilityUnlocked, ownedCount, characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel } from './rules';
+import { maxPrayerPoints, prayerIntervalMs, barAbilities, abilityUnlocked, ownedCount, characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel, combatStyle, chosenAmmo, chosenSpell } from './rules';
 import { newCharacter, type Character, type GameState } from './state';
 
 export type CommandResult = { ok: true } | { ok: false; reason: string };
@@ -119,6 +121,53 @@ export function equip(state: GameState, charId: string, itemId: string): Command
   }
   if (old) state.account.bank[old] = (state.account.bank[old] ?? 0) + 1;
   ch.equipment[item.equipment.slot] = itemId;
+  chooseSupplies(state, ch);
+  return { ok: true };
+}
+
+/** After a weapon change, pick the best arrows or the best spell the character can use if none is chosen yet (D55). The player can change it. */
+function chooseSupplies(state: GameState, ch: Character): void {
+  const style = combatStyle(ch);
+  if (style === 'ranged' && !chosenAmmo(ch)) {
+    const best = ITEMS.filter((i) => i.ammo && (state.account.bank[i.id] ?? 0) > 0).sort((a, b) => b.ammo!.damage - a.ammo!.damage)[0];
+    if (best) ch.ammo = best.id;
+  }
+  if (style === 'magic' && !chosenSpell(ch)) {
+    const best = SPELLS.filter((s) => skillLevel(ch, 'magic') >= s.level).sort((a, b) => b.level - a.level)[0];
+    if (best) ch.spell = best.id;
+  }
+}
+
+/** Choose the arrows a ranged weapon shoots; null clears them. Only arrows can be chosen (D55). */
+export function setAmmo(state: GameState, charId: string, itemId: string | null): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (itemId !== null && !ITEM_BY_ID[itemId]?.ammo) return { ok: false, reason: 'those are not arrows' };
+  ch.ammo = itemId;
+  return { ok: true };
+}
+
+/** Choose the spell a magic weapon casts; null clears it. It needs the spell's Magic level (D55). */
+export function setSpell(state: GameState, charId: string, spellId: string | null): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (spellId !== null) {
+    const sp = SPELL_BY_ID[spellId];
+    if (!sp) return { ok: false, reason: 'no such spell' };
+    if (skillLevel(ch, 'magic') < sp.level) return { ok: false, reason: `needs Magic level ${sp.level}` };
+  }
+  ch.spell = spellId;
+  return { ok: true };
+}
+
+/** Buy a row of Shop gear for coins (D56): the coins leave the Bank and the goods arrive in it, or nothing happens. */
+export function buyGear(state: GameState, itemId: string): CommandResult {
+  const row = SHOP_GEAR.find((g) => g.item === itemId);
+  if (!row) return { ok: false, reason: 'not for sale' };
+  if ((state.account.bank.coins ?? 0) < row.price) return { ok: false, reason: 'not enough coins' };
+  if (!bankHasRoom(state, [{ item: row.item, qty: row.qty }], [{ item: 'coins', qty: row.price }])) return { ok: false, reason: 'the Bank is full' };
+  state.account.bank.coins -= row.price;
+  state.account.bank[row.item] = (state.account.bank[row.item] ?? 0) + row.qty;
   return { ok: true };
 }
 

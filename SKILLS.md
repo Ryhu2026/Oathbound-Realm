@@ -8,7 +8,7 @@ XP needed to go from level L to L+1 is `EARLY_XP_BASE × EARLY_XP_GROWTH^(L−1)
 
 ## Skill list
 
-There are 14 skills.
+There are 16 skills.
 
 | Id | Name | Kind |
 |---|---|---|
@@ -24,6 +24,8 @@ There are 14 skills.
 | attack | Attack | combat |
 | strength | Strength | combat |
 | defence | Defence | combat |
+| ranged | Ranged | combat |
+| magic | Magic | combat |
 | hitpoints | Hitpoints | combat |
 | prayer | Prayer | support |
 
@@ -175,3 +177,7 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | dig_4_1 | archaeology | Relic 4-1 | 60 | 8 | 102 | none | 1 relic_4_1 |
 | dig_4_2 | archaeology | Relic 4-2 | 70 | 9 | 118 | none | 1 relic_4_2 |
 | dig_4_3 | archaeology | Relic 4-3 | 80 | 10 | 134 | none | 1 relic_4_3 |
+
+## Ranged and Magic
+
+Ranged and Magic (combat, D55) are trained by fighting with a bow or a staff, see the combat styles in `COMBAT.md`. Ranged sets both accuracy and damage of a bow; Magic sets accuracy and unlocks the four strike spells. Neither has actions, so neither has rows in the Actions table.

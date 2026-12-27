@@ -16,7 +16,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | BASE_CHARACTER_SLOTS | 2 | Character slots before unlocks (D3) |
 | CATCH_UP_STEP_MS | 1000 | Offline catch-up step (D2) |
 | AUTOSAVE_SECONDS | 10 | Browser autosave interval (D2) |
-| SAVE_VERSION | 14 | Save format version; 2 added combat (D2, D14), 3 the full equipment slot list (D20), 4 the loot window (D21), 5 per-monster kill counts (D27), 6 the goals reached (D28), 7 each character's food slot (D34), 8 the loot log (D37), 9 the statistics (D40), 10 one repeatable Bank Slot row (D41), 11 the named areas (D44), 12 the ability bar (D49), 13 the Prayer skill (D50), 14 the farm plots (D54) |
+| SAVE_VERSION | 15 | Save format version; 2 added combat (D2, D14), 3 the full equipment slot list (D20), 4 the loot window (D21), 5 per-monster kill counts (D27), 6 the goals reached (D28), 7 each character's food slot (D34), 8 the loot log (D37), 9 the statistics (D40), 10 one repeatable Bank Slot row (D41), 11 the named areas (D44), 12 the ability bar (D49), 13 the Prayer skill (D50), 14 the farm plots (D54), 15 Ranged, Magic, arrows and spells (D55) |
 | LOOT_SLOTS | 20 | Slots in the loot window; one slot per item type, any quantity (D21) |
 | START_HITPOINTS_LEVEL | 10 | A new character's Hitpoints level (D14) |
 | HP_PER_LEVEL | 5 | Maximum hit points per Hitpoints level (D14) |
@@ -57,11 +57,11 @@ Every constant, with the table that holds it. The audit checks each value here a
 - Total XP for level L: the sum of those, each part a geometric series.
 - Active session: the page or app is open and visible on a screen (`sessionActive` in `src/core/rules.ts`, D9).
 - Browser save slot: `saveKeyFor(pathname)` in `src/core/rules.ts` gives `DEV_SAVE_KEY` for a path containing `/dev/`, otherwise `SAVE_KEY` (D12).
-- Accuracy rating (you): `Attack level + ACCURACY_PAD + accuracy of worn equipment` (`accuracyRating`, D19). Defence rating (you): `Defence level + ACCURACY_PAD + defence of worn equipment` (`defenceRating`). A monster's ratings are the numbers in its table row.
+- Accuracy rating (you): `Attack level (Ranged or Magic level with a bow or a staff, D55) + ACCURACY_PAD + accuracy of worn equipment` (`accuracyRating`, D19). Defence rating (you): `Defence level + ACCURACY_PAD + defence of worn equipment` (`defenceRating`). A monster's ratings are the numbers in its table row.
 - Hit chance: `accuracy rating / (accuracy rating + defence rating)` of attacker and defender (`hitChance` in `src/core/rules.ts`); your attacks use your accuracy against the monster's defence, its attacks use its accuracy against your defence rating.
-- Largest hit you deal: `1 + floor(Strength / STRENGTH_PER_MAX_HIT) + damage of worn equipment`; a hit rolls 1 to that (`playerMaxHit`). A monster's hit rolls 1 to its maximum hit.
+- Largest hit you deal: `1 + floor(Strength / STRENGTH_PER_MAX_HIT) + damage of worn equipment`; a hit rolls 1 to that (`playerMaxHit`). With a bow the same, from Ranged, plus the damage of the chosen arrow; with a staff it is the chosen spell's largest hit plus the damage of worn equipment (D55). A monster's hit rolls 1 to its maximum hit.
 - Average hit: `(1 + largest hit) / 2` (`averageHit`). Expected damage per second: `hit chance × average hit / seconds between attacks`, for you (`playerDps`) and for a monster (`monsterDps`); abilities are not counted.
-- Combat level: `floor(COMBAT_LEVEL_BASE_WEIGHT × (Defence + Hitpoints) + COMBAT_LEVEL_MELEE_WEIGHT × (Attack + Strength))` (`combatLevel` in `src/core/rules.ts`, D16); a new character is level 3.
+- Combat level: `floor(COMBAT_LEVEL_BASE_WEIGHT × (Defence + Hitpoints) + COMBAT_LEVEL_MELEE_WEIGHT × the best of (Attack + Strength), 2 × Ranged, 2 × Magic)` (`combatLevel` in `src/core/rules.ts`, D16); a new character is level 3.
 - Maximum hit points: `Hitpoints level × HP_PER_LEVEL` (`maxHp`).
 - Offline credited time: `min(time away, offline cap)` (`src/core/offline.ts`).
 

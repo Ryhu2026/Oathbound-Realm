@@ -61,6 +61,48 @@ Accuracy and Defence are ratings (D19), not levels: a monster's accuracy against
 | fen_hag | Fen Hag | 150 | 84 | 64 | 21 | 3 | 290 |
 | swamp_hydra | Swamp Hydra | 420 | 80 | 72 | 28 | 4 | 700 |
 
+## Combat styles
+
+A character fights in the style of the weapon worn (D55): a sword, a club or no weapon is **melee**, a bow is **ranged**, a staff is **magic**. The weapon's attack speed and stats work the same in every style. Training follows the style: a kill gives its XP (see Rules) to Attack and Strength, to Ranged, or to Magic, always to Defence, and a third to Hitpoints. Ranged and Magic are one skill each, so one skill sets both accuracy and damage. The combat level uses the best style, counting Ranged and Magic twice.
+
+**Supplies.** A bow spends one arrow and a staff spends the runes of the chosen spell on every attack, hit or miss, taken from the shared Bank. With no arrows or runes, **no attack happens at all** and the monster keeps hitting, so a character should be stocked before it is left idle. The Adventure page shows how many attacks the Bank can still pay for. A character picks its arrows and spell on the Equipment page; wearing a bow or staff picks the best the Bank and the Magic level allow if nothing is chosen. Prayers that boost Ranged or Magic work.
+
+The spells are the four basic elemental strikes; advanced and utility spells come later. A cast's largest hit is the spell's value plus the damage of the staff.
+
+| Id | Name | Level | Max hit | Cost |
+|---|---|---|---|---|
+| wind_strike | Wind Strike | 1 | 3 | 1 air_rune |
+| water_strike | Water Strike | 5 | 5 | 1 air_rune, 1 water_rune |
+| earth_strike | Earth Strike | 9 | 7 | 1 air_rune, 1 earth_rune |
+| fire_strike | Fire Strike | 13 | 9 | 1 air_rune, 1 fire_rune |
+
+Arrows add their damage to the largest hit of a ranged attack.
+
+| Id | Damage |
+|---|---|
+| bronze_arrow | 1 |
+| iron_arrow | 2 |
+| steel_arrow | 3 |
+
+Which weapon fights in which style:
+
+| Id | Style |
+|---|---|
+| shortbow | ranged |
+| longbow | ranged |
+| composite_bow | ranged |
+| apprentice_staff | magic |
+| mage_staff | magic |
+| battle_staff | magic |
+
+The first bow, the first staff and bronze arrows are sold in the Shop (D56); the rest are monster drops (see the loot tables). A later crafting skill is expected to make early and middle bows and staves; the best ones will stay drops.
+
+| Item | Quantity | Price |
+|---|---|---|
+| shortbow | 1 | 60 |
+| apprentice_staff | 1 | 60 |
+| bronze_arrow | 25 | 30 |
+
 ## Loot window
 
 Loot from a kill does not go to the Bank. It goes into the character's loot window (D21), shown beside the fight log (Adventure page, D42). Drops are not written to the fight log: the window and the loot log show them (a drop lost to a full window still gets a log line). The window has `LOOT_SLOTS` slots (20, placeholder) and every item type takes one slot however many there are, so 1 Bones and 100 Bones are one stack. A new item type that finds no free slot is lost (the log says so); stacks already in the window keep growing. **Collect all** moves everything to the shared Bank. Loot not collected when the fight ends is lost: stopping the fight, starting a skill action, or being defeated all end it, and the game asks before you stop a fight that has loot waiting. Switching to another enemy in the same fight keeps the window. Offline, loot piles up in the window the same way and waits for you.
@@ -93,12 +135,14 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 | farm_hand | bread | 0.25 | 1 |
 | farm_hand | seed_pouch | 0.1 | 1 |
 | farm_hand | bronze_sword | 0.04 | 1 |
+| farm_hand | bronze_arrow | 0.35 | 4 to 10 |
 | master_farmer | bones | 1 | 1 to 2 |
 | master_farmer | coins | 1 | 15 to 40 |
 | master_farmer | grain | 1 | 3 to 6 |
 | master_farmer | cowhide | 0.5 | 1 to 2 |
 | master_farmer | seed_pouch | 0.4 | 1 to 2 |
 | master_farmer | iron_sword | 0.03 | 1 |
+| master_farmer | bronze_arrow | 0.4 | 6 to 14 |
 | rat | bones | 1 | 1 |
 | rat | coins | 1 | 3 to 8 |
 | rat | rat_meat | 0.3 | 1 |
@@ -106,11 +150,14 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 | skeleton | coins | 1 | 5 to 14 |
 | skeleton | coal | 0.15 | 1 to 2 |
 | skeleton | tattered_cloth | 0.1 | 1 |
+| skeleton | iron_arrow | 0.3 | 4 to 10 |
 | zombie | bones | 1 | 1 to 2 |
 | zombie | coins | 1 | 6 to 16 |
 | zombie | tattered_cloth | 0.5 | 1 to 2 |
+| zombie | longbow | 0.04 | 1 |
 | ghost | coins | 1 | 8 to 20 |
 | ghost | ectoplasm | 0.4 | 1 |
+| ghost | mage_staff | 0.04 | 1 |
 | spectre | coins | 1 | 10 to 25 |
 | spectre | ectoplasm | 0.5 | 1 to 2 |
 | spectre | tattered_cloth | 0.3 | 1 to 2 |
@@ -130,21 +177,25 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 | cave_goblin | ore_nugget | 0.2 | 1 |
 | cave_goblin | cave_mushroom | 0.25 | 1 |
 | cave_goblin | crude_club | 0.05 | 1 |
+| cave_goblin | iron_arrow | 0.35 | 6 to 14 |
 | hobgoblin | bones | 1 | 1 |
 | hobgoblin | coins | 1 | 14 to 35 |
 | hobgoblin | iron_ore | 0.3 | 1 to 3 |
 | hobgoblin | roast_boar | 0.15 | 1 |
 | hobgoblin | crude_club | 0.03 | 1 |
+| hobgoblin | steel_arrow | 0.25 | 4 to 10 |
 | stone_ogre | bones | 1 | 2 to 3 |
 | stone_ogre | coins | 1 | 20 to 50 |
 | stone_ogre | ore_nugget | 0.5 | 1 to 3 |
 | stone_ogre | coal | 0.4 | 1 to 3 |
 | stone_ogre | iron_bar | 0.1 | 1 |
+| stone_ogre | composite_bow | 0.03 | 1 |
 | deep_troll | bones | 1 | 1 to 2 |
 | deep_troll | coins | 1 | 25 to 60 |
 | deep_troll | cave_mushroom | 0.3 | 1 to 2 |
 | deep_troll | coal | 0.5 | 1 to 4 |
 | deep_troll | steel_sword | 0.02 | 1 |
+| deep_troll | battle_staff | 0.03 | 1 |
 | cavern_wyrm | bones | 1 | 2 to 4 |
 | cavern_wyrm | coins | 1 | 80 to 180 |
 | cavern_wyrm | ore_nugget | 1 | 3 to 6 |
@@ -164,6 +215,7 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 | drowned_pikeman | coins | 1 | 35 to 80 |
 | drowned_pikeman | chitin | 0.3 | 1 to 2 |
 | drowned_pikeman | steel_bar | 0.1 | 1 |
+| drowned_pikeman | steel_arrow | 0.4 | 6 to 14 |
 | fen_hag | coins | 1 | 35 to 80 |
 | fen_hag | poison_sac | 0.4 | 1 to 2 |
 | fen_hag | swamp_herb | 0.5 | 1 to 2 |
@@ -208,32 +260,32 @@ The Prayer skill (SKILLS.md) is trained by burying bones. A character holds at m
 | thick_skin | Thick Skin | 1 | 1 | defence | defence 5 | yes |
 | burst_of_strength | Burst of Strength | 4 | 1 | strength | strength 5 | yes |
 | clarity_of_thought | Clarity of Thought | 7 | 1 | attack | attack 5 | yes |
-| sharp_eye | Sharp Eye | 8 | 1 | ranged | ranged 5 | no |
-| mystic_will | Mystic Will | 9 | 1 | magic | magic 5 | no |
+| sharp_eye | Sharp Eye | 8 | 1 | ranged | ranged 5 | yes |
+| mystic_will | Mystic Will | 9 | 1 | magic | magic 5 | yes |
 | rock_skin | Rock Skin | 10 | 6 | defence | defence 10 | yes |
 | superhuman_strength | Superhuman Strength | 13 | 6 | strength | strength 10 | yes |
 | improved_reflexes | Improved Reflexes | 16 | 6 | attack | attack 10 | yes |
 | rapid_restore | Rapid Restore | 19 | 1 | - | later | no |
 | rapid_heal | Rapid Heal | 22 | 2 | - | regen 0.5 | yes |
 | protect_item | Protect Item | 25 | 2 | - | later | no |
-| hawk_eye | Hawk Eye | 26 | 6 | ranged | ranged 10 | no |
-| mystic_lore | Mystic Lore | 27 | 6 | magic | magic 10 | no |
+| hawk_eye | Hawk Eye | 26 | 6 | ranged | ranged 10 | yes |
+| mystic_lore | Mystic Lore | 27 | 6 | magic | magic 10 | yes |
 | steel_skin | Steel Skin | 28 | 12 | defence | defence 15 | yes |
 | ultimate_strength | Ultimate Strength | 31 | 12 | strength | strength 15 | yes |
 | incredible_reflexes | Incredible Reflexes | 34 | 12 | attack | attack 15 | yes |
 | protect_from_magic | Protect from Magic | 37 | 12 | overhead | later | no |
 | protect_from_missiles | Protect from Missiles | 40 | 12 | overhead | later | no |
 | protect_from_melee | Protect from Melee | 43 | 12 | overhead | later | no |
-| eagle_eye | Eagle Eye | 44 | 12 | ranged | ranged 15 | no |
-| mystic_might | Mystic Might | 45 | 12 | magic | magic 15 | no |
+| eagle_eye | Eagle Eye | 44 | 12 | ranged | ranged 15 | yes |
+| mystic_might | Mystic Might | 45 | 12 | magic | magic 15 | yes |
 | retribution | Retribution | 46 | 3 | overhead | later | no |
 | redemption | Redemption | 49 | 6 | overhead | redemption | yes |
 | smite | Smite | 52 | 18 | overhead | later | no |
 | preserve | Preserve | 55 | 2 | - | later | no |
 | chivalry | Chivalry | 60 | 12 | attack, strength, defence | attack 15, strength 18, defence 20 | yes |
-| deadeye | Deadeye | 62 | 12 | ranged, defence | ranged 18, defence 5 | no |
-| mystic_vigour | Mystic Vigour | 63 | 12 | magic, defence | magic 18, defence 5 | no |
+| deadeye | Deadeye | 62 | 12 | ranged, defence | ranged 18, defence 5 | yes |
+| mystic_vigour | Mystic Vigour | 63 | 12 | magic, defence | magic 18, defence 5 | yes |
 | piety | Piety | 70 | 24 | attack, strength, defence | attack 20, strength 23, defence 25 | yes |
-| rigour | Rigour | 74 | 24 | ranged, defence | ranged 23, defence 25 | no |
-| augury | Augury | 77 | 24 | magic, defence | magic 25, defence 25 | no |
+| rigour | Rigour | 74 | 24 | ranged, defence | ranged 23, defence 25 | yes |
+| augury | Augury | 77 | 24 | magic, defence | magic 25, defence 25 | yes |
 | zeal | Zeal | 84 | 24 | attack, strength, defence | attack 25, strength 28, defence 25 | yes |

@@ -5,7 +5,7 @@ import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECO
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { eatOne } from './food';
-import { activePrayers, prayerIntervalMs, regenIntervalMs, needsActivePlay, playerHitChance, killXp, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { combatStyle, chosenAmmo, chosenSpell, suppliesLeft, STYLE_SKILLS, activePrayers, prayerIntervalMs, regenIntervalMs, needsActivePlay, playerHitChance, killXp, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
@@ -34,24 +34,35 @@ function add(map: Record<string, number>, key: string, n: number): void {
 function playerAttack(state: GameState, ch: Character, report: TickReport): void {
   const c = ch.combat!;
   const m = MONSTER_BY_ID[c.monsterId];
+  const style = combatStyle(ch);
+  c.playerMs = playerAttackMs(ch);
+  // A bow or a staff needs its supplies (D55): with none, no attack happens at all and the monster keeps hitting.
+  if (style !== 'melee' && (suppliesLeft(state, ch) ?? 0) < 1) {
+    const line = style === 'ranged' ? 'You have no arrows to shoot.' : 'You cannot cast: no spell is chosen or you are out of runes.';
+    say(ch, line);
+    return;
+  }
+  if (style === 'ranged') state.account.bank[chosenAmmo(ch)!.id] -= 1;
+  if (style === 'magic') for (const r of chosenSpell(ch)!.cost) state.account.bank[r.item] -= r.qty;
   const multiplier = c.powerStrike ? ABILITY_BY_ID.power_strike.amount : 1;
   const strike = c.powerStrike;
   c.powerStrike = false;
-  c.playerMs = playerAttackMs(ch);
   if (roll(state) >= playerHitChance(ch, m.defence)) {
     say(ch, `You miss the ${m.name}.`);
     return;
   }
   const dmg = rollInt(state, 1, playerMaxHit(ch)) * multiplier;
   c.monsterHp -= dmg;
-  say(ch, `${strike ? 'Power Strike! ' : ''}You hit the ${m.name} for ${dmg}.`);
+  say(ch, `${strike ? 'Power Strike! ' : ''}${style === 'magic' ? `You cast ${chosenSpell(ch)?.name ?? 'a spell'} and hit` : style === 'ranged' ? 'Your arrow hits' : 'You hit'} the ${m.name} for ${dmg}.`);
   if (c.monsterHp > 0) return;
 
   say(ch, `The ${m.name} dies.`);
   credit(report, ch.id, 'kills', m.id, 1);
   state.account.kills[m.id] = (state.account.kills[m.id] ?? 0) + 1;
   const xp = killXp(m);
-  for (const id of ['attack', 'strength', 'defence']) {
+  // Each style trains its own skills (D55): Attack and Strength, Ranged, or Magic, and always Defence.
+  const trained = style === 'melee' ? ['attack', 'strength', 'defence'] : [STYLE_SKILLS[style].accuracy, 'defence'];
+  for (const id of trained) {
     ch.skillXp[id] = (ch.skillXp[id] ?? 0) + xp;
     credit(report, ch.id, 'xp', id, xp);
   }

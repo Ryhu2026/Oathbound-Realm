@@ -11,12 +11,14 @@ import { COMBAT_EFFECT } from '../data/milestones';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, isSellable, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { PLANNED_SKILLS } from '../data/planned-skills';
-import { SKILLS } from '../data/skills';
+import { SKILLS, SKILL_BY_ID } from '../data/skills';
+import { SPELLS, costText } from '../data/spells';
+import { SHOP_GEAR } from '../data/gear-shop';
 import { GOALS } from '../data/goals';
 import { UNLOCKS, UNLOCK_BY_ID, effectText, unlockPrice } from '../data/unlocks';
 import { goalDone, goalProgress, goalText } from '../core/goals';
 import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
-import { harvestPlot, plantSeed, waterPlot, offerBones, setPrayer, buyAbility, setAbilitySlot, buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { setAmmo, setSpell, buyGear, harvestPlot, plantSeed, waterPlot, offerBones, setPrayer, buyAbility, setAbilitySlot, buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { activityProgress, describeActivity, activityOf } from '../core/activity';
 import { awaySummary, type AwaySummary } from '../core/away';
 import type { GameEvent } from '../core/events';
@@ -25,7 +27,7 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { boostedLevel, maxPrayerPoints, abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { combatStyle, chosenAmmo, chosenSpell, suppliesLeft, STYLE_SKILLS, boostedLevel, maxPrayerPoints, abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { SAVE_SLOT_COUNT, slotKey, slotSummary, type SlotSummary } from '../core/slots';
 import { newGame, type GameState } from '../core/state';
@@ -436,9 +438,14 @@ function renderShopPage(): void {
       return `<div class="goalrow${owned ? ' done' : ''}" data-shoprow="ability:${a.id}"><span><b>${a.name}</b><br><span class="dim">${a.description}</span></span>${owned ? '<span class="chip">Owned</span>' : `<span class="chip price">${price} coins</span><button data-buy-ability="${a.id}"${coins >= price ? '' : ' disabled'}>Buy</button>`}</div>`;
     })
     .join('');
+  const gearRows = SHOP_GEAR.map((g) => {
+    const it = ITEM_BY_ID[g.item];
+    return `<div class="goalrow" data-shoprow="gear:${g.item}"><span><b>${it.name}${g.qty > 1 ? ` ×${g.qty}` : ''}</b><br><span class="dim">${it.description}</span></span><span class="chip price">${g.price} coins</span><button data-buy-gear="${g.item}"${coins >= g.price ? '' : ' disabled'}>Buy</button></div>`;
+  }).join('');
   setHtml($('#page'), `<section class="skillhead"><h2>Shop</h2><span class="stat">Coins <b>${coins}</b></span><span class="stat">Bank slots <b>${bankSlots(state)}</b></span><span class="stat">Offline cap <b>${offlineCapHours(state)} h</b></span><span class="stat">Character slots <b>${characterSlots(state)}</b></span></section>
     <p class="dim">Coins come from selling items and from fights. You choose what to buy. Most upgrades are bought once; a Bank slot can be bought again and again, each one a little dearer.</p>
     <section class="panel"><h3>Upgrades</h3>${rows}</section>
+    <section class="panel"><h3>Gear</h3><p class="dim">A first bow and staff, and bronze arrows by the bundle. Better ones are dropped by monsters.</p>${gearRows}</section>
     <section class="panel"><h3>Abilities</h3>${abilityRows || '<p class="dim">Nothing for sale here yet. Abilities are mostly earned with Attack levels.</p>'}</section>
     <section class="panel"><h3>Unlocks</h3><p class="dim">Nothing for sale here yet.</p></section>`);
 }
@@ -518,18 +525,23 @@ function renderBankPage(): void {
 /** The player's own combat numbers with where each comes from (D19). */
 function statsPanel(ch: Char): string {
   const g = equipmentTotals(ch);
-  const atk = boostedLevel(ch, 'attack');
+  const style = combatStyle(ch);
+  const accSkill = STYLE_SKILLS[style].accuracy;
+  const acc = boostedLevel(ch, accSkill);
   const def = boostedLevel(ch, 'defence');
-  const str = boostedLevel(ch, 'strength');
+  const str = boostedLevel(ch, STYLE_SKILLS[style].damage);
   const max = playerMaxHit(ch);
+  const sp = chosenSpell(ch);
+  const dmgWhy = style === 'magic' ? `${sp ? `${sp.name} ${sp.maxHit}` : 'no spell chosen'} + ${g.damage} equipment` : `1 + ${Math.floor(str / STRENGTH_PER_MAX_HIT)} from ${SKILL_BY_ID[STYLE_SKILLS[style].damage].name} ${str} + ${g.damage} equipment${style === 'ranged' ? ` + ${chosenAmmo(ch)?.ammo?.damage ?? 0} arrow` : ''}`;
   const row = (k: string, v: string, why: string) => `<dt>${k}</dt><dd><b>${v}</b> <span class="dim">${why}</span></dd>`;
   return `<h3>Your combat stats</h3><dl class="stats wide">
-    ${row('Accuracy rating', String(accuracyRating(ch)), `Attack ${atk} + ${ACCURACY_PAD} base + ${g.accuracy} equipment`)}
+    ${row('Accuracy rating', String(accuracyRating(ch)), `${SKILL_BY_ID[accSkill].name} ${acc} + ${ACCURACY_PAD} base + ${g.accuracy} equipment`)}
     ${row('Defence rating', String(defenceRating(ch)), `Defence ${def} + ${ACCURACY_PAD} base + ${g.defence} equipment`)}
     ${row('Damage reduction', `${damageReduction(ch)}%`, `${g.reduction}% from equipment, at most ${DAMAGE_REDUCTION_CAP}%`)}
-    ${row('Damage roll', `1 – ${max}`, `1 + ${Math.floor(str / STRENGTH_PER_MAX_HIT)} from Strength ${str} + ${g.damage} equipment`)}
+    ${row('Damage roll', `1 – ${max}`, dmgWhy)}
     ${row('Average hit', averageHit(max).toFixed(1), 'when a hit lands')}
     ${row('Attack speed', `${playerAttackMs(ch) / 1000} s`, ch.equipment.weapon ? 'weapon' : 'no weapon')}
+    ${style === 'melee' ? '' : row('Supplies', suppliesText(ch), style === 'ranged' ? 'arrows in the Bank' : 'casts the Bank can pay for')}
     ${row('Hit points', `${maxHp(ch)}`, `Hitpoints level ${skillLevel(ch, 'hitpoints')} × ${HP_PER_LEVEL}`)}
   </dl>`;
 }
@@ -626,7 +638,7 @@ function renderAdventure(ch: Char): void {
         <section class="fighter hero"><h3>${ch.name}</h3>
           <div class="herosplit"><div class="heroleft"><div class="slotgrid compact">${gear.grid}</div>
             <div><span data-php></span></div><div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div></div>
-          <dl class="stats heroright">${statRow('Accuracy rating', String(accuracyRating(ch)))}${statRow('Defence rating', String(defenceRating(ch)))}${statRow('Damage roll', `1 – ${playerMaxHit(ch)}`)}${statRow('Damage reduction', `${damageReduction(ch)}%`)}${statRow('Attack speed', `${playerAttackMs(ch) / 1000} s`)}${statRow('Equipment adds', `${g.damage} dmg, ${g.accuracy} acc, ${g.defence} def`)}</dl></div>
+          <dl class="stats heroright">${statRow('Accuracy rating', String(accuracyRating(ch)))}${statRow('Defence rating', String(defenceRating(ch)))}${statRow('Damage roll', `1 – ${playerMaxHit(ch)}`)}${statRow('Damage reduction', `${damageReduction(ch)}%`)}${statRow('Attack speed', `${playerAttackMs(ch) / 1000} s`)}${combatStyle(ch) === 'melee' ? '' : statRow('Supplies', suppliesText(ch))}${statRow('Equipment adds', `${g.damage} dmg, ${g.accuracy} acc, ${g.defence} def`)}</dl></div>
           ${equipSlot ? `<div class="pickerbox">${gear.picker}</div>` : ''}
           </section>
         <section class="fighter foe"><h3>${m.name}</h3>${iconHtml(MONSTER_ICON[m.id], m.name, 72)}
@@ -683,6 +695,26 @@ function renderAdventure(ch: Char): void {
 
 // ---------- Equipment page (D20) ----------
 
+/** What the chosen arrows or spell can still pay for, in words (D55). */
+function suppliesText(ch: Char): string {
+  const n = suppliesLeft(state, ch);
+  if (n === null) return 'not needed';
+  const style = combatStyle(ch);
+  if (style === 'ranged' && !chosenAmmo(ch)) return 'no arrows chosen: no attacks';
+  if (style === 'magic' && !chosenSpell(ch)) return 'no spell chosen: no attacks';
+  return n === 0 ? `out of ${style === 'ranged' ? 'arrows' : 'runes'}: no attacks` : `${style === 'ranged' ? 'arrows' : 'runes'} for ${n} attack${n === 1 ? '' : 's'}`;
+}
+
+/** Arrows and spells (D55): what a bow shoots and what a staff casts, taken from the shared Bank. Nothing happens in a fight without them. */
+function suppliesPanel(ch: Char): string {
+  const arrows = ITEMS.filter((i) => i.ammo && bankCount(state, i.id) > 0 || i.id === ch.ammo);
+  const lvl = skillLevel(ch, 'magic');
+  const name = (id: string) => ITEM_BY_ID[id]?.name ?? id;
+  return `<h3>Arrows and spells</h3><p class="dim small">A bow spends one arrow per shot and a staff spends runes per cast. With none left, nothing attacks and the monster keeps hitting, so stock up before you leave. Now: <b data-supplies>${suppliesText(ch)}</b>.</p>
+    ${arrows.map((a) => `<div class="gear"><button data-set-ammo="${a.id}"${a.id === ch.ammo ? ' disabled' : ''}>${a.id === ch.ammo ? 'Shooting' : 'Shoot'} ${a.name}</button> <span class="dim">+${a.ammo!.damage} damage · you have ${bankCount(state, a.id)}</span></div>`).join('') || '<div class="dim small">No arrows in the Bank.</div>'}
+    ${SPELLS.map((s) => `<div class="gear"><button data-set-spell="${s.id}"${s.id === ch.spell || lvl < s.level ? ' disabled' : ''}>${s.id === ch.spell ? 'Casting' : 'Cast'} ${s.name}</button> <span class="dim">${lvl < s.level ? `Magic ${s.level} · ` : ''}hits up to ${s.maxHit} · ${costText(s, name)}</span></div>`).join('')}`;
+}
+
 /** The food slot (D34): which food this character eats, taken from the shared Bank. */
 function foodPanel(ch: Char): string {
   const foods = ITEMS.filter((i) => i.food && bankCount(state, i.id) > 0);
@@ -735,7 +767,7 @@ function renderEquipmentPage(ch: Char): void {
     $('#page'),
     `<section class="skillhead"><h2>Equipment</h2><span class="dim">${ch.name}. Click a slot to see what you can wear there.</span></section>
     <div class="equipwrap"><div class="slotgrid">${grid}</div>
-    <div>${foodPanel(ch)}${abilityPanel(ch)}${picker}${statsPanel(ch)}</div></div>`,
+    <div>${foodPanel(ch)}${suppliesPanel(ch)}${abilityPanel(ch)}${picker}${statsPanel(ch)}</div></div>`,
   );
 }
 
@@ -911,6 +943,12 @@ document.addEventListener('click', (ev) => {
     notice = r.ok ? '' : `Could not eat: ${r.reason}.`;
   }
   if (t.dataset.setFood !== undefined) setFood(state, selected, t.dataset.setFood || null);
+  if (t.dataset.setAmmo) setAmmo(state, selected, t.dataset.setAmmo);
+  if (t.dataset.setSpell) setSpell(state, selected, t.dataset.setSpell);
+  if (t.dataset.buyGear) {
+    const r = buyGear(state, t.dataset.buyGear);
+    notice = r.ok ? `Bought ${ITEM_BY_ID[t.dataset.buyGear].name}.` : `Could not buy: ${r.reason}.`;
+  }
   if (t.dataset.buy) {
     const u = UNLOCK_BY_ID[t.dataset.buy];
     if (!settings.confirms || confirm(`Buy ${u.name} (${effectText(u)}) for ${unlockPrice(u, ownedCount(state, u.id))} coins?`)) {

@@ -427,3 +427,17 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **What was done.** Three account plots on the Farming page. Plant takes a seed from the Bank, Water and Harvest act on a planted plot. The seed table is empty, so every plot waits empty and the page says so. Growth is ticked with game time, so it works offline. Save version 14.
 **Decisions of mine.** (1) An unwatered plant grows at half speed instead of stalling, so nothing needs the player present. (2) Watering is once per plant. (3) The harvesting character gets the XP, since plots belong to the account. (4) Three plots is a placeholder. (5) A harvest does not announce a level-up yet.
 **Measured / Not measured.** Audit with a temporary seed.
+
+## D55: Ranged and Magic
+
+**What was asked.** Ranged works like melee with a ranged weapon; Magic is a separate style with basic elemental spells only; the weapon decides the style; bows use arrows and spells use runes; with none left, no attacks happen and the character is defenceless, which makes the player prepare before going idle; a small display shows how many attacks the supplies cover (P44, P46 and the designer's answers).
+**What was done.** Two skills, Ranged and Magic. A weapon has an optional style; bows spend one arrow per attack, staves spend the chosen spell's runes. Four strike spells (Magic 1, 5, 9, 13). Three bows, three staves, three arrows. Kill XP goes to the style's skill and Defence. Characters choose arrows and spell on the Equipment page; the fight view and the page show the attacks left. The prayers with Ranged and Magic boosts now work (24 of 32 do). Saves move to version 15.
+**Decisions of mine.** (1) Ranged and Magic are single skills that set both accuracy and damage, since there is no second skill; the style skill gets one share of the kill XP like Attack does, so it levels faster than melee needs, to be measured. (2) Ranged is not given a separate defence table; defence and effectiveness tables are later. (3) A magic hit is the spell's value plus the staff's damage and does not grow with the Magic level; the level unlocks stronger spells. (4) Every shot and cast is paid even on a miss. (5) Wearing a weapon picks the best supplies if none is chosen, so the first fight is not silent; clearing or changing them is up to the player. (6) Weapons have no level requirement yet, like swords. (7) Combat level counts Ranged and Magic twice. (8) The idle rule D4 holds for a stocked character; running out is on purpose.
+**Measured / Not measured.** Audit. Not measured: damage per second of the styles against each other, arrow and rune use per hour, and XP rates.
+
+## D56: Shop gear and arrow drops
+
+**What was asked.** Bows and staves from monster drops and the Shop; a later crafting skill will make early and middle ones, endgame ones stay drops.
+**What was done.** A Gear section in the Shop sells a shortbow, an apprentice staff and bronze arrows by 25. Ten monster drop lines give arrows (bronze, iron, steel) and the better bows and staves.
+**Decisions of mine.** (1) The Shop sells only the first of each, so drops stay worth hunting. (2) Arrows are bought by the bundle so the idle stock can be refilled in one click. (3) Prices and chances are placeholders.
+**Measured / Not measured.** Audit. Not measured: coin income against arrow cost.

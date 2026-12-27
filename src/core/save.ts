@@ -134,6 +134,16 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 14;
     return old;
   },
+  14: (old) => {
+    for (const c of old.characters) {
+      c.skillXp.ranged = 0;
+      c.skillXp.magic = 0;
+      c.ammo = null;
+      c.spell = null;
+    }
+    old.version = 15;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

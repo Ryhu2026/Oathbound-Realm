@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 100 items.
+There are 109 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -92,10 +92,10 @@ There are 100 items.
 | raw_shark | Raw Shark | Fish | Fishing: Shark | A shark that has not been cooked. Cook it to eat it. | 27 |
 | cooked_shark | Cooked Shark | Food | Cooking: Shark | A cooked shark. It heals hit points. | 49 |
 | rune_essence | Rune Essence | Material | Mining: Rune Essence | A pale stone that hums with power. It is shaped into runes. | 2 |
-| air_rune | Air Rune | Rune | Runecrafting: Air Rune | A rune of the air element. Spells will use it. | 3 |
-| water_rune | Water Rune | Rune | Runecrafting: Water Rune | A rune of the water element. Spells will use it. | 3 |
-| earth_rune | Earth Rune | Rune | Runecrafting: Earth Rune | A rune of the earth element. Spells will use it. | 3 |
-| fire_rune | Fire Rune | Rune | Runecrafting: Fire Rune | A rune of the fire element. Spells will use it. | 3 |
+| air_rune | Air Rune | Rune | Runecrafting: Air Rune | A rune of the air element. Spells spend it. | 3 |
+| water_rune | Water Rune | Rune | Runecrafting: Water Rune | A rune of the water element. Spells spend it. | 3 |
+| earth_rune | Earth Rune | Rune | Runecrafting: Earth Rune | A rune of the earth element. Spells spend it. | 3 |
+| fire_rune | Fire Rune | Rune | Runecrafting: Fire Rune | A rune of the fire element. Spells spend it. | 3 |
 | relic_1_1 | Relic 1-1 | Relic | Archaeology: Relic 1-1 | A placeholder relic from Dig Site 1. The designer will name it. | 4 |
 | relic_1_2 | Relic 1-2 | Relic | Archaeology: Relic 1-2 | A placeholder relic from Dig Site 1. The designer will name it. | 11 |
 | relic_1_3 | Relic 1-3 | Relic | Archaeology: Relic 1-3 | A placeholder relic from Dig Site 1. The designer will name it. | 19 |
@@ -108,6 +108,15 @@ There are 100 items.
 | relic_4_1 | Relic 4-1 | Relic | Archaeology: Relic 4-1 | A placeholder relic from Dig Site 4. The designer will name it. | 63 |
 | relic_4_2 | Relic 4-2 | Relic | Archaeology: Relic 4-2 | A placeholder relic from Dig Site 4. The designer will name it. | 73 |
 | relic_4_3 | Relic 4-3 | Relic | Archaeology: Relic 4-3 | A placeholder relic from Dig Site 4. The designer will name it. | 83 |
+| shortbow | Shortbow | Weapon | Shop | A plain wooden bow. It needs arrows. | 40 |
+| longbow | Longbow | Weapon | Zombie drop | A tall bow that shoots harder and truer. It needs arrows. | 110 |
+| composite_bow | Composite Bow | Weapon | Stone Ogre drop | A bow of horn and wood, the best bow so far. It needs arrows. | 220 |
+| apprentice_staff | Apprentice Staff | Weapon | Shop | A simple staff for a beginner. Spells need runes. | 40 |
+| mage_staff | Mage Staff | Weapon | Ghost drop | A staff that focuses spells better. Spells need runes. | 120 |
+| battle_staff | Battle Staff | Weapon | Deep Troll drop | A heavy staff, the best staff so far. Spells need runes. | 240 |
+| bronze_arrow | Bronze Arrow | Ammo | Shop; Farm Hand, Master Farmer drop | A bronze-tipped arrow. A bow spends one per shot. | 1 |
+| iron_arrow | Iron Arrow | Ammo | Skeleton, Cave Goblin drop | An iron-tipped arrow that hits harder than bronze. | 2 |
+| steel_arrow | Steel Arrow | Ammo | Hobgoblin, Drowned Pikeman drop | A steel-tipped arrow, the best arrow so far. | 4 |
 | coins | Coins | Currency | Monster loot | The common currency of the realm. | 1 |
 | bones | Bones | Bones | Monster loot | Bones left by a fallen monster. | 2 |
 
@@ -183,6 +192,12 @@ The stats of everything worn add up. Only weapons have an attack speed; every ot
 | bronze_sword | weapon | 2 | 4 | 0 | 0 | 2.4 |
 | iron_sword | weapon | 4 | 8 | 0 | 0 | 2.4 |
 | steel_sword | weapon | 6 | 12 | 0 | 0 | 2.4 |
+| shortbow | weapon | 2 | 3 | 0 | 0 | 2.7 |
+| longbow | weapon | 4 | 7 | 0 | 0 | 2.7 |
+| composite_bow | weapon | 6 | 11 | 0 | 0 | 2.7 |
+| apprentice_staff | weapon | 1 | 3 | 0 | 0 | 3 |
+| mage_staff | weapon | 3 | 8 | 0 | 0 | 3 |
+| battle_staff | weapon | 5 | 12 | 0 | 0 | 3 |
 | crude_club | weapon | 3 | 2 | 0 | 0 | 3.2 |
 | bronze_helmet | helmet | 0 | 0 | 2 | 1 | - |
 | bronze_boots | boots | 0 | 0 | 1 | 1 | - |
