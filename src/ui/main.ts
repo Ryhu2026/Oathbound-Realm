@@ -428,12 +428,12 @@ function renderShopPage(): void {
   const coins = bankCount(state, 'coins');
   const rows = UNLOCKS.map((u) => {
     const count = ownedCount(state, u.id);
-    const owned = count > 0 && u.priceGrowth === undefined;
+    const owned = (count > 0 && u.priceGrowth === undefined) || (u.maxCount !== undefined && count >= u.maxCount);
     const price = unlockPrice(u, count);
     const need = u.requires && !state.account.unlocks.includes(u.requires) ? UNLOCK_BY_ID[u.requires].name : '';
     const can = !owned && !need && coins >= price;
-    const state_ = owned ? '<span class="chip">Owned</span>' : need ? `<span class="dim">Needs ${need} first</span>` : `<button data-buy="${u.id}"${can ? '' : ' disabled'}>Buy</button>`;
-    return `<div class="goalrow${owned ? ' done' : ''}" data-shoprow="${u.id}"><span><b>${u.name}</b><br><span class="dim">${effectText(u)}${u.priceGrowth === undefined ? '' : ` · bought ${count} so far`}</span></span><span class="chip price">${iconHtml(ITEM_ICON.coins, 'Coins', 16)} ${price}</span>${state_}</div>`;
+    const state_ = owned ? `<span class="chip">${u.maxCount !== undefined ? 'All bought' : 'Owned'}</span>` : need ? `<span class="dim">Needs ${need} first</span>` : `<button data-buy="${u.id}"${can ? '' : ' disabled'}>Buy</button>`;
+    return `<div class="goalrow${owned ? ' done' : ''}" data-shoprow="${u.id}"><span><b>${u.name}</b><br><span class="dim">${effectText(u)}${u.priceGrowth === undefined ? '' : u.maxCount !== undefined ? ` · bought ${count} of ${u.maxCount}` : ` · bought ${count} so far`}</span></span><span class="chip price">${iconHtml(ITEM_ICON.coins, 'Coins', 16)} ${price}</span>${state_}</div>`;
   }).join('');
   const abilityRows = ABILITIES.filter((a) => a.unlock.kind === 'shop')
     .map((a) => {

@@ -149,6 +149,21 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 16;
     return old;
   },
+  // Version 17 replaces Longer Rest I and II with one repeatable Longer Rest row of +2 hours, at most 4 times (D63).
+  // I was +4 hours (2 purchases) and II +8 more, which now caps at the 4 purchases the row allows.
+  16: (old) => {
+    const kept: string[] = [];
+    let bought = 0;
+    for (const id of old.account.unlocks as string[]) {
+      if (id === 'rest_1') bought += 2;
+      else if (id === 'rest_2') bought += 4;
+      else kept.push(id);
+    }
+    for (let i = 0; i < Math.min(4, bought); i++) kept.push('rest');
+    old.account.unlocks = kept;
+    old.version = 17;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

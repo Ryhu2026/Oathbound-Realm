@@ -483,3 +483,10 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **What was done.** The page showed that block for any skill with no action cards, because Farming has no cards (it has plots). Now only the combat skills get it. Farming shows its plots, as before.
 **Decisions of mine.** (1) The test is the skill's kind, not the card count, so a future card-less gathering skill is safe too. (2) The Milestones button on Farming is unchanged.
 **Measured / Not measured.** An audit check on the rule, a mutation for it, and a smoke check that the real Farming page has none of those texts.
+
+## D63: One repeatable Longer Rest row, +2 hours, at most four times
+
+**What was asked.** The Shop showed Longer Rest I and II side by side. It should work like Bank Slots: only one row shown, and each purchase unlocks the next. The offline cap grows in steps of 2 hours, up to 8 extra hours.
+**What was done.** The two rows became one row, Longer Rest. Each purchase gives +2 offline hours; it can be bought 4 times (+8 hours, 20 h in all with the 12 h base). The row shows "bought N of 4" and then "All bought". Price: 3000 for the first, 1.6 times more each time (3000, 4800, 7680, 12288). Save version 17 converts old saves: Longer Rest I becomes 2 purchases, I and II together 4 (capped).
+**Decisions of mine.** (1) The 1.6 growth is a placeholder (D6); the first step stays at 3000, and all four cost 27768 together (the old two rows cost 18000 for +12 hours). (2) A player who bought both old rows had +12 hours and now has +8; they are not refunded. (3) A new `maxCount` field on a row limits a repeatable row, so another capped row is one line.
+**Measured / Not measured.** Audit: every purchase, the limit, no charge for a fifth, the +2/+4/+6/+8 hours, the prices and both migrations. Not measured: whether 20 hours offline is the right ceiling; that is for the balance pass.

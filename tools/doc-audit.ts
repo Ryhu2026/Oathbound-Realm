@@ -1387,8 +1387,11 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check(`shop row ${u.id} gives something, costs something, needs a real row`, effectText(u) !== '' && u.price > 0 && (!u.requires || !!UNLOCK_BY_ID[u.requires]));
   }
   check('shop: ids are unique and no row needs itself', new Set(UNLOCKS.map((u) => u.id)).size === UNLOCKS.length && UNLOCKS.every((u) => u.requires !== u.id));
-  const first = UNLOCKS.find((u) => !u.requires && u.offlineHours)!;
-  const second = UNLOCKS.find((u) => u.requires === first.id)!;
+  // No shop row is a chain any more (D63), so the chain rules are tested with two rows made for the audit and removed again.
+  UNLOCK_BY_ID.__chain_a = { id: '__chain_a', name: 'Chain A', offlineHours: 3, price: 100 };
+  UNLOCK_BY_ID.__chain_b = { id: '__chain_b', name: 'Chain B', offlineHours: 5, price: 250, requires: '__chain_a' };
+  const first = UNLOCK_BY_ID.__chain_a;
+  const second = UNLOCK_BY_ID.__chain_b;
   const sh = newGame(T);
   check('shop: an unknown row is refused', !buyUnlock(sh, 'nope').ok);
   check('shop: not enough coins is refused and nothing changes', !buyUnlock(sh, first.id).ok && sh.account.unlocks.length === 0);
@@ -1405,6 +1408,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   buyUnlock(ex, rest.id); buyUnlock(ex, slot.id);
   check('shop: rest and character rows change the offline cap and the character slots', offlineCapHours(ex) === C.BASE_OFFLINE_HOURS + rest.offlineHours! && characterSlots(ex) === C.BASE_CHARACTER_SLOTS + slot.characterSlots!);
   check('shop: exactly the price in coins is spent when the Bank holds exactly that', (() => { const e = newGame(T); e.account.bank.coins = first.price; return buyUnlock(e, first.id).ok && (e.account.bank.coins ?? 0) === 0; })());
+  delete UNLOCK_BY_ID.__chain_a; delete UNLOCK_BY_ID.__chain_b;
   check('shop page: rows, prices, Buy buttons that disable, owned and needs states', /data-shoprow="\$\{u\.id\}"/.test(ui) && /data-buy="\$\{u\.id\}"\$\{can \? '' : ' disabled'\}/.test(ui) && /const can = !owned && !need && coins >= price;/.test(ui) && /Needs \$\{need\} first/.test(ui) && /Owned/.test(ui) && /buyUnlock\(state, u\.id\)/.test(ui) && /page === SHOP_PAGE\) renderShopPage\(\)/.test(ui));
   // the repeatable Bank Slot row (D41)
   const bs = UNLOCK_BY_ID.bank_slot;
@@ -1421,15 +1425,30 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('shop: a new account has 25 Bank slots and each Bank Slot bought adds exactly one', C.BASE_BANK_SLOTS === 25 && bankSlots(rb) === C.BASE_BANK_SLOTS + 30);
   check('shop: the Bank Slot row can be bought again and again', ownedCount(rb, 'bank_slot') === 30);
   check('shop: each purchase costs the scaled price, rising and rounded', prices.every((p, i) => p === Math.round(bs.price * Math.pow(bs.priceGrowth!, i))) && prices.every((p, i) => i === 0 || p >= prices[i - 1]) && prices[0] === bs.price && prices[29] > prices[0]);
-  check('shop: unlockPrice is the base price for a fresh row and grows with the count', unlockPrice(bs, 0) === bs.price && unlockPrice(bs, 10) === Math.round(bs.price * Math.pow(bs.priceGrowth!, 10)) && unlockPrice(UNLOCK_BY_ID.rest_1, 5) === UNLOCK_BY_ID.rest_1.price);
+  check('shop: unlockPrice is the base price for a fresh row and grows with the count', unlockPrice(bs, 0) === bs.price && unlockPrice(bs, 10) === Math.round(bs.price * Math.pow(bs.priceGrowth!, 10)) && unlockPrice(UNLOCK_BY_ID.auto_eat, 5) === UNLOCK_BY_ID.auto_eat.price);
   const poor = newGame(T);
   poor.account.bank.coins = bs.price - 1;
   check('shop: one coin short buys nothing', !buyUnlock(poor, 'bank_slot').ok && poor.account.unlocks.length === 0 && poor.account.bank.coins === bs.price - 1);
+  // D63: one repeatable Longer Rest row, +2 hours, at most 4 times
+  const restRow = UNLOCK_BY_ID.rest;
+  const rr = newGame(T); rr.account.bank.coins = 1_000_000;
+  const baseHours = offlineCapHours(rr);
+  const stepHours: number[] = [];
+  for (let i = 0; i < 4; i++) { check(`shop: Longer Rest purchase ${i + 1} works and costs ${unlockPrice(restRow, i)}`, buyUnlock(rr, 'rest').ok); stepHours.push(offlineCapHours(rr) - baseHours); }
+  check('shop: each Longer Rest adds 2 hours, so 8 in all', stepHours.join() === '2,4,6,8');
+  check('shop: a fifth Longer Rest is refused and nothing is charged', (() => { const c = rr.account.bank.coins; const r = buyUnlock(rr, 'rest'); return !r.ok && r.reason === 'all bought' && rr.account.bank.coins === c && ownedCount(rr, 'rest') === 4 && offlineCapHours(rr) - baseHours === 8; })());
+  check('shop: Longer Rest costs 3000 then 1.6 times more each time', unlockPrice(restRow, 0) === 3000 && unlockPrice(restRow, 1) === 4800 && unlockPrice(restRow, 3) === 12288 && restRow.maxCount === 4);
+  check('shop: the old Longer Rest I and II rows are gone', !UNLOCK_BY_ID.rest_1 && !UNLOCK_BY_ID.rest_2);
+  const m16 = JSON.parse(serialize(newGame(T))); m16.version = 16; m16.account.unlocks = ['rest_1', 'bank_slot'];
+  const m16b = JSON.parse(serialize(newGame(T))); m16b.version = 16; m16b.account.unlocks = ['rest_1', 'rest_2', 'auto_eat'];
+  const d1 = deserialize(JSON.stringify(m16)), d2 = deserialize(JSON.stringify(m16b));
+  check('save: a version-16 save with Longer Rest I now owns 2 Longer Rests (+4 hours) and keeps its other rows', ownedCount(d1, 'rest') === 2 && ownedCount(d1, 'bank_slot') === 1 && !d1.account.unlocks.includes('rest_1'));
+  check('save: a version-16 save with I and II is capped at the 4 Longer Rests the row allows', ownedCount(d2, 'rest') === 4 && d2.account.unlocks.includes('auto_eat') && !d2.account.unlocks.some((id) => id === 'rest_2'));
   const m9 = JSON.parse(serialize(newGame(T)));
   m9.version = 9;
   m9.account.unlocks = ['bank_1', 'bank_3', 'rest_1'];
   const mm = deserialize(JSON.stringify(m9));
-  check('save: a version-9 save turns its Bank upgrades into the same number of Bank Slots', ownedCount(mm, 'bank_slot') === 30 && mm.account.unlocks.includes('rest_1') && !mm.account.unlocks.some((id) => id.startsWith('bank_') && id !== 'bank_slot') && bankSlots(mm) === C.BASE_BANK_SLOTS + 30);
+  check('save: a version-9 save turns its Bank upgrades into the same number of Bank Slots', ownedCount(mm, 'bank_slot') === 30 && ownedCount(mm, 'rest') === 2 && !mm.account.unlocks.some((id) => id.startsWith('bank_') && id !== 'bank_slot') && bankSlots(mm) === C.BASE_BANK_SLOTS + 30);
   // D44: a version-10 save is carried over to the named areas
   const m10 = JSON.parse(serialize(newGame(T)));
   m10.version = 10;

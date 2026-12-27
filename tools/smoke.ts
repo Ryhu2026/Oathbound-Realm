@@ -156,7 +156,8 @@ try {
   // Shop
   await page.keyboard.press('6');
   await page.waitForTimeout(200);
-  check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]:not([data-shoprow^="gear:"])').count()) === 5 && (await page.locator('[data-buy][disabled]').count()) >= 1);
+  check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]:not([data-shoprow^="gear:"])').count()) === 4 && (await page.locator('[data-buy][disabled]').count()) >= 1);
+  check('shop: one Longer Rest row, +2 offline hours, bought 0 of 4, and no Longer Rest I or II', /Longer Rest/.test(await text('[data-shoprow="rest"]')) && /\+2 offline hours · bought 0 of 4/.test(await text('[data-shoprow="rest"]')) && !/Rest I\b|Rest II/.test(await text('#page')), await text('[data-shoprow="rest"]'));
 
   // Goals page
   await click('button.nav[data-page="goals"]');

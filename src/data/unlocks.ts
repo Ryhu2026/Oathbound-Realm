@@ -18,14 +18,15 @@ export interface Unlock {
   price: number;
   /** Present on a repeatable row (D41): each purchase multiplies the next price by this, and the row stays on sale. */
   priceGrowth?: number;
+  /** On a repeatable row (D63): the most purchases allowed; the row then reads as fully bought. */
+  maxCount?: number;
   /** The id of a row that must be owned first, if any. */
   requires?: string;
 }
 
 export const UNLOCKS: readonly Unlock[] = [
   { id: 'bank_slot', name: 'Bank Slot', bankSlots: 1, price: 40, priceGrowth: 1.08 },
-  { id: 'rest_1', name: 'Longer Rest I', offlineHours: 4, price: 3000 },
-  { id: 'rest_2', name: 'Longer Rest II', offlineHours: 8, price: 15000, requires: 'rest_1' },
+  { id: 'rest', name: 'Longer Rest', offlineHours: 2, price: 3000, priceGrowth: 1.6, maxCount: 4 },
   { id: 'auto_eat', name: 'Auto-eat', autoEat: true, price: 20000 },
   { id: 'character_1', name: 'Extra Character Slot', characterSlots: 1, price: 5000 },
 ];

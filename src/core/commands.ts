@@ -216,6 +216,7 @@ export function buyUnlock(state: GameState, unlockId: string): CommandResult {
   if (!u) return { ok: false, reason: 'no such upgrade' };
   const owned = ownedCount(state, u.id);
   if (owned > 0 && u.priceGrowth === undefined) return { ok: false, reason: 'already bought' };
+  if (u.maxCount !== undefined && owned >= u.maxCount) return { ok: false, reason: 'all bought' };
   if (u.requires && !state.account.unlocks.includes(u.requires)) return { ok: false, reason: `needs ${UNLOCK_BY_ID[u.requires]?.name ?? u.requires} first` };
   const price = unlockPrice(u, owned);
   if ((state.account.bank.coins ?? 0) < price) return { ok: false, reason: 'not enough coins' };
