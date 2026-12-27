@@ -232,6 +232,8 @@ try {
   check('fishing: the page has four area tabs and starts on the Pond', (await page.locator('[data-spot]').count()) === 4 && /Carp/.test(await cardsOf()) && !/Trout/.test(await cardsOf()));
   await click('[data-spot="river"]');
   check('fishing: the River tab shows river fish only', /Trout/.test(await cardsOf()) && !/Carp/.test(await cardsOf()));
+  await page.locator('button.nav[data-page="crafting"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
+  check('crafting: eight placeholder cards with a name space, materials below, nothing to start, and no combat block', (await page.locator('[data-craft]').count()) === 8 && /Name to come/.test(await text('[data-craft="craft_2"]')) && /3 × Material A/.test(await text('[data-craft="craft_2"]')) && (await page.locator('[data-action]').count()) === 0 && !/Open Adventure|Your combat stats|undefined/.test(await text('#page')), (await text('#page')).slice(0, 200));
   await page.locator('button.nav[data-page="farming"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
   check('farming: three empty plots that say there are no seeds, and no sign of a harvest', (await page.locator('[data-plot]').count()) === 3 && (await text('#page')).includes('No seeds in the Bank'));
   check('farming: no combat note, no Open Adventure button, no combat stats, no "undefined"', !/Open Adventure|Your combat stats|trained by fighting|undefined/i.test(await text('#page')), (await text('#page')).slice(0, 300));

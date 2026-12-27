@@ -19,6 +19,7 @@ import { GOALS } from '../src/data/goals';
 import { UNLOCKS, effectText, unlockPrice } from '../src/data/unlocks';
 import { buyUnlock } from '../src/core/commands';
 import { METALS, metalOf, ACTION_GROUPS, failChance, actionsOf } from '../src/data/actions';
+import { PLACEHOLDER_CRAFTS, CRAFT_NAME_SPACE } from '../src/data/crafting';
 import { PLACEHOLDER_TIERS, tierId } from '../src/data/tiers';
 import { SHOP_PAGE } from '../src/ui/nav';
 import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
@@ -154,11 +155,16 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
   check('icons: the Bank is a chest, the Shop and coins a coin', PAGE_ICON.bank === 'chest' && PAGE_ICON.shop === 'coin' && ITEM_ICON.coins === 'coin');
   check('icons: every combat skill and the Bank page have an icon, so no first-letter tile shows for them', ['attack', 'strength', 'defence', 'hitpoints'].every((id) => !!SKILL_ICON[id]) && !!PAGE_ICON[BANK_PAGE]);
   check('icons: ranged, magic and prayer have their own sidebar icons', ['ranged', 'magic', 'prayer'].every((id) => SKILL_ICON[id] === `skill_${id}`));
+  // D64: the Crafting skill and its placeholder craftables
+  check('crafting: a crafting-kind skill with no actions, an anvil for Smithing and nails and a hammer for Crafting', SKILLS.find((k) => k.id === 'crafting')?.kind === 'crafting' && !ACTIONS.some((a) => a.skill === 'crafting') && SKILL_ICON.smithing === 'skill_smithing' && SKILL_ICON.crafting === 'skill_crafting' && existsSync(join(ROOT, 'src/assets/icons/skill_smithing.png')) && existsSync(join(ROOT, 'src/assets/icons/skill_crafting.png')));
+  check('crafting: eight placeholder craftables with rising levels, each with a name space and one to three materials', PLACEHOLDER_CRAFTS.length === 8 && PLACEHOLDER_CRAFTS.every((c, i) => c.name === '' && c.materials.length >= 1 && c.materials.length <= 3 && c.materials.every((m) => m.qty > 0) && (i === 0 || c.level > PLACEHOLDER_CRAFTS[i - 1].level)) && new Set(PLACEHOLDER_CRAFTS.map((c) => c.id)).size === 8);
+  check('crafting: no material is a real item yet, so nothing can be crafted', PLACEHOLDER_CRAFTS.every((c) => c.materials.every((m) => !ITEMS.some((i) => i.name === m.name))));
+  check('crafting page: each card shows the name space, the level and the materials below, and a note that they are not in the game', /CRAFT_NAME_SPACE/.test(read('src/ui/main.ts')) && /Materials needed/.test(read('src/ui/main.ts')) && /the materials are not in the game/.test(read('src/ui/main.ts')) && CRAFT_NAME_SPACE === 'Name to come');
   check('icons: every skill has its own sidebar icon file, so no first-letter tile shows for a skill', SKILLS.every((k) => !!SKILL_ICON[k.id] && existsSync(join(ROOT, 'src/assets/icons', `${SKILL_ICON[k.id]}.png`))));
   check('icons: fishing is a reel, cooking a pot, thieving a sack, archaeology a brush, farming a seedling, runecrafting a circle', ['fishing', 'cooking', 'thieving', 'archaeology', 'farming', 'runecrafting'].every((id) => SKILL_ICON[id] === `skill_${id}`));
   check('icons: every page of the sidebar has an icon file, so no first-letter tile shows for a page', navPages().every((id) => !!(SKILL_ICON[id] ?? PAGE_ICON[id] ?? ITEM_ICON[id])));
   check('icons: settings, goals, statistics, equipment and adventure use their own page icons', ['settings', 'goals', 'stats', 'equipment', 'adventure'].every((id) => PAGE_ICON[id] === `page_${id}` && existsSync(join(ROOT, 'src/assets/icons', `page_${id}.png`))));
-  check('skill pages: only a combat skill shows the trained-by-fighting note, so Farming has no Open Adventure button or combat stats', /const note = actions\.length \|\| sk\.kind !== 'combat'/.test(read('src/ui/main.ts')) && SKILLS.filter((k) => k.kind !== 'combat' && !ACTIONS.some((a) => a.skill === k.id)).every((k) => k.id === 'farming'));
+  check('skill pages: only a combat skill shows the trained-by-fighting note, so Farming has no Open Adventure button or combat stats', /const note = actions\.length \|\| sk\.kind !== 'combat'/.test(read('src/ui/main.ts')) && SKILLS.filter((k) => k.kind !== 'combat' && !ACTIONS.some((a) => a.skill === k.id)).every((k) => k.id === 'farming' || k.id === 'crafting'));
   check('icons: the panel looks in SKILL_ICON, then PAGE_ICON, then ITEM_ICON', /SKILL_ICON\[id\] \?\? PAGE_ICON\[id\] \?\? ITEM_ICON\[id\]/.test(read('src/ui/main.ts')));
   const png = (f: string) => readFileSync(join(ROOT, 'src/assets/icons', `${f}.png`));
   check('icons: the silver sword is a different picture from the bronze one', !png('sword').equals(png('sword_silver')));
@@ -1445,6 +1451,9 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const d1 = deserialize(JSON.stringify(m16)), d2 = deserialize(JSON.stringify(m16b));
   check('save: a version-16 save with Longer Rest I now owns 2 Longer Rests (+4 hours) and keeps its other rows', ownedCount(d1, 'rest') === 2 && ownedCount(d1, 'bank_slot') === 1 && !d1.account.unlocks.includes('rest_1'));
   check('save: a version-16 save with I and II is capped at the 4 Longer Rests the row allows', ownedCount(d2, 'rest') === 4 && d2.account.unlocks.includes('auto_eat') && !d2.account.unlocks.some((id) => id === 'rest_2'));
+  const m17 = JSON.parse(serialize(newGame(T))); m17.version = 17; for (const c of m17.characters) delete c.skillXp.crafting;
+  const d17 = deserialize(JSON.stringify(m17));
+  check('save: a version-17 save gets Crafting at level 1 for every character', d17.version === C.SAVE_VERSION && d17.characters.every((c) => c.skillXp.crafting === 0 && skillLevel(c, 'crafting') === 1));
   const m9 = JSON.parse(serialize(newGame(T)));
   m9.version = 9;
   m9.account.unlocks = ['bank_1', 'bank_3', 'rest_1'];

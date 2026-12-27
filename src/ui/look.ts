@@ -137,7 +137,8 @@ export const ITEM_ICON: Record<string, string> = {
 export const SKILL_ICON: Record<string, string> = {
   woodcutting: 'tree',
   mining: 'copper',
-  smithing: 'sword',
+  smithing: 'skill_smithing',
+  crafting: 'skill_crafting',
   attack: 'sword_silver',
   strength: 'arm',
   defence: 'shield',

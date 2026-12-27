@@ -40,9 +40,9 @@ Every entry has the same shape: a title with its references, **Open** (what is s
 - **Ranged defence and effectiveness tables (P46)**
   - Open: what is strong or weak against what.
   - Now: ranged works like melee for defence.
-- **Crafting skill for bows, staves and arrows (D56)**
-  - Open: a new skill that makes the early and middle ones; the best stay drop-only.
-  - Now: bows, staves and arrows come from drops and the Shop.
+- **Crafting recipes (D56, D64)**
+  - Open: the real names, materials, levels and XP for the craftables, and the materials themselves; the skill is meant to make the early and middle bows, staves and arrows, while the best stay drop-only.
+  - Now: the Crafting skill and its page exist with 8 placeholder craftables (a name space and a materials list each) in `src/data/crafting.ts`; nothing can be crafted, and bows, staves and arrows come from drops and the Shop.
 - **Weapon level requirements and growing spell damage (D55)**
   - Open: levels needed to wield a bow or staff; spell damage that rises with Magic level.
   - Now: no requirements; the level only unlocks stronger spells.

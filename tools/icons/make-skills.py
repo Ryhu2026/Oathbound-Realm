@@ -107,4 +107,22 @@ d.polygon([(512, 200), (384, 420), (344, 800), (404, 960), (512, 960)], fill=rgb
 d.line([512, 220, 512, 950], fill=rgba(darker(SK, .35)), width=16)
 for y in (500, 600, 700): d.line([380, y, 480, y - 20], fill=rgba(darker(SK, .25)), width=12); d.line([644, y, 544, y - 20], fill=rgba(darker(SK, .35)), width=12)
 save(spot(shade(im, 512, .12), 420, 360, 50), 'skill_prayer')
+
+# smithing: an anvil (D64; it was a sword)
+im, d = canvas(); IRON = (92, 98, 112)
+d.polygon([(110, 300), (760, 300), (900, 360), (760, 440), (640, 470), (640, 600), (760, 700), (760, 800), (264, 800), (264, 700), (384, 600), (384, 470), (330, 440), (110, 400)], fill=rgba(IRON))
+d.polygon([(110, 300), (760, 300), (900, 360), (760, 440), (110, 400)], fill=rgba(lighter(IRON, .22)))   # the face
+d.polygon([(110, 300), (40, 330), (110, 400)], fill=rgba(lighter(IRON, .22)))                              # the horn
+d.rounded_rectangle([200, 800, 830, 930], 30, fill=rgba(darker(IRON, .3))); d.rectangle([330, 800, 700, 860], fill=rgba(darker(IRON, .15)))
+d.ellipse([440, 330, 520, 370], fill=rgba(darker(IRON, .2)))
+save(spot(shade(im, 560), 300, 340, 46), 'skill_smithing')
+
+# crafting: a hammer over three nails
+im, d = canvas()
+d.line([300, 940, 640, 260], fill=rgba(WOOD), width=96)
+d.rounded_rectangle([470, 90, 930, 290], 40, fill=rgba(METAL)); d.rounded_rectangle([470, 90, 700, 290], 40, fill=rgba(lighter(METAL, .25)))
+d.polygon([(470, 120), (400, 190), (470, 260)], fill=rgba(darker(METAL, .15)))
+for x, y, h in ((600, 760, 240), (770, 840, 200), (880, 650, 220)):
+    d.polygon([(x - 8, y), (x + 8, y), (x, y + h)], fill=rgba((176, 182, 196))); d.ellipse([x - 44, y - 26, x + 44, y + 22], fill=rgba(lighter(METAL, .1)))
+save(spot(shade(im, 640), 560, 160, 46), 'skill_crafting')
 print('done')

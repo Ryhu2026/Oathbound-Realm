@@ -164,6 +164,12 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 17;
     return old;
   },
+  // Version 18 adds the Crafting skill, at level 1 for every character (D64).
+  17: (old) => {
+    for (const c of old.characters) c.skillXp.crafting = 0;
+    old.version = 18;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

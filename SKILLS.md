@@ -8,13 +8,14 @@ XP needed to go from level L to L+1 is `EARLY_XP_BASE × EARLY_XP_GROWTH^(L−1)
 
 ## Skill list
 
-There are 16 skills.
+There are 17 skills.
 
 | Id | Name | Kind |
 |---|---|---|
 | woodcutting | Woodcutting | gathering |
 | mining | Mining | gathering |
 | smithing | Smithing | crafting |
+| crafting | Crafting | crafting |
 | fishing | Fishing | gathering |
 | cooking | Cooking | crafting |
 | thieving | Thieving | gathering |
@@ -59,6 +60,10 @@ Fishing (gathering) and Cooking (crafting) came in with D51. The Fishing page ha
 ## Archaeology
 
 Archaeology (gathering, D53) works like Fishing: its page has four dig sites as tabs, each with three finds, and every find is a relic item. **All names are placeholders** (Dig Site 1 to 4, Relic 1-1 to 4-3); the designer will supply the real ones. The levels rise across the sites (site 1 from level 1, site 4 up to level 80) and the times, XP and prices are placeholders too (D6). Relics have no use yet except selling.
+
+## Crafting
+
+Crafting (crafting, D64) is in the game as a skill with its own page, but its recipes are not. Like Farming it has no rows in the Actions table. The page lists 8 placeholder craftables (`PLACEHOLDER_CRAFTS` in `src/data/crafting.ts`) at levels 1, 10, 20, 30, 45, 60, 75 and 90. Each card has a space for the name ("Name to come"), a level, and below it the materials it will need, such as "2 × Material A". The materials are not in the game, so no card can be started and nothing is saved. The skill starts at level 1 for every character. It is meant to become the skill that makes bows, staves and arrows (backlog, D56); the designer will supply the names, materials, levels and XP.
 
 ## Farming
 
