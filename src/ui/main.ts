@@ -650,13 +650,13 @@ function renderAdventure(ch: Char): void {
     const gear = gearHtml(ch, true);
     body = `<div class="areabar"><span>${area.name} · fighting <b>${m.name}</b></span>
         <button data-picker>${pickerOpen ? 'Hide enemies ▴' : 'Change enemy ▾'}</button><button data-fight="${m.id}">Stop fighting</button></div>
-      ${focusPanel(ch)}
       ${pickerOpen ? `<div class="grid">${foesOf(area).map((id) => monsterCard(ch, MONSTER_BY_ID[id])).join('')}</div>` : ''}
       <div class="versus">
         <section class="fighter hero"><h3>${ch.name}</h3>
           <div class="herosplit"><div class="heroleft"><div class="slotgrid compact">${gear.grid}</div>
             <div><span data-php></span></div><div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div></div>
-          <dl class="stats heroright">${statRow('Accuracy rating', String(accuracyRating(ch)))}${statRow('Defence rating', String(defenceRating(ch)))}${statRow('Damage roll', `1 – ${playerMaxHit(ch)}`)}${statRow('Damage reduction', `${damageReduction(ch)}%`)}${statRow('Attack speed', `${playerAttackMs(ch) / 1000} s`)}${combatStyle(ch) === 'melee' ? '' : statRow('Supplies', suppliesText(ch))}${statRow('Equipment adds', `${g.damage} dmg, ${g.accuracy} acc, ${g.defence} def`)}</dl></div>
+          <dl class="stats heroright">${statRow('Accuracy rating', String(accuracyRating(ch)))}${statRow('Defence rating', String(defenceRating(ch)))}${statRow('Damage roll', `1 – ${playerMaxHit(ch)}`)}${statRow('Damage reduction', `${damageReduction(ch)}%`)}${statRow('Attack speed', `${playerAttackMs(ch) / 1000} s`)}${combatStyle(ch) === 'melee' ? '' : statRow('Supplies', suppliesText(ch))}${statRow('Equipment adds', `${g.damage} dmg, ${g.accuracy} acc, ${g.defence} def`)}</dl>
+            <div class="heroextra">${trainingHtml(ch)}${fightPrayers(ch)}</div></div>
           ${equipSlot ? `<div class="pickerbox">${gear.picker}</div>` : ''}
           </section>
         <section class="fighter foe"><h3>${m.name}</h3>${iconHtml(MONSTER_ICON[m.id], m.name, 72)}
@@ -687,6 +687,8 @@ function renderAdventure(ch: Char): void {
   put('[data-collect]', (el) => ((el as HTMLButtonElement).disabled = ch.loot.length === 0));
   put('[data-combatlevel]', (el) => (el.textContent = String(combatLevel(ch))));
   put('[data-php]', (el) => (el.textContent = `${Math.ceil(ch.hp)} / ${maxHp(ch)} HP${ch.prayers.length ? ` · Prayer ${ch.prayerPoints}/${maxPrayerPoints(ch)}` : ''}`));
+  put('[data-prayerpts]', (el) => (el.textContent = `${ch.prayerPoints} / ${maxPrayerPoints(ch)}`));
+  put('[data-prayerbar]', (el) => (el.style.width = pct(ch.prayerPoints, maxPrayerPoints(ch))));
   put('[data-pbar]', (el) => (el.style.width = pct(ch.hp, maxHp(ch))));
   put('[data-mhp]', (el) => (el.textContent = c && m ? `${Math.max(0, c.monsterHp)} / ${m.hitpoints} HP` : ''));
   put('[data-mbar]', (el) => (el.style.width = c && m ? pct(c.monsterHp, m.hitpoints) : '0%'));
@@ -712,6 +714,34 @@ function renderAdventure(ch: Char): void {
 }
 
 // ---------- Equipment page (D20) ----------
+
+/** The training choice as one joined row of buttons (D68). The Equipment page keeps its own wording (focusPanel); both call the same command. */
+function trainingHtml(ch: Char): string {
+  const ids = STYLE_TRAINING[combatStyle(ch)];
+  const names = ids.map((id) => SKILL_BY_ID[id].name);
+  const cur = trainingSplit(ch);
+  const now = cur.skills.length === 1 ? cur.skills[0] : 'all';
+  const btn = (id: string, label: string) => `<button class="seg${id === now ? ' sel' : ''}" data-set-focus="${id}"${id === now ? ' disabled' : ''}>${label}</button>`;
+  const options = [btn('all', names.length === 3 ? 'All three' : names.join(' and ')), ...ids.map((id) => btn(id, `${SKILL_BY_ID[id].name} only`))].join('');
+  return `<div class="trainbox"><div class="boxhead"><b>Training</b><span class="dim small">The whole XP of a kill goes to what you choose. Hitpoints always trains.</span></div><div class="segrow">${options}</div></div>`;
+}
+
+/** Prayers inside the fight window (D68): one pill per prayer the character can use, the next locked ones greyed, and the bones offer. Points and the bar are filled in place (data-prayerpts, data-prayerbar), so they do not rebuild the page. */
+function fightPrayers(ch: Char): string {
+  const lvl = skillLevel(ch, 'prayer');
+  const usable = PRAYERS.filter((p) => prayerWorks(p));
+  const pill = (p: (typeof PRAYERS)[number]) => {
+    const on = ch.prayers.includes(p.id);
+    return `<button class="pill${on ? ' on' : ''}" data-prayer="${p.id}" aria-pressed="${on}" title="${p.text} · drain ${p.drain}"${ch.prayerPoints <= 0 && !on ? ' disabled' : ''}>${p.name}</button>`;
+  };
+  const open = usable.filter((p) => lvl >= p.level).map(pill).join('');
+  const locked = usable.filter((p) => lvl < p.level).slice(0, 2).map((p) => `<button class="pill lock" disabled>${p.name} · level ${p.level}</button>`).join('');
+  const active = PRAYERS.filter((p) => ch.prayers.includes(p.id)).map((p) => `<b>${p.name}</b>: ${p.text}, drain ${p.drain}`).join(' · ');
+  const noBones = bankCount(state, 'bones') < 1 || ch.prayerPoints >= maxPrayerPoints(ch);
+  return `<div class="prayerbox"><div class="boxhead"><b>Prayer</b><span class="dim"><span data-prayerpts></span> points</span><span class="bar slim"><span data-prayerbar></span></span><button data-offer="10"${noBones ? ' disabled' : ''}>Offer bones</button></div>
+    <div class="pills">${open}${locked}</div>
+    <div class="prayernote">${active || 'No prayer is on.'} <span class="dim">Prayers drain points only while fighting.</span></div></div>`;
+}
 
 /** Which combat skill a kill trains (D57): every skill of the style, or just one. Hitpoints always trains. */
 function focusPanel(ch: Char): string {

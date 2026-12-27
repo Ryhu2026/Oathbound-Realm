@@ -121,6 +121,16 @@ try {
   await click('[data-set-focus="defence"]');
   check('training: choosing Defence only disables that button', (await page.locator('[data-set-focus="defence"][disabled]').count()) === 1 && (await page.locator('[data-set-focus="all"][disabled]').count()) === 0);
 
+  // Prayer in the fight window (D68)
+  check('fight view: Training and Prayer are inside the hero window', (await page.locator('.fighter.hero .heroextra [data-set-focus]').count()) === 3 && (await page.locator('.fighter.hero .heroextra .pill').count()) >= 1);
+  const pill = page.locator('.heroextra .pill:not(.lock)').first();
+  await pill.dispatchEvent('click');
+  await page.waitForTimeout(200);
+  check('fight view: a prayer pill switches the prayer on', (await page.locator('.heroextra .pill.on').count()) === 1 && /Prayer is on|:/.test(await text('.prayernote')));
+  await page.locator('.heroextra .pill.on').first().dispatchEvent('click');
+  await page.waitForTimeout(200);
+  check('fight view: the same pill switches it off again', (await page.locator('.heroextra .pill.on').count()) === 0 && /No prayer is on/.test(await text('.prayernote')));
+
   // settings
   await click('button.nav[data-page="settings"]');
   check('settings: reset stays locked until RESET is typed', await page.locator('#reset').isDisabled());
