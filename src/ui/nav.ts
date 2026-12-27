@@ -30,7 +30,7 @@ export const shortcutKey = (id: string): number | undefined => (SHORTCUT_PAGES.i
 
 /** The panel: Bank and Equipment on top, then COMBAT (Adventure and the combat skills), NON-COMBAT (every other skill), PLANNED (named, no mechanics yet, D18). */
 export function navTree(): (NavItem | NavGroup)[] {
-  return [
+  const tree: (NavItem | NavGroup)[] = [
     { id: BANK_PAGE, label: 'Bank' },
     { id: SHOP_PAGE, label: 'Shop' },
     { id: EQUIPMENT_PAGE, label: 'Equipment' },
@@ -45,6 +45,8 @@ export function navTree(): (NavItem | NavGroup)[] {
     { id: 'non_combat', label: 'NON-COMBAT', items: SKILLS.filter((s) => s.kind !== 'combat' && s.kind !== 'support').map((s) => ({ id: s.id, label: s.name })) },
     { id: 'planned', label: 'PLANNED', items: PLANNED_SKILLS.map((s) => ({ id: s.id, label: s.name })) },
   ];
+  // The PLANNED group disappears when every named skill has become real (D51 to D54).
+  return tree.filter((n) => !isGroup(n) || n.items.length > 0);
 }
 
 export function isGroup(n: NavItem | NavGroup): n is NavGroup {

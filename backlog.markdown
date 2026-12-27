@@ -34,6 +34,9 @@ Everything the designer pushed to later, so no idea is lost. Nothing here is bui
 - **Shop unlock items (P53):** the Unlocks section exists and is empty. The designer will say what goes there.
 - **Higher-tier gathering and crafting content (P51):** the designer will supply names, XP values and level requirements; until then placeholders only.
 - **Tomb key, seed pouch and charm uses:** items whose use is not decided yet.
+- **Cooking fuel and burning (D51):** cooking takes no fuel and nothing burns; a burn chance and logs as fuel are later.
+- **Thieving extras (D52):** a stun or damage on failure, more targets and loot tables.
+- **More farm plots, a watering can and seed sources (D54).**
 - **Farming seeds (P41):** the plots exist with plant, water and harvest buttons; the seeds come later.
 - **Archaeology dig-site names (P45):** placeholders until the designer supplies the names.
 - **Ways to earn character slots and offline hours (D3).**

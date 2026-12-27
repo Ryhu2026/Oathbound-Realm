@@ -9,6 +9,7 @@ import { UNLOCK_BY_ID, unlockPrice } from '../data/unlocks';
 import { areaOfMonster } from '../data/areas';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { say } from './combat';
+import { SEED_BY_ITEM } from '../data/farming';
 import { bankHasRoom, collectLoot as moveLoot } from './loot';
 import { BONES, PRAYER_BY_ID, prayerWorks } from '../data/prayers';
 import { maxPrayerPoints, prayerIntervalMs, barAbilities, abilityUnlocked, ownedCount, characterSlots, combatLevel, maxHp, playerAttackMs, skillLevel } from './rules';
@@ -229,6 +230,48 @@ export function offerBones(state: GameState, charId: string, qty: number): Comma
   const use = Math.min(qty, have, Math.ceil(room / per));
   state.account.bank.bones = have - use;
   ch.prayerPoints = Math.min(maxPrayerPoints(ch), ch.prayerPoints + use * per);
+  return { ok: true };
+}
+
+/** Plant a seed from the Bank in an empty plot (D54). The character needs the seed's Farming level. */
+export function plantSeed(state: GameState, charId: string, plotIndex: number, seedItem: string): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  const plot = state.account.farm[plotIndex];
+  const seed = SEED_BY_ITEM(seedItem);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (!plot) return { ok: false, reason: 'no such plot' };
+  if (!seed) return { ok: false, reason: 'not a seed' };
+  if (plot.seed) return { ok: false, reason: 'the plot is not empty' };
+  if (skillLevel(ch, 'farming') < seed.level) return { ok: false, reason: `needs Farming level ${seed.level}` };
+  if ((state.account.bank[seed.item] ?? 0) < 1) return { ok: false, reason: 'no seed in the Bank' };
+  state.account.bank[seed.item] -= 1;
+  state.account.farm[plotIndex] = { seed: seed.item, growMs: 0, watered: false };
+  return { ok: true };
+}
+
+/** Water a planted plot (D54): it grows at full speed from now. Nothing to water in an empty plot. */
+export function waterPlot(state: GameState, plotIndex: number): CommandResult {
+  const plot = state.account.farm[plotIndex];
+  if (!plot) return { ok: false, reason: 'no such plot' };
+  if (!plot.seed) return { ok: false, reason: 'nothing is planted' };
+  if (plot.watered) return { ok: false, reason: 'already watered' };
+  plot.watered = true;
+  return { ok: true };
+}
+
+/** Harvest a grown plot (D54): the yield goes to the Bank and the character gets the Farming XP. */
+export function harvestPlot(state: GameState, charId: string, plotIndex: number): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  const plot = state.account.farm[plotIndex];
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (!plot) return { ok: false, reason: 'no such plot' };
+  const seed = plot.seed ? SEED_BY_ITEM(plot.seed) : undefined;
+  if (!seed) return { ok: false, reason: 'nothing is planted' };
+  if (plot.growMs < seed.growSeconds * 1000) return { ok: false, reason: 'not grown yet' };
+  if (!bankHasRoom(state, seed.yield, [])) return { ok: false, reason: 'the Bank is full' };
+  for (const s of seed.yield) state.account.bank[s.item] = (state.account.bank[s.item] ?? 0) + s.qty;
+  ch.skillXp.farming = (ch.skillXp.farming ?? 0) + seed.xp;
+  state.account.farm[plotIndex] = { seed: null, growMs: 0, watered: false };
   return { ok: true };
 }
 

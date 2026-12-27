@@ -127,6 +127,13 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 13;
     return old;
   },
+  // Version 14 adds the Farming skill and three empty plots (D54).
+  13: (old) => {
+    for (const c of old.characters) c.skillXp.farming = 0;
+    old.account.farm = Array.from({ length: 3 }, () => ({ seed: null, growMs: 0, watered: false }));
+    old.version = 14;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

@@ -419,3 +419,11 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** (1) Relics are generic ("Relic 2-3") rather than invented names, so nothing has to be unlearned. (2) Levels run 1 to 80 across the sites. (3) No icons yet (icon backlog).
 **Measured / Not measured.** Audit only.
 
+
+
+## D54: Farming plots
+
+**What was asked.** Only the base plots, with buttons to plant, water and harvest; no seeds yet; water and harvest only work if there is a seed (P41).
+**What was done.** Three account plots on the Farming page. Plant takes a seed from the Bank, Water and Harvest act on a planted plot. The seed table is empty, so every plot waits empty and the page says so. Growth is ticked with game time, so it works offline. Save version 14.
+**Decisions of mine.** (1) An unwatered plant grows at half speed instead of stalling, so nothing needs the player present. (2) Watering is once per plant. (3) The harvesting character gets the XP, since plots belong to the account. (4) Three plots is a placeholder. (5) A harvest does not announce a level-up yet.
+**Measured / Not measured.** Audit with a temporary seed.

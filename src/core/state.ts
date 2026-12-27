@@ -1,5 +1,6 @@
 // The whole game state (D2, D3). Plain JSON so it saves as-is.
 // Account-wide: shared bank, unlocks, clock. Per character: skills and current action.
+import { FARM_PLOTS } from '../data/farming';
 import { HP_PER_LEVEL, SAVE_VERSION, START_HITPOINTS_LEVEL } from '../data/constants';
 import { EQUIPMENT_SLOTS } from '../data/items';
 import { emptyStats, type Stats } from './stats';
@@ -75,6 +76,17 @@ export interface Account {
   goals: string[];
   /** Lifetime totals (D40). */
   stats: Stats;
+  /** The farm plots (D54). */
+  farm: FarmPlot[];
+}
+
+/** One farm plot (D54). */
+export interface FarmPlot {
+  /** The seed item planted, or null for an empty plot. */
+  seed: string | null;
+  /** Game milliseconds of growth so far, counted at full speed. */
+  growMs: number;
+  watered: boolean;
 }
 
 export interface GameState {
@@ -104,7 +116,7 @@ export function newGame(nowMs: number, seed = 1): GameState {
     rng: seed,
     simMs: 0,
     lastSeenMs: nowMs,
-    account: { bank: {}, unlocks: [], kills: {}, goals: [], stats: emptyStats() },
+    account: { bank: {}, unlocks: [], kills: {}, goals: [], stats: emptyStats(), farm: Array.from({ length: FARM_PLOTS }, () => ({ seed: null, growMs: 0, watered: false })) },
     characters: [newCharacter('c1', 'Adventurer')],
   };
 }

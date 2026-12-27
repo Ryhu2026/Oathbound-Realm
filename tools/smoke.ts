@@ -198,6 +198,14 @@ try {
   check('title: slot 2 starts its own fresh game while slot 1 is kept', await page.evaluate(() => Object.keys(localStorage).filter((k) => /^oathbound-save[^]*$/.test(k) && !k.endsWith('-settings') && !k.endsWith('-last')).length === 2));
   await click('button.nav[data-page="prayer"]');
   check('prayer: the page has the altar, the Bury Bones card and every prayer', (await text('#page')).includes('Prayer points') && (await page.locator('[data-card="bury_bones"]').count()) === 1 && (await page.locator('[data-prayerrow]').count()) === 32);
+  await page.locator('button.nav[data-page="fishing"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
+  check('fishing: the page has four area tabs and starts on the Pond', (await page.locator('[data-spot]').count()) === 4 && /Carp/.test(await cardsOf()) && !/Trout/.test(await cardsOf()));
+  await click('[data-spot="river"]');
+  check('fishing: the River tab shows river fish only', /Trout/.test(await cardsOf()) && !/Carp/.test(await cardsOf()));
+  await page.locator('button.nav[data-page="farming"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
+  check('farming: three empty plots that say there are no seeds, and no sign of a harvest', (await page.locator('[data-plot]').count()) === 3 && (await text('#page')).includes('No seeds in the Bank'));
+  await page.locator('button.nav[data-page="thieving"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
+  check('thieving: a card shows its chance to fail', (await text('[data-card="pickpocket_villager"]')).includes('% to fail'));
   check('no page errors during the run', errors.length === 0, errors.join(' | '));
 } finally {
   await browser.close();

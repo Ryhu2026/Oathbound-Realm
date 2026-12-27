@@ -8,7 +8,7 @@ XP needed to go from level L to L+1 is `EARLY_XP_BASE × EARLY_XP_GROWTH^(L−1)
 
 ## Skill list
 
-There are 13 skills.
+There are 14 skills.
 
 | Id | Name | Kind |
 |---|---|---|
@@ -19,6 +19,7 @@ There are 13 skills.
 | cooking | Cooking | crafting |
 | thieving | Thieving | gathering |
 | archaeology | Archaeology | gathering |
+| farming | Farming | gathering |
 | runecrafting | Runecrafting | crafting |
 | attack | Attack | combat |
 | strength | Strength | combat |
@@ -57,15 +58,19 @@ Fishing (gathering) and Cooking (crafting) came in with D51. The Fishing page ha
 
 Archaeology (gathering, D53) works like Fishing: its page has four dig sites as tabs, each with three finds, and every find is a relic item. **All names are placeholders** (Dig Site 1 to 4, Relic 1-1 to 4-3); the designer will supply the real ones. The levels rise across the sites (site 1 from level 1, site 4 up to level 80) and the times, XP and prices are placeholders too (D6). Relics have no use yet except selling.
 
+## Farming
+
+Farming (gathering, D54) is built as plots, not as repeated actions, so it has no rows in the Actions table. An account has `FARM_PLOTS` (3) plots. A character plants a seed from the Bank in an empty plot (needing the seed's Farming level), waters it, and harvests it once it has grown; the harvest goes to the Bank and gives that character the Farming XP. A plant grows with game time, so it grows offline, and a plant that is not watered grows at `UNWATERED_SPEED` (half speed): it is never lost, only slower. Watering lasts until the harvest. Water and Harvest only work when there is a plant. **There are no seeds yet** (`SEEDS` is empty, so the Bank has nothing to plant); the designer will say which seeds exist. The mechanics are tested with a temporary seed.
+
 ## Planned skills
 
 Skills the designer has named that have no mechanics yet (D18). Each has a place in the sidebar under PLANNED and a placeholder page; none can be trained, none is saved, none counts in the skill list above. This is not the full list; more will follow. When one gets mechanics it moves to `src/data/skills.ts` with its actions.
 
-There are 1 planned skills.
+There are 0 planned skills.
 
 | Id | Name | What it will do |
 |---|---|---|
-| farming | Farming | Plant seeds to get the resulting plants. |
+
 
 ## Milestones
 

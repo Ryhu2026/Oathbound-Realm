@@ -16,6 +16,7 @@ export const SKILLS: readonly Skill[] = [
   { id: 'cooking', name: 'Cooking', kind: 'crafting' },
   { id: 'thieving', name: 'Thieving', kind: 'gathering' },
   { id: 'archaeology', name: 'Archaeology', kind: 'gathering' },
+  { id: 'farming', name: 'Farming', kind: 'gathering' },
   { id: 'runecrafting', name: 'Runecrafting', kind: 'crafting' },
   { id: 'attack', name: 'Attack', kind: 'combat' },
   { id: 'strength', name: 'Strength', kind: 'combat' },

@@ -2,14 +2,14 @@
 
 An idle RPG in a medieval fantasy world with magic, inspired by Melvor Idle and Legends of Idleon. Characters train gathering skills and crafting professions, and fight enemies for materials, XP and rare loot. Combat is automatic, with active abilities that reward active play. Progress continues offline, up to a cap.
 
-**Status:** early development. The first skills are in: Woodcutting, Mining and Smithing (ore into bars, bars into swords). Fighting has a first version: four combat areas (Sunlit Commons, Weeping Barrows, Soot-Choked Grotto, Harrowfen Reedlands), 23 monsters (none is a boss yet), ten equipment slots, two active abilities on a three-slot bar, and the Prayer skill with 32 prayers (bury bones to train it, offer bones to refill points). The game opens on a title screen with three save slots. The designer's later ideas are listed in `backlog.markdown`. All numbers are placeholders until balanced.
+**Status:** early development. The skills are in: Woodcutting, Mining, Smithing, Fishing (four areas), Cooking, Thieving, Runecrafting, Archaeology (placeholder dig sites), Farming (plots, but no seeds yet) and Prayer. Fighting has a first version: four combat areas (Sunlit Commons, Weeping Barrows, Soot-Choked Grotto, Harrowfen Reedlands), 23 monsters (none is a boss yet), ten equipment slots, two active abilities on a three-slot bar, and the Prayer skill with 32 prayers (bury bones to train it, offer bones to refill points). The game opens on a title screen with three save slots. The designer's later ideas are listed in `backlog.markdown`. All numbers are placeholders until balanced.
 
 ## How to play
 
 When you come back after a while, a report tells you what each character did while you were away. Click any item in the Bank to see what it is, where it comes from and what it is for, and to sell it for coins. The Bank has a limited number of slots and can be searched and sorted. The characters at the top show what each one is doing right now. The Notices button at the top shows your latest level-ups, unlocked actions and rare drops, and pop-ups tell you as they happen. The Settings page holds saving, export, import and reset, and the choices about pop-ups.
 
 
-- The panel on the left lists the pages: the **Bank**, **Equipment**, then sections for **Combat** (Adventure and the combat skills), **Non-combat** skills and **Planned** skills that are not playable yet. Click one to open it on the right. Sections fold, and the **« Fold** button folds the whole panel away.
+- The panel on the left lists the pages: the **Bank**, **Equipment**, then sections for **Combat** (Adventure and the combat skills), **Non-combat** skills and, while there are any, **Planned** skills that are not playable yet. Click one to open it on the right. Sections fold, and the **« Fold** button folds the whole panel away.
 - Pick a character at the top, open a skill and press **Start** on an action. The character repeats it until stopped.
 - Sell items from their card in the Bank for coins, then spend coins in the **Shop** on a bigger Bank, longer offline rest or an extra character slot. You choose what to buy.
 - Everything goes into the **Bank**, which all characters share.

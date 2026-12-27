@@ -4,6 +4,7 @@ import { checkGoals } from './goals';
 import { ACTIONS, ACTION_BY_ID, failChance } from '../data/actions';
 import { nextRandom } from './rng';
 import { SKILLS } from '../data/skills';
+import { SEED_BY_ITEM, UNWATERED_SPEED } from '../data/farming';
 import { pushEvent } from './events';
 import { credit, creditCompletion, emptyReport, type TickReport } from './report';
 import { bankHasRoom } from './loot';
@@ -44,9 +45,19 @@ export function tick(state: GameState, dtMs: number, ctx: TickContext, report: T
     stepCharacter(state, ch, dtMs, report, ctx.active);
     announce(report, ch, before);
   }
+  growPlots(state, dtMs);
   checkGoals(state, report);
   recordStats(state, mark, report, dtMs, ctx.active);
   return report;
+}
+
+/** Plants grow with game time, so they grow offline too; a plant that is not watered grows slowly (D54). */
+function growPlots(state: GameState, dtMs: number): void {
+  for (const plot of state.account.farm) {
+    const seed = plot.seed ? SEED_BY_ITEM(plot.seed) : undefined;
+    if (!seed) continue;
+    plot.growMs = Math.min(seed.growSeconds * 1000, plot.growMs + dtMs * (plot.watered ? 1 : UNWATERED_SPEED));
+  }
 }
 
 function stepCharacter(state: GameState, ch: Character, dtMs: number, report: TickReport, active: boolean): void {

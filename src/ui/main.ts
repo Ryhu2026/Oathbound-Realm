@@ -1,6 +1,7 @@
 // Browser front end: the skeleton of the final layout (D16), after Melvor Idle's: a left sidebar with sections and a right pane
 // with one page at a time, skill pages as a grid of action cards. Art: Parchment & Ink and flat icons.
 // It renders state and calls core commands; it never changes state itself (D2).
+import { SEEDS, SEED_BY_ITEM } from '../data/farming';
 import { BONES, PRAYERS, prayerWorks } from '../data/prayers';
 import { ABILITIES, ABILITY_BAR_SLOTS, unlockText } from '../data/abilities';
 import { ACTIONS, ACTION_BY_ID, ACTION_GROUPS, failChance, METALS, metalOf } from '../data/actions';
@@ -15,7 +16,7 @@ import { GOALS } from '../data/goals';
 import { UNLOCKS, UNLOCK_BY_ID, effectText, unlockPrice } from '../data/unlocks';
 import { goalDone, goalProgress, goalText } from '../core/goals';
 import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
-import { offerBones, setPrayer, buyAbility, setAbilitySlot, buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { harvestPlot, plantSeed, waterPlot, offerBones, setPrayer, buyAbility, setAbilitySlot, buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { activityProgress, describeActivity, activityOf } from '../core/activity';
 import { awaySummary, type AwaySummary } from '../core/away';
 import type { GameEvent } from '../core/events';
@@ -249,7 +250,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
   if (groups.length && !groups.some((g) => g.id === settings.groupTab[sk.id])) settings.groupTab[sk.id] = groups[0].id;
   const actions = metals.length ? all.filter((a) => metalOf(a) === settings.smithMetal) : groups.length ? all.filter((a) => a.group === settings.groupTab[sk.id]) : all;
   const groupTabs = groups.length
-    ? `<div class="metaltabs" role="tablist">${groups.map((g) => `<button role="tab" class="${g.id === settings.groupTab[sk.id] ? 'sel' : ''}" aria-selected="${g.id === settings.groupTab[sk.id]}" data-group="${g.id}">${g.name}</button>`).join('')}</div>`
+    ? `<div class="metaltabs" role="tablist">${groups.map((g) => `<button role="tab" class="${g.id === settings.groupTab[sk.id] ? 'sel' : ''}" aria-selected="${g.id === settings.groupTab[sk.id]}" data-spot="${g.id}">${g.name}</button>`).join('')}</div>`
     : '';
   const metalTabs = metals.length
     ? `<div class="metaltabs" role="tablist">${metals.map((m) => `<button role="tab" class="${m === settings.smithMetal ? 'sel' : ''}" aria-selected="${m === settings.smithMetal}" data-metal="${m}">${iconHtml(undefined, m[0].toUpperCase() + m.slice(1), 22)} ${m[0].toUpperCase() + m.slice(1)} <span class="dim">(<b data-bank="${m}_bar"></b> bars)</span></button>`).join('')}</div>`
@@ -286,8 +287,25 @@ function renderSkillPage(ch: Char, skillId: string): void {
       <span class="stat">XP per hour <b data-rate="${sk.id}"></b></span><span class="stat">Next level in <b data-eta="${sk.id}"></b></span><span class="stat">Next unlock <b data-nextunlock="${sk.id}"></b></span>
       <span class="bar xp wide"><span data-xp="${sk.id}"></span></span></section>
     <p><button data-milestones>Milestones ${milestonesOpen ? '▴' : '▾'}</button></p>${milestonesOpen ? milestonePanel(sk.id, lvl) : ''}${note}
-    ${sk.id === 'prayer' ? prayerPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards}</div>`,
+    ${sk.id === 'prayer' ? prayerPanel(ch) : ''}${sk.id === 'farming' ? farmPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards}</div>`,
   );
+}
+
+/** The farm plots (D54): plant, water and harvest. There are no seeds yet, so every plot waits empty. */
+function farmPanel(ch: Char): string {
+  const lvl = skillLevel(ch, 'farming');
+  const plots = state.account.farm.map((plot, i) => {
+    const seed = plot.seed ? SEED_BY_ITEM(plot.seed) : undefined;
+    if (!seed) {
+      const options = SEEDS.filter((s) => (state.account.bank[s.item] ?? 0) > 0 && lvl >= s.level);
+      const buttons = options.map((s) => `<button data-plant="${i}:${s.item}">Plant ${ITEM_BY_ID[s.item]?.name ?? s.item}</button>`).join(' ');
+      return `<div class="card plot" data-plot="${i}"><span class="name">Plot ${i + 1}</span><span class="dim small">Empty</span>${buttons || '<span class="dim small">No seeds in the Bank</span>'}<span class="dim small"><button disabled>Water</button> <button disabled>Harvest</button></span></div>`;
+    }
+    const pct = Math.floor((plot.growMs / (seed.growSeconds * 1000)) * 100);
+    const ready = pct >= 100;
+    return `<div class="card plot" data-plot="${i}"><span class="name">Plot ${i + 1}</span><span class="dim small">${ITEM_BY_ID[seed.item]?.name ?? seed.item}: ${ready ? 'ready' : `${pct}% grown`}${plot.watered ? '' : ' (not watered)'}</span><span><button data-water="${i}"${plot.watered ? ' disabled' : ''}>Water</button> <button data-harvest="${i}"${ready ? '' : ' disabled'}>Harvest</button></span></div>`;
+  }).join('');
+  return `<section class="panel"><h3>Plots</h3><p class="dim">Plant a seed from the Bank, water it, and harvest it when it has grown. A plant that is not watered still grows, at half speed, also while you are away. No seeds exist yet.</p><div class="grid">${plots}</div></section>`;
 }
 
 /** The prayer list and the altar (D50): points, offering bones, and one button per prayer. */
@@ -900,8 +918,8 @@ document.addEventListener('click', (ev) => {
       notice = r.ok ? `Bought ${u.name}.` : `Could not buy: ${r.reason}.`;
     }
   }
-  if (t.dataset.group) {
-    settings.groupTab[page] = t.dataset.group;
+  if (t.dataset.spot) {
+    settings.groupTab[page] = t.dataset.spot;
     saveSettings(settingsKey, settings);
   }
   if (t.dataset.metal) {
@@ -1004,6 +1022,16 @@ document.addEventListener('click', (ev) => {
   if (t.dataset.barSet !== undefined) {
     const [slotText, abId] = t.dataset.barSet.split(':');
     setAbilitySlot(state, selected, Number(slotText), abId || null);
+  }
+  if (t.dataset.plant) {
+    const [i, item] = t.dataset.plant.split(':');
+    const res = plantSeed(state, selected, Number(i), item);
+    if (!res.ok) notice = `Cannot plant: ${res.reason}.`;
+  }
+  if (t.dataset.water !== undefined) waterPlot(state, Number(t.dataset.water));
+  if (t.dataset.harvest !== undefined) {
+    const res = harvestPlot(state, selected, Number(t.dataset.harvest));
+    if (!res.ok) notice = `Cannot harvest: ${res.reason}.`;
   }
   if (t.dataset.prayer) {
     const ch = state.characters.find((c) => c.id === selected)!;

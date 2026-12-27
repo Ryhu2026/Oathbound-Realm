@@ -9,5 +9,4 @@ export interface PlannedSkill {
 }
 
 export const PLANNED_SKILLS: readonly PlannedSkill[] = [
-  { id: 'farming', name: 'Farming', summary: 'Plant seeds to get the resulting plants.' },
 ];
