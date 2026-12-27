@@ -95,7 +95,7 @@
   /* Notices, settings, milestones (D22) */
   header { position: relative; } #bell b { color: var(--accent2); }
   #bellmenu { position: absolute; right: 12px; top: 100%; z-index: 20; width: 320px; max-height: 60vh; overflow-y: auto; background: var(--panel); color: var(--ink); border: 1px solid var(--border); border-radius: 4px; padding: 6px; display: flex; flex-direction: column; gap: 4px; } #bellmenu[hidden] { display: none; }
-  #bellmenu button.note { text-align: left; } button.note.goal, button.toast.goal, button.note.rare, button.toast.rare { border-color: var(--accent2); background: #f3e3b3; }
+  header #bellmenu button.note { text-align: left; background: var(--panel); color: var(--ink); border-color: var(--border); } header #bellmenu button.note:hover { border-color: var(--accent); } button.note.goal, button.toast.goal, button.note.rare, button.toast.rare { border-color: var(--accent2); background: #f3e3b3; } header #bellmenu button.note.goal, header #bellmenu button.note.rare { border-color: var(--accent2); background: #f3e3b3; }
   #toasts { position: fixed; right: 14px; bottom: 14px; z-index: 15; display: flex; flex-direction: column; gap: 6px; max-width: 340px; } button.toast { text-align: left; box-shadow: 0 2px 8px #0004; padding: 8px 12px; }
   .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 4px 16px 12px; margin-bottom: 14px; } .panel input[type=text], #reset-word { font: inherit; padding: 3px 6px; }
   .milestones { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 8px 12px 8px 28px; margin: 0 0 14px; } .milestones li.done { color: var(--muted); }
@@ -120,6 +120,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 <header><h1 id="title">Oathbound Realm</h1><span id="characters"></span><span id="status"></span><button id="menu" title="Save and return to the save slots">Menu</button><button id="bell" aria-label="Notices">Notices</button><div id="bellmenu" hidden></div></header><div id="toasts"></div><div id="modal" hidden></div>
 <nav id="nav"></nav>
 <main><p id="notice"></p><div id="page"></div></main>
-<script type="module" src="./main.js?v=1798366837481"></script>
+<script type="module" src="./main.js?v=1798368963458"></script>
 </body>
 </html>
