@@ -6,7 +6,7 @@ import{$ as Je,$a as he,A as M,Aa as be,B as Fe,Ba as pa,C as Xe,Ca as ma,D as Y
         <span class="bar"><span data-prog="${d.id}"></span></span>
         <span class="owned">${d.outputs.map(A=>`${S(C[A.item],b[A.item].name,18)} <b data-bank="${A.item}"></b> ${b[A.item].name} in bank`).join(" \xB7 ")}</span>
         <span class="foot"><span>${d.risk!==void 0?`${Math.round(Ge(d,n)*100)}% to fail \xB7 `:""}${d.outputs.length?`+${qs(d.outputs)}`:"Prayer XP"}</span><span data-state="${d.id}"></span></span>
-      </button>`}).join(""),w=l.length?"":`<p class="dim">${t.name} is trained by fighting. <button data-page="${I}">Open Adventure</button></p>
+      </button>`}).join(""),w=l.length||t.kind!=="combat"?"":`<p class="dim">${t.name} is trained by fighting. <button data-page="${I}">Open Adventure</button></p>
       <section class="panel"><h3>What ${t.name} does</h3><p>${$e[t.id]}</p>
       <p class="dim">Each kill gives the monster's XP to Attack, Strength and Defence, and a third of it (rounded down) to Hitpoints.</p>${us(e)}</section>`;v(h("#page"),`<section class="skillhead"><h2>${t.name}</h2>
       <span class="stat">Skill level <b data-lvl="${t.id}"></b></span><span class="stat">Skill XP <b data-xptext="${t.id}"></b></span>
