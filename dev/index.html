@@ -111,6 +111,9 @@
   .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; } .toolbar input, .toolbar select { font: inherit; padding: 4px 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; color: var(--ink); }
   .abilitybar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 8px 12px; } .abilitybar > span.dim { flex: 1 1 100%; }
   .abilitybar button { position: relative; display: flex; gap: 8px; align-items: center; padding: 6px 12px 10px; overflow: hidden; } .abilitybar .key { background: var(--panel2); border: 1px solid var(--border); border-radius: 3px; padding: 0 6px; font-size: 14px; } .abilitybar .cdbar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--panel2); } .abilitybar .cdbar span { display: block; height: 100%; background: var(--accent2); }
+  .grid.bank { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } .grid.bank.size-small { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); } .grid.bank.size-medium { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  @media (min-width: 1000px) { .grid.bank.size-small { grid-template-columns: repeat(8, minmax(0,1fr)); } .grid.bank.size-medium { grid-template-columns: repeat(6, minmax(0,1fr)); } .grid.bank.size-large { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+  .size-small .tile { padding: 4px; gap: 1px; } .size-small .tile .name { font-size: 12px; } .size-small .tile .chip { font-size: 10px; padding: 0 5px; } .size-small .tile b { font-size: 14px; } .size-small .tile .small { font-size: 10px; } .size-medium .tile { padding: 6px; } .size-medium .tile .name { font-size: 14px; } .size-medium .tile b { font-size: 16px; }
   .tile.wearable { cursor: pointer; } .tile[data-info] { cursor: pointer; }
   @media (max-width: 700px) { body { grid-template-columns: 64px minmax(0,1fr); } .label, .lvl, .navhead { display: none; } .grid { grid-template-columns: repeat(2, minmax(0,1fr)); } .fighters { grid-template-columns: 1fr; } }
 .card.area.locked{opacity:.6}.chip.lock{background:#e8d9b8}
@@ -123,6 +126,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 <header><h1 id="title">Oathbound Realm</h1><span id="characters"></span><span id="status"></span><button id="menu" title="Save and return to the save slots">Menu</button><button id="bell" aria-label="Notices">Notices</button><div id="bellmenu" hidden></div></header><div id="toasts"></div><div id="modal" hidden></div>
 <nav id="nav"></nav>
 <main><p id="notice"></p><div id="page"></div></main>
-<script type="module" src="./main.js?v=1798496969467"></script>
+<script type="module" src="./main.js?v=1798497160309"></script>
 </body>
 </html>
