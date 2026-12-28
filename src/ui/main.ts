@@ -15,7 +15,6 @@ import { SKILLS, SKILL_BY_ID } from '../data/skills';
 import { SPELLS, costText } from '../data/spells';
 import { SHOP_GEAR } from '../data/gear-shop';
 import { GOALS } from '../data/goals';
-import { PLACEHOLDER_CRAFTS, CRAFT_NAME_SPACE } from '../data/crafting';
 import { UNLOCKS, UNLOCK_BY_ID, effectText, unlockPrice } from '../data/unlocks';
 import { goalDone, goalProgress, goalText } from '../core/goals';
 import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
@@ -296,18 +295,8 @@ function renderSkillPage(ch: Char, skillId: string): void {
       <span class="stat">XP per hour <b data-rate="${sk.id}"></b></span><span class="stat">Next level in <b data-eta="${sk.id}"></b></span><span class="stat">Next unlock <b data-nextunlock="${sk.id}"></b></span>
       <span class="bar xp wide"><span data-xp="${sk.id}"></span></span></section>
     <p><button data-milestones>Milestones ${milestonesOpen ? '▴' : '▾'}</button></p>${milestonesOpen ? milestonePanel(sk.id, lvl) : ''}${note}
-    ${sk.id === 'prayer' ? prayerPanel(ch) : ''}${sk.id === 'farming' ? farmPanel(ch) : ''}${sk.id === 'crafting' ? craftPanel(lvl) : ''}${metalTabs}${groupTabs}<div class="grid">${cards}</div>`,
+    ${sk.id === 'prayer' ? prayerPanel(ch) : ''}${sk.id === 'farming' ? farmPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards}</div>`,
   );
-}
-
-/** The placeholder craftables (D64): a space for the name, the level and, below, the materials. None can be started; the materials are not in the game yet. */
-function craftPanel(lvl: number): string {
-  const cards = PLACEHOLDER_CRAFTS.map((c) => {
-    const mats = c.materials.map((m) => `<li>${m.qty} × ${m.name}</li>`).join('');
-    return `<div class="card craft" data-craft="${c.id}"><span class="name">${c.name || CRAFT_NAME_SPACE}</span><span class="chips"><span class="chip level">Level ${c.level}</span>${lvl >= c.level ? '' : '<span class="chip">Locked</span>'}</span>
-      <span class="dim small">Materials needed</span><ul class="mats">${mats}</ul><span class="dim small">Not available yet: the materials are not in the game.</span></div>`;
-  }).join('');
-  return `<section class="panel"><h3>Craftables</h3><p class="dim">Placeholders: every craftable has a space for its name and lists the materials it will need. The recipes above are the real ones; the rest come later.</p><div class="grid">${cards}</div></section>`;
 }
 
 /** The farm plots (D54): plant, water and harvest. There are no seeds yet, so every plot waits empty. */

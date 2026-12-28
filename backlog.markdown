@@ -11,6 +11,18 @@ Every entry has the same shape: a title with its references, **Open** (what is s
 3. The first-run guide, as the very last action.
 4. Promote `main`, only when the designer says so (P56).
 
+## Balance tuning
+
+Every new piece of content is one list item here, so the balance pass knows what to go back to. All numbers below are placeholders. Add a line whenever content is created; remove a line when it has been balanced.
+
+- Gold: ore and bar values (15, 25), mining level 28 and XP 18, smelting XP 18 (D69)
+- Adamantite and Oricalcum: levels 40 and 50, XP, seconds, ore and bar values, the seven gear pieces with their defence and sword damage multiples (D70)
+- Leather: value 7, crafting XP 3, 2 s (D71)
+- Daggers and maces for every metal: damage and speed ratios (0.75 and 1.25 times a sword), bar counts, smithing level, XP and values (D72)
+- Weakness bonus 1.25 times damage, and which monster is weak to which attack type (D72)
+- Silver Ring, Silver Necklace and Silver Key: Crafting level 1, 10 XP, 2 s, one bar each, values 55 (D76)
+- Crafting and Smithing XP curves and all skill levels, to be worked over in the balance patch
+
 ## Combat
 
 - **Boss and elite classification (P35, Q12)**

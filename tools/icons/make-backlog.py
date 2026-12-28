@@ -303,4 +303,20 @@ for n, (hue, sat) in TIER_HUES.items():
         for piece in ('dagger', 'mace'): tint('steel_' + piece, f'tier{n}_{piece}', hue, sat)
     tint('steel_bar', f'tier{n}_bar', hue, sat); tint('logs_oak', f'tier{n}_logs', hue, sat * .8)
     tint('iron', f'tier{n}_ore', hue, sat * .9)
+# ---- silver jewellery base items (D76): a thin ring, a necklace ring with a smaller radius, and a small silver key with two teeth
+SILVER = (213, 212, 209)
+def ring_icon(outer, inner):
+    return lambda d: (d.ellipse([512 - outer, 512 - outer, 512 + outer, 512 + outer], fill=rgba(SILVER)), d.ellipse([512 - inner, 512 - inner, 512 + inner, 512 + inner], fill=(0, 0, 0, 0)))
+def ring_item(name, outer, inner):
+    im, d = canvas(); d.ellipse([512 - outer, 512 - outer, 512 + outer, 512 + outer], fill=rgba(SILVER))
+    hole = Image.new('L', (S, S), 255); ImageDraw.Draw(hole).ellipse([512 - inner, 512 - inner, 512 + inner, 512 + inner], fill=0)
+    a = im.split()[3]; a = Image.composite(a, Image.new('L', (S, S), 0), hole); im.putalpha(a)
+    save(spot(shade(im, 540, .22), 330, 330, 56), name)
+ring_item('silver_ring', 330, 235)
+ring_item('silver_necklace', 270, 190)
+def key(d):
+    d.ellipse([110, 340, 440, 670], fill=rgba(SILVER)); d.ellipse([190, 420, 360, 590], fill=(0, 0, 0, 0))
+    d.rounded_rectangle([420, 470, 900, 540], 30, fill=rgba(SILVER))
+    d.rectangle([700, 520, 770, 700], fill=rgba(SILVER)); d.rectangle([820, 520, 890, 660], fill=rgba(SILVER))
+im, d = canvas(); key(d); save(spot(shade(im, 540, .22), 250, 380, 50), 'silver_key')
 print('done')

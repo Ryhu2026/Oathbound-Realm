@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 191 items.
+There are 194 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -93,6 +93,9 @@ There are 191 items.
 | crab_meat | Crab Meat | Food | Mire Crab drop | Sweet white meat from a mire crab. | 22 |
 | feather | Feather | Material | Chicken, Duck drop | A soft feather from a farm bird. | 1 |
 | cowhide | Cowhide | Material | Cow, Master Farmer drop | A raw cowhide. Crafting turns it into leather. | 5 |
+| silver_ring | Silver Ring | Armor | Crafting: Silver Ring | A ring made out of pure silver. | 55 |
+| silver_necklace | Silver Necklace | Armor | Crafting: Silver Necklace | An unstrung necklace made out of pure silver. | 55 |
+| silver_key | Silver Key | Material | Crafting: Silver Key | A key made of silver. | 55 |
 | leather | Leather | Material | Crafting: Leather | A soft piece of leather. | 7 |
 | grain | Grain | Material | Farm Hand, Master Farmer drop | A handful of farm grain. | 2 |
 | seed_pouch | Seed Pouch | Seeds | Farm Hand, Master Farmer drop | A pouch of mixed seeds. Nothing grows them yet. | 8 |
@@ -241,7 +244,7 @@ Every item has a `value` in coins, shown in the Value column above and on its ca
 
 ## Slots
 
-A character has ten equipment slots (D20), laid out on the Equipment page like Melvor's. Weapons and armor for six slots (helmet, body, shield, legs, gloves, boots) exist, in bronze, iron and steel; cape, amulet and ring are empty until accessories are designed (D25).
+A character has ten equipment slots (D20), laid out on the Equipment page like Melvor's. Weapons and armor for six slots (helmet, body, shield, legs, gloves, boots) exist, in bronze, iron and steel; cape is empty until it is designed (D25). Amulet and ring hold the Silver Necklace and the Silver Ring (D76): plain bases with no stats, to be combined with gems later.
 
 | Id | Name |
 |---|---|
@@ -359,3 +362,5 @@ The stats of everything worn add up. Only weapons have an attack speed; every ot
 | tier7_mace | weapon | 18 | 28 | 0 | 0 | 2.8 | crush |
 | tier8_dagger | weapon | 12 | 32 | 0 | 0 | 2 | stab |
 | tier8_mace | weapon | 20 | 32 | 0 | 0 | 2.8 | crush |
+| silver_ring | ring | 0 | 0 | 0 | 0 | - | - |
+| silver_necklace | amulet | 0 | 0 | 0 | 0 | - | - |
