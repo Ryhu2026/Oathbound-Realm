@@ -63,7 +63,7 @@ npm run serve      # serves dist/ at http://localhost:8080 (add ?dev for the dev
 ## Before committing
 npm run audit                  # must pass
 npm run mutate:changed         # on a committed tree: during the work, only what was touched
-npm run mutate                 # before a promote (release and CI run it): every mutation must be caught
+npm run mutate                 # the full run: after every 3rd game, check or tool commit on DEV (D74), and always before a promote (release and CI run it): every mutation must be caught
 When you add a check, add the mutation that deletes the behaviour, in the same commit.
 Check the line that USES a constant, not the constant.
 

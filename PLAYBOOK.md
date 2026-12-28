@@ -87,7 +87,7 @@ It breaks the game (and, for document checks, the documents) in ways a careless 
 - Write the mutation in **the same commit as the check**.
 - **Make the mutation delete behaviour, not change a number.** A number change is caught by a value check; a deleted line is what slips through. (D40, D53)
 - **A mutation whose target text no longer exists is a failure**, not a note (`DEAD`). An orphaned mutation reports success while testing nothing. (D56)
-- Run it by hand on a **committed** tree after changing the audit. It is too slow to run on every push; it runs once before release (D84).
+- Run it by hand on a **committed** tree after changing the audit. It is too slow to run on every push (D84). The cadence (D74): the type check, audit, build and smoke test run on **every commit** to the test branch; the **full** mutation test runs **after every third commit that changes the game, the checks or the tools** (a documents-only commit does not count), and the git tag `mutate-green` marks the last commit it proved. A failing batch is fixed forward or rolled back to the tag with git. Promoting to the release branch always runs the full mutation test and the audit, whatever the count.
 - When a check is replaced by a looser one, swap its mutation too. An *equivalent* mutation (one that changes nothing observable) must be replaced by one that does, never kept to pad the count.
 
 Scale reached in Thornfall at D119: **568 checks, 499 of 499 mutations caught**, starting from 170 checks catching 1 of 19.
@@ -98,7 +98,7 @@ All work happens on a test branch (`DEV`). The release branch (`main`) moves onl
 
 ```
 node tools/release.js status           # where the two branches stand
-node tools/release.js dev              # audit + smoke build, then push the test branch. After every commit.
+node tools/release.js dev              # audit + smoke build, then push the test branch. After every commit; the mutation test follows the cadence in 3.3.
 node tools/release.js promote          # dry run
 node tools/release.js promote --yes    # audit + smoke + mutation test, then the release branch. Only on request.
 ```

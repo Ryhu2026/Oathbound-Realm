@@ -560,3 +560,10 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **What was done.** `playerMaxHitAgainst(ch, monster)` (largest hit times 1.25 for the weak kind, rounded like a hit) and the fight view's Damage roll uses it, green with a small "(×1.25 weak)" note. Without a weakness match the row is unchanged. The Equipment page, with no monster, keeps the plain roll.
 **Decisions of mine.** The Average hit shown on the Equipment page is unchanged for the same reason. Combat itself already applied the bonus (D72); only the display was wrong.
 **Measured / Not measured.** An audit check on the function and the row; not measured: the Equipment page against a chosen monster.
+
+## D74: The mutation test runs every third commit, and always before main
+
+**What was asked.** Stop running the 50-minute full mutation test after every change on DEV; run it every three commits, compare against the last known good state, and always run the full mutation test and the audit when promoting to `main`.
+**What was done.** The rule is written into `PLAYBOOK.md` (3.3 and 3.4) and `CLAUDE.md`. Every commit still passes the type check, audit, build and smoke test first and is pushed to DEV after them. The full mutation test (`npm run mutate`) runs after every third commit that changes the game, the checks or the tools; a documents-only commit does not count. The tag `mutate-green` marks the last proven commit, and a failing batch is fixed forward or rolled back to the tag with git. A promote always runs the full test.
+**Decisions of mine.** (1) Documents-only commits do not count towards the three, because they cannot weaken a check. (2) The tag stays local: pushing it to GitHub still fails with a 403 from the workspace's git route (checked again), so it is not part of the shared state and a fresh session starts with a full run.
+**Measured / Not measured.** Not measured: how often a three-commit batch fails and needs a bisect.
