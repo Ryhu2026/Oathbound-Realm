@@ -41,7 +41,7 @@ import { pushEvent, type GameEvent } from '../src/core/events';
 import { formatDuration, secondsToGo, xpPerHour } from '../src/core/rate';
 import { milestones, nextMilestone } from '../src/core/milestones';
 import { COMBAT_EFFECT } from '../src/data/milestones';
-import { settingsKeyFor } from '../src/ui/settings';
+import { settingsKeyFor, BANK_SIZES, DEFAULT_SETTINGS, bankSize } from '../src/ui/settings';
 import { activityProgress, describeActivity, activityOf } from '../src/core/activity';
 import { awaySummary } from '../src/core/away';
 import { bankView, BANK_TAGS } from '../src/core/bankview';
@@ -1166,6 +1166,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
 
   // screens
   check('bank page: search, kind and sort controls, and the slot count', /id="bank-search"/.test(ui) && /id="bank-tag"/.test(ui) && /id="bank-sort"/.test(ui) && /data-bankcount/.test(ui) && /bankView\(state, \{ search: bankSearch, tag: settings\.bankTag, sort: settings\.bankSort as BankSort \}\)/.test(ui));
+  check('bank page (D77): the icon size is a Small, Medium or Large choice, Small by default, on the Bank page and in Settings, and it sets the tile and icon size', BANK_SIZES.map((b) => `${b.id}:${b.cols}:${b.icon}`).join() === 'small:8:32,medium:6:44,large:4:56' && DEFAULT_SETTINGS.bankSize === 'small' && /id="bank-size"/.test(ui) && /id="set-bank-size"/.test(ui) && /settings\.bankSize = bankSize\(el\.value\)\.id/.test(ui) && /iconHtml\(ITEM_ICON\[i\.id\], i\.name, bankSize\(settings\.bankSize\)\.icon\)/.test(ui) && /class="grid bank size-\$\{bankSize\(settings\.bankSize\)\.id\}"/.test(ui) && /\.grid\.bank\.size-small \{ grid-template-columns: repeat\(8/.test(read('index.html')) && bankSize('nonsense').id === 'small');
   check('bank page: kind and sort are remembered in the settings', /settings\.bankTag = el\.value/.test(ui) && /settings\.bankSort = el\.value/.test(ui));
   check('item card: Sell 1, 10 and all, asking at SELL_CONFIRM_VALUE', /data-sell="\$\{id\}" data-qty="all"/.test(ui) && /total < SELL_CONFIRM_VALUE/.test(ui) && /sellItem\(state, it\.id, qty\)/.test(ui));
   check('skill cards say when the Bank is full', /Waiting: the Bank is full/.test(ui) && /bankHasRoom\(state, a\.outputs, a\.inputs\)/.test(ui));

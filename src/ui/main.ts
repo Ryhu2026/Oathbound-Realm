@@ -33,7 +33,7 @@ import { SAVE_SLOT_COUNT, slotKey, slotSummary, type SlotSummary } from '../core
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
-import { loadSettings, saveSettings, settingsKeyFor } from './settings';
+import { loadSettings, saveSettings, settingsKeyFor, BANK_SIZES, bankSize } from './settings';
 import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SLOT_NAME, VERB, ATTACK_NAME, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
@@ -499,11 +499,17 @@ function renderSettingsPage(): void {
       <p class="dim small">${state.characters.length} of ${characterSlots(state)} character slots used. More slots are sold in the Shop.</p></section>
     <section class="panel"><h3>Preferences</h3>
       <label><input type="checkbox" id="set-toasts" ${settings.toasts ? 'checked' : ''}> Show pop-up notices for levels, unlocks and rare drops (the bell menu always keeps them)</label><br>
-      <label><input type="checkbox" id="set-confirms" ${settings.confirms ? 'checked' : ''}> Ask before an action that loses uncollected loot</label></section>`,
+      <label><input type="checkbox" id="set-confirms" ${settings.confirms ? 'checked' : ''}> Ask before an action that loses uncollected loot</label><br>
+      <label>Bank icon size <select id="set-bank-size">${bankSizeOptions()}</select></label></section>`,
   );
 }
 
 // ---------- Bank ----------
+
+/** The options of the Bank icon-size choice, which sits on the Bank page and on the Settings page (D77). */
+function bankSizeOptions(): string {
+  return BANK_SIZES.map((o) => `<option value="${o.id}"${o.id === bankSize(settings.bankSize).id ? ' selected' : ''}>${o.label}</option>`).join('');
+}
 
 function renderBankPage(): void {
   setHtml(
@@ -511,15 +517,16 @@ function renderBankPage(): void {
     `<section class="skillhead"><h2>Bank</h2><span class="stat">Slots <b data-bankcount></b></span><span class="dim">Shared by all characters. One slot per kind of item.</span></section>
     <div class="toolbar"><input id="bank-search" type="search" placeholder="Search items" autocomplete="off">
       <select id="bank-tag"><option value="all">All kinds</option>${BANK_TAGS.map((t) => `<option value="${t}"${t === settings.bankTag ? ' selected' : ''}>${t}</option>`).join('')}</select>
-      <select id="bank-sort">${BANK_SORTS.map((o) => `<option value="${o.id}"${o.id === settings.bankSort ? ' selected' : ''}>${o.label}</option>`).join('')}</select></div>
-    <div id="bank-grid" class="grid"></div>
+      <select id="bank-sort">${BANK_SORTS.map((o) => `<option value="${o.id}"${o.id === settings.bankSort ? ' selected' : ''}>${o.label}</option>`).join('')}</select>
+      <label class="dim small">Icon size <select id="bank-size">${bankSizeOptions()}</select></label></div>
+    <div id="bank-grid" class="grid bank size-${bankSize(settings.bankSize).id}"></div>
     <p class="dim small">Click an item for details and to sell it. Export, import and reset are in Settings.</p>`,
   );
   const box = $('#bank-search') as HTMLInputElement;
   if (box.value !== bankSearch) box.value = bankSearch;
   const tiles = bankView(state, { search: bankSearch, tag: settings.bankTag, sort: settings.bankSort as BankSort })
     .map((i) => {
-      const inner = `${iconHtml(ITEM_ICON[i.id], i.name, 56)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span>${i.equipment ? `<span class="dim small">${gearText(i)}</span><button class="small" data-equip="${i.id}">Wear</button>` : ''}<b>${state.account.bank[i.id]}</b>`;
+      const inner = `${iconHtml(ITEM_ICON[i.id], i.name, bankSize(settings.bankSize).icon)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span>${i.equipment ? `<span class="dim small">${gearText(i)}</span><button class="small" data-equip="${i.id}">Wear</button>` : ''}<b>${state.account.bank[i.id]}</b>`;
       return `<div class="tile${i.equipment ? ' wearable' : ''}" data-info="${i.id}" title="Click for details">${inner}</div>`;
     })
     .join('');
@@ -938,6 +945,11 @@ document.addEventListener('change', (ev) => {
   const el = ev.target as HTMLSelectElement;
   if (el.id === 'bank-tag') settings.bankTag = el.value;
   if (el.id === 'bank-sort') settings.bankSort = el.value;
+  if (el.id === 'bank-size' || el.id === 'set-bank-size') {
+    settings.bankSize = bankSize(el.value).id;
+    saveSettings(settingsKey, settings);
+    render();
+  }
   if (el.id === 'bank-tag' || el.id === 'bank-sort') saveSettings(settingsKey, settings);
 });
 

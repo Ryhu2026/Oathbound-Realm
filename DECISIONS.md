@@ -582,3 +582,10 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Decisions of mine.** (1) The paste's single row with three outputs and three inputs was read as three recipes, which the designer confirmed. (2) The key icon faces right (the dictated "facing white" was read as "facing right"). (3) The necklace description keeps "unstrung" and adds no stringing step. (4) The audit now fixes the Crafting action order, so a new Crafting recipe changes that check.
 **Measured.** Audit, build, smoke, mutation (see the commit). **Not measured.** XP, values and levels (all placeholders, listed in the backlog); the look of the icons on the Equipment page at small sizes.
 
+## D77: Bank icon size
+
+**What was asked.** The Bank tiles are too large; add an option, on the Bank page and in Settings, to choose the icon size, with tiles about half as wide as now so that more fit.
+**What was done.** A `bankSize` setting (kept in the browser with the other settings): Small (8 tiles per row on a wide screen, 32 px icon), Medium (6, 44 px) and Large (4, 56 px, exactly the old look). The choice is on the Bank toolbar ("Icon size") and under Preferences on the Settings page, and both show the same value. Smaller sizes also shrink the tile text. On narrow screens the tiles fill the row by width instead of by count.
+**Decisions of mine.** (1) Small is the default, since the designer said half is the better look; Large keeps the old layout for anyone who wants it. (2) "Half as wide" was applied to the tile and the icon both, because halving only the icon would leave the same four wide tiles. (3) A third, Medium, size sits between them. (4) An unknown stored size falls back to Small.
+**Measured.** Audit, build, smoke (tile count per row and the icon width at each size, and the Settings page choice). **Not measured.** How Small looks with a long equipment line (the stats text and Wear button) at the narrowest widths; the icon size on other pages is unchanged.
+

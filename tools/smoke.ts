@@ -204,6 +204,19 @@ try {
   const shown = await page.locator('#bank-grid .tile .name').allInnerTexts();
   check('bank: the search box narrows the list', shown.length >= 1 && shown.every((n) => n.toLowerCase().includes('logs')), shown.join());
   await page.fill('#bank-search', '');
+  {
+    // D77: small tiles by default (8 per row, 32 px icons), the old size on request, and the choice is on the Settings page too
+    const cols = () => page.locator('#bank-grid').evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(' ').length);
+    const iconW = () => page.locator('#bank-grid .tile img.icon').first().evaluate((i) => (i as HTMLImageElement).width);
+    check('bank: icons start small, eight tiles to a row with 32 px icons', (await cols()) === 8 && (await iconW()) === 32 && (await page.locator('#bank-size').inputValue()) === 'small');
+    await page.selectOption('#bank-size', 'large'); await page.waitForTimeout(150);
+    check('bank: the Large icon size is the old look, four tiles to a row with 56 px icons', (await cols()) === 4 && (await iconW()) === 56);
+    await click('button.nav[data-page="settings"]');
+    check('settings: the Bank icon size is here too and shows the same choice', (await page.locator('#set-bank-size').inputValue()) === 'large');
+    await page.selectOption('#set-bank-size', 'small'); await page.waitForTimeout(100);
+    await click('button.nav[data-page="bank"]');
+    check('bank: the size chosen in Settings is applied', (await cols()) === 8 && (await page.locator('#bank-size').inputValue()) === 'small');
+  }
   await page.selectOption('#bank-sort', 'name');
   await click('.tile[data-info="normal_logs"]');
   await click('[data-sell="normal_logs"][data-qty="1"]');
