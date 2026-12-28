@@ -24,4 +24,7 @@ def recolour(src, name, hue, sat, bright, keep_brown=False):
     HUE, SAT, BRIGHT = hue, sat, bright; tint(src, name, keep_brown)
 recolour('iron', 'silver_ore', 0.6, 0.08, 1.45)
 recolour('steel_bar', 'silver_bar', 0.1, 0.05, 0.98)
+# Gold (D69): golden yellow
+recolour('iron', 'gold_ore', 0.12, 0.9, 1.1)
+recolour('steel_bar', 'gold_bar', 0.105, 1.5, 0.92)
 print('done')

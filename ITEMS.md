@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 170 items.
+There are 172 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -17,11 +17,13 @@ There are 170 items.
 | tin_ore | Tin Ore | Ore | Mining: Tin Ore | Pale grey ore. Smelted with copper it makes bronze. | 3 |
 | iron_ore | Iron Ore | Ore | Mining: Iron Ore; Thieving: Ironbound Chest; Hobgoblin drop | Heavy ore that smelts into iron. | 8 |
 | silver_ore | Silver Ore | Ore | Mining: Silver Ore | A pale, silvery ore. | 12 |
+| gold_ore | Gold Ore | Ore | Mining: Gold Ore | A lump of gold ore. | 15 |
 | coal | Coal | Ore | Mining: Coal; Monster drop | Black fuel and the second ingredient of steel. | 12 |
 | mithril_ore | Mithril Ore | Ore | Mining: Mithril Ore | A lump of pale blue ore. | 30 |
 | bronze_bar | Bronze Bar | Bar | Smithing: Bronze Bar | A bar of bronze, the first metal a smith works. | 10 |
 | iron_bar | Iron Bar | Bar | Smithing: Iron Bar; Stone Ogre drop | A bar of iron, stronger than bronze. | 24 |
 | silver_bar | Silver Bar | Bar | Smithing: Silver Bar | A bar of silver. | 30 |
+| gold_bar | Gold Bar | Bar | Smithing: Gold Bar | A bar of gold. | 25 |
 | steel_bar | Steel Bar | Bar | Smithing: Steel Bar; Monster drop | A bar of steel, iron hardened with coal. | 40 |
 | mithril_bar | Mithril Bar | Bar | Smithing: Mithril Bar | A bar of mithril. | 60 |
 | bronze_sword | Bronze Sword | Weapon | Smithing: Bronze Sword; Farm Hand drop | A plain bronze blade. A weapon for beginners. | 30 |

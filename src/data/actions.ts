@@ -36,11 +36,13 @@ export const ACTIONS: readonly SkillAction[] = [
   { id: 'mine_tin', skill: 'mining', name: 'Tin Ore', level: 1, seconds: 3, xp: 7, inputs: [], outputs: [{ item: 'tin_ore', qty: 1 }] },
   { id: 'mine_iron', skill: 'mining', name: 'Iron Ore', level: 15, seconds: 4, xp: 20, inputs: [], outputs: [{ item: 'iron_ore', qty: 1 }] },
   { id: 'mine_silver', skill: 'mining', name: 'Silver Ore', level: 20, seconds: 3, xp: 15, inputs: [], outputs: [{ item: 'silver_ore', qty: 1 }] },
+  { id: 'mine_gold', skill: 'mining', name: 'Gold Ore', level: 28, seconds: 4, xp: 18, inputs: [], outputs: [{ item: 'gold_ore', qty: 1 }] },
   { id: 'mine_coal', skill: 'mining', name: 'Coal', level: 30, seconds: 5, xp: 30, inputs: [], outputs: [{ item: 'coal', qty: 1 }] },
   { id: 'mine_mithril', skill: 'mining', name: 'Mithril Ore', level: 35, seconds: 4, xp: 35, inputs: [], outputs: [{ item: 'mithril_ore', qty: 1 }] },
   { id: 'smelt_bronze_bar', skill: 'smithing', name: 'Bronze Bar', level: 1, seconds: 3, xp: 6, inputs: [{ item: 'copper_ore', qty: 1 }, { item: 'tin_ore', qty: 1 }], outputs: [{ item: 'bronze_bar', qty: 1 }] },
   { id: 'smelt_iron_bar', skill: 'smithing', name: 'Iron Bar', level: 15, seconds: 4, xp: 12, inputs: [{ item: 'iron_ore', qty: 1 }], outputs: [{ item: 'iron_bar', qty: 1 }] },
   { id: 'smelt_silver_bar', skill: 'smithing', name: 'Silver Bar', level: 20, seconds: 5, xp: 15, inputs: [{ item: 'silver_ore', qty: 1 }], outputs: [{ item: 'silver_bar', qty: 1 }] },
+  { id: 'smelt_gold_bar', skill: 'smithing', name: 'Gold Bar', level: 28, seconds: 5, xp: 18, inputs: [{ item: 'gold_ore', qty: 1 }], outputs: [{ item: 'gold_bar', qty: 1 }] },
   { id: 'smelt_steel_bar', skill: 'smithing', name: 'Steel Bar', level: 30, seconds: 5, xp: 22, inputs: [{ item: 'iron_ore', qty: 1 }, { item: 'coal', qty: 2 }], outputs: [{ item: 'steel_bar', qty: 1 }] },
   { id: 'smith_bronze_sword', skill: 'smithing', name: 'Bronze Sword', level: 3, seconds: 5, xp: 20, inputs: [{ item: 'bronze_bar', qty: 2 }], outputs: [{ item: 'bronze_sword', qty: 1 }] },
   { id: 'smith_iron_sword', skill: 'smithing', name: 'Iron Sword', level: 18, seconds: 6, xp: 45, inputs: [{ item: 'iron_bar', qty: 2 }], outputs: [{ item: 'iron_sword', qty: 1 }] },
@@ -155,7 +157,7 @@ export function failChance(a: SkillAction, level: number): number {
 export const ACTION_BY_ID: Record<string, SkillAction> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
 
 /** The metals smithing is sorted by, lowest first (D31). Each has a bar; the smithing page shows one metal at a time. */
-export const METALS: readonly string[] = ['bronze', 'iron', 'silver', 'steel', 'mithril', ...PLACEHOLDER_TIERS.map(tierId)];
+export const METALS: readonly string[] = ['bronze', 'iron', 'silver', 'gold', 'steel', 'mithril', ...PLACEHOLDER_TIERS.map(tierId)];
 
 /** The metal an action belongs to: a smelting action by the bar it makes, a smithing action by the bar it uses (D31). */
 export function metalOf(a: SkillAction): string | undefined {
