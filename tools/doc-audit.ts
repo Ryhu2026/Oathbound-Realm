@@ -991,7 +991,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const list = milestones(sk.id);
     check(`milestones: ${sk.id} lists every action in level order`, list.length === ACTIONS.filter((a) => a.skill === sk.id).length && list.every((m, i) => i === 0 || list[i - 1].level <= m.level));
   }
-  check('milestones: the next one is the first above the level', nextMilestone('mining', 1)?.level === 15 && nextMilestone('mining', 15)?.level === 20 && nextMilestone('mining', 20)?.level === 28 && nextMilestone('mining', 28)?.level === 30 && nextMilestone('mining', 30)?.level === 35 && nextMilestone('mining', 35)?.level === 40 && nextMilestone('mining', 88) === null);
+  check('milestones: the next one is the first above the level', nextMilestone('mining', 1)?.level === 15 && nextMilestone('mining', 15)?.level === 20 && nextMilestone('mining', 20)?.level === 28 && nextMilestone('mining', 28)?.level === 30 && nextMilestone('mining', 30)?.level === 35 && nextMilestone('mining', 35)?.level === 40 && nextMilestone('mining', 40)?.level === 50 && nextMilestone('mining', 50)?.level === 64 && nextMilestone('mining', 88) === null);
   check('milestones: each combat skill says what a level does, with the real numbers', SKILLS.filter((x) => x.kind === 'combat').every((x) => !!COMBAT_EFFECT[x.id]) && COMBAT_EFFECT.hitpoints.includes(String(C.HP_PER_LEVEL)) && COMBAT_EFFECT.strength.includes(String(C.STRENGTH_PER_MAX_HIT)) && COMBAT_EFFECT.attack.includes(String(C.ACCURACY_PAD)));
   check('milestones: SKILLS.md describes the Milestones panel and the combat effects', /^## Milestones/m.test(skillsDoc) && skillsDoc.includes('Hitpoints adds 5 maximum hit points per level'));
 
@@ -1368,15 +1368,19 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check(`smithing: ${m} shows its bar and only its own items`, mine.some((a) => a.id === `smelt_${m}_bar`) && mine.every((a) => a.id === `smelt_${m}_bar` || (a.inputs.length === 1 && a.inputs[0].item === `${m}_bar`)) && mine.length >= 1);
   }
   // placeholder tiers (D59)
-  check('tiers: five placeholder tiers numbered 4 to 8 with rising levels', PLACEHOLDER_TIERS.length === 5 && PLACEHOLDER_TIERS.every((t, i) => t.n === i + 4 && (i === 0 || t.level > PLACEHOLDER_TIERS[i - 1].level)) && PLACEHOLDER_TIERS[0].level > 38);
+  check('tiers: five placeholder tiers numbered 4 to 8 with rising levels; 4 and 5 keep only their tree (D70)', PLACEHOLDER_TIERS.length === 5 && PLACEHOLDER_TIERS.every((t, i) => t.n === i + 4 && (i === 0 || t.level > PLACEHOLDER_TIERS[i - 1].level) && !!t.treeOnly === (t.n <= 5)) && PLACEHOLDER_TIERS[0].level > 38);
   for (const t of PLACEHOLDER_TIERS) {
     const id = tierId(t);
     const tree = ACTION_BY_ID[`chop_${id}_tree`], ore = ACTION_BY_ID[`mine_${id}_ore`], bar = ACTION_BY_ID[`smelt_${id}_bar`];
+    if (t.treeOnly) {
+      check(`tiers: ${id} keeps its tree and logs only, its ore, bar and gear were replaced by real metals`, !!tree && tree.level === t.level && !!ITEM_BY_ID[`${id}_logs`] && !ore && !bar && !ITEM_BY_ID[`${id}_ore`] && !ITEM_BY_ID[`${id}_bar`] && !METALS.includes(id) && !ACTIONS.some((a) => a.id.startsWith(`smith_${id}_`)));
+      continue;
+    }
     check(`tiers: ${id} has a tree, an ore and a bar at level ${t.level}`, !!tree && !!ore && !!bar && tree.level === t.level && ore.level === t.level && bar.level === t.level);
     check(`tiers: ${id} bar uses its own ore and its logs and ore exist`, bar?.inputs[0]?.item === `${id}_ore` && !!ITEM_BY_ID[`${id}_logs`] && !!ITEM_BY_ID[`${id}_ore`] && bar.outputs[0]?.item === `${id}_bar`);
     const pieces = ACTIONS.filter((a) => a.id.startsWith(`smith_${id}_`));
     check(`tiers: ${id} has seven gear pieces, each unlocking after its bar`, pieces.length === 7 && pieces.every((a) => a.level > t.level && a.inputs[0]?.item === `${id}_bar`));
-    check(`tiers: ${id} gear beats the tier below`, t.n === 4 || (ITEM_BY_ID[`${id}_sword`].equipment?.stats.damage ?? 0) > (ITEM_BY_ID[`tier${t.n - 1}_sword`].equipment?.stats.damage ?? 0));
+    check(`tiers: ${id} gear beats the tier below`, t.n <= 6 || (ITEM_BY_ID[`${id}_sword`].equipment?.stats.damage ?? 0) > (ITEM_BY_ID[`tier${t.n - 1}_sword`].equipment?.stats.damage ?? 0));
   }
   // mithril (D66): a designed metal between steel and the placeholder tiers
   {
@@ -1385,8 +1389,23 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('mithril: mined at level 35 for one ore, 4 seconds, 35 XP', ACTION_BY_ID['mine_mithril']?.level === 35 && ACTION_BY_ID['mine_mithril'].seconds === 4 && ACTION_BY_ID['mine_mithril'].xp === 35 && ACTION_BY_ID['mine_mithril'].outputs[0]?.item === 'mithril_ore' && ACTION_BY_ID['mine_mithril'].outputs[0]?.qty === 1);
     check('mithril: a pure metal, so the bar needs its ore alone and no coal, level 35, 5 seconds', mBar?.level === 35 && mBar.seconds === 5 && mBar.xp === 35 && mBar.inputs.length === 1 && mBar.inputs[0].item === 'mithril_ore' && mBar.inputs[0].qty === 1 && mBar.outputs[0]?.item === 'mithril_bar');
     check('mithril: seven pieces with the steel bar counts, each unlocking after the bar', mPieces.length === 7 && ['sword', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => { const m = ACTION_BY_ID[`smith_mithril_${k}`]; const st = ACTION_BY_ID[`smith_steel_${k}`]; return !!m && !!st && m.inputs[0].item === 'mithril_bar' && m.inputs[0].qty === st.inputs[0].qty && m.level - 35 === st.level - 30 && m.level > mBar.level; }));
-    check('mithril: the smithing tab sits between steel and tier 4, and its gear beats steel', METALS.indexOf('mithril') === METALS.indexOf('steel') + 1 && METALS.indexOf('tier4') === METALS.indexOf('mithril') + 1 && (ITEM_BY_ID['mithril_sword'].equipment?.stats.damage ?? 0) > (ITEM_BY_ID['steel_sword'].equipment?.stats.damage ?? 0) && ['helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => (ITEM_BY_ID[`mithril_${k}`].equipment?.stats.defence ?? 0) > (ITEM_BY_ID[`steel_${k}`].equipment?.stats.defence ?? 0)));
+    check('mithril: the smithing tab sits right after steel, and its gear beats steel', METALS.indexOf('mithril') === METALS.indexOf('steel') + 1 && (ITEM_BY_ID['mithril_sword'].equipment?.stats.damage ?? 0) > (ITEM_BY_ID['steel_sword'].equipment?.stats.damage ?? 0) && ['helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => (ITEM_BY_ID[`mithril_${k}`].equipment?.stats.defence ?? 0) > (ITEM_BY_ID[`steel_${k}`].equipment?.stats.defence ?? 0)));
     check('mithril: ore 30, bar 60, and every item has its own icon file', ITEM_BY_ID['mithril_ore'].value === 30 && ITEM_BY_ID['mithril_bar'].value === 60 && ITEMS.filter((i) => i.id.startsWith('mithril_')).length === 9 && ITEMS.filter((i) => i.id.startsWith('mithril_')).every((i) => ITEM_ICON[i.id] === i.id && existsSync(join(ROOT, 'src/assets/icons', `${i.id}.png`))));
+  }
+  // adamantite and oricalcum (D70): pure metals that replaced the Tier 4 and Tier 5 ore, bar and gear
+  {
+    const cases = [['adamantite', 40, 40, 90, 45, 5, 10], ['oricalcum', 50, 45, 120, 60, 6, 12]] as const;
+    let prevSword = ITEM_BY_ID['mithril_sword'].equipment?.stats.damage ?? 0;
+    for (const [m, lvl, xp, barValue, oreValue, defMult, dmg] of cases) {
+      const mine = ACTION_BY_ID[`mine_${m}`]; const bar = ACTION_BY_ID[`smelt_${m}_bar`];
+      check(`${m}: mined at level ${lvl} for one ore, 4 seconds, ${xp} XP`, mine?.level === lvl && mine.seconds === 4 && mine.xp === xp && mine.outputs.length === 1 && mine.outputs[0].item === `${m}_ore` && mine.outputs[0].qty === 1);
+      check(`${m}: a pure metal, so the bar needs its ore alone, level ${lvl}, 5 seconds, ${xp} XP`, bar?.level === lvl && bar.seconds === 5 && bar.xp === xp && bar.inputs.length === 1 && bar.inputs[0].item === `${m}_ore` && bar.inputs[0].qty === 1 && bar.outputs[0]?.item === `${m}_bar`);
+      check(`${m}: seven pieces with the steel bar counts, each unlocking after the bar, with a Smithing XP above mithril`, ['sword', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => { const a = ACTION_BY_ID[`smith_${m}_${k}`]; const st = ACTION_BY_ID[`smith_steel_${k}`]; const mi = ACTION_BY_ID[`smith_mithril_${k}`]; return !!a && !!st && a.inputs.length === 1 && a.inputs[0].item === `${m}_bar` && a.inputs[0].qty === st.inputs[0].qty && a.level > lvl && a.xp > mi.xp; }));
+      check(`${m}: ore ${oreValue}, bar ${barValue}, nine items with their own icon files`, ITEM_BY_ID[`${m}_ore`].value === oreValue && ITEM_BY_ID[`${m}_bar`].value === barValue && ITEMS.filter((i) => i.id.startsWith(`${m}_`)).length === 9 && ITEMS.filter((i) => i.id.startsWith(`${m}_`)).every((i) => ITEM_ICON[i.id] === i.id && existsSync(join(ROOT, 'src/assets/icons', `${i.id}.png`))));
+      check(`${m}: gear beats the metal before it, defence ${defMult} times the base`, (ITEM_BY_ID[`${m}_sword`].equipment?.stats.damage ?? 0) === dmg && dmg > prevSword && ITEM_BY_ID[`${m}_body`].equipment?.stats.defence === 5 * defMult && ITEM_BY_ID[`${m}_helmet`].equipment?.stats.defence === 2 * defMult);
+      prevSword = dmg;
+    }
+    check('adamantite and oricalcum: the tabs follow mithril in level order, then the Tier 6 to 8 placeholders', METALS.indexOf('adamantite') === METALS.indexOf('mithril') + 1 && METALS.indexOf('oricalcum') === METALS.indexOf('adamantite') + 1 && METALS.indexOf('tier6') === METALS.indexOf('oricalcum') + 1 && METALS.length === 11);
   }
   // silver (D67): ore and bar only until Crafting exists
   {

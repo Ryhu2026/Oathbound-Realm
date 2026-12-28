@@ -144,9 +144,11 @@ try {
   await click('[data-metal="steel"]');
   check('smithing: the steel tab shows steel only', /Steel/.test(await text('.grid')) && !/Bronze|Iron/.test(await text('.grid')), await text('.grid'));
   await click('[data-metal="mithril"]');
-  check('smithing: the mithril tab shows its bar and gear only', /Mithril Bar/.test(await text('.grid')) && /Mithril Body/.test(await text('.grid')) && !/Steel|Tier 4/.test(await text('.grid')), await text('.grid'));
-  await click('[data-metal="tier4"]');
-  check('smithing: the tier 4 tab shows its placeholder bar and gear only', /Tier 4/.test(await text('.grid')) && !/Steel|Tier 5/.test(await text('.grid')), await text('.grid'));
+  check('smithing: the mithril tab shows its bar and gear only', /Mithril Bar/.test(await text('.grid')) && /Mithril Body/.test(await text('.grid')) && !/Steel|Adamantite/.test(await text('.grid')), await text('.grid'));
+  await click('[data-metal="adamantite"]');
+  check('smithing: the adamantite tab shows its bar and gear only', /Adamantite Bar/.test(await text('.grid')) && /Adamantite Body/.test(await text('.grid')) && !/Mithril|Oricalcum/.test(await text('.grid')), await text('.grid'));
+  await click('[data-metal="tier6"]');
+  check('smithing: the tier 6 tab shows its placeholder bar and gear only', /Tier 6/.test(await text('.grid')) && !/Steel|Tier 7/.test(await text('.grid')), await text('.grid'));
   await click('[data-metal="bronze"]');
 
   // Characters (D35): a dialog, not a prompt box

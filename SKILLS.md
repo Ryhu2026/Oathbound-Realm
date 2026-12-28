@@ -87,7 +87,7 @@ The combat skills (Attack, Strength, Defence, Hitpoints) have no actions; their 
 
 ## Smithing by metal
 
-The Smithing page (D31) first asks for a metal: six tabs (then the placeholder tiers 4 to 8): Bronze, Iron, Silver, Gold, Steel and Mithril, each showing how many bars of that metal you hold. Only that metal's cards are shown: the smelting action that makes its bar and everything smithed from that bar. A smelting action belongs to the metal of the bar it makes, a smithing action to the metal of the bar it uses (`metalOf`). The chosen metal is remembered in the browser. A new metal is a new row in the metal list and its actions; no screen code changes.
+The Smithing page (D31) first asks for a metal: eight tabs (then the placeholder tiers 6 to 8): Bronze, Iron, Silver, Gold, Steel, Mithril, Adamantite and Oricalcum, each showing how many bars of that metal you hold. Only that metal's cards are shown: the smelting action that makes its bar and everything smithed from that bar. A smelting action belongs to the metal of the bar it makes, a smithing action to the metal of the bar it uses (`metalOf`). The chosen metal is remembered in the browser. A new metal is a new row in the metal list and its actions; no screen code changes.
 
 ## Actions
 
@@ -105,6 +105,8 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | mine_gold | mining | Gold Ore | 28 | 4 | 18 | none | 1 gold_ore |
 | mine_coal | mining | Coal | 30 | 5 | 30 | none | 1 coal |
 | mine_mithril | mining | Mithril Ore | 35 | 4 | 35 | none | 1 mithril_ore |
+| mine_adamantite | mining | Adamantite Ore | 40 | 4 | 40 | none | 1 adamantite_ore |
+| mine_oricalcum | mining | Oricalcum Ore | 50 | 4 | 45 | none | 1 oricalcum_ore |
 | smelt_bronze_bar | smithing | Bronze Bar | 1 | 3 | 6 | 1 copper_ore, 1 tin_ore | 1 bronze_bar |
 | smelt_iron_bar | smithing | Iron Bar | 15 | 4 | 12 | 1 iron_ore | 1 iron_bar |
 | smelt_silver_bar | smithing | Silver Bar | 20 | 5 | 15 | 1 silver_ore | 1 silver_bar |
@@ -132,6 +134,8 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smith_steel_legs | smithing | Steel Legs | 37 | 8 | 80 | 2 steel_bar | 1 steel_legs |
 | smith_steel_body | smithing | Steel Body | 38 | 9 | 120 | 3 steel_bar | 1 steel_body |
 | smelt_mithril_bar | smithing | Mithril Bar | 35 | 5 | 35 | 1 mithril_ore | 1 mithril_bar |
+| smelt_adamantite_bar | smithing | Adamantite Bar | 40 | 5 | 40 | 1 adamantite_ore | 1 adamantite_bar |
+| smelt_oricalcum_bar | smithing | Oricalcum Bar | 50 | 5 | 45 | 1 oricalcum_ore | 1 oricalcum_bar |
 | smith_mithril_sword | smithing | Mithril Sword | 38 | 7 | 120 | 2 mithril_bar | 1 mithril_sword |
 | smith_mithril_helmet | smithing | Mithril Helmet | 38 | 7 | 75 | 1 mithril_bar | 1 mithril_helmet |
 | smith_mithril_boots | smithing | Mithril Boots | 39 | 7 | 75 | 1 mithril_bar | 1 mithril_boots |
@@ -139,6 +143,20 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smith_mithril_shield | smithing | Mithril Shield | 41 | 8 | 120 | 2 mithril_bar | 1 mithril_shield |
 | smith_mithril_legs | smithing | Mithril Legs | 42 | 8 | 120 | 2 mithril_bar | 1 mithril_legs |
 | smith_mithril_body | smithing | Mithril Body | 43 | 9 | 180 | 3 mithril_bar | 1 mithril_body |
+| smith_adamantite_sword | smithing | Adamantite Sword | 43 | 8 | 160 | 2 adamantite_bar | 1 adamantite_sword |
+| smith_adamantite_helmet | smithing | Adamantite Helmet | 43 | 8 | 100 | 1 adamantite_bar | 1 adamantite_helmet |
+| smith_adamantite_boots | smithing | Adamantite Boots | 44 | 8 | 100 | 1 adamantite_bar | 1 adamantite_boots |
+| smith_adamantite_gloves | smithing | Adamantite Gloves | 45 | 8 | 100 | 1 adamantite_bar | 1 adamantite_gloves |
+| smith_adamantite_shield | smithing | Adamantite Shield | 46 | 9 | 160 | 2 adamantite_bar | 1 adamantite_shield |
+| smith_adamantite_legs | smithing | Adamantite Legs | 47 | 9 | 160 | 2 adamantite_bar | 1 adamantite_legs |
+| smith_adamantite_body | smithing | Adamantite Body | 48 | 10 | 240 | 3 adamantite_bar | 1 adamantite_body |
+| smith_oricalcum_sword | smithing | Oricalcum Sword | 53 | 9 | 200 | 2 oricalcum_bar | 1 oricalcum_sword |
+| smith_oricalcum_helmet | smithing | Oricalcum Helmet | 53 | 9 | 125 | 1 oricalcum_bar | 1 oricalcum_helmet |
+| smith_oricalcum_boots | smithing | Oricalcum Boots | 54 | 9 | 125 | 1 oricalcum_bar | 1 oricalcum_boots |
+| smith_oricalcum_gloves | smithing | Oricalcum Gloves | 55 | 9 | 125 | 1 oricalcum_bar | 1 oricalcum_gloves |
+| smith_oricalcum_shield | smithing | Oricalcum Shield | 56 | 10 | 200 | 2 oricalcum_bar | 1 oricalcum_shield |
+| smith_oricalcum_legs | smithing | Oricalcum Legs | 57 | 10 | 200 | 2 oricalcum_bar | 1 oricalcum_legs |
+| smith_oricalcum_body | smithing | Oricalcum Body | 58 | 11 | 300 | 3 oricalcum_bar | 1 oricalcum_body |
 | bury_bones | prayer | Bury Bones | 1 | 2 | 5 | 1 bones | none |
 | fish_carp | fishing | Carp | 1 | 3 | 8 | none | 1 raw_carp |
 | fish_tench | fishing | Tench | 12 | 4 | 18 | none | 1 raw_tench |
@@ -196,25 +214,7 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | dig_4_2 | archaeology | Relic 4-2 | 70 | 9 | 118 | none | 1 relic_4_2 |
 | dig_4_3 | archaeology | Relic 4-3 | 80 | 10 | 134 | none | 1 relic_4_3 |
 | chop_tier4_tree | woodcutting | Tier 4 Tree | 40 | 6 | 75 | none | 1 tier4_logs |
-| mine_tier4_ore | mining | Tier 4 Ore | 40 | 6 | 50 | none | 1 tier4_ore |
-| smelt_tier4_bar | smithing | Tier 4 Bar | 40 | 6 | 36 | 1 tier4_ore, 3 coal | 1 tier4_bar |
-| smith_tier4_sword | smithing | Tier 4 Sword | 43 | 8 | 128 | 2 tier4_bar | 1 tier4_sword |
-| smith_tier4_helmet | smithing | Tier 4 Helmet | 43 | 8 | 80 | 1 tier4_bar | 1 tier4_helmet |
-| smith_tier4_boots | smithing | Tier 4 Boots | 44 | 8 | 80 | 1 tier4_bar | 1 tier4_boots |
-| smith_tier4_gloves | smithing | Tier 4 Gloves | 45 | 8 | 80 | 1 tier4_bar | 1 tier4_gloves |
-| smith_tier4_shield | smithing | Tier 4 Shield | 46 | 9 | 128 | 2 tier4_bar | 1 tier4_shield |
-| smith_tier4_legs | smithing | Tier 4 Legs | 47 | 9 | 128 | 2 tier4_bar | 1 tier4_legs |
-| smith_tier4_body | smithing | Tier 4 Body | 48 | 9 | 192 | 3 tier4_bar | 1 tier4_body |
 | chop_tier5_tree | woodcutting | Tier 5 Tree | 52 | 7 | 105 | none | 1 tier5_logs |
-| mine_tier5_ore | mining | Tier 5 Ore | 52 | 7 | 70 | none | 1 tier5_ore |
-| smelt_tier5_bar | smithing | Tier 5 Bar | 52 | 7 | 50 | 1 tier5_ore, 3 coal | 1 tier5_bar |
-| smith_tier5_sword | smithing | Tier 5 Sword | 55 | 9 | 176 | 2 tier5_bar | 1 tier5_sword |
-| smith_tier5_helmet | smithing | Tier 5 Helmet | 55 | 9 | 110 | 1 tier5_bar | 1 tier5_helmet |
-| smith_tier5_boots | smithing | Tier 5 Boots | 56 | 9 | 110 | 1 tier5_bar | 1 tier5_boots |
-| smith_tier5_gloves | smithing | Tier 5 Gloves | 57 | 9 | 110 | 1 tier5_bar | 1 tier5_gloves |
-| smith_tier5_shield | smithing | Tier 5 Shield | 58 | 10 | 176 | 2 tier5_bar | 1 tier5_shield |
-| smith_tier5_legs | smithing | Tier 5 Legs | 59 | 10 | 176 | 2 tier5_bar | 1 tier5_legs |
-| smith_tier5_body | smithing | Tier 5 Body | 60 | 10 | 264 | 3 tier5_bar | 1 tier5_body |
 | chop_tier6_tree | woodcutting | Tier 6 Tree | 64 | 8 | 135 | none | 1 tier6_logs |
 | mine_tier6_ore | mining | Tier 6 Ore | 64 | 8 | 90 | none | 1 tier6_ore |
 | smelt_tier6_bar | smithing | Tier 6 Bar | 64 | 8 | 64 | 1 tier6_ore, 3 coal | 1 tier6_bar |

@@ -27,4 +27,9 @@ recolour('steel_bar', 'silver_bar', 0.1, 0.05, 0.98)
 # Gold (D69): golden yellow
 recolour('iron', 'gold_ore', 0.12, 0.9, 1.1)
 recolour('steel_bar', 'gold_bar', 0.105, 1.5, 0.92)
+# Adamantite (#005c33, dark green) and Oricalcum (#af3711, rust orange) (D70): the steel set and the iron ore, tinted
+for metal, hue, sat, bright in (('adamantite', 0.4257, 1.0, 0.36), ('oricalcum', 0.040, 0.82, 0.68)):
+    for piece in ('sword', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body', 'bar'):
+        recolour('steel_' + piece, metal + '_' + piece, hue, sat, bright, keep_brown=True)
+    recolour('iron', metal + '_ore', hue, sat, bright)
 print('done')

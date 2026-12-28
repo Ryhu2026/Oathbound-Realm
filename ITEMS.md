@@ -20,12 +20,16 @@ There are 172 items.
 | gold_ore | Gold Ore | Ore | Mining: Gold Ore | A lump of gold ore. | 15 |
 | coal | Coal | Ore | Mining: Coal; Monster drop | Black fuel and the second ingredient of steel. | 12 |
 | mithril_ore | Mithril Ore | Ore | Mining: Mithril Ore | A lump of pale blue ore. | 30 |
+| adamantite_ore | Adamantite Ore | Ore | Mining: Adamantite Ore | A lump of Adamantite | 45 |
+| oricalcum_ore | Oricalcum Ore | Ore | Mining: Oricalcum Ore | A lump of Oricalcum | 60 |
 | bronze_bar | Bronze Bar | Bar | Smithing: Bronze Bar | A bar of bronze, the first metal a smith works. | 10 |
 | iron_bar | Iron Bar | Bar | Smithing: Iron Bar; Stone Ogre drop | A bar of iron, stronger than bronze. | 24 |
 | silver_bar | Silver Bar | Bar | Smithing: Silver Bar | A bar of silver. | 30 |
 | gold_bar | Gold Bar | Bar | Smithing: Gold Bar | A bar of gold. | 25 |
 | steel_bar | Steel Bar | Bar | Smithing: Steel Bar; Monster drop | A bar of steel, iron hardened with coal. | 40 |
 | mithril_bar | Mithril Bar | Bar | Smithing: Mithril Bar | A bar of mithril. | 60 |
+| adamantite_bar | Adamantite Bar | Bar | Smithing: Adamantite Bar | A bar of adamantite. | 90 |
+| oricalcum_bar | Oricalcum Bar | Bar | Smithing: Oricalcum Bar | A bar of oricalcum. | 120 |
 | bronze_sword | Bronze Sword | Weapon | Smithing: Bronze Sword; Farm Hand drop | A plain bronze blade. A weapon for beginners. | 30 |
 | iron_sword | Iron Sword | Weapon | Smithing: Iron Sword; Master Farmer drop | An iron blade that hits harder and truer than bronze. | 80 |
 | steel_sword | Steel Sword | Weapon | Smithing: Steel Sword; Monster drop | A steel blade, the best sword so far. | 160 |
@@ -54,6 +58,20 @@ There are 172 items.
 | mithril_shield | Mithril Shield | Armor | Smithing: Mithril Shield | A mithril shield held in the off hand. | 120 |
 | mithril_legs | Mithril Legs | Armor | Smithing: Mithril Legs | A pair of mithril greaves that guard the legs. | 120 |
 | mithril_body | Mithril Body | Armor | Smithing: Mithril Body | A mithril breastplate, the sturdiest piece of the set. | 180 |
+| adamantite_sword | Adamantite Sword | Weapon | Smithing: Adamantite Sword | A dark green blade, the best sword so far. | 360 |
+| adamantite_helmet | Adamantite Helmet | Armor | Smithing: Adamantite Helmet | An adamantite helmet that guards the head. | 90 |
+| adamantite_boots | Adamantite Boots | Armor | Smithing: Adamantite Boots | A pair of adamantite boots. | 90 |
+| adamantite_gloves | Adamantite Gloves | Armor | Smithing: Adamantite Gloves | A pair of adamantite gauntlets for the hands. | 90 |
+| adamantite_shield | Adamantite Shield | Armor | Smithing: Adamantite Shield | An adamantite shield held in the off hand. | 180 |
+| adamantite_legs | Adamantite Legs | Armor | Smithing: Adamantite Legs | A pair of adamantite greaves that guard the legs. | 180 |
+| adamantite_body | Adamantite Body | Armor | Smithing: Adamantite Body | An adamantite breastplate, the sturdiest piece of the set. | 270 |
+| oricalcum_sword | Oricalcum Sword | Weapon | Smithing: Oricalcum Sword | A rust red blade, the best sword so far. | 480 |
+| oricalcum_helmet | Oricalcum Helmet | Armor | Smithing: Oricalcum Helmet | An oricalcum helmet that guards the head. | 120 |
+| oricalcum_boots | Oricalcum Boots | Armor | Smithing: Oricalcum Boots | A pair of oricalcum boots. | 120 |
+| oricalcum_gloves | Oricalcum Gloves | Armor | Smithing: Oricalcum Gloves | A pair of oricalcum gauntlets for the hands. | 120 |
+| oricalcum_shield | Oricalcum Shield | Armor | Smithing: Oricalcum Shield | An oricalcum shield held in the off hand. | 240 |
+| oricalcum_legs | Oricalcum Legs | Armor | Smithing: Oricalcum Legs | A pair of oricalcum greaves that guard the legs. | 240 |
+| oricalcum_body | Oricalcum Body | Armor | Smithing: Oricalcum Body | An oricalcum breastplate, the sturdiest piece of the set. | 360 |
 | rat_meat | Rat Meat | Food | Rat drop | A scrap of rat meat. Not tasty, but it fills you up. | 3 |
 | bread | Bread | Food | Farm Hand drop | A rough loaf a farm hand was carrying. | 4 |
 | egg | Egg | Food | Chicken, Duck drop | A fresh egg. Better than nothing. | 2 |
@@ -133,25 +151,7 @@ There are 172 items.
 | coins | Coins | Currency | Monster loot | The common currency of the realm. | 1 |
 | bones | Bones | Bones | Monster loot | Bones left by a fallen monster. | 2 |
 | tier4_logs | Tier 4 Logs | Logs | Woodcutting: Tier 4 Tree | Placeholder logs from a Tier 4 Tree. The designer will supply the real name. | 13 |
-| tier4_ore | Tier 4 Ore | Ore | Mining: Tier 4 Ore | Placeholder ore of tier 4. The designer will supply the real name. | 13 |
-| tier4_bar | Tier 4 Bar | Bar | Smithing: Tier 4 Bar | A placeholder bar of tier 4. The designer will supply the real name. | 56 |
-| tier4_sword | Tier 4 Sword | Weapon | Smithing: Tier 4 Sword | A placeholder sword of tier 4. The designer will supply the real name. | 224 |
-| tier4_helmet | Tier 4 Helmet | Armor | Smithing: Tier 4 Helmet | A placeholder helmet of tier 4. The designer will supply the real name. | 56 |
-| tier4_boots | Tier 4 Boots | Armor | Smithing: Tier 4 Boots | A placeholder boots of tier 4. The designer will supply the real name. | 56 |
-| tier4_gloves | Tier 4 Gloves | Armor | Smithing: Tier 4 Gloves | A placeholder gloves of tier 4. The designer will supply the real name. | 56 |
-| tier4_shield | Tier 4 Shield | Armor | Smithing: Tier 4 Shield | A placeholder shield of tier 4. The designer will supply the real name. | 112 |
-| tier4_legs | Tier 4 Legs | Armor | Smithing: Tier 4 Legs | A placeholder legs of tier 4. The designer will supply the real name. | 112 |
-| tier4_body | Tier 4 Body | Armor | Smithing: Tier 4 Body | A placeholder body of tier 4. The designer will supply the real name. | 168 |
 | tier5_logs | Tier 5 Logs | Logs | Woodcutting: Tier 5 Tree | Placeholder logs from a Tier 5 Tree. The designer will supply the real name. | 17 |
-| tier5_ore | Tier 5 Ore | Ore | Mining: Tier 5 Ore | Placeholder ore of tier 5. The designer will supply the real name. | 18 |
-| tier5_bar | Tier 5 Bar | Bar | Smithing: Tier 5 Bar | A placeholder bar of tier 5. The designer will supply the real name. | 72 |
-| tier5_sword | Tier 5 Sword | Weapon | Smithing: Tier 5 Sword | A placeholder sword of tier 5. The designer will supply the real name. | 288 |
-| tier5_helmet | Tier 5 Helmet | Armor | Smithing: Tier 5 Helmet | A placeholder helmet of tier 5. The designer will supply the real name. | 72 |
-| tier5_boots | Tier 5 Boots | Armor | Smithing: Tier 5 Boots | A placeholder boots of tier 5. The designer will supply the real name. | 72 |
-| tier5_gloves | Tier 5 Gloves | Armor | Smithing: Tier 5 Gloves | A placeholder gloves of tier 5. The designer will supply the real name. | 72 |
-| tier5_shield | Tier 5 Shield | Armor | Smithing: Tier 5 Shield | A placeholder shield of tier 5. The designer will supply the real name. | 144 |
-| tier5_legs | Tier 5 Legs | Armor | Smithing: Tier 5 Legs | A placeholder legs of tier 5. The designer will supply the real name. | 144 |
-| tier5_body | Tier 5 Body | Armor | Smithing: Tier 5 Body | A placeholder body of tier 5. The designer will supply the real name. | 216 |
 | tier6_logs | Tier 6 Logs | Logs | Woodcutting: Tier 6 Tree | Placeholder logs from a Tier 6 Tree. The designer will supply the real name. | 21 |
 | tier6_ore | Tier 6 Ore | Ore | Mining: Tier 6 Ore | Placeholder ore of tier 6. The designer will supply the real name. | 23 |
 | tier6_bar | Tier 6 Bar | Bar | Smithing: Tier 6 Bar | A placeholder bar of tier 6. The designer will supply the real name. | 88 |
@@ -287,20 +287,20 @@ The stats of everything worn add up. Only weapons have an attack speed; every ot
 | mithril_shield | shield | 0 | 0 | 12 | 6 | - |
 | mithril_legs | legs | 0 | 0 | 12 | 6 | - |
 | mithril_body | body | 0 | 0 | 20 | 10 | - |
-| tier4_sword | weapon | 8 | 16 | 0 | 0 | 2.4 |
-| tier4_helmet | helmet | 0 | 0 | 8 | 4 | - |
-| tier4_boots | boots | 0 | 0 | 4 | 2 | - |
-| tier4_gloves | gloves | 0 | 0 | 4 | 2 | - |
-| tier4_shield | shield | 0 | 0 | 12 | 6 | - |
-| tier4_legs | legs | 0 | 0 | 12 | 6 | - |
-| tier4_body | body | 0 | 0 | 20 | 10 | - |
-| tier5_sword | weapon | 10 | 20 | 0 | 0 | 2.4 |
-| tier5_helmet | helmet | 0 | 0 | 10 | 5 | - |
-| tier5_boots | boots | 0 | 0 | 5 | 3 | - |
-| tier5_gloves | gloves | 0 | 0 | 5 | 3 | - |
-| tier5_shield | shield | 0 | 0 | 15 | 8 | - |
-| tier5_legs | legs | 0 | 0 | 15 | 8 | - |
-| tier5_body | body | 0 | 0 | 25 | 13 | - |
+| adamantite_sword | weapon | 10 | 20 | 0 | 0 | 2.4 |
+| adamantite_helmet | helmet | 0 | 0 | 10 | 5 | - |
+| adamantite_boots | boots | 0 | 0 | 5 | 3 | - |
+| adamantite_gloves | gloves | 0 | 0 | 5 | 3 | - |
+| adamantite_shield | shield | 0 | 0 | 15 | 8 | - |
+| adamantite_legs | legs | 0 | 0 | 15 | 8 | - |
+| adamantite_body | body | 0 | 0 | 25 | 13 | - |
+| oricalcum_sword | weapon | 12 | 24 | 0 | 0 | 2.4 |
+| oricalcum_helmet | helmet | 0 | 0 | 12 | 6 | - |
+| oricalcum_boots | boots | 0 | 0 | 6 | 3 | - |
+| oricalcum_gloves | gloves | 0 | 0 | 6 | 3 | - |
+| oricalcum_shield | shield | 0 | 0 | 18 | 9 | - |
+| oricalcum_legs | legs | 0 | 0 | 18 | 9 | - |
+| oricalcum_body | body | 0 | 0 | 30 | 15 | - |
 | tier6_sword | weapon | 12 | 24 | 0 | 0 | 2.4 |
 | tier6_helmet | helmet | 0 | 0 | 12 | 6 | - |
 | tier6_boots | boots | 0 | 0 | 6 | 3 | - |

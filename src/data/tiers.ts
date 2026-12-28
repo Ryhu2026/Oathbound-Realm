@@ -9,11 +9,13 @@ export interface PlaceholderTier {
   n: number;
   /** The level that the tree, the ore and the bar of the tier need. */
   level: number;
+  /** True when the ore, bar and gear of this tier have been replaced by real metals (D70): only the tree and its logs stay a placeholder. */
+  treeOnly?: boolean;
 }
 
 export const PLACEHOLDER_TIERS: readonly PlaceholderTier[] = [
-  { n: 4, level: 40 },
-  { n: 5, level: 52 },
+  { n: 4, level: 40, treeOnly: true },
+  { n: 5, level: 52, treeOnly: true },
   { n: 6, level: 64 },
   { n: 7, level: 76 },
   { n: 8, level: 88 },
@@ -43,6 +45,7 @@ export function tierItems(): Item[] {
     const k = t.n - 3;
     const bar = 40 + 16 * k;
     out.push({ id: `${id}_logs`, name: `Tier ${t.n} Logs`, tag: 'Logs', description: `Placeholder logs from a Tier ${t.n} Tree. The designer will supply the real name.`, value: 9 + 4 * k });
+    if (t.treeOnly) continue;
     out.push({ id: `${id}_ore`, name: `Tier ${t.n} Ore`, tag: 'Ore', description: `Placeholder ore of tier ${t.n}. The designer will supply the real name.`, value: 8 + 5 * k });
     out.push({ id: `${id}_bar`, name: `Tier ${t.n} Bar`, tag: 'Bar', description: `A placeholder bar of tier ${t.n}. The designer will supply the real name.`, value: bar });
     for (const [piece, label, , bars] of PIECES) {
@@ -64,6 +67,7 @@ export function tierActions(): SkillAction[] {
     const id = tierId(t);
     const k = t.n - 3;
     out.push({ id: `chop_${id}_tree`, skill: 'woodcutting', name: `Tier ${t.n} Tree`, level: t.level, seconds: 5 + k, xp: 45 + 30 * k, inputs: [], outputs: [{ item: `${id}_logs`, qty: 1 }] });
+    if (t.treeOnly) continue;
     out.push({ id: `mine_${id}_ore`, skill: 'mining', name: `Tier ${t.n} Ore`, level: t.level, seconds: 5 + k, xp: 30 + 20 * k, inputs: [], outputs: [{ item: `${id}_ore`, qty: 1 }] });
     out.push({ id: `smelt_${id}_bar`, skill: 'smithing', name: `Tier ${t.n} Bar`, level: t.level, seconds: 5 + k, xp: 22 + 14 * k, inputs: [{ item: `${id}_ore`, qty: 1 }, { item: 'coal', qty: 3 }], outputs: [{ item: `${id}_bar`, qty: 1 }] });
     for (const [piece, label, offset, bars, steelXp] of PIECES) {

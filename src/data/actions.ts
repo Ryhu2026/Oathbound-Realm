@@ -39,6 +39,8 @@ export const ACTIONS: readonly SkillAction[] = [
   { id: 'mine_gold', skill: 'mining', name: 'Gold Ore', level: 28, seconds: 4, xp: 18, inputs: [], outputs: [{ item: 'gold_ore', qty: 1 }] },
   { id: 'mine_coal', skill: 'mining', name: 'Coal', level: 30, seconds: 5, xp: 30, inputs: [], outputs: [{ item: 'coal', qty: 1 }] },
   { id: 'mine_mithril', skill: 'mining', name: 'Mithril Ore', level: 35, seconds: 4, xp: 35, inputs: [], outputs: [{ item: 'mithril_ore', qty: 1 }] },
+  { id: 'mine_adamantite', skill: 'mining', name: 'Adamantite Ore', level: 40, seconds: 4, xp: 40, inputs: [], outputs: [{ item: 'adamantite_ore', qty: 1 }] },
+  { id: 'mine_oricalcum', skill: 'mining', name: 'Oricalcum Ore', level: 50, seconds: 4, xp: 45, inputs: [], outputs: [{ item: 'oricalcum_ore', qty: 1 }] },
   { id: 'smelt_bronze_bar', skill: 'smithing', name: 'Bronze Bar', level: 1, seconds: 3, xp: 6, inputs: [{ item: 'copper_ore', qty: 1 }, { item: 'tin_ore', qty: 1 }], outputs: [{ item: 'bronze_bar', qty: 1 }] },
   { id: 'smelt_iron_bar', skill: 'smithing', name: 'Iron Bar', level: 15, seconds: 4, xp: 12, inputs: [{ item: 'iron_ore', qty: 1 }], outputs: [{ item: 'iron_bar', qty: 1 }] },
   { id: 'smelt_silver_bar', skill: 'smithing', name: 'Silver Bar', level: 20, seconds: 5, xp: 15, inputs: [{ item: 'silver_ore', qty: 1 }], outputs: [{ item: 'silver_bar', qty: 1 }] },
@@ -66,6 +68,8 @@ export const ACTIONS: readonly SkillAction[] = [
   { id: 'smith_steel_legs', skill: 'smithing', name: 'Steel Legs', level: 37, seconds: 8, xp: 80, inputs: [{ item: 'steel_bar', qty: 2 }], outputs: [{ item: 'steel_legs', qty: 1 }] },
   { id: 'smith_steel_body', skill: 'smithing', name: 'Steel Body', level: 38, seconds: 9, xp: 120, inputs: [{ item: 'steel_bar', qty: 3 }], outputs: [{ item: 'steel_body', qty: 1 }] },
   { id: 'smelt_mithril_bar', skill: 'smithing', name: 'Mithril Bar', level: 35, seconds: 5, xp: 35, inputs: [{ item: 'mithril_ore', qty: 1 }], outputs: [{ item: 'mithril_bar', qty: 1 }] },
+  { id: 'smelt_adamantite_bar', skill: 'smithing', name: 'Adamantite Bar', level: 40, seconds: 5, xp: 40, inputs: [{ item: 'adamantite_ore', qty: 1 }], outputs: [{ item: 'adamantite_bar', qty: 1 }] },
+  { id: 'smelt_oricalcum_bar', skill: 'smithing', name: 'Oricalcum Bar', level: 50, seconds: 5, xp: 45, inputs: [{ item: 'oricalcum_ore', qty: 1 }], outputs: [{ item: 'oricalcum_bar', qty: 1 }] },
   { id: 'smith_mithril_sword', skill: 'smithing', name: 'Mithril Sword', level: 38, seconds: 7, xp: 120, inputs: [{ item: 'mithril_bar', qty: 2 }], outputs: [{ item: 'mithril_sword', qty: 1 }] },
   { id: 'smith_mithril_helmet', skill: 'smithing', name: 'Mithril Helmet', level: 38, seconds: 7, xp: 75, inputs: [{ item: 'mithril_bar', qty: 1 }], outputs: [{ item: 'mithril_helmet', qty: 1 }] },
   { id: 'smith_mithril_boots', skill: 'smithing', name: 'Mithril Boots', level: 39, seconds: 7, xp: 75, inputs: [{ item: 'mithril_bar', qty: 1 }], outputs: [{ item: 'mithril_boots', qty: 1 }] },
@@ -73,6 +77,20 @@ export const ACTIONS: readonly SkillAction[] = [
   { id: 'smith_mithril_shield', skill: 'smithing', name: 'Mithril Shield', level: 41, seconds: 8, xp: 120, inputs: [{ item: 'mithril_bar', qty: 2 }], outputs: [{ item: 'mithril_shield', qty: 1 }] },
   { id: 'smith_mithril_legs', skill: 'smithing', name: 'Mithril Legs', level: 42, seconds: 8, xp: 120, inputs: [{ item: 'mithril_bar', qty: 2 }], outputs: [{ item: 'mithril_legs', qty: 1 }] },
   { id: 'smith_mithril_body', skill: 'smithing', name: 'Mithril Body', level: 43, seconds: 9, xp: 180, inputs: [{ item: 'mithril_bar', qty: 3 }], outputs: [{ item: 'mithril_body', qty: 1 }] },
+  { id: 'smith_adamantite_sword', skill: 'smithing', name: 'Adamantite Sword', level: 43, seconds: 8, xp: 160, inputs: [{ item: 'adamantite_bar', qty: 2 }], outputs: [{ item: 'adamantite_sword', qty: 1 }] },
+  { id: 'smith_adamantite_helmet', skill: 'smithing', name: 'Adamantite Helmet', level: 43, seconds: 8, xp: 100, inputs: [{ item: 'adamantite_bar', qty: 1 }], outputs: [{ item: 'adamantite_helmet', qty: 1 }] },
+  { id: 'smith_adamantite_boots', skill: 'smithing', name: 'Adamantite Boots', level: 44, seconds: 8, xp: 100, inputs: [{ item: 'adamantite_bar', qty: 1 }], outputs: [{ item: 'adamantite_boots', qty: 1 }] },
+  { id: 'smith_adamantite_gloves', skill: 'smithing', name: 'Adamantite Gloves', level: 45, seconds: 8, xp: 100, inputs: [{ item: 'adamantite_bar', qty: 1 }], outputs: [{ item: 'adamantite_gloves', qty: 1 }] },
+  { id: 'smith_adamantite_shield', skill: 'smithing', name: 'Adamantite Shield', level: 46, seconds: 9, xp: 160, inputs: [{ item: 'adamantite_bar', qty: 2 }], outputs: [{ item: 'adamantite_shield', qty: 1 }] },
+  { id: 'smith_adamantite_legs', skill: 'smithing', name: 'Adamantite Legs', level: 47, seconds: 9, xp: 160, inputs: [{ item: 'adamantite_bar', qty: 2 }], outputs: [{ item: 'adamantite_legs', qty: 1 }] },
+  { id: 'smith_adamantite_body', skill: 'smithing', name: 'Adamantite Body', level: 48, seconds: 10, xp: 240, inputs: [{ item: 'adamantite_bar', qty: 3 }], outputs: [{ item: 'adamantite_body', qty: 1 }] },
+  { id: 'smith_oricalcum_sword', skill: 'smithing', name: 'Oricalcum Sword', level: 53, seconds: 9, xp: 200, inputs: [{ item: 'oricalcum_bar', qty: 2 }], outputs: [{ item: 'oricalcum_sword', qty: 1 }] },
+  { id: 'smith_oricalcum_helmet', skill: 'smithing', name: 'Oricalcum Helmet', level: 53, seconds: 9, xp: 125, inputs: [{ item: 'oricalcum_bar', qty: 1 }], outputs: [{ item: 'oricalcum_helmet', qty: 1 }] },
+  { id: 'smith_oricalcum_boots', skill: 'smithing', name: 'Oricalcum Boots', level: 54, seconds: 9, xp: 125, inputs: [{ item: 'oricalcum_bar', qty: 1 }], outputs: [{ item: 'oricalcum_boots', qty: 1 }] },
+  { id: 'smith_oricalcum_gloves', skill: 'smithing', name: 'Oricalcum Gloves', level: 55, seconds: 9, xp: 125, inputs: [{ item: 'oricalcum_bar', qty: 1 }], outputs: [{ item: 'oricalcum_gloves', qty: 1 }] },
+  { id: 'smith_oricalcum_shield', skill: 'smithing', name: 'Oricalcum Shield', level: 56, seconds: 10, xp: 200, inputs: [{ item: 'oricalcum_bar', qty: 2 }], outputs: [{ item: 'oricalcum_shield', qty: 1 }] },
+  { id: 'smith_oricalcum_legs', skill: 'smithing', name: 'Oricalcum Legs', level: 57, seconds: 10, xp: 200, inputs: [{ item: 'oricalcum_bar', qty: 2 }], outputs: [{ item: 'oricalcum_legs', qty: 1 }] },
+  { id: 'smith_oricalcum_body', skill: 'smithing', name: 'Oricalcum Body', level: 58, seconds: 11, xp: 300, inputs: [{ item: 'oricalcum_bar', qty: 3 }], outputs: [{ item: 'oricalcum_body', qty: 1 }] },
   { id: 'bury_bones', skill: 'prayer', name: 'Bury Bones', level: 1, seconds: 2, xp: 5, inputs: [{ item: 'bones', qty: 1 }], outputs: [] },
   { id: 'fish_carp', skill: 'fishing', name: 'Carp', level: 1, seconds: 3, xp: 8, group: 'pond', inputs: [], outputs: [{ item: 'raw_carp', qty: 1 }] },
   { id: 'fish_tench', skill: 'fishing', name: 'Tench', level: 12, seconds: 4, xp: 18, group: 'pond', inputs: [], outputs: [{ item: 'raw_tench', qty: 1 }] },
@@ -157,7 +175,7 @@ export function failChance(a: SkillAction, level: number): number {
 export const ACTION_BY_ID: Record<string, SkillAction> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
 
 /** The metals smithing is sorted by, lowest first (D31). Each has a bar; the smithing page shows one metal at a time. */
-export const METALS: readonly string[] = ['bronze', 'iron', 'silver', 'gold', 'steel', 'mithril', ...PLACEHOLDER_TIERS.map(tierId)];
+export const METALS: readonly string[] = ['bronze', 'iron', 'silver', 'gold', 'steel', 'mithril', 'adamantite', 'oricalcum', ...PLACEHOLDER_TIERS.filter((t) => !t.treeOnly).map(tierId)];
 
 /** The metal an action belongs to: a smelting action by the bar it makes, a smithing action by the bar it uses (D31). */
 export function metalOf(a: SkillAction): string | undefined {
