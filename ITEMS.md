@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 173 items.
+There are 191 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -31,9 +31,17 @@ There are 173 items.
 | adamantite_bar | Adamantite Bar | Bar | Smithing: Adamantite Bar | A bar of adamantite. | 90 |
 | oricalcum_bar | Oricalcum Bar | Bar | Smithing: Oricalcum Bar | A bar of oricalcum. | 120 |
 | bronze_sword | Bronze Sword | Weapon | Smithing: Bronze Sword; Farm Hand drop | A plain bronze blade. A weapon for beginners. | 30 |
+| bronze_dagger | Bronze Dagger | Weapon | Smithing: Bronze Dagger | A short bronze blade that stabs quickly. | 15 |
+| bronze_mace | Bronze Mace | Weapon | Smithing: Bronze Mace | A heavy bronze mace that crushes slowly. | 45 |
 | iron_sword | Iron Sword | Weapon | Smithing: Iron Sword; Master Farmer drop | An iron blade that hits harder and truer than bronze. | 80 |
+| iron_dagger | Iron Dagger | Weapon | Smithing: Iron Dagger | A short iron blade that stabs quickly. | 40 |
+| iron_mace | Iron Mace | Weapon | Smithing: Iron Mace | A heavy iron mace that crushes slowly. | 120 |
 | steel_sword | Steel Sword | Weapon | Smithing: Steel Sword; Monster drop | A steel blade, the best sword so far. | 160 |
+| steel_dagger | Steel Dagger | Weapon | Smithing: Steel Dagger | A short steel blade that stabs quickly. | 80 |
+| steel_mace | Steel Mace | Weapon | Smithing: Steel Mace | A heavy steel mace that crushes slowly. | 240 |
 | mithril_sword | Mithril Sword | Weapon | Smithing: Mithril Sword | A pale blue blade, the best sword so far. | 240 |
+| mithril_dagger | Mithril Dagger | Weapon | Smithing: Mithril Dagger | A short mithril blade that stabs quickly. | 120 |
+| mithril_mace | Mithril Mace | Weapon | Smithing: Mithril Mace | A heavy mithril mace that crushes slowly. | 360 |
 | bronze_helmet | Bronze Helmet | Armor | Smithing: Bronze Helmet | A bronze helmet that guards the head. | 10 |
 | bronze_boots | Bronze Boots | Armor | Smithing: Bronze Boots | A pair of bronze boots. | 10 |
 | bronze_gloves | Bronze Gloves | Armor | Smithing: Bronze Gloves | A pair of bronze gauntlets for the hands. | 10 |
@@ -59,6 +67,8 @@ There are 173 items.
 | mithril_legs | Mithril Legs | Armor | Smithing: Mithril Legs | A pair of mithril greaves that guard the legs. | 120 |
 | mithril_body | Mithril Body | Armor | Smithing: Mithril Body | A mithril breastplate, the sturdiest piece of the set. | 180 |
 | adamantite_sword | Adamantite Sword | Weapon | Smithing: Adamantite Sword | A dark green blade, the best sword so far. | 360 |
+| adamantite_dagger | Adamantite Dagger | Weapon | Smithing: Adamantite Dagger | A short adamantite blade that stabs quickly. | 180 |
+| adamantite_mace | Adamantite Mace | Weapon | Smithing: Adamantite Mace | A heavy adamantite mace that crushes slowly. | 540 |
 | adamantite_helmet | Adamantite Helmet | Armor | Smithing: Adamantite Helmet | An adamantite helmet that guards the head. | 90 |
 | adamantite_boots | Adamantite Boots | Armor | Smithing: Adamantite Boots | A pair of adamantite boots. | 90 |
 | adamantite_gloves | Adamantite Gloves | Armor | Smithing: Adamantite Gloves | A pair of adamantite gauntlets for the hands. | 90 |
@@ -66,6 +76,8 @@ There are 173 items.
 | adamantite_legs | Adamantite Legs | Armor | Smithing: Adamantite Legs | A pair of adamantite greaves that guard the legs. | 180 |
 | adamantite_body | Adamantite Body | Armor | Smithing: Adamantite Body | An adamantite breastplate, the sturdiest piece of the set. | 270 |
 | oricalcum_sword | Oricalcum Sword | Weapon | Smithing: Oricalcum Sword | A rust red blade, the best sword so far. | 480 |
+| oricalcum_dagger | Oricalcum Dagger | Weapon | Smithing: Oricalcum Dagger | A short oricalcum blade that stabs quickly. | 240 |
+| oricalcum_mace | Oricalcum Mace | Weapon | Smithing: Oricalcum Mace | A heavy oricalcum mace that crushes slowly. | 720 |
 | oricalcum_helmet | Oricalcum Helmet | Armor | Smithing: Oricalcum Helmet | An oricalcum helmet that guards the head. | 120 |
 | oricalcum_boots | Oricalcum Boots | Armor | Smithing: Oricalcum Boots | A pair of oricalcum boots. | 120 |
 | oricalcum_gloves | Oricalcum Gloves | Armor | Smithing: Oricalcum Gloves | A pair of oricalcum gauntlets for the hands. | 120 |
@@ -157,6 +169,8 @@ There are 173 items.
 | tier6_ore | Tier 6 Ore | Ore | Mining: Tier 6 Ore | Placeholder ore of tier 6. The designer will supply the real name. | 23 |
 | tier6_bar | Tier 6 Bar | Bar | Smithing: Tier 6 Bar | A placeholder bar of tier 6. The designer will supply the real name. | 88 |
 | tier6_sword | Tier 6 Sword | Weapon | Smithing: Tier 6 Sword | A placeholder sword of tier 6. The designer will supply the real name. | 352 |
+| tier6_dagger | Tier 6 Dagger | Weapon | Smithing: Tier 6 Dagger | A placeholder dagger of tier 6. The designer will supply the real name. | 176 |
+| tier6_mace | Tier 6 Mace | Weapon | Smithing: Tier 6 Mace | A placeholder mace of tier 6. The designer will supply the real name. | 528 |
 | tier6_helmet | Tier 6 Helmet | Armor | Smithing: Tier 6 Helmet | A placeholder helmet of tier 6. The designer will supply the real name. | 88 |
 | tier6_boots | Tier 6 Boots | Armor | Smithing: Tier 6 Boots | A placeholder boots of tier 6. The designer will supply the real name. | 88 |
 | tier6_gloves | Tier 6 Gloves | Armor | Smithing: Tier 6 Gloves | A placeholder gloves of tier 6. The designer will supply the real name. | 88 |
@@ -167,6 +181,8 @@ There are 173 items.
 | tier7_ore | Tier 7 Ore | Ore | Mining: Tier 7 Ore | Placeholder ore of tier 7. The designer will supply the real name. | 28 |
 | tier7_bar | Tier 7 Bar | Bar | Smithing: Tier 7 Bar | A placeholder bar of tier 7. The designer will supply the real name. | 104 |
 | tier7_sword | Tier 7 Sword | Weapon | Smithing: Tier 7 Sword | A placeholder sword of tier 7. The designer will supply the real name. | 416 |
+| tier7_dagger | Tier 7 Dagger | Weapon | Smithing: Tier 7 Dagger | A placeholder dagger of tier 7. The designer will supply the real name. | 208 |
+| tier7_mace | Tier 7 Mace | Weapon | Smithing: Tier 7 Mace | A placeholder mace of tier 7. The designer will supply the real name. | 624 |
 | tier7_helmet | Tier 7 Helmet | Armor | Smithing: Tier 7 Helmet | A placeholder helmet of tier 7. The designer will supply the real name. | 104 |
 | tier7_boots | Tier 7 Boots | Armor | Smithing: Tier 7 Boots | A placeholder boots of tier 7. The designer will supply the real name. | 104 |
 | tier7_gloves | Tier 7 Gloves | Armor | Smithing: Tier 7 Gloves | A placeholder gloves of tier 7. The designer will supply the real name. | 104 |
@@ -177,6 +193,8 @@ There are 173 items.
 | tier8_ore | Tier 8 Ore | Ore | Mining: Tier 8 Ore | Placeholder ore of tier 8. The designer will supply the real name. | 33 |
 | tier8_bar | Tier 8 Bar | Bar | Smithing: Tier 8 Bar | A placeholder bar of tier 8. The designer will supply the real name. | 120 |
 | tier8_sword | Tier 8 Sword | Weapon | Smithing: Tier 8 Sword | A placeholder sword of tier 8. The designer will supply the real name. | 480 |
+| tier8_dagger | Tier 8 Dagger | Weapon | Smithing: Tier 8 Dagger | A placeholder dagger of tier 8. The designer will supply the real name. | 240 |
+| tier8_mace | Tier 8 Mace | Weapon | Smithing: Tier 8 Mace | A placeholder mace of tier 8. The designer will supply the real name. | 720 |
 | tier8_helmet | Tier 8 Helmet | Armor | Smithing: Tier 8 Helmet | A placeholder helmet of tier 8. The designer will supply the real name. | 120 |
 | tier8_boots | Tier 8 Boots | Armor | Smithing: Tier 8 Boots | A placeholder boots of tier 8. The designer will supply the real name. | 120 |
 | tier8_gloves | Tier 8 Gloves | Armor | Smithing: Tier 8 Gloves | A placeholder gloves of tier 8. The designer will supply the real name. | 120 |
@@ -251,75 +269,93 @@ Every piece of equipment must state all four stats, even when one is 0 (D19; the
 
 The stats of everything worn add up. Only weapons have an attack speed; every other slot writes `-`. All numbers are placeholders until balanced.
 
-| Id | Slot | Damage | Accuracy | Defence | Reduction | Speed seconds |
-|---|---|---|---|---|---|---|
-| bronze_sword | weapon | 2 | 4 | 0 | 0 | 2.4 |
-| iron_sword | weapon | 4 | 8 | 0 | 0 | 2.4 |
-| steel_sword | weapon | 6 | 12 | 0 | 0 | 2.4 |
-| mithril_sword | weapon | 8 | 16 | 0 | 0 | 2.4 |
-| shortbow | weapon | 2 | 3 | 0 | 0 | 2.7 |
-| longbow | weapon | 4 | 7 | 0 | 0 | 2.7 |
-| composite_bow | weapon | 6 | 11 | 0 | 0 | 2.7 |
-| apprentice_staff | weapon | 1 | 3 | 0 | 0 | 3 |
-| mage_staff | weapon | 3 | 8 | 0 | 0 | 3 |
-| battle_staff | weapon | 5 | 12 | 0 | 0 | 3 |
-| crude_club | weapon | 3 | 2 | 0 | 0 | 3.2 |
-| bronze_helmet | helmet | 0 | 0 | 2 | 1 | - |
-| bronze_boots | boots | 0 | 0 | 1 | 1 | - |
-| bronze_gloves | gloves | 0 | 0 | 1 | 1 | - |
-| bronze_shield | shield | 0 | 0 | 3 | 2 | - |
-| bronze_legs | legs | 0 | 0 | 3 | 2 | - |
-| bronze_body | body | 0 | 0 | 5 | 3 | - |
-| iron_helmet | helmet | 0 | 0 | 4 | 2 | - |
-| iron_boots | boots | 0 | 0 | 2 | 1 | - |
-| iron_gloves | gloves | 0 | 0 | 2 | 1 | - |
-| iron_shield | shield | 0 | 0 | 6 | 3 | - |
-| iron_legs | legs | 0 | 0 | 6 | 3 | - |
-| iron_body | body | 0 | 0 | 10 | 5 | - |
-| steel_helmet | helmet | 0 | 0 | 6 | 3 | - |
-| steel_boots | boots | 0 | 0 | 3 | 2 | - |
-| steel_gloves | gloves | 0 | 0 | 3 | 2 | - |
-| steel_shield | shield | 0 | 0 | 9 | 5 | - |
-| steel_legs | legs | 0 | 0 | 9 | 5 | - |
-| steel_body | body | 0 | 0 | 15 | 8 | - |
-| mithril_helmet | helmet | 0 | 0 | 8 | 4 | - |
-| mithril_boots | boots | 0 | 0 | 4 | 2 | - |
-| mithril_gloves | gloves | 0 | 0 | 4 | 2 | - |
-| mithril_shield | shield | 0 | 0 | 12 | 6 | - |
-| mithril_legs | legs | 0 | 0 | 12 | 6 | - |
-| mithril_body | body | 0 | 0 | 20 | 10 | - |
-| adamantite_sword | weapon | 10 | 20 | 0 | 0 | 2.4 |
-| adamantite_helmet | helmet | 0 | 0 | 10 | 5 | - |
-| adamantite_boots | boots | 0 | 0 | 5 | 3 | - |
-| adamantite_gloves | gloves | 0 | 0 | 5 | 3 | - |
-| adamantite_shield | shield | 0 | 0 | 15 | 8 | - |
-| adamantite_legs | legs | 0 | 0 | 15 | 8 | - |
-| adamantite_body | body | 0 | 0 | 25 | 13 | - |
-| oricalcum_sword | weapon | 12 | 24 | 0 | 0 | 2.4 |
-| oricalcum_helmet | helmet | 0 | 0 | 12 | 6 | - |
-| oricalcum_boots | boots | 0 | 0 | 6 | 3 | - |
-| oricalcum_gloves | gloves | 0 | 0 | 6 | 3 | - |
-| oricalcum_shield | shield | 0 | 0 | 18 | 9 | - |
-| oricalcum_legs | legs | 0 | 0 | 18 | 9 | - |
-| oricalcum_body | body | 0 | 0 | 30 | 15 | - |
-| tier6_sword | weapon | 12 | 24 | 0 | 0 | 2.4 |
-| tier6_helmet | helmet | 0 | 0 | 12 | 6 | - |
-| tier6_boots | boots | 0 | 0 | 6 | 3 | - |
-| tier6_gloves | gloves | 0 | 0 | 6 | 3 | - |
-| tier6_shield | shield | 0 | 0 | 18 | 9 | - |
-| tier6_legs | legs | 0 | 0 | 18 | 9 | - |
-| tier6_body | body | 0 | 0 | 30 | 15 | - |
-| tier7_sword | weapon | 14 | 28 | 0 | 0 | 2.4 |
-| tier7_helmet | helmet | 0 | 0 | 14 | 7 | - |
-| tier7_boots | boots | 0 | 0 | 7 | 4 | - |
-| tier7_gloves | gloves | 0 | 0 | 7 | 4 | - |
-| tier7_shield | shield | 0 | 0 | 21 | 11 | - |
-| tier7_legs | legs | 0 | 0 | 21 | 11 | - |
-| tier7_body | body | 0 | 0 | 35 | 18 | - |
-| tier8_sword | weapon | 16 | 32 | 0 | 0 | 2.4 |
-| tier8_helmet | helmet | 0 | 0 | 16 | 8 | - |
-| tier8_boots | boots | 0 | 0 | 8 | 4 | - |
-| tier8_gloves | gloves | 0 | 0 | 8 | 4 | - |
-| tier8_shield | shield | 0 | 0 | 24 | 12 | - |
-| tier8_legs | legs | 0 | 0 | 24 | 12 | - |
-| tier8_body | body | 0 | 0 | 40 | 20 | - |
+| Id | Slot | Damage | Accuracy | Defence | Reduction | Speed seconds | Attack |
+|---|---|---|---|---|---|---|---|
+| bronze_sword | weapon | 2 | 4 | 0 | 0 | 2.4 | slash |
+| iron_sword | weapon | 4 | 8 | 0 | 0 | 2.4 | slash |
+| steel_sword | weapon | 6 | 12 | 0 | 0 | 2.4 | slash |
+| mithril_sword | weapon | 8 | 16 | 0 | 0 | 2.4 | slash |
+| shortbow | weapon | 2 | 3 | 0 | 0 | 2.7 | ranged |
+| longbow | weapon | 4 | 7 | 0 | 0 | 2.7 | ranged |
+| composite_bow | weapon | 6 | 11 | 0 | 0 | 2.7 | ranged |
+| apprentice_staff | weapon | 1 | 3 | 0 | 0 | 3 | magic |
+| mage_staff | weapon | 3 | 8 | 0 | 0 | 3 | magic |
+| battle_staff | weapon | 5 | 12 | 0 | 0 | 3 | magic |
+| crude_club | weapon | 3 | 2 | 0 | 0 | 3.2 | slash |
+| bronze_helmet | helmet | 0 | 0 | 2 | 1 | - | - |
+| bronze_boots | boots | 0 | 0 | 1 | 1 | - | - |
+| bronze_gloves | gloves | 0 | 0 | 1 | 1 | - | - |
+| bronze_shield | shield | 0 | 0 | 3 | 2 | - | - |
+| bronze_legs | legs | 0 | 0 | 3 | 2 | - | - |
+| bronze_body | body | 0 | 0 | 5 | 3 | - | - |
+| iron_helmet | helmet | 0 | 0 | 4 | 2 | - | - |
+| iron_boots | boots | 0 | 0 | 2 | 1 | - | - |
+| iron_gloves | gloves | 0 | 0 | 2 | 1 | - | - |
+| iron_shield | shield | 0 | 0 | 6 | 3 | - | - |
+| iron_legs | legs | 0 | 0 | 6 | 3 | - | - |
+| iron_body | body | 0 | 0 | 10 | 5 | - | - |
+| steel_helmet | helmet | 0 | 0 | 6 | 3 | - | - |
+| steel_boots | boots | 0 | 0 | 3 | 2 | - | - |
+| steel_gloves | gloves | 0 | 0 | 3 | 2 | - | - |
+| steel_shield | shield | 0 | 0 | 9 | 5 | - | - |
+| steel_legs | legs | 0 | 0 | 9 | 5 | - | - |
+| steel_body | body | 0 | 0 | 15 | 8 | - | - |
+| mithril_helmet | helmet | 0 | 0 | 8 | 4 | - | - |
+| mithril_boots | boots | 0 | 0 | 4 | 2 | - | - |
+| mithril_gloves | gloves | 0 | 0 | 4 | 2 | - | - |
+| mithril_shield | shield | 0 | 0 | 12 | 6 | - | - |
+| mithril_legs | legs | 0 | 0 | 12 | 6 | - | - |
+| mithril_body | body | 0 | 0 | 20 | 10 | - | - |
+| adamantite_sword | weapon | 10 | 20 | 0 | 0 | 2.4 | slash |
+| adamantite_helmet | helmet | 0 | 0 | 10 | 5 | - | - |
+| adamantite_boots | boots | 0 | 0 | 5 | 3 | - | - |
+| adamantite_gloves | gloves | 0 | 0 | 5 | 3 | - | - |
+| adamantite_shield | shield | 0 | 0 | 15 | 8 | - | - |
+| adamantite_legs | legs | 0 | 0 | 15 | 8 | - | - |
+| adamantite_body | body | 0 | 0 | 25 | 13 | - | - |
+| oricalcum_sword | weapon | 12 | 24 | 0 | 0 | 2.4 | slash |
+| oricalcum_helmet | helmet | 0 | 0 | 12 | 6 | - | - |
+| oricalcum_boots | boots | 0 | 0 | 6 | 3 | - | - |
+| oricalcum_gloves | gloves | 0 | 0 | 6 | 3 | - | - |
+| oricalcum_shield | shield | 0 | 0 | 18 | 9 | - | - |
+| oricalcum_legs | legs | 0 | 0 | 18 | 9 | - | - |
+| oricalcum_body | body | 0 | 0 | 30 | 15 | - | - |
+| tier6_sword | weapon | 12 | 24 | 0 | 0 | 2.4 | slash |
+| tier6_helmet | helmet | 0 | 0 | 12 | 6 | - | - |
+| tier6_boots | boots | 0 | 0 | 6 | 3 | - | - |
+| tier6_gloves | gloves | 0 | 0 | 6 | 3 | - | - |
+| tier6_shield | shield | 0 | 0 | 18 | 9 | - | - |
+| tier6_legs | legs | 0 | 0 | 18 | 9 | - | - |
+| tier6_body | body | 0 | 0 | 30 | 15 | - | - |
+| tier7_sword | weapon | 14 | 28 | 0 | 0 | 2.4 | slash |
+| tier7_helmet | helmet | 0 | 0 | 14 | 7 | - | - |
+| tier7_boots | boots | 0 | 0 | 7 | 4 | - | - |
+| tier7_gloves | gloves | 0 | 0 | 7 | 4 | - | - |
+| tier7_shield | shield | 0 | 0 | 21 | 11 | - | - |
+| tier7_legs | legs | 0 | 0 | 21 | 11 | - | - |
+| tier7_body | body | 0 | 0 | 35 | 18 | - | - |
+| tier8_sword | weapon | 16 | 32 | 0 | 0 | 2.4 | slash |
+| tier8_helmet | helmet | 0 | 0 | 16 | 8 | - | - |
+| tier8_boots | boots | 0 | 0 | 8 | 4 | - | - |
+| tier8_gloves | gloves | 0 | 0 | 8 | 4 | - | - |
+| tier8_shield | shield | 0 | 0 | 24 | 12 | - | - |
+| tier8_legs | legs | 0 | 0 | 24 | 12 | - | - |
+| tier8_body | body | 0 | 0 | 40 | 20 | - | - |
+| bronze_dagger | weapon | 2 | 4 | 0 | 0 | 2 | stab |
+| bronze_mace | weapon | 3 | 4 | 0 | 0 | 2.8 | crush |
+| iron_dagger | weapon | 3 | 8 | 0 | 0 | 2 | stab |
+| iron_mace | weapon | 5 | 8 | 0 | 0 | 2.8 | crush |
+| steel_dagger | weapon | 5 | 12 | 0 | 0 | 2 | stab |
+| steel_mace | weapon | 8 | 12 | 0 | 0 | 2.8 | crush |
+| mithril_dagger | weapon | 6 | 16 | 0 | 0 | 2 | stab |
+| mithril_mace | weapon | 10 | 16 | 0 | 0 | 2.8 | crush |
+| adamantite_dagger | weapon | 8 | 20 | 0 | 0 | 2 | stab |
+| adamantite_mace | weapon | 13 | 20 | 0 | 0 | 2.8 | crush |
+| oricalcum_dagger | weapon | 9 | 24 | 0 | 0 | 2 | stab |
+| oricalcum_mace | weapon | 15 | 24 | 0 | 0 | 2.8 | crush |
+| tier6_dagger | weapon | 9 | 24 | 0 | 0 | 2 | stab |
+| tier6_mace | weapon | 15 | 24 | 0 | 0 | 2.8 | crush |
+| tier7_dagger | weapon | 11 | 28 | 0 | 0 | 2 | stab |
+| tier7_mace | weapon | 18 | 28 | 0 | 0 | 2.8 | crush |
+| tier8_dagger | weapon | 12 | 32 | 0 | 0 | 2 | stab |
+| tier8_mace | weapon | 20 | 32 | 0 | 0 | 2.8 | crush |

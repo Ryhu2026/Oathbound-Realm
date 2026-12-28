@@ -5,7 +5,7 @@ import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECO
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { eatOne } from './food';
-import { combatStyle, chosenAmmo, chosenSpell, suppliesLeft, trainingSplit, STYLE_SKILLS, activePrayers, prayerIntervalMs, regenIntervalMs, needsActivePlay, playerHitChance, killXp, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel } from './rules';
+import { combatStyle, chosenAmmo, chosenSpell, suppliesLeft, trainingSplit, STYLE_SKILLS, activePrayers, prayerIntervalMs, regenIntervalMs, needsActivePlay, playerHitChance, killXp, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel, weaknessMultiplier } from './rules';
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
@@ -51,7 +51,7 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
     say(ch, `You miss the ${m.name}.`);
     return;
   }
-  const dmg = rollInt(state, 1, playerMaxHit(ch)) * multiplier;
+  const dmg = Math.round(rollInt(state, 1, playerMaxHit(ch)) * multiplier * weaknessMultiplier(ch, m));
   c.monsterHp -= dmg;
   say(ch, `${strike ? 'Power Strike! ' : ''}${style === 'magic' ? `You cast ${chosenSpell(ch)?.name ?? 'a spell'} and hit` : style === 'ranged' ? 'Your arrow hits' : 'You hit'} the ${m.name} for ${dmg}.`);
   if (c.monsterHp > 0) return;

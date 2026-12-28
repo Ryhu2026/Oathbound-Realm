@@ -48,15 +48,15 @@ import { awaySummary } from '../src/core/away';
 import { bankView, BANK_TAGS } from '../src/core/bankview';
 import { bankHasRoom, bankUsed } from '../src/core/loot';
 import { sellItem } from '../src/core/commands';
-import { trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
+import { attackType, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
 import { isSellable } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
 
 // D44: the fight tests use two fixed fixture monsters (the old placeholder Rat and Goblin, not in any area), so tuning the real monsters
 // in src/data/monsters.ts never breaks a fight test. They are only in MONSTER_BY_ID, never in MONSTERS, so the document checks do not see them.
 const fixtureMonster = (m: (typeof MONSTERS)[number]) => { (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>)[m.id] = m; };
-fixtureMonster({ id: 't_rat', name: 'Rat', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, xp: 20, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 1, max: 2 }, { item: 'rat_meat', chance: 0.25, min: 1, max: 1 }] });
-fixtureMonster({ id: 't_goblin', name: 'Goblin', hitpoints: 20, accuracy: 10, defence: 10, maxHit: 3, attackSeconds: 3, xp: 50, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 2, max: 6 }, { item: 'bronze_sword', chance: 0.05, min: 1, max: 1 }, { item: 'bread', chance: 0.25, min: 1, max: 1 }] });
+fixtureMonster({ id: 't_rat', name: 'Rat', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'stab', xp: 20, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 1, max: 2 }, { item: 'rat_meat', chance: 0.25, min: 1, max: 1 }] });
+fixtureMonster({ id: 't_goblin', name: 'Goblin', hitpoints: 20, accuracy: 10, defence: 10, maxHit: 3, attackSeconds: 3, weakness: 'stab', xp: 50, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 2, max: 6 }, { item: 'bronze_sword', chance: 0.05, min: 1, max: 1 }, { item: 'bread', chance: 0.25, min: 1, max: 1 }] });
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
@@ -797,7 +797,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     // the window holds at most LOOT_SLOTS item types; more are lost and counted
     const ids = Array.from({ length: C.LOOT_SLOTS + 5 }, (_, i) => `test_item_${i}`);
     for (const id of ids) ITEM_BY_ID[id] = { id, name: id, tag: 'Test', description: 'x', value: 0 };
-    MONSTER_BY_ID.test_many = { id: 'test_many', name: 'Many', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, xp: 0, loot: ids.map((item) => ({ item, chance: 1, min: 3, max: 3 })) };
+    MONSTER_BY_ID.test_many = { id: 'test_many', name: 'Many', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, weakness: 'stab', xp: 0, loot: ids.map((item) => ({ item, chance: 1, min: 3, max: 3 })) };
     const big = armed(6);
     startFight(big, 'c1', 'test_many');
     const br = run(big, 20_000);
@@ -805,7 +805,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('loot: the window never holds more than LOOT_SLOTS item types', w.length === C.LOOT_SLOTS);
     check('loot: stacks keep growing in a full window and extra item types are lost and counted', w.every((l) => l.qty >= 3) && Object.keys(br.lost).length === 5);
     // a monster with an empty loot table works and drops nothing
-    MONSTER_BY_ID.test_empty = { id: 'test_empty', name: 'Empty', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, xp: 0, loot: [] };
+    MONSTER_BY_ID.test_empty = { id: 'test_empty', name: 'Empty', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, weakness: 'stab', xp: 0, loot: [] };
     const em = armed(7);
     startFight(em, 'c1', 'test_empty');
     const er = run(em, 60_000);
@@ -1384,7 +1384,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check(`tiers: ${id} has a tree, an ore and a bar at level ${t.level}`, !!tree && !!ore && !!bar && tree.level === t.level && ore.level === t.level && bar.level === t.level);
     check(`tiers: ${id} bar uses its own ore and its logs and ore exist`, bar?.inputs[0]?.item === `${id}_ore` && !!ITEM_BY_ID[`${id}_logs`] && !!ITEM_BY_ID[`${id}_ore`] && bar.outputs[0]?.item === `${id}_bar`);
     const pieces = ACTIONS.filter((a) => a.id.startsWith(`smith_${id}_`));
-    check(`tiers: ${id} has seven gear pieces, each unlocking after its bar`, pieces.length === 7 && pieces.every((a) => a.level > t.level && a.inputs[0]?.item === `${id}_bar`));
+    check(`tiers: ${id} has nine gear pieces (seven and a dagger and a mace), each unlocking after its bar`, pieces.length === 9 && pieces.every((a) => a.level > t.level && a.inputs[0]?.item === `${id}_bar`));
     check(`tiers: ${id} gear beats the tier below`, t.n <= 6 || (ITEM_BY_ID[`${id}_sword`].equipment?.stats.damage ?? 0) > (ITEM_BY_ID[`tier${t.n - 1}_sword`].equipment?.stats.damage ?? 0));
   }
   // mithril (D66): a designed metal between steel and the placeholder tiers
@@ -1393,9 +1393,9 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const mPieces = ACTIONS.filter((a) => a.id.startsWith('smith_mithril_'));
     check('mithril: mined at level 35 for one ore, 4 seconds, 35 XP', ACTION_BY_ID['mine_mithril']?.level === 35 && ACTION_BY_ID['mine_mithril'].seconds === 4 && ACTION_BY_ID['mine_mithril'].xp === 35 && ACTION_BY_ID['mine_mithril'].outputs[0]?.item === 'mithril_ore' && ACTION_BY_ID['mine_mithril'].outputs[0]?.qty === 1);
     check('mithril: a pure metal, so the bar needs its ore alone and no coal, level 35, 5 seconds', mBar?.level === 35 && mBar.seconds === 5 && mBar.xp === 35 && mBar.inputs.length === 1 && mBar.inputs[0].item === 'mithril_ore' && mBar.inputs[0].qty === 1 && mBar.outputs[0]?.item === 'mithril_bar');
-    check('mithril: seven pieces with the steel bar counts, each unlocking after the bar', mPieces.length === 7 && ['sword', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => { const m = ACTION_BY_ID[`smith_mithril_${k}`]; const st = ACTION_BY_ID[`smith_steel_${k}`]; return !!m && !!st && m.inputs[0].item === 'mithril_bar' && m.inputs[0].qty === st.inputs[0].qty && m.level - 35 === st.level - 30 && m.level > mBar.level; }));
+    check('mithril: the seven armor and sword pieces with the steel bar counts, each unlocking after the bar (and a dagger and a mace, D72)', mPieces.length === 9 && ['sword', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => { const m = ACTION_BY_ID[`smith_mithril_${k}`]; const st = ACTION_BY_ID[`smith_steel_${k}`]; return !!m && !!st && m.inputs[0].item === 'mithril_bar' && m.inputs[0].qty === st.inputs[0].qty && m.level - 35 === st.level - 30 && m.level > mBar.level; }));
     check('mithril: the smithing tab sits right after steel, and its gear beats steel', METALS.indexOf('mithril') === METALS.indexOf('steel') + 1 && (ITEM_BY_ID['mithril_sword'].equipment?.stats.damage ?? 0) > (ITEM_BY_ID['steel_sword'].equipment?.stats.damage ?? 0) && ['helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => (ITEM_BY_ID[`mithril_${k}`].equipment?.stats.defence ?? 0) > (ITEM_BY_ID[`steel_${k}`].equipment?.stats.defence ?? 0)));
-    check('mithril: ore 30, bar 60, and every item has its own icon file', ITEM_BY_ID['mithril_ore'].value === 30 && ITEM_BY_ID['mithril_bar'].value === 60 && ITEMS.filter((i) => i.id.startsWith('mithril_')).length === 9 && ITEMS.filter((i) => i.id.startsWith('mithril_')).every((i) => ITEM_ICON[i.id] === i.id && existsSync(join(ROOT, 'src/assets/icons', `${i.id}.png`))));
+    check('mithril: ore 30, bar 60, and every item has its own icon file', ITEM_BY_ID['mithril_ore'].value === 30 && ITEM_BY_ID['mithril_bar'].value === 60 && ITEMS.filter((i) => i.id.startsWith('mithril_')).length === 11 && ITEMS.filter((i) => i.id.startsWith('mithril_')).every((i) => ITEM_ICON[i.id] === i.id && existsSync(join(ROOT, 'src/assets/icons', `${i.id}.png`))));
   }
   // adamantite and oricalcum (D70): pure metals that replaced the Tier 4 and Tier 5 ore, bar and gear
   {
@@ -1406,7 +1406,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
       check(`${m}: mined at level ${lvl} for one ore, 4 seconds, ${xp} XP`, mine?.level === lvl && mine.seconds === 4 && mine.xp === xp && mine.outputs.length === 1 && mine.outputs[0].item === `${m}_ore` && mine.outputs[0].qty === 1);
       check(`${m}: a pure metal, so the bar needs its ore alone, level ${lvl}, 5 seconds, ${xp} XP`, bar?.level === lvl && bar.seconds === 5 && bar.xp === xp && bar.inputs.length === 1 && bar.inputs[0].item === `${m}_ore` && bar.inputs[0].qty === 1 && bar.outputs[0]?.item === `${m}_bar`);
       check(`${m}: seven pieces with the steel bar counts, each unlocking after the bar, with a Smithing XP above mithril`, ['sword', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => { const a = ACTION_BY_ID[`smith_${m}_${k}`]; const st = ACTION_BY_ID[`smith_steel_${k}`]; const mi = ACTION_BY_ID[`smith_mithril_${k}`]; return !!a && !!st && a.inputs.length === 1 && a.inputs[0].item === `${m}_bar` && a.inputs[0].qty === st.inputs[0].qty && a.level > lvl && a.xp > mi.xp; }));
-      check(`${m}: ore ${oreValue}, bar ${barValue}, nine items with their own icon files`, ITEM_BY_ID[`${m}_ore`].value === oreValue && ITEM_BY_ID[`${m}_bar`].value === barValue && ITEMS.filter((i) => i.id.startsWith(`${m}_`)).length === 9 && ITEMS.filter((i) => i.id.startsWith(`${m}_`)).every((i) => ITEM_ICON[i.id] === i.id && existsSync(join(ROOT, 'src/assets/icons', `${i.id}.png`))));
+      check(`${m}: ore ${oreValue}, bar ${barValue}, eleven items with their own icon files`, ITEM_BY_ID[`${m}_ore`].value === oreValue && ITEM_BY_ID[`${m}_bar`].value === barValue && ITEMS.filter((i) => i.id.startsWith(`${m}_`)).length === 11 && ITEMS.filter((i) => i.id.startsWith(`${m}_`)).every((i) => ITEM_ICON[i.id] === i.id && existsSync(join(ROOT, 'src/assets/icons', `${i.id}.png`))));
       check(`${m}: gear beats the metal before it, defence ${defMult} times the base`, (ITEM_BY_ID[`${m}_sword`].equipment?.stats.damage ?? 0) === dmg && dmg > prevSword && ITEM_BY_ID[`${m}_body`].equipment?.stats.defence === 5 * defMult && ITEM_BY_ID[`${m}_helmet`].equipment?.stats.defence === 2 * defMult);
       prevSword = dmg;
     }
@@ -1777,6 +1777,22 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   tick(cast, 9100, { active: false });
   check('fight: a staff spends the spell runes per cast: Water Strike costs 1 air and 1 water, three casts in 9 s', cast.account.bank.air_rune === 47 && cast.account.bank.water_rune === 47);
   check('fight: a melee fight spends nothing from the Bank', (() => { const g = rig(gear('bronze_sword', { air_rune: 5, bronze_arrow: 5 })); tick(g, 10_000, { active: false }); return g.account.bank.air_rune === 5 && g.account.bank.bronze_arrow === 5; })());
+  // D72: attack types, weaknesses and the damage bonus
+  {
+    const foe = (weapon: string, monster: string) => { const g = gear(weapon, {}, { hitpoints: 90, defence: 60 }); startFight(g, 'c1', monster); g.characters[0].combat!.monsterHp = 1_000_000; return g; };
+    const biggest = (g: GameState) => { let top = 0; for (let t = 0; t < 120; t++) { tick(g, 1000, { active: false }); for (const l of g.characters[0].log) { const m = /for (\d+)\./.exec(l); if (m) top = Math.max(top, Number(m[1])); } } return top; };
+    const ch = (w: string) => gear(w).characters[0];
+    check('types: a sword slashes, a mace crushes, a dagger stabs, a bow is ranged, a staff is magic, and bare hands crush', attackType(ch('bronze_sword')) === 'slash' && attackType(ch('bronze_mace')) === 'crush' && attackType(ch('bronze_dagger')) === 'stab' && attackType(ch('shortbow')) === 'ranged' && attackType(ch('apprentice_staff')) === 'magic' && attackType(newGame(T0).characters[0]) === 'crush');
+    check('types: the dagger is faster and lighter than the sword and the mace slower and heavier, and all three are melee', ['bronze', 'iron', 'steel', 'mithril', 'adamantite', 'oricalcum', 'tier6', 'tier7', 'tier8'].every((m) => { const s = ITEM_BY_ID[`${m}_sword`].equipment as { speedSeconds: number; stats: { damage: number } }; const d = ITEM_BY_ID[`${m}_dagger`].equipment as { speedSeconds: number; stats: { damage: number } }; const k = ITEM_BY_ID[`${m}_mace`].equipment as { speedSeconds: number; stats: { damage: number } }; return d.speedSeconds === 2 && s.speedSeconds === 2.4 && k.speedSeconds === 2.8 && d.stats.damage <= s.stats.damage && k.stats.damage >= s.stats.damage && combatStyle(ch(`${m}_sword`) ) === 'melee'; }));
+    check('types: every metal that makes a sword also makes a dagger (1 bar) and a mace (3 bars); Silver and Gold make none', ACTIONS.filter((a) => /^smith_[a-z0-9]+_sword$/.test(a.id)).every((a) => { const m = a.id.split('_')[1]; const d = ACTION_BY_ID[`smith_${m}_dagger`]; const k = ACTION_BY_ID[`smith_${m}_mace`]; return !!d && !!k && d.inputs[0].qty === 1 && k.inputs[0].qty === 3 && d.inputs[0].item === `${m}_bar` && k.inputs[0].item === `${m}_bar` && d.level < a.level && k.level > a.level; }) && !ITEMS.some((i) => /^(silver|gold)_(sword|dagger|mace)$/.test(i.id)));
+    check('weakness: every monster has one of the five attack types, and all five are used', MONSTERS.every((m) => ['slash', 'crush', 'stab', 'ranged', 'magic'].includes(m.weakness)) && new Set(MONSTERS.map((m) => m.weakness)).size === 5);
+    check('weakness: skeletons are weak to crushing, ghosts to magic, rats to stabbing, chickens to slashing', MONSTER_BY_ID.skeleton.weakness === 'crush' && MONSTER_BY_ID.ghost.weakness === 'magic' && MONSTER_BY_ID.rat.weakness === 'stab' && MONSTER_BY_ID.chicken.weakness === 'slash');
+    check('weakness: the multiplier is 1.25 for the weak kind and 1 for any other', WEAKNESS_MULTIPLIER === 1.25 && weaknessMultiplier(ch('bronze_mace'), MONSTER_BY_ID.skeleton) === 1.25 && weaknessMultiplier(ch('bronze_sword'), MONSTER_BY_ID.skeleton) === 1 && weaknessMultiplier(ch('bronze_dagger'), MONSTER_BY_ID.rat) === 1.25 && weaknessMultiplier(ch('shortbow'), MONSTER_BY_ID.necromancer) === 1.25 && weaknessMultiplier(ch('apprentice_staff'), MONSTER_BY_ID.necromancer) === 1);
+    check('weakness: expected damage per second is 1.25 times higher against a weak monster', (() => { const c = ch('bronze_sword'); const a = playerDps(c, { ...MONSTER_BY_ID.chicken, weakness: 'stab' } as never); const b = playerDps(c, { ...MONSTER_BY_ID.chicken, weakness: 'slash' } as never); return Math.abs(b / a - 1.25) < 1e-9; })());
+    const weakHit = biggest(foe('bronze_sword', 'chicken')), plainHit = biggest(foe('bronze_mace', 'chicken'));
+    check('weakness: in a fight a hit of the weak kind can exceed the largest hit and any other kind cannot', weakHit > playerMaxHit(gear('bronze_sword').characters[0]) && plainHit <= playerMaxHit(gear('bronze_mace').characters[0]), `${weakHit} ${plainHit}`);
+    check('weakness: the largest hit with the weak kind is the largest hit times 1.25, rounded', weakHit === Math.round(playerMaxHit(gear('bronze_sword').characters[0]) * 1.25), String(weakHit));
+  }
   const dry = rig(gear('shortbow', { bronze_arrow: 2 }, { ranged: 30 }));
     tick(dry, 60_000, { active: false });
   check('fight: with no arrows left no attack happens, the monster keeps its hit points and keeps hitting', dry.account.bank.bronze_arrow === 0 && 1_000_000 - dry.characters[0].combat!.monsterHp <= 2 * playerMaxHit(dry.characters[0]) && (dry.characters[0].log.some((l) => /Chicken (hits|misses) you/.test(l)) || dry.characters[0].combat === null));

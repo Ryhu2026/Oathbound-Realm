@@ -1,5 +1,5 @@
 import { tierItems } from '../data/tiers';
-import type { EquipmentSlot, Item } from '../data/items';
+import type { AttackType, EquipmentSlot, Item } from '../data/items';
 
 // How things look (D16): verbs on cards, which flat icon belongs to which action, item or skill.
 // Icons are flat images made once from small 3D models (src/assets/icons). Anything without one yet
@@ -30,6 +30,8 @@ export const ITEM_ICON: Record<string, string> = {
   adamantite_ore: 'adamantite_ore',
   oricalcum_ore: 'oricalcum_ore',
   bronze_sword: 'sword',
+  bronze_dagger: 'bronze_dagger',
+  bronze_mace: 'bronze_mace',
   coins: 'coin',
   normal_logs: 'logs',
   oak_logs: 'logs_oak',
@@ -40,8 +42,14 @@ export const ITEM_ICON: Record<string, string> = {
   beef: 'wolf_meat',
   roast_boar: 'roast_boar',
   iron_sword: 'iron_sword',
+  iron_dagger: 'iron_dagger',
+  iron_mace: 'iron_mace',
   steel_sword: 'steel_sword',
+  steel_dagger: 'steel_dagger',
+  steel_mace: 'steel_mace',
   mithril_sword: 'mithril_sword',
+  mithril_dagger: 'mithril_dagger',
+  mithril_mace: 'mithril_mace',
   bronze_bar: 'bronze_bar',
   bronze_helmet: 'bronze_helmet',
   bronze_boots: 'bronze_boots',
@@ -75,6 +83,8 @@ export const ITEM_ICON: Record<string, string> = {
   mithril_legs: 'mithril_legs',
   mithril_body: 'mithril_body',
   adamantite_sword: 'adamantite_sword',
+  adamantite_dagger: 'adamantite_dagger',
+  adamantite_mace: 'adamantite_mace',
   adamantite_helmet: 'adamantite_helmet',
   adamantite_boots: 'adamantite_boots',
   adamantite_gloves: 'adamantite_gloves',
@@ -82,6 +92,8 @@ export const ITEM_ICON: Record<string, string> = {
   adamantite_legs: 'adamantite_legs',
   adamantite_body: 'adamantite_body',
   oricalcum_sword: 'oricalcum_sword',
+  oricalcum_dagger: 'oricalcum_dagger',
+  oricalcum_mace: 'oricalcum_mace',
   oricalcum_helmet: 'oricalcum_helmet',
   oricalcum_boots: 'oricalcum_boots',
   oricalcum_gloves: 'oricalcum_gloves',
@@ -235,12 +247,15 @@ export function iconHtml(file: string | undefined, label: string, size: number, 
   return `<span class="icon ph${grey ? ' grey' : ''}" style="${style};font-size:${Math.round(size * 0.5)}px">${label.slice(0, 1)}</span>`;
 }
 
+/** Display name of each kind of attack (D72). */
+export const ATTACK_NAME: Record<AttackType, string> = { slash: 'Slashing', crush: 'Crushing', stab: 'Stabbing', ranged: 'Ranged', magic: 'Magic' };
+
 /** Equipment stats as text, always all four so nothing is hidden (D19): "damage +2 · accuracy +4 · defence +0 · reduction 0% · 2.4 s". */
 export function gearText(it: Item): string {
   const e = it.equipment;
   if (!e) return '';
   const st = e.stats;
-  return `damage +${st.damage} · accuracy +${st.accuracy} · defence +${st.defence} · reduction ${st.reduction}%${e.slot === 'weapon' ? ` · ${e.speedSeconds} s` : ''}`;
+  return `damage +${st.damage} · accuracy +${st.accuracy} · defence +${st.defence} · reduction ${st.reduction}%${e.slot === 'weapon' ? ` · ${e.speedSeconds} s${e.attack ? ` · ${ATTACK_NAME[e.attack].toLowerCase()}` : e.style ? ` · ${ATTACK_NAME[e.style].toLowerCase()}` : ''}` : ''}`;
 }
 
 /** Display name of each equipment slot (D20). */

@@ -113,8 +113,14 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smelt_gold_bar | smithing | Gold Bar | 28 | 5 | 18 | 1 gold_ore | 1 gold_bar |
 | smelt_steel_bar | smithing | Steel Bar | 30 | 5 | 22 | 1 iron_ore, 2 coal | 1 steel_bar |
 | smith_bronze_sword | smithing | Bronze Sword | 3 | 5 | 20 | 2 bronze_bar | 1 bronze_sword |
+| smith_bronze_dagger | smithing | Bronze Dagger | 2 | 4 | 13 | 1 bronze_bar | 1 bronze_dagger |
+| smith_bronze_mace | smithing | Bronze Mace | 4 | 6 | 30 | 3 bronze_bar | 1 bronze_mace |
 | smith_iron_sword | smithing | Iron Sword | 18 | 6 | 45 | 2 iron_bar | 1 iron_sword |
+| smith_iron_dagger | smithing | Iron Dagger | 17 | 5 | 28 | 1 iron_bar | 1 iron_dagger |
+| smith_iron_mace | smithing | Iron Mace | 19 | 7 | 68 | 3 iron_bar | 1 iron_mace |
 | smith_steel_sword | smithing | Steel Sword | 33 | 7 | 80 | 2 steel_bar | 1 steel_sword |
+| smith_steel_dagger | smithing | Steel Dagger | 32 | 6 | 50 | 1 steel_bar | 1 steel_dagger |
+| smith_steel_mace | smithing | Steel Mace | 34 | 8 | 120 | 3 steel_bar | 1 steel_mace |
 | smith_bronze_helmet | smithing | Bronze Helmet | 3 | 5 | 12 | 1 bronze_bar | 1 bronze_helmet |
 | smith_bronze_boots | smithing | Bronze Boots | 4 | 5 | 12 | 1 bronze_bar | 1 bronze_boots |
 | smith_bronze_gloves | smithing | Bronze Gloves | 5 | 5 | 12 | 1 bronze_bar | 1 bronze_gloves |
@@ -137,6 +143,8 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smelt_adamantite_bar | smithing | Adamantite Bar | 40 | 5 | 40 | 1 adamantite_ore | 1 adamantite_bar |
 | smelt_oricalcum_bar | smithing | Oricalcum Bar | 50 | 5 | 45 | 1 oricalcum_ore | 1 oricalcum_bar |
 | smith_mithril_sword | smithing | Mithril Sword | 38 | 7 | 120 | 2 mithril_bar | 1 mithril_sword |
+| smith_mithril_dagger | smithing | Mithril Dagger | 37 | 6 | 75 | 1 mithril_bar | 1 mithril_dagger |
+| smith_mithril_mace | smithing | Mithril Mace | 39 | 8 | 180 | 3 mithril_bar | 1 mithril_mace |
 | smith_mithril_helmet | smithing | Mithril Helmet | 38 | 7 | 75 | 1 mithril_bar | 1 mithril_helmet |
 | smith_mithril_boots | smithing | Mithril Boots | 39 | 7 | 75 | 1 mithril_bar | 1 mithril_boots |
 | smith_mithril_gloves | smithing | Mithril Gloves | 40 | 7 | 75 | 1 mithril_bar | 1 mithril_gloves |
@@ -144,6 +152,8 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smith_mithril_legs | smithing | Mithril Legs | 42 | 8 | 120 | 2 mithril_bar | 1 mithril_legs |
 | smith_mithril_body | smithing | Mithril Body | 43 | 9 | 180 | 3 mithril_bar | 1 mithril_body |
 | smith_adamantite_sword | smithing | Adamantite Sword | 43 | 8 | 160 | 2 adamantite_bar | 1 adamantite_sword |
+| smith_adamantite_dagger | smithing | Adamantite Dagger | 42 | 7 | 100 | 1 adamantite_bar | 1 adamantite_dagger |
+| smith_adamantite_mace | smithing | Adamantite Mace | 44 | 9 | 240 | 3 adamantite_bar | 1 adamantite_mace |
 | smith_adamantite_helmet | smithing | Adamantite Helmet | 43 | 8 | 100 | 1 adamantite_bar | 1 adamantite_helmet |
 | smith_adamantite_boots | smithing | Adamantite Boots | 44 | 8 | 100 | 1 adamantite_bar | 1 adamantite_boots |
 | smith_adamantite_gloves | smithing | Adamantite Gloves | 45 | 8 | 100 | 1 adamantite_bar | 1 adamantite_gloves |
@@ -151,6 +161,8 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smith_adamantite_legs | smithing | Adamantite Legs | 47 | 9 | 160 | 2 adamantite_bar | 1 adamantite_legs |
 | smith_adamantite_body | smithing | Adamantite Body | 48 | 10 | 240 | 3 adamantite_bar | 1 adamantite_body |
 | smith_oricalcum_sword | smithing | Oricalcum Sword | 53 | 9 | 200 | 2 oricalcum_bar | 1 oricalcum_sword |
+| smith_oricalcum_dagger | smithing | Oricalcum Dagger | 52 | 8 | 125 | 1 oricalcum_bar | 1 oricalcum_dagger |
+| smith_oricalcum_mace | smithing | Oricalcum Mace | 54 | 10 | 300 | 3 oricalcum_bar | 1 oricalcum_mace |
 | smith_oricalcum_helmet | smithing | Oricalcum Helmet | 53 | 9 | 125 | 1 oricalcum_bar | 1 oricalcum_helmet |
 | smith_oricalcum_boots | smithing | Oricalcum Boots | 54 | 9 | 125 | 1 oricalcum_bar | 1 oricalcum_boots |
 | smith_oricalcum_gloves | smithing | Oricalcum Gloves | 55 | 9 | 125 | 1 oricalcum_bar | 1 oricalcum_gloves |
@@ -220,6 +232,8 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | mine_tier6_ore | mining | Tier 6 Ore | 64 | 8 | 90 | none | 1 tier6_ore |
 | smelt_tier6_bar | smithing | Tier 6 Bar | 64 | 8 | 64 | 1 tier6_ore, 3 coal | 1 tier6_bar |
 | smith_tier6_sword | smithing | Tier 6 Sword | 67 | 10 | 224 | 2 tier6_bar | 1 tier6_sword |
+| smith_tier6_dagger | smithing | Tier 6 Dagger | 66 | 9 | 140 | 1 tier6_bar | 1 tier6_dagger |
+| smith_tier6_mace | smithing | Tier 6 Mace | 68 | 10 | 336 | 3 tier6_bar | 1 tier6_mace |
 | smith_tier6_helmet | smithing | Tier 6 Helmet | 67 | 10 | 140 | 1 tier6_bar | 1 tier6_helmet |
 | smith_tier6_boots | smithing | Tier 6 Boots | 68 | 10 | 140 | 1 tier6_bar | 1 tier6_boots |
 | smith_tier6_gloves | smithing | Tier 6 Gloves | 69 | 10 | 140 | 1 tier6_bar | 1 tier6_gloves |
@@ -230,6 +244,8 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | mine_tier7_ore | mining | Tier 7 Ore | 76 | 9 | 110 | none | 1 tier7_ore |
 | smelt_tier7_bar | smithing | Tier 7 Bar | 76 | 9 | 78 | 1 tier7_ore, 3 coal | 1 tier7_bar |
 | smith_tier7_sword | smithing | Tier 7 Sword | 79 | 11 | 272 | 2 tier7_bar | 1 tier7_sword |
+| smith_tier7_dagger | smithing | Tier 7 Dagger | 78 | 10 | 170 | 1 tier7_bar | 1 tier7_dagger |
+| smith_tier7_mace | smithing | Tier 7 Mace | 80 | 11 | 408 | 3 tier7_bar | 1 tier7_mace |
 | smith_tier7_helmet | smithing | Tier 7 Helmet | 79 | 11 | 170 | 1 tier7_bar | 1 tier7_helmet |
 | smith_tier7_boots | smithing | Tier 7 Boots | 80 | 11 | 170 | 1 tier7_bar | 1 tier7_boots |
 | smith_tier7_gloves | smithing | Tier 7 Gloves | 81 | 11 | 170 | 1 tier7_bar | 1 tier7_gloves |
@@ -240,6 +256,8 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | mine_tier8_ore | mining | Tier 8 Ore | 88 | 10 | 130 | none | 1 tier8_ore |
 | smelt_tier8_bar | smithing | Tier 8 Bar | 88 | 10 | 92 | 1 tier8_ore, 3 coal | 1 tier8_bar |
 | smith_tier8_sword | smithing | Tier 8 Sword | 91 | 12 | 320 | 2 tier8_bar | 1 tier8_sword |
+| smith_tier8_dagger | smithing | Tier 8 Dagger | 90 | 11 | 200 | 1 tier8_bar | 1 tier8_dagger |
+| smith_tier8_mace | smithing | Tier 8 Mace | 92 | 12 | 480 | 3 tier8_bar | 1 tier8_mace |
 | smith_tier8_helmet | smithing | Tier 8 Helmet | 91 | 12 | 200 | 1 tier8_bar | 1 tier8_helmet |
 | smith_tier8_boots | smithing | Tier 8 Boots | 92 | 12 | 200 | 1 tier8_bar | 1 tier8_boots |
 | smith_tier8_gloves | smithing | Tier 8 Gloves | 93 | 12 | 200 | 1 tier8_bar | 1 tier8_gloves |

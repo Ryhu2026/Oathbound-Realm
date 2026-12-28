@@ -71,6 +71,21 @@ for m, col in METALS.items():
     d.polygon([(230, 560), (460, 790), (410, 840), (180, 610)], fill=rgba((90, 70, 50))); d.line([300, 620, 400, 720], fill=rgba(darker(col, .4)), width=40)
     d.polygon([(190, 700), (330, 840), (250, 920), (110, 780)], fill=rgba(LEATHER)); d.ellipse([60, 800, 180, 920], fill=rgba(darker(col, .2)))
     if m != 'bronze': save(im, f'{m}_sword')
+    # dagger (D72): a short, broad blade with a small guard
+    im, d = canvas()
+    d.polygon([(800, 120), (910, 230), (540, 640), (430, 530)], fill=rgba(lighter(col, .25))); d.polygon([(910, 230), (540, 640), (490, 590), (860, 180)], fill=rgba(col))
+    d.polygon([(300, 560), (520, 780), (470, 830), (250, 610)], fill=rgba((90, 70, 50))); d.line([380, 640, 450, 710], fill=rgba(darker(col, .4)), width=36)
+    d.polygon([(210, 690), (340, 820), (260, 900), (130, 770)], fill=rgba(LEATHER)); d.ellipse([90, 780, 200, 890], fill=rgba(darker(col, .2)))
+    save(im, f'{m}_dagger')
+    # mace (D72): a wooden haft and a flanged round head
+    im, d = canvas()
+    d.polygon([(150, 800), (230, 880), (690, 430), (610, 350)], fill=rgba(WOOD)); d.ellipse([110, 770, 230, 890], fill=rgba(darker(col, .2)))
+    cx, cy = 700, 330
+    for i in range(8):
+        a = i * math.pi / 4; b = a + math.pi / 8
+        d.polygon([(cx + 150 * math.cos(a - .28), cy + 150 * math.sin(a - .28)), (cx + 260 * math.cos(a), cy + 260 * math.sin(a)), (cx + 150 * math.cos(a + .28), cy + 150 * math.sin(a + .28))], fill=rgba(darker(col, .15)))
+    d.ellipse([cx - 190, cy - 190, cx + 190, cy + 190], fill=rgba(col)); d.ellipse([cx - 90, cy - 90, cx + 90, cy + 90], fill=rgba(lighter(col, .25)))
+    im = right_shade(im, col, 560, .2); save(im, f'{m}_mace')
     # helmet
     im, d = canvas()
     d.pieslice([200, 180, 824, 800], 180, 360, fill=rgba(col)); d.rectangle([200, 490, 824, 780], fill=rgba(col)); d.rectangle([470, 490, 554, 780], fill=rgba((40, 30, 24)))

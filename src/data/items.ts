@@ -25,9 +25,15 @@ export interface EquipmentStats {
 /** How a weapon fights (D55). A weapon with no style is melee; a bow is ranged and spends arrows; a staff is magic and casts spells that spend runes. */
 export type CombatStyle = 'melee' | 'ranged' | 'magic';
 
+/**
+ * What kind of blow an attack is (D72). Melee splits into three kinds by weapon: a sword slashes, a mace crushes, a dagger stabs;
+ * a bow is ranged and a staff is magic. A monster is weak to one kind and takes more damage from it.
+ */
+export type AttackType = 'slash' | 'crush' | 'stab' | 'ranged' | 'magic';
+
 /** A weapon also has an attack speed; every other slot does not. The union makes a weapon without a speed a type error. */
 export type Equipment =
-  | { slot: 'weapon'; stats: EquipmentStats; speedSeconds: number; style?: Exclude<CombatStyle, 'melee'> }
+  | { slot: 'weapon'; stats: EquipmentStats; speedSeconds: number; style?: Exclude<CombatStyle, 'melee'>; attack?: 'slash' | 'crush' | 'stab' }
   | { slot: Exclude<EquipmentSlot, 'weapon'>; stats: EquipmentStats };
 
 export interface Item {
@@ -50,7 +56,11 @@ export interface Item {
 /** Currency is money, not goods: it cannot be sold (D24). */
 export const isSellable = (item: Item): boolean => item.tag !== 'Currency';
 
-const sword = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 2.4 });
+const sword = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 2.4, attack: 'slash' });
+/** A mace crushes: slower and heavier than a sword (D72). */
+const mace = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 2.8, attack: 'crush' });
+/** A dagger stabs: faster and lighter than a sword (D72). */
+const dagger = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 2.0, attack: 'stab' });
 
 const bow = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 2.7, style: 'ranged' });
 const staff = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 3, style: 'magic' });
@@ -80,9 +90,17 @@ export const ITEMS: readonly Item[] = [
   { id: 'adamantite_bar', name: 'Adamantite Bar', tag: 'Bar', description: 'A bar of adamantite.', value: 90 },
   { id: 'oricalcum_bar', name: 'Oricalcum Bar', tag: 'Bar', description: 'A bar of oricalcum.', value: 120 },
   { id: 'bronze_sword', name: 'Bronze Sword', tag: 'Weapon', description: 'A plain bronze blade. A weapon for beginners.', value: 30, equipment: sword(2, 4) },
+  { id: 'bronze_dagger', name: 'Bronze Dagger', tag: 'Weapon', description: 'A short bronze blade that stabs quickly.', value: 15, equipment: dagger(2, 4) },
+  { id: 'bronze_mace', name: 'Bronze Mace', tag: 'Weapon', description: 'A heavy bronze mace that crushes slowly.', value: 45, equipment: mace(3, 4) },
   { id: 'iron_sword', name: 'Iron Sword', tag: 'Weapon', description: 'An iron blade that hits harder and truer than bronze.', value: 80, equipment: sword(4, 8) },
+  { id: 'iron_dagger', name: 'Iron Dagger', tag: 'Weapon', description: 'A short iron blade that stabs quickly.', value: 40, equipment: dagger(3, 8) },
+  { id: 'iron_mace', name: 'Iron Mace', tag: 'Weapon', description: 'A heavy iron mace that crushes slowly.', value: 120, equipment: mace(5, 8) },
   { id: 'steel_sword', name: 'Steel Sword', tag: 'Weapon', description: 'A steel blade, the best sword so far.', value: 160, equipment: sword(6, 12) },
+  { id: 'steel_dagger', name: 'Steel Dagger', tag: 'Weapon', description: 'A short steel blade that stabs quickly.', value: 80, equipment: dagger(5, 12) },
+  { id: 'steel_mace', name: 'Steel Mace', tag: 'Weapon', description: 'A heavy steel mace that crushes slowly.', value: 240, equipment: mace(8, 12) },
   { id: 'mithril_sword', name: 'Mithril Sword', tag: 'Weapon', description: 'A pale blue blade, the best sword so far.', value: 240, equipment: sword(8, 16) },
+  { id: 'mithril_dagger', name: 'Mithril Dagger', tag: 'Weapon', description: 'A short mithril blade that stabs quickly.', value: 120, equipment: dagger(6, 16) },
+  { id: 'mithril_mace', name: 'Mithril Mace', tag: 'Weapon', description: 'A heavy mithril mace that crushes slowly.', value: 360, equipment: mace(10, 16) },
   { id: 'bronze_helmet', name: 'Bronze Helmet', tag: 'Armor', description: 'A bronze helmet that guards the head.', value: 10, equipment: armor('helmet', 2) },
   { id: 'bronze_boots', name: 'Bronze Boots', tag: 'Armor', description: 'A pair of bronze boots.', value: 10, equipment: armor('boots', 1) },
   { id: 'bronze_gloves', name: 'Bronze Gloves', tag: 'Armor', description: 'A pair of bronze gauntlets for the hands.', value: 10, equipment: armor('gloves', 1) },
@@ -108,6 +126,8 @@ export const ITEMS: readonly Item[] = [
   { id: 'mithril_legs', name: 'Mithril Legs', tag: 'Armor', description: 'A pair of mithril greaves that guard the legs.', value: 120, equipment: armor('legs', 12) },
   { id: 'mithril_body', name: 'Mithril Body', tag: 'Armor', description: 'A mithril breastplate, the sturdiest piece of the set.', value: 180, equipment: armor('body', 20) },
   { id: 'adamantite_sword', name: 'Adamantite Sword', tag: 'Weapon', description: 'A dark green blade, the best sword so far.', value: 360, equipment: sword(10, 20) },
+  { id: 'adamantite_dagger', name: 'Adamantite Dagger', tag: 'Weapon', description: 'A short adamantite blade that stabs quickly.', value: 180, equipment: dagger(8, 20) },
+  { id: 'adamantite_mace', name: 'Adamantite Mace', tag: 'Weapon', description: 'A heavy adamantite mace that crushes slowly.', value: 540, equipment: mace(13, 20) },
   { id: 'adamantite_helmet', name: 'Adamantite Helmet', tag: 'Armor', description: 'An adamantite helmet that guards the head.', value: 90, equipment: armor('helmet', 10) },
   { id: 'adamantite_boots', name: 'Adamantite Boots', tag: 'Armor', description: 'A pair of adamantite boots.', value: 90, equipment: armor('boots', 5) },
   { id: 'adamantite_gloves', name: 'Adamantite Gloves', tag: 'Armor', description: 'A pair of adamantite gauntlets for the hands.', value: 90, equipment: armor('gloves', 5) },
@@ -115,6 +135,8 @@ export const ITEMS: readonly Item[] = [
   { id: 'adamantite_legs', name: 'Adamantite Legs', tag: 'Armor', description: 'A pair of adamantite greaves that guard the legs.', value: 180, equipment: armor('legs', 15) },
   { id: 'adamantite_body', name: 'Adamantite Body', tag: 'Armor', description: 'An adamantite breastplate, the sturdiest piece of the set.', value: 270, equipment: armor('body', 25) },
   { id: 'oricalcum_sword', name: 'Oricalcum Sword', tag: 'Weapon', description: 'A rust red blade, the best sword so far.', value: 480, equipment: sword(12, 24) },
+  { id: 'oricalcum_dagger', name: 'Oricalcum Dagger', tag: 'Weapon', description: 'A short oricalcum blade that stabs quickly.', value: 240, equipment: dagger(9, 24) },
+  { id: 'oricalcum_mace', name: 'Oricalcum Mace', tag: 'Weapon', description: 'A heavy oricalcum mace that crushes slowly.', value: 720, equipment: mace(15, 24) },
   { id: 'oricalcum_helmet', name: 'Oricalcum Helmet', tag: 'Armor', description: 'An oricalcum helmet that guards the head.', value: 120, equipment: armor('helmet', 12) },
   { id: 'oricalcum_boots', name: 'Oricalcum Boots', tag: 'Armor', description: 'A pair of oricalcum boots.', value: 120, equipment: armor('boots', 6) },
   { id: 'oricalcum_gloves', name: 'Oricalcum Gloves', tag: 'Armor', description: 'A pair of oricalcum gauntlets for the hands.', value: 120, equipment: armor('gloves', 6) },

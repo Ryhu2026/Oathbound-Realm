@@ -299,6 +299,8 @@ def tint(src, name, hue, sat, bright=1.0):
 for n, (hue, sat) in TIER_HUES.items():
     for piece in ('sword', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body'):
         tint('steel_' + piece, f'tier{n}_{piece}', hue, sat)
+    if n >= 6:
+        for piece in ('dagger', 'mace'): tint('steel_' + piece, f'tier{n}_{piece}', hue, sat)
     tint('steel_bar', f'tier{n}_bar', hue, sat); tint('logs_oak', f'tier{n}_logs', hue, sat * .8)
     tint('iron', f'tier{n}_ore', hue, sat * .9)
 print('done')

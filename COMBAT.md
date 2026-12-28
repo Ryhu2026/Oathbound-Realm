@@ -35,31 +35,43 @@ A monster can carry a `boss` flag and an area can name it in its `boss` slot (D3
 
 Accuracy and Defence are ratings (D19), not levels: a monster's accuracy against your defence rating sets its chance to hit you, and your accuracy rating against its defence sets your chance to hit it. A tougher monster has a higher defence rating, so you need more accuracy (Attack level and gear) to hit it as often. Every monster states all of: hitpoints, accuracy, defence, max hit and attack seconds.
 
-| Id | Name | Hitpoints | Accuracy | Defence | Max hit | Attack seconds | XP |
-|---|---|---|---|---|---|---|---|
-| chicken | Chicken | 10 | 6 | 6 | 1 | 3 | 20 |
-| duck | Duck | 16 | 8 | 8 | 2 | 3 | 32 |
-| cow | Cow | 30 | 10 | 14 | 3 | 4 | 60 |
-| farm_hand | Farm Hand | 34 | 16 | 14 | 5 | 3 | 85 |
-| master_farmer | Master Farmer | 75 | 20 | 18 | 6 | 3 | 190 |
-| rat | Rat | 16 | 12 | 10 | 3 | 2.5 | 45 |
-| skeleton | Skeleton | 38 | 20 | 28 | 7 | 3 | 85 |
-| zombie | Zombie | 70 | 20 | 16 | 10 | 4.5 | 105 |
-| ghost | Ghost | 48 | 34 | 32 | 8 | 2.5 | 130 |
-| spectre | Spectre | 66 | 40 | 38 | 11 | 3 | 170 |
-| necromancer | Necromancer | 160 | 46 | 42 | 14 | 3.5 | 400 |
-| tunnel_rat | Tunnel Rat | 40 | 24 | 20 | 6 | 2.5 | 45 |
-| cave_goblin | Cave Goblin | 52 | 28 | 26 | 8 | 3 | 60 |
-| hobgoblin | Hobgoblin | 84 | 38 | 36 | 12 | 3.5 | 95 |
-| stone_ogre | Stone Ogre | 125 | 40 | 56 | 15 | 4.5 | 130 |
-| deep_troll | Deep Troll | 135 | 52 | 48 | 17 | 4 | 150 |
-| cavern_wyrm | Cavern Wyrm | 260 | 60 | 56 | 21 | 3.5 | 330 |
-| mire_crab | Mire Crab | 100 | 46 | 54 | 13 | 3.5 | 160 |
-| bog_toad | Bog Toad | 90 | 50 | 40 | 14 | 3 | 145 |
-| reed_stalker | Reed Stalker | 130 | 66 | 58 | 19 | 3 | 200 |
-| drowned_pikeman | Drowned Pikeman | 165 | 68 | 66 | 23 | 4 | 260 |
-| fen_hag | Fen Hag | 150 | 84 | 64 | 21 | 3 | 290 |
-| swamp_hydra | Swamp Hydra | 420 | 80 | 72 | 28 | 4 | 700 |
+| Id | Name | Hitpoints | Accuracy | Defence | Max hit | Attack seconds | XP | Weak to |
+|---|---|---|---|---|---|---|---|---|
+| chicken | Chicken | 10 | 6 | 6 | 1 | 3 | 20 | slash |
+| duck | Duck | 16 | 8 | 8 | 2 | 3 | 32 | slash |
+| cow | Cow | 30 | 10 | 14 | 3 | 4 | 60 | crush |
+| farm_hand | Farm Hand | 34 | 16 | 14 | 5 | 3 | 85 | slash |
+| master_farmer | Master Farmer | 75 | 20 | 18 | 6 | 3 | 190 | stab |
+| rat | Rat | 16 | 12 | 10 | 3 | 2.5 | 45 | stab |
+| skeleton | Skeleton | 38 | 20 | 28 | 7 | 3 | 85 | crush |
+| zombie | Zombie | 70 | 20 | 16 | 10 | 4.5 | 105 | slash |
+| ghost | Ghost | 48 | 34 | 32 | 8 | 2.5 | 130 | magic |
+| spectre | Spectre | 66 | 40 | 38 | 11 | 3 | 170 | magic |
+| necromancer | Necromancer | 160 | 46 | 42 | 14 | 3.5 | 400 | ranged |
+| tunnel_rat | Tunnel Rat | 40 | 24 | 20 | 6 | 2.5 | 45 | stab |
+| cave_goblin | Cave Goblin | 52 | 28 | 26 | 8 | 3 | 60 | stab |
+| hobgoblin | Hobgoblin | 84 | 38 | 36 | 12 | 3.5 | 95 | slash |
+| stone_ogre | Stone Ogre | 125 | 40 | 56 | 15 | 4.5 | 130 | crush |
+| deep_troll | Deep Troll | 135 | 52 | 48 | 17 | 4 | 150 | slash |
+| cavern_wyrm | Cavern Wyrm | 260 | 60 | 56 | 21 | 3.5 | 330 | ranged |
+| mire_crab | Mire Crab | 100 | 46 | 54 | 13 | 3.5 | 160 | crush |
+| bog_toad | Bog Toad | 90 | 50 | 40 | 14 | 3 | 145 | slash |
+| reed_stalker | Reed Stalker | 130 | 66 | 58 | 19 | 3 | 200 | slash |
+| drowned_pikeman | Drowned Pikeman | 165 | 68 | 66 | 23 | 4 | 260 | crush |
+| fen_hag | Fen Hag | 150 | 84 | 64 | 21 | 3 | 290 | ranged |
+| swamp_hydra | Swamp Hydra | 420 | 80 | 72 | 28 | 4 | 700 | magic |
+
+## Attack types and weaknesses (D72)
+
+Every attack is one of five kinds. Melee has three, chosen by the weapon: a **sword slashes**, a **mace crushes**, a **dagger stabs**; with no weapon the fists crush. A **bow** is ranged and a **staff** is magic. A monster is **weak to** exactly one kind (the last column of the Monsters table) and a hit of that kind does **1.25 times** the damage, rounded to a whole number; the damage roll and everything else stay as they are, so the other four kinds do normal damage. There is no resistance yet. The weakness is always shown: on the monster's card and in the fight view, next to the kind of attack the worn weapon deals.
+
+| Weapon | Kind | Attack speed | Damage compared with the sword | Smithing bars |
+|---|---|---|---|---|
+| sword | slash | 2.4 s | 1 times | 2 |
+| mace | crush | 2.8 s | 1.25 times | 3 |
+| dagger | stab | 2.0 s | 0.75 times | 1 |
+
+Every metal that makes armor and weapons makes all three melee weapons (Silver and Gold make none, and every new metal with gear will). The Smithing level of a dagger is one below its sword and a mace one above it. The damage multiplier is a placeholder for balancing (D6); the weaknesses follow common fantasy logic (skeletons and shells crushed, rats and goblins stabbed, ghosts and the hydra burned or dispelled, casters shot) and are meant to be rebalanced later.
 
 ## Combat styles
 

@@ -24,6 +24,8 @@ export const PLACEHOLDER_TIERS: readonly PlaceholderTier[] = [
 /** Smithing level offsets and costs of the seven pieces, as bronze, iron and steel have them (D13, D25): [piece, level offset, bars, XP at steel]. */
 const PIECES: readonly (readonly [string, string, number, number, number])[] = [
   ['sword', 'Sword', 3, 2, 80],
+  ['dagger', 'Dagger', 2, 1, 50],
+  ['mace', 'Mace', 4, 3, 120],
   ['helmet', 'Helmet', 3, 1, 50],
   ['boots', 'Boots', 4, 1, 50],
   ['gloves', 'Gloves', 5, 1, 50],
@@ -31,6 +33,13 @@ const PIECES: readonly (readonly [string, string, number, number, number])[] = [
   ['legs', 'Legs', 7, 2, 80],
   ['body', 'Body', 8, 3, 120],
 ];
+
+/** The three melee weapons (D72): damage as a share of the sword's, attack speed, the kind of blow and the sell value in bars. */
+const WEAPONS: Record<string, { damage: number; speed: number; attack: 'slash' | 'crush' | 'stab'; valueBars: number }> = {
+  sword: { damage: 1, speed: 2.4, attack: 'slash', valueBars: 4 },
+  dagger: { damage: 0.75, speed: 2.0, attack: 'stab', valueBars: 2 },
+  mace: { damage: 1.25, speed: 2.8, attack: 'crush', valueBars: 6 },
+};
 
 /** Defence per tier for each armor piece (bronze, iron and steel give 1, 2 and 3 times this). */
 const DEFENCE_PER_TIER: Record<string, number> = { helmet: 2, boots: 1, gloves: 1, shield: 3, legs: 3, body: 5 };
@@ -49,12 +58,12 @@ export function tierItems(): Item[] {
     out.push({ id: `${id}_ore`, name: `Tier ${t.n} Ore`, tag: 'Ore', description: `Placeholder ore of tier ${t.n}. The designer will supply the real name.`, value: 8 + 5 * k });
     out.push({ id: `${id}_bar`, name: `Tier ${t.n} Bar`, tag: 'Bar', description: `A placeholder bar of tier ${t.n}. The designer will supply the real name.`, value: bar });
     for (const [piece, label, , bars] of PIECES) {
-      const weapon = piece === 'sword';
+      const weapon = WEAPONS[piece];
       const stats = weapon
-        ? { damage: 6 + 2 * k, accuracy: 12 + 4 * k, defence: 0, reduction: 0 }
+        ? { damage: Math.max(1, Math.floor((6 + 2 * k) * weapon.damage + 0.5)), accuracy: 12 + 4 * k, defence: 0, reduction: 0 }
         : { damage: 0, accuracy: 0, defence: DEFENCE_PER_TIER[piece] * t.n, reduction: Math.ceil((DEFENCE_PER_TIER[piece] * t.n) / 2) };
-      const equipment: Equipment = weapon ? { slot: 'weapon', stats, speedSeconds: 2.4 } : { slot: piece as Exclude<Equipment['slot'], 'weapon'>, stats };
-      out.push({ id: `${id}_${piece}`, name: `Tier ${t.n} ${label}`, tag: weapon ? 'Weapon' : 'Armor', description: `A placeholder ${label.toLowerCase()} of tier ${t.n}. The designer will supply the real name.`, value: bar * (weapon ? 4 : bars), equipment });
+      const equipment: Equipment = weapon ? { slot: 'weapon', stats, speedSeconds: weapon.speed, attack: weapon.attack } : { slot: piece as Exclude<Equipment['slot'], 'weapon'>, stats };
+      out.push({ id: `${id}_${piece}`, name: `Tier ${t.n} ${label}`, tag: weapon ? 'Weapon' : 'Armor', description: `A placeholder ${label.toLowerCase()} of tier ${t.n}. The designer will supply the real name.`, value: bar * (weapon ? weapon.valueBars : bars), equipment });
     }
   }
   return out;

@@ -2,7 +2,7 @@
 import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, type Ability } from '../data/abilities';
 import { PRAYER_BY_ID, prayerWorks, type Prayer } from '../data/prayers';
 import { PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, COMBAT_XP_MULTIPLIER, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
-import { ITEM_BY_ID, type CombatStyle, type EquipmentStats } from '../data/items';
+import { ITEM_BY_ID, type AttackType, type CombatStyle, type EquipmentStats } from '../data/items';
 import { SPELL_BY_ID, type Spell } from '../data/spells';
 import { MONSTER_BY_ID, type Monster } from '../data/monsters';
 import { UNLOCK_BY_ID } from '../data/unlocks';
@@ -106,6 +106,20 @@ export function reducedDamage(ch: Character, dmg: number): number {
 export function combatStyle(ch: Character): CombatStyle {
   const e = weaponOf(ch)?.equipment;
   return e?.slot === 'weapon' && e.style ? e.style : 'melee';
+}
+
+/** The kind of blow the worn weapon deals (D72): a sword slashes, a mace crushes, a dagger stabs, a bow is ranged, a staff is magic. With no weapon the fists crush. */
+export function attackType(ch: Character): AttackType {
+  const style = combatStyle(ch);
+  if (style !== 'melee') return style;
+  const e = weaponOf(ch)?.equipment;
+  return e?.slot === 'weapon' && e.attack ? e.attack : 'crush';
+}
+
+/** A hit of the kind a monster is weak to does 1.25 times the damage (D72); every other kind does the normal damage. */
+export const WEAKNESS_MULTIPLIER = 1.25;
+export function weaknessMultiplier(ch: Character, m: Monster): number {
+  return attackType(ch) === m.weakness ? WEAKNESS_MULTIPLIER : 1;
 }
 
 /** The skill whose level sets accuracy for a style, and the one that sets damage: Attack and Strength for melee, one skill for each of the others (D55). */
@@ -214,7 +228,7 @@ export function averageHit(maxHit: number): number {
 
 /** Expected damage per second the character deals to a monster (hits and misses averaged, no abilities). */
 export function playerDps(ch: Character, m: Monster): number {
-  return (playerHitChance(ch, m.defence) * averageHit(playerMaxHit(ch))) / (playerAttackMs(ch) / 1000);
+  return (playerHitChance(ch, m.defence) * averageHit(playerMaxHit(ch)) * weaknessMultiplier(ch, m)) / (playerAttackMs(ch) / 1000);
 }
 
 /** Expected damage per second a monster deals to the character. */

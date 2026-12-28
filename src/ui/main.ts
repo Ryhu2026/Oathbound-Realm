@@ -28,14 +28,14 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { STYLE_TRAINING, trainingSplit, combatStyle, chosenAmmo, chosenSpell, suppliesLeft, STYLE_SKILLS, boostedLevel, maxPrayerPoints, abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { STYLE_TRAINING, trainingSplit, combatStyle, attackType, WEAKNESS_MULTIPLIER, chosenAmmo, chosenSpell, suppliesLeft, STYLE_SKILLS, boostedLevel, maxPrayerPoints, abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { SAVE_SLOT_COUNT, slotKey, slotSummary, type SlotSummary } from '../core/slots';
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
 import { loadSettings, saveSettings, settingsKeyFor } from './settings';
-import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SLOT_NAME, VERB, gearText, iconHtml } from './look';
+import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SLOT_NAME, VERB, ATTACK_NAME, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
 const SAVE_BASE = saveKeyFor(location.pathname);
@@ -586,7 +586,8 @@ const statRow = (k: string, v: string, cls = '') => `<dt>${k}</dt><dd class="${c
 function matchupRows(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
   const youHit = Math.round(100 * playerHitChance(ch, mo.defence));
   const itHits = Math.round(100 * hitChance(mo.accuracy, defenceRating(ch)));
-  return `${statRow('You hit it', `${youHit}%`, youHit >= 50 ? 'good' : 'bad')}${statRow('It hits you', `${itHits}%`, itHits <= 50 ? 'good' : 'bad')}`;
+  const weak = attackType(ch) === mo.weakness;
+  return `${statRow('Weak to', `${ATTACK_NAME[mo.weakness]}${weak ? ` (your hits do ${WEAKNESS_MULTIPLIER} times the damage)` : ''}`, weak ? 'good' : '')}${statRow('Your attack', ATTACK_NAME[attackType(ch)])}${statRow('You hit it', `${youHit}%`, youHit >= 50 ? 'good' : 'bad')}${statRow('It hits you', `${itHits}%`, itHits <= 50 ? 'good' : 'bad')}`;
 }
 
 function monsterCard(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
