@@ -523,6 +523,8 @@ const M: Mutation[] = [
   { name: 'types: the iron dagger loses its icon entry', file: 'src/ui/look.ts', from: "  iron_dagger: 'iron_dagger',\n", to: '' },
   { name: 'types: the weapon text drops the kind of attack', file: 'src/ui/look.ts', from: "${e.attack ? ` · ${ATTACK_NAME[e.attack].toLowerCase()}`", to: "${e.attack ? ''" },
   { name: 'weakness: the fight view hides the weakness row', file: 'src/ui/main.ts', from: "${statRow('Weak to',", to: "${statRow('Strong to',", },
+  { name: 'weakness: the fight view shows the plain largest hit', file: 'src/ui/main.ts', from: "weaknessMultiplier(ch, m) > 1 ? `1 – ${playerMaxHitAgainst(ch, m)}", to: "weaknessMultiplier(ch, m) > 1 ? `1 – ${playerMaxHit(ch)}" },
+  { name: 'weakness: the largest hit against a monster ignores the weakness', file: 'src/core/rules.ts', from: "return Math.round(playerMaxHit(ch) * weaknessMultiplier(ch, m));", to: "return Math.round(playerMaxHit(ch) * 1);" },
   { name: 'crafting: the skill is not a crafting kind', file: 'src/data/skills.ts', from: "{ id: 'crafting', name: 'Crafting', kind: 'crafting' }", to: "{ id: 'crafting', name: 'Crafting', kind: 'gathering' }" },
   { name: 'crafting: a placeholder has a name', file: 'src/data/crafting.ts', from: "{ id: 'craft_3', name: ''", to: "{ id: 'craft_3', name: 'Sword'" },
   { name: 'crafting: a material has no quantity', file: 'src/data/crafting.ts', from: "{ id: 'craft_1', name: '', level: 1, materials: [A(2)] }", to: "{ id: 'craft_1', name: '', level: 1, materials: [A(0)] }" },

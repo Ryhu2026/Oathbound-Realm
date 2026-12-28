@@ -216,6 +216,11 @@ export function playerMaxHit(ch: Character): number {
   return 1 + Math.floor(boostedLevel(ch, STYLE_SKILLS[style].damage) / STRENGTH_PER_MAX_HIT) + equipmentTotals(ch).damage + arrow;
 }
 
+/** The largest hit against a given monster (D72): the usual largest hit, times 1.25 when the worn weapon deals the kind the monster is weak to, rounded like a hit. */
+export function playerMaxHitAgainst(ch: Character, m: Monster): number {
+  return Math.round(playerMaxHit(ch) * weaknessMultiplier(ch, m));
+}
+
 export function playerAttackMs(ch: Character): number {
   const w = weaponOf(ch)?.equipment;
   return Math.round((w?.slot === 'weapon' ? w.speedSeconds : UNARMED_SPEED_SECONDS) * 1000);

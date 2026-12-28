@@ -48,7 +48,7 @@ import { awaySummary } from '../src/core/away';
 import { bankView, BANK_TAGS } from '../src/core/bankview';
 import { bankHasRoom, bankUsed } from '../src/core/loot';
 import { sellItem } from '../src/core/commands';
-import { attackType, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
+import { attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
 import { isSellable } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
 
@@ -1790,6 +1790,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('weakness: the multiplier is 1.25 for the weak kind and 1 for any other', WEAKNESS_MULTIPLIER === 1.25 && weaknessMultiplier(ch('bronze_mace'), MONSTER_BY_ID.skeleton) === 1.25 && weaknessMultiplier(ch('bronze_sword'), MONSTER_BY_ID.skeleton) === 1 && weaknessMultiplier(ch('bronze_dagger'), MONSTER_BY_ID.rat) === 1.25 && weaknessMultiplier(ch('shortbow'), MONSTER_BY_ID.necromancer) === 1.25 && weaknessMultiplier(ch('apprentice_staff'), MONSTER_BY_ID.necromancer) === 1);
     check('weakness: expected damage per second is 1.25 times higher against a weak monster', (() => { const c = ch('bronze_sword'); const a = playerDps(c, { ...MONSTER_BY_ID.chicken, weakness: 'stab' } as never); const b = playerDps(c, { ...MONSTER_BY_ID.chicken, weakness: 'slash' } as never); return Math.abs(b / a - 1.25) < 1e-9; })());
     check('weakness: the item text names the kind of attack of every weapon, and the pages show the weakness and the worn kind (D72)', gearText(ITEM_BY_ID.bronze_mace).endsWith('2.8 s · crushing') && gearText(ITEM_BY_ID.iron_dagger).endsWith('2 s · stabbing') && gearText(ITEM_BY_ID.bronze_sword).endsWith('2.4 s · slashing') && gearText(ITEM_BY_ID.shortbow).endsWith('· ranged') && ATTACK_NAME.crush === 'Crushing' && /statRow\('Weak to'/.test(read('src/ui/main.ts')) && /statRow\('Your attack'/.test(read('src/ui/main.ts')));
+    check('weakness: the largest hit shown against a monster includes the 1.25 bonus only for the weak kind, and the fight view uses it', (() => { const sw = ch('iron_sword'), dg = ch('iron_dagger'); return playerMaxHitAgainst(dg, MONSTER_BY_ID.rat) === Math.round(playerMaxHit(dg) * 1.25) && playerMaxHitAgainst(dg, MONSTER_BY_ID.rat) > playerMaxHit(dg) && playerMaxHitAgainst(sw, MONSTER_BY_ID.rat) === playerMaxHit(sw); })() && /statRow\('Damage roll', weaknessMultiplier\(ch, m\) > 1 \? `1 – \$\{playerMaxHitAgainst\(ch, m\)\}/.test(read('src/ui/main.ts')));
     const weakHit = biggest(foe('bronze_sword', 'chicken')), plainHit = biggest(foe('bronze_mace', 'chicken'));
     check('weakness: in a fight a hit of the weak kind can exceed the largest hit and any other kind cannot', weakHit > playerMaxHit(gear('bronze_sword').characters[0]) && plainHit <= playerMaxHit(gear('bronze_mace').characters[0]), `${weakHit} ${plainHit}`);
     check('weakness: the largest hit with the weak kind is the largest hit times 1.25, rounded', weakHit === Math.round(playerMaxHit(gear('bronze_sword').characters[0]) * 1.25), String(weakHit));
