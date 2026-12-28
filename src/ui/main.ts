@@ -307,7 +307,7 @@ function craftPanel(lvl: number): string {
     return `<div class="card craft" data-craft="${c.id}"><span class="name">${c.name || CRAFT_NAME_SPACE}</span><span class="chips"><span class="chip level">Level ${c.level}</span>${lvl >= c.level ? '' : '<span class="chip">Locked</span>'}</span>
       <span class="dim small">Materials needed</span><ul class="mats">${mats}</ul><span class="dim small">Not available yet: the materials are not in the game.</span></div>`;
   }).join('');
-  return `<section class="panel"><h3>Craftables</h3><p class="dim">Placeholders: every craftable has a space for its name and lists the materials it will need. The materials and the recipes come later.</p><div class="grid">${cards}</div></section>`;
+  return `<section class="panel"><h3>Craftables</h3><p class="dim">Placeholders: every craftable has a space for its name and lists the materials it will need. The recipes above are the real ones; the rest come later.</p><div class="grid">${cards}</div></section>`;
 }
 
 /** The farm plots (D54): plant, water and harvest. There are no seeds yet, so every plot waits empty. */

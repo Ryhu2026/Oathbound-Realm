@@ -6,7 +6,7 @@ import type { EquipmentSlot, Item } from '../data/items';
 // shows a plain placeholder tile, so a missing icon is visible rather than broken.
 
 /** The small word above an action's name on its card. */
-export const VERB: Record<string, string> = { woodcutting: 'Chop', mining: 'Mine', smithing: 'Smith', prayer: 'Bury', fishing: 'Fish', cooking: 'Cook', thieving: 'Steal', archaeology: 'Dig', farming: 'Farm', runecrafting: 'Craft' };
+export const VERB: Record<string, string> = { woodcutting: 'Chop', mining: 'Mine', smithing: 'Smith', prayer: 'Bury', fishing: 'Fish', cooking: 'Cook', thieving: 'Steal', archaeology: 'Dig', farming: 'Farm', runecrafting: 'Craft', crafting: 'Craft' };
 
 /** Icon file (without .png) by action id. */
 export const ACTION_ICON: Record<string, string> = {
@@ -93,6 +93,7 @@ export const ITEM_ICON: Record<string, string> = {
   crab_meat: 'crab_meat',
   feather: 'feather',
   cowhide: 'cowhide',
+  leather: 'leather',
   grain: 'grain',
   seed_pouch: 'seed_pouch',
   tattered_cloth: 'tattered_cloth',

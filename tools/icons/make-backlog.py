@@ -140,6 +140,7 @@ def feather(d):
     for i in range(5): d.line([300 + i * 80, 720 - i * 100, 470 + i * 60, 760 - i * 90], fill=rgba((200, 200, 212)), width=18)
 item('feather', feather)
 item('cowhide', lambda d: (d.polygon([(160, 300), (360, 160), (660, 200), (880, 140), (940, 480), (800, 640), (880, 880), (560, 820), (300, 900), (120, 620)], fill=rgba((176, 120, 80))), d.ellipse([320, 340, 540, 520], fill=rgba((60, 50, 46))), d.ellipse([600, 560, 760, 700], fill=rgba((236, 226, 200)))))
+item('leather', lambda d: (d.rounded_rectangle([140, 170, 890, 860], radius=330, fill=rgba((206, 160, 112))), d.rounded_rectangle([250, 280, 780, 750], radius=240, outline=rgba((176, 130, 86)), width=22)))
 def grain(d):
     for dx, ang in ((-170, -12), (0, 0), (170, 12)):
         d.line([512 + dx, 960, 512 + dx + ang * 3, 200], fill=rgba((196, 164, 80)), width=26)

@@ -135,6 +135,7 @@ export const ACTIONS: readonly SkillAction[] = [
   { id: 'craft_water_rune', skill: 'runecrafting', name: 'Water Rune', level: 5, seconds: 2, xp: 8, inputs: [{ item: 'rune_essence', qty: 1 }], outputs: [{ item: 'water_rune', qty: 2 }] },
   { id: 'craft_earth_rune', skill: 'runecrafting', name: 'Earth Rune', level: 9, seconds: 2, xp: 12, inputs: [{ item: 'rune_essence', qty: 1 }], outputs: [{ item: 'earth_rune', qty: 2 }] },
   { id: 'craft_fire_rune', skill: 'runecrafting', name: 'Fire Rune', level: 14, seconds: 2, xp: 17, inputs: [{ item: 'rune_essence', qty: 1 }], outputs: [{ item: 'fire_rune', qty: 2 }] },
+  { id: 'craft_leather', skill: 'crafting', name: 'Leather', level: 1, seconds: 2, xp: 3, inputs: [{ item: 'cowhide', qty: 1 }], outputs: [{ item: 'leather', qty: 1 }] },
   { id: 'dig_1_1', skill: 'archaeology', name: 'Relic 1-1', level: 1, seconds: 5, xp: 7, group: 'site_1', inputs: [], outputs: [{ item: 'relic_1_1', qty: 1 }] },
   { id: 'dig_1_2', skill: 'archaeology', name: 'Relic 1-2', level: 8, seconds: 6, xp: 18, group: 'site_1', inputs: [], outputs: [{ item: 'relic_1_2', qty: 1 }] },
   { id: 'dig_1_3', skill: 'archaeology', name: 'Relic 1-3', level: 16, seconds: 7, xp: 31, group: 'site_1', inputs: [], outputs: [{ item: 'relic_1_3', qty: 1 }] },

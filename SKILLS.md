@@ -63,7 +63,7 @@ Archaeology (gathering, D53) works like Fishing: its page has four dig sites as 
 
 ## Crafting
 
-Crafting (crafting, D64) is in the game as a skill with its own page, but its recipes are not. Like Farming it has no rows in the Actions table. The page lists 8 placeholder craftables (`PLACEHOLDER_CRAFTS` in `src/data/crafting.ts`) at levels 1, 10, 20, 30, 45, 60, 75 and 90. Each card has a space for the name ("Name to come"), a level, and below it the materials it will need, such as "2 × Material A". The materials are not in the game, so no card can be started and nothing is saved. The skill starts at level 1 for every character. It is meant to become the skill that makes bows, staves and arrows (backlog, D56); the designer will supply the names, materials, levels and XP.
+Crafting (crafting, D64) is in the game as a skill with its own page. Its first real recipe is **Leather** (D71): level 1, 2 s, 3 XP, one Cowhide (dropped by cows) makes one Leather (worth 7, a Material), the base for later leather items. Every other recipe is still a placeholder. The page also lists 8 placeholder craftables (`PLACEHOLDER_CRAFTS` in `src/data/crafting.ts`) at levels 1, 10, 20, 30, 45, 60, 75 and 90. Each card has a space for the name ("Name to come"), a level, and below it the materials it will need, such as "2 × Material A". The materials are not in the game, so no card can be started and nothing is saved. The skill starts at level 1 for every character. It is meant to become the skill that makes bows, staves and arrows (backlog, D56); the designer will supply the names, materials, levels and XP.
 
 ## Farming
 
@@ -201,6 +201,7 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | craft_water_rune | runecrafting | Water Rune | 5 | 2 | 8 | 1 rune_essence | 2 water_rune |
 | craft_earth_rune | runecrafting | Earth Rune | 9 | 2 | 12 | 1 rune_essence | 2 earth_rune |
 | craft_fire_rune | runecrafting | Fire Rune | 14 | 2 | 17 | 1 rune_essence | 2 fire_rune |
+| craft_leather | crafting | Leather | 1 | 2 | 3 | 1 cowhide | 1 leather |
 | dig_1_1 | archaeology | Relic 1-1 | 1 | 5 | 7 | none | 1 relic_1_1 |
 | dig_1_2 | archaeology | Relic 1-2 | 8 | 6 | 18 | none | 1 relic_1_2 |
 | dig_1_3 | archaeology | Relic 1-3 | 16 | 7 | 31 | none | 1 relic_1_3 |

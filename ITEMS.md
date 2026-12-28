@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 172 items.
+There are 173 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -80,7 +80,8 @@ There are 172 items.
 | roast_boar | Roast Boar | Food | Hobgoblin drop | A hot joint of roast boar, taken from a hobgoblin camp. | 15 |
 | crab_meat | Crab Meat | Food | Mire Crab drop | Sweet white meat from a mire crab. | 22 |
 | feather | Feather | Material | Chicken, Duck drop | A soft feather from a farm bird. | 1 |
-| cowhide | Cowhide | Material | Cow, Master Farmer drop | A raw cowhide. It will make leather once there is leatherworking. | 5 |
+| cowhide | Cowhide | Material | Cow, Master Farmer drop | A raw cowhide. Crafting turns it into leather. | 5 |
+| leather | Leather | Material | Crafting: Leather | A soft piece of leather. | 7 |
 | grain | Grain | Material | Farm Hand, Master Farmer drop | A handful of farm grain. | 2 |
 | seed_pouch | Seed Pouch | Seeds | Farm Hand, Master Farmer drop | A pouch of mixed seeds. Nothing grows them yet. | 8 |
 | tattered_cloth | Tattered Cloth | Material | Monster drop | Grave wrappings, rotten but still cloth. | 5 |
