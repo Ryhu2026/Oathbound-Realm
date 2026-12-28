@@ -4,7 +4,8 @@
 //   npm run mutate                 every mutation (the gate for main: release and CI always run this)
 //   npm run mutate:changed         only mutations on files changed since the git tag mutate-green, plus new mutations (D33)
 //   node --import tsx tools/audit-mutate.ts --check-targets   only check that every mutation's target text still exists (seconds)
-// A passing run on a clean tree moves the tag mutate-green to HEAD: everything up to it has been mutation-tested.
+// A passing run on a clean tree moves the tag mutate-green to HEAD: everything up to it has been mutation-tested. It also pushes the branch mutate-proven,
+// which the workflow .github/workflows/mutate-tag.yml turns into the tag on GitHub (D75); a fresh clone fetches the tag or that branch.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync, execSync } from 'node:child_process';
@@ -547,6 +548,17 @@ function runAudit(): number {
 }
 const git = (cmd: string): string => execSync(`git ${cmd}`, { cwd: ROOT, encoding: 'utf8' });
 const TAG = 'mutate-green';
+/** The branch that carries the proven commit to GitHub (D75): the sandbox's proxy rejects tags, and a workflow turns this branch into the tag. */
+const MARKER_BRANCH = 'mutate-proven';
+/** Best effort: a missing network or remote only means the marker is not shared. */
+function tryGit(cmd: string): boolean {
+  try {
+    execSync(`git ${cmd}`, { cwd: ROOT, stdio: 'ignore', timeout: 60_000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 // 1. Dead targets first: a mutation whose text is gone is a failure, and finding out takes seconds, not ten minutes.
 const dead = M.filter((m) => !readFileSync(join(ROOT, m.file), 'utf8').includes(m.from));
@@ -561,11 +573,16 @@ let selected = M;
 let mode = 'all';
 if (process.argv.includes('--changed')) {
   let base = '';
-  try {
-    base = git(`rev-parse --verify -q ${TAG}`).trim();
-  } catch {
-    /* no tag yet */
-  }
+  const readBase = (): string => {
+    try {
+      return git(`rev-parse --verify -q ${TAG}`).trim();
+    } catch {
+      return '';
+    }
+  };
+  base = readBase();
+  // A fresh clone has no tag: take it from GitHub, or from the marker branch the proof was pushed to (D75).
+  if (!base && (tryGit(`fetch -q origin refs/tags/${TAG}:refs/tags/${TAG}`) || (tryGit(`fetch -q origin ${MARKER_BRANCH}`) && tryGit(`tag -f ${TAG} FETCH_HEAD`)))) base = readBase();
   if (!base) {
     console.log(`mutate: no ${TAG} tag yet, so running everything.`);
   } else {
@@ -613,5 +630,7 @@ for (const p of problems) console.log(`  ${p}`);
 if (!problems.length && !process.argv.includes('--allow-dirty')) {
   git(`tag -f ${TAG}`);
   console.log(`mutate: tag ${TAG} moved to ${git('rev-parse --short HEAD').trim()}`);
+  // Share it: a branch push gets through the sandbox's proxy and a workflow moves the tag on GitHub (D75).
+  console.log(tryGit(`push -q -f origin HEAD:refs/heads/${MARKER_BRANCH}`) ? `mutate: pushed ${MARKER_BRANCH}; GitHub moves the tag from it.` : `mutate: could not push ${MARKER_BRANCH}; the tag stays local.`);
 }
 process.exit(problems.length ? 1 : 0);

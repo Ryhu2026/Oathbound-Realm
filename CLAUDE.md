@@ -38,7 +38,7 @@ npm run serve      # serves dist/ at http://localhost:8080 (add ?dev for the dev
 |---|---|
 | `npm run audit` | Documentation audit: the documents against the game's data and behaviour |
 | `npm run mutate` | Mutation test: breaks the game and documents on purpose; every break must be caught. The full run; release and CI always use it |
-| `npm run mutate:changed` | The same, only for files changed since the git tag `mutate-green`, plus new mutations; a passing run moves the tag (D33). Add `-- --check-targets` to just check that every mutation's target text still exists (seconds) |
+| `npm run mutate:changed` | The same, only for files changed since the git tag `mutate-green`, plus new mutations; a passing run moves the tag and pushes the branch `mutate-proven`, which a workflow turns into the tag on GitHub (D33, D75). Add `-- --check-targets` to just check that every mutation's target text still exists (seconds) |
 | `npm run sim` | Fast-forward simulator; `-- --skills` per skill, `-- --offline-check` (see `PROGRESSION.md`) |
 | `npm run typecheck` | TypeScript type check |
 | `npm run smoke` | Browser smoke test: drives the built game in headless Chrome (run `npm run build` first); fails on any page error, a missing font or horizontal scroll |
