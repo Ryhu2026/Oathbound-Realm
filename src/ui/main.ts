@@ -335,6 +335,12 @@ function prayerAltar(ch: Char): string {
     <p><button data-offer="1"${bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : ''}>Offer 1 bones</button> <button data-offer="10"${bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : ''}>Offer up to 10</button> <span class="dim">you have ${bones} in the Bank</span></p></section>`;
 }
 
+/** One prayer pill, the same in the fight window and on the Prayer page (D87). */
+function prayerPill(ch: Char, p: (typeof PRAYERS)[number]): string {
+  const on = ch.prayers.includes(p.id);
+  return `<button class="pill${on ? ' on' : ''}" data-prayer="${p.id}" aria-pressed="${on}" title="${p.text} · drain ${p.drain}"${ch.prayerPoints <= 0 && !on ? ' disabled' : ''}>${p.name}</button>`;
+}
+
 /** The prayers (D50), as one row each or, by the view button (D87), as pills like the fight window. The choice is kept in the settings. */
 function prayerList(ch: Char): string {
   const lvl = skillLevel(ch, 'prayer');
@@ -342,10 +348,7 @@ function prayerList(ch: Char): string {
   const view = `<button data-prayerview="${pills ? 'list' : 'pills'}" title="Switch the view">View: ${pills ? 'Pills' : 'List'}</button>`;
   if (pills) {
     const usable = PRAYERS.filter((p) => prayerWorks(p));
-    const pill = (p: (typeof PRAYERS)[number]) => {
-      const on = ch.prayers.includes(p.id);
-      return `<button class="pill${on ? ' on' : ''}" data-prayer="${p.id}" aria-pressed="${on}" title="${p.text} · drain ${p.drain}"${ch.prayerPoints <= 0 && !on ? ' disabled' : ''}>${p.name}</button>`;
-    };
+    const pill = (p: (typeof PRAYERS)[number]) => prayerPill(ch, p);
     const open = usable.filter((p) => lvl >= p.level).map(pill).join('');
     const locked = usable.filter((p) => lvl < p.level).map((p) => `<button class="pill lock" disabled title="${p.text}">${p.name} · level ${p.level}</button>`).join('');
     const active = PRAYERS.filter((p) => ch.prayers.includes(p.id)).map((p) => `<b>${p.name}</b>: ${p.text}, drain ${p.drain}`).join(' · ');
@@ -849,10 +852,7 @@ function trainingHtml(ch: Char): string {
 function fightPrayers(ch: Char): string {
   const lvl = skillLevel(ch, 'prayer');
   const usable = PRAYERS.filter((p) => prayerWorks(p));
-  const pill = (p: (typeof PRAYERS)[number]) => {
-    const on = ch.prayers.includes(p.id);
-    return `<button class="pill${on ? ' on' : ''}" data-prayer="${p.id}" aria-pressed="${on}" title="${p.text} · drain ${p.drain}"${ch.prayerPoints <= 0 && !on ? ' disabled' : ''}>${p.name}</button>`;
-  };
+  const pill = (p: (typeof PRAYERS)[number]) => prayerPill(ch, p);
   const open = usable.filter((p) => lvl >= p.level).map(pill).join('');
   const locked = usable.filter((p) => lvl < p.level).slice(0, 2).map((p) => `<button class="pill lock" disabled>${p.name} · level ${p.level}</button>`).join('');
   const active = PRAYERS.filter((p) => ch.prayers.includes(p.id)).map((p) => `<b>${p.name}</b>: ${p.text}, drain ${p.drain}`).join(' · ');
