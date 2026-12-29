@@ -45,7 +45,7 @@ Every new piece of content is one list item here, so the balance pass knows what
   - Now: none.
 - **Jewelry slots and charm use (P48)**
   - Open: rings and amulets, and what charms do.
-  - Now: no jewelry slots; charms are only items.
+  - Now: the Ring and Amulet slots exist and the Silver Ring and Silver Necklace fit them (defence 0, D76); no jewelry gives a bonus and charms are only items.
 - **Area equipment sets (P49)**
   - Open: a set bonus for gear found in one area.
   - Now: none.
@@ -57,7 +57,7 @@ Every new piece of content is one list item here, so the balance pass knows what
   - Now: ranged works like melee for defence.
 - **Crafting recipes (D56, D64)**
   - Open: the real names, materials, levels and XP for the craftables, and the materials themselves; the skill is meant to make the early and middle bows, staves and arrows, while the best stay drop-only.
-  - Now: the Crafting skill and its page exist with 8 placeholder craftables (a name space and a materials list each) in `src/data/crafting.ts`; nothing can be crafted, and bows, staves and arrows come from drops and the Shop.
+  - Now: Crafting has real recipes (Leather, the three silver items and the eight planks, D71, D76, D84) on three tabs (D86); no bow, staff or arrow can be crafted, and those come from drops and the Shop.
 - **Weapon level requirements and growing spell damage (D55)**
   - Open: levels needed to wield a bow or staff; spell damage that rises with Magic level.
   - Now: no requirements; the level only unlocks stronger spells.
@@ -93,16 +93,19 @@ Every new piece of content is one list item here, so the balance pass knows what
   - Now: none.
 - **Shop unlock items (P53)**
   - Open: what goes into the Unlocks section.
-  - Now: the section exists and is empty.
+  - Now: the Unlocks section has four rows: Bank Slot, Longer Rest, Auto-eat and Extra Character Slot; more are open.
 - **Auto-collect (Q10)**
   - Open: an upgrade or item that collects loot; planned as a reward.
   - Now: none.
 - **Bank tools (P52)**
   - Open: tools for managing a full Bank.
-  - Now: a slot limit and selling.
+  - Now: a slot limit (more slots bought in the Shop), selling, search, sort, a tag filter, three tile sizes and the fly-in panel (D77, D80).
 - **Items with no use yet**
   - Open: what the Tomb key, Seed pouch and charms do.
   - Now: items only.
+- **Cloth and Meat recipes (D86)**
+  - Open: cloth recipes (from Tattered Cloth) and meat cooking recipes, as the designer defines them; each action gets `group: 'cloth'` or `'meat'`.
+  - Now: the Crafting Cloth tab and the Cooking Meat tab exist and are empty.
 - **Cooking fuel and burning (D51)**
   - Open: a burn chance and logs as fuel.
   - Now: cooking takes no fuel and nothing burns.
@@ -117,7 +120,7 @@ Every new piece of content is one list item here, so the balance pass knows what
   - Now: placeholder names.
 - **Character slots and offline hours (D3)**
   - Open: ways to earn more.
-  - Now: three slots, a 12 h base offline cap.
+  - Now: two character slots to start, one more bought in the Shop; a 12 h base offline cap, raised by Longer Rest.
 
 ## Progression and play
 
@@ -151,5 +154,3 @@ Every new piece of content is one list item here, so the balance pass knows what
 - **Skill and fight animations**
   - Open: animations in each skill's section.
   - Now: none.
-
-- Crafting "Cloth" and Cooking "Meat" tabs are empty frameworks (D86): add cloth recipes (from Tattered Cloth) and meat recipes when the designer defines them; give each action `group: 'cloth'` or `'meat'`.
