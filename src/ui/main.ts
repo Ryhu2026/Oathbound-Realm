@@ -434,7 +434,6 @@ function sellStack(id: string, qty: number): void {
   const doSell = (): void => {
     const r = sellItem(state, it.id, qty);
     notice = r.ok ? `Sold ${qty} ${it.name} for ${total} coins.` : `Could not sell: ${r.reason}.`;
-    if (bankCount(state, it.id) === 0 && bankPick === it.id) bankPick = null;
     sellQty = 1;
     save();
   };
