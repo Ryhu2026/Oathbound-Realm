@@ -236,6 +236,7 @@ try {
     // D77: small tiles by default (8 per row, 32 px icons), the old size on request, and the choice is on the Settings page too
     const cols = () => page.locator('#bank-grid').evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(' ').length);
     const iconW = () => page.locator('#bank-grid .tile img.icon').first().evaluate((i) => (i as HTMLImageElement).width);
+    await page.waitForSelector('#bank-grid .tile img.icon'); await page.waitForTimeout(250);
     check('bank: icons start medium, six tiles to a row with 44 px icons', (await cols()) === 6 && (await iconW()) === 44 && (await page.locator('#bank-size').inputValue()) === 'medium');
     await page.selectOption('#bank-size', 'large'); await page.waitForTimeout(150);
     check('bank: the Large icon size is the old look, four tiles to a row with 56 px icons', (await cols()) === 4 && (await iconW()) === 56);
