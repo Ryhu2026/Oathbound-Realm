@@ -287,7 +287,7 @@ export const ICON_BACKLOG: readonly string[] = [];
 
 /** Icon file by equipment slot: a plain silhouette shown while the slot is empty (D38). */
 export const SLOT_ICON: Record<string, string> = {
-  weapon: 'slot_weapon', shield: 'slot_shield', helmet: 'slot_helmet', body: 'slot_body', legs: 'slot_legs', boots: 'slot_boots', gloves: 'slot_gloves', cape: 'slot_cape', amulet: 'slot_amulet', ring: 'slot_ring',
+  weapon: 'slot_weapon', shield: 'slot_shield', helmet: 'slot_helmet', body: 'slot_body', legs: 'slot_legs', boots: 'slot_boots', gloves: 'slot_gloves', cape: 'slot_cape', amulet: 'slot_amulet', ring: 'slot_ring', food: 'slot_food', ammo: 'slot_ammo',
 };
 
 /** Every icon file the game refers to, so the audit can check each exists. */
@@ -317,6 +317,9 @@ export const SLOT_NAME: Record<EquipmentSlot, string> = {
 };
 
 /** Where each slot sits on the Equipment page: three columns, as on Melvor's page. null is an empty cell. Every slot appears once. */
+/** Two extra cells of the Equipment grid (D85), by "row,column": the food the character eats, above and to the right of the head, and the arrows, to the right of the amulet. They are not slots; they open the Food and the Arrows and spells tabs. */
+export const EQUIPMENT_EXTRAS: Record<string, 'food' | 'ammo'> = { '0,2': 'food', '1,2': 'ammo' };
+
 export const EQUIPMENT_LAYOUT: readonly (readonly (EquipmentSlot | null)[])[] = [
   [null, 'helmet', null],
   ['cape', 'amulet', null],

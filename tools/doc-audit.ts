@@ -24,7 +24,7 @@ import { SHOP_PAGE } from '../src/ui/nav';
 import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
 import { GOALS_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey } from '../src/ui/nav';
 import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE } from '../src/ui/nav';
-import { ACTION_ICON, ALL_ICONS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, ICON_BACKLOG, SLOT_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB, ATTACK_NAME, gearText } from '../src/ui/look';
+import { ACTION_ICON, ALL_ICONS, EQUIPMENT_EXTRAS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, ICON_BACKLOG, SLOT_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB, ATTACK_NAME, gearText } from '../src/ui/look';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
@@ -1022,7 +1022,9 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('autosave: the game saves every AUTOSAVE_SECONDS', /now - lastSaveMs > AUTOSAVE_SECONDS \* 1000/.test(ui));
   check('notices: the UI feeds both live ticks and catch-up into the notices', /addEvents\(tick\(state, dt/.test(ui) && /addEvents\(catchUp\(state, now\)\.report\.events\)/.test(ui));
   check('skill page: XP per hour is measured over XP_RATE_WINDOW_SECONDS', /xpPerHour\(samples\[`\$\{ch\.id\}:\$\{s\.id\}`\] \?\? \[\], nowMs, XP_RATE_WINDOW_SECONDS \* 1000\)/.test(ui));
-  check('skill page: a locked card shows what it will be', /<span class="dim small">\$\{a\.name\} · \$\{a\.xp\} XP<\/span>/.test(ui));
+  check('skill page: a locked card shows the name of the action where it used to say Locked, then its level and XP (D85)', /<div class="card locked">\$\{iconHtml\(ACTION_ICON\[a\.id\], a\.name, 84, true\)\}<span class="name">\$\{a\.name\}<\/span><span class="chip level">Level \$\{a\.level\}<\/span><span class="dim small">\$\{a\.xp\} XP<\/span>/.test(ui) && !/<span class="name">Locked<\/span>/.test(ui));
+  check('Bank panel and item card (D85): "Comes from" is grouped under one expandable line per skill and one for monsters, plainly listed when there are three sources or fewer', /function sourcesHtml\(src: string\[\]\): string/.test(ui) && /if \(src\.length <= 3\) return src\.join\('<br>'\);/.test(ui) && /<details class="srcgroup"><summary>\$\{g\} /.test(ui) && /'Monsters'/.test(ui) && (ui.match(/row\('Comes from', sourcesHtml\(src\)\)/g) ?? []).length === 2);
+  check('Equipment page (D85): a food cell above and right of the head and an arrows cell right of the amulet, each showing what is chosen and opening its tab, with their own empty icons', EQUIPMENT_EXTRAS['0,2'] === 'food' && EQUIPMENT_EXTRAS['1,2'] === 'ammo' && EQUIPMENT_LAYOUT[0][2] === null && EQUIPMENT_LAYOUT[1][2] === null && EQUIPMENT_LAYOUT[1][1] === 'amulet' && /data-etab="\$\{tab\}" data-extra="\$\{kind\}"/.test(ui) && /const tab = kind === 'food' \? 'food' : 'supplies';/.test(ui) && /const id = kind === 'food' \? ch\.food : ch\.ammo;/.test(ui) && ['food', 'ammo'].every((k) => SLOT_ICON[k] === `slot_${k}` && existsSync(join(ROOT, 'src/assets/icons', `slot_${k}.png`))));
   check('skill page: the empty line above pages is hidden', /#notice:empty \{ display: none; \}/.test(read('index.html')));
   check('developer panel: starts folded in a tab', /el\.className = 'closed'/.test(read('src/ui/dev.ts')) && /#dev\.closed #dev-body \{ display: none; \}/.test(read('index.html')));
 

@@ -205,7 +205,6 @@ const M: Mutation[] = [
   { name: 'ui: pop-ups never expire', file: 'src/ui/main.ts', from: 'nowMs - n.at < TOAST_SECONDS * 1000', to: 'true' },
   { name: 'ui: pop-ups ignore the setting', file: 'src/ui/main.ts', from: 'if (popup && settings.toasts) toasts.push(n);', to: 'toasts.push(n);' },
   { name: 'ui: the notice history is unbounded', file: 'src/ui/main.ts', from: 'if (notes.length > NOTICE_HISTORY) notes.pop();', to: '' },
-  { name: 'ui: a locked card no longer shows what it is', file: 'src/ui/main.ts', from: '<span class="dim small">${a.name} · ${a.xp} XP</span>', to: '' },
   { name: 'ui: the XP rate window is not the constant', file: 'src/ui/main.ts', from: 'nowMs, XP_RATE_WINDOW_SECONDS * 1000)', to: 'nowMs, 5000)' },
   { name: 'ui: catch-up while the tab slept raises no notices', file: 'src/ui/main.ts', from: 'addEvents(catchUp(state, now).report.events);', to: 'catchUp(state, now);' },
   { name: 'ui: the empty strip above pages returns', file: 'index.html', from: '#notice:empty { display: none; }', to: '' },
@@ -629,6 +628,19 @@ const M: Mutation[] = [
 `, to: `` },
   { name: `planks: the Elderwood Plank card has no icon mapped`, file: 'src/ui/look.ts', from: `  craft_elderwood_plank: 'elderwood_plank',
 `, to: `` },
+  { name: `locked card: it says Locked again`, file: 'src/ui/main.ts', from: `<span class="name">\${a.name}</span><span class="chip level">Level \${a.level}</span>`, to: `<span class="name">Locked</span><span class="chip level">Level \${a.level}</span>` },
+  { name: `locked card: the XP line is gone`, file: 'src/ui/main.ts', from: `<span class="dim small">\${a.xp} XP</span></div>\`;
+      }`, to: `</div>\`;
+      }` },
+  { name: `sources: the groups are never folded`, file: 'src/ui/main.ts', from: `\`<details class="srcgroup"><summary>\${g} `, to: `\`<div class="srcgroup"><summary>\${g} ` },
+  { name: `sources: four sources are still listed plainly`, file: 'src/ui/main.ts', from: `if (src.length <= 3) return src.join('<br>');`, to: `if (src.length <= 30) return src.join('<br>');` },
+  { name: `sources: monsters are not grouped together`, file: 'src/ui/main.ts', from: `drop ? ['Monsters', \`\${drop[1]} (\${drop[2]})\`]`, to: `drop ? [drop[1], \`(\${drop[2]})\`]` },
+  { name: `sources: the Bank panel lists them plainly again`, file: 'src/ui/main.ts', from: `    <dl>\${row('In the Bank', '<span data-fly-count></span>')}\${row('Comes from', sourcesHtml(src))}`, to: `    <dl>\${row('In the Bank', '<span data-fly-count></span>')}\${row('Comes from', src.join('<br>'))}` },
+  { name: `equipment: the food cell is missing`, file: 'src/ui/look.ts', from: `{ '0,2': 'food', '1,2': 'ammo' }`, to: `{ '1,2': 'ammo' }` },
+  { name: `equipment: the arrows cell sits left of the amulet`, file: 'src/ui/look.ts', from: `{ '0,2': 'food', '1,2': 'ammo' }`, to: `{ '0,2': 'food', '1,0': 'ammo' }` },
+  { name: `equipment: the arrows cell shows the food`, file: 'src/ui/main.ts', from: `const id = kind === 'food' ? ch.food : ch.ammo;`, to: `const id = ch.food;` },
+  { name: `equipment: the food cell opens the arrows tab`, file: 'src/ui/main.ts', from: `const tab = kind === 'food' ? 'food' : 'supplies';`, to: `const tab = 'supplies';` },
+  { name: `equipment: the empty food cell has no icon`, file: 'src/ui/look.ts', from: `food: 'slot_food', ammo: 'slot_ammo',`, to: `ammo: 'slot_ammo',` },
 ];
 
 function runAudit(): number {

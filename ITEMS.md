@@ -258,6 +258,8 @@ A character has ten equipment slots (D20), laid out on the Equipment page like M
 
 ## Equipment
 
+The Equipment page also shows two cells that are not slots (D85): the food the character eats (top right, beside the head) and the arrows (right of the amulet). They show the chosen item and open the Food and the Arrows and spells tabs.
+
 Equipping takes the item from the shared bank, and what was worn goes back to the bank. Armor gives defence and reduction (no damage, no accuracy); every stat is still written in full for every piece.
 
 Every piece of equipment must state all four stats, even when one is 0 (D19; the code refuses a piece that leaves one out, and a weapon also needs an attack speed):

@@ -158,6 +158,7 @@ try {
   // Smithing by metal
   await click('button.nav[data-page="crafting"]');
   { const j = (await page.locator('[data-card], .card.locked').allInnerTexts()).join(' '); check('crafting: Leather and a Plank for each of the eight woods, the later ones locked', /Leather/.test(j) && /Oak Plank/.test(j) && /Willow Plank/.test(j) && /Aetherbark Plank/.test(j) && (await page.locator('.card.locked').count()) >= 5, j.slice(0, 160)); }
+  check('locked cards: a locked Crafting card names the item instead of saying Locked, with its level and XP', (await page.locator('.card.locked').first().innerText()).includes('Plank') && !/Locked/.test(await page.locator('.card.locked').first().innerText()) && /Level \d+/.test(await page.locator('.card.locked').first().innerText()) && /XP/.test(await page.locator('.card.locked').first().innerText()));
   await click('button.nav[data-page="smithing"]');
   const cardsOf = async () => (await page.locator('[data-card], .card.locked').allInnerTexts()).join(' ');
   check('smithing: the bronze tab shows no iron or steel items', !/Iron |Steel /.test(await cardsOf()) && (await page.locator('[data-metal]').count()) === 10);
@@ -298,6 +299,22 @@ try {
     await page.keyboard.press('Escape');
   }
 
+  {
+    // D85: the Bank panel groups many sources, and the Equipment page has a food and an arrows cell
+    await click('button.nav[data-page="bank"]');
+    await click('.tile[data-pick="coins"]');
+    const grouped = await page.locator('#fly details.srcgroup').count();
+    const monsters = page.locator('#fly details.srcgroup', { hasText: 'Monsters' });
+    check('fly-in: an item with many sources lists them under expandable lines, one of them Monsters, closed until clicked', grouped >= 1 && (await monsters.count()) === 1 && (await monsters.getAttribute('open')) === null);
+    await monsters.locator('summary').click();
+    check('fly-in: opening the Monsters line shows its sources', (await monsters.getAttribute('open')) !== null && /\(\d/.test(await monsters.innerText()));
+    await click('button.nav[data-page="equipment"]');
+    check('equipment: a Food cell and an Arrows cell sit beside the head and the amulet', (await page.locator('.slotgrid [data-extra="food"]').count()) === 1 && (await page.locator('.slotgrid [data-extra="ammo"]').count()) === 1);
+    await click('.slotgrid [data-extra="ammo"]');
+    check('equipment: the Arrows cell opens the Arrows and spells tab', /Arrows|arrows/.test(await text('.menupanel')) && (await page.locator('.tabs .sel').innerText()).includes('Arrows'));
+    await click('.slotgrid [data-extra="food"]');
+    check('equipment: the Food cell opens the Food tab', (await page.locator('.tabs .sel').innerText()).includes('Food'));
+  }
   // item card from the Bank, character chips
   await click('button.nav[data-page="bank"]');
   await click('.tile[data-pick]');

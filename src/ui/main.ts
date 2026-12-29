@@ -34,7 +34,7 @@ import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
 import { loadSettings, saveSettings, settingsKeyFor, BANK_SIZES, bankSize } from './settings';
-import { ACTION_ICON, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SLOT_NAME, VERB, ATTACK_NAME, gearText, iconHtml } from './look';
+import { ACTION_ICON, EQUIPMENT_EXTRAS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SLOT_NAME, VERB, ATTACK_NAME, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
 const SAVE_BASE = saveKeyFor(location.pathname);
@@ -276,7 +276,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
   const cards = actions
     .map((a) => {
       if (lvl < a.level) {
-        return `<div class="card locked">${iconHtml(ACTION_ICON[a.id], a.name, 84, true)}<span class="name">Locked</span><span class="chip level">Level ${a.level}</span><span class="dim small">${a.name} · ${a.xp} XP</span></div>`;
+        return `<div class="card locked">${iconHtml(ACTION_ICON[a.id], a.name, 84, true)}<span class="name">${a.name}</span><span class="chip level">Level ${a.level}</span><span class="dim small">${a.xp} XP</span></div>`;
       }
       const tag = ITEM_BY_ID[(a.outputs[0] ?? a.inputs[0]).item].tag;
       const needs = a.inputs.length
@@ -400,6 +400,20 @@ function awayHtml(a: AwaySummary): string {
     <p><button data-away-collect>Collect loot and close</button> <button data-away-close>Close</button></p></section>`;
 }
 
+/** "Comes from" for the item card and the Bank panel (D85): sources are grouped under one expandable line per skill, and one for monsters, so an item with many sources stays short. Up to three sources are listed plainly. */
+function sourcesHtml(src: string[]): string {
+  if (!src.length) return 'nowhere yet';
+  if (src.length <= 3) return src.join('<br>');
+  const groups = new Map<string, string[]>();
+  for (const s of src) {
+    const colon = s.indexOf(': ');
+    const drop = /^(.*) drop \((.*)\)$/.exec(s);
+    const [g, line] = colon > 0 ? [s.slice(0, colon), s.slice(colon + 2)] : drop ? ['Monsters', `${drop[1]} (${drop[2]})`] : ['Other', s];
+    groups.set(g, [...(groups.get(g) ?? []), line]);
+  }
+  return [...groups].map(([g, lines]) => `<details class="srcgroup"><summary>${g} <span class="dim">(${lines.length})</span></summary>${lines.join('<br>')}</details>`).join('');
+}
+
 function itemCardHtml(ch: Char, id: string): string {
   const it = ITEM_BY_ID[id];
   const src = itemSources(id);
@@ -407,7 +421,7 @@ function itemCardHtml(ch: Char, id: string): string {
   const row = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`;
   const wear = it.equipment && bankCount(state, id) > 0 ? `<button data-equip="${id}">Wear (${ch.name})</button> ` : '';
   return `<section class="dialog small"><h2>${iconHtml(ITEM_ICON[id], it.name, 40)} ${it.name} <span class="chip">${it.tag}</span></h2><p>${it.description}</p>
-    <dl class="stats wide">${row('In the bank', String(bankCount(state, id)))}${row('Comes from', src.length ? src.join('<br>') : 'nowhere yet')}${row('Used for', use.length ? use.join('<br>') : 'nothing yet')}${it.equipment ? row('Gives', gearText(it)) : ''}</dl>
+    <dl class="stats wide">${row('In the bank', String(bankCount(state, id)))}${row('Comes from', sourcesHtml(src))}${row('Used for', use.length ? use.join('<br>') : 'nothing yet')}${it.equipment ? row('Gives', gearText(it)) : ''}</dl>
     ${isSellable(it) && bankCount(state, id) > 0 ? `<p>Worth <b>${it.value}</b> coins each. <button data-sell="${id}" data-qty="1">Sell 1</button> <button data-sell="${id}" data-qty="10"${bankCount(state, id) < 10 ? ' disabled' : ''}>Sell 10</button> <button data-sell="${id}" data-qty="all">Sell all (${bankCount(state, id)})</button></p>` : isSellable(it) ? `<p class="dim">Worth ${it.value} coins each.</p>` : '<p class="dim">Money cannot be sold.</p>'}
     <p>${wear}<button data-close>Close</button></p></section>`;
 }
@@ -457,7 +471,7 @@ function flyHtml(ch: Char, id: string): string {
     : '<p class="dim small">This item cannot be sold.</p>';
   return `<div class="top"><button class="collapse" data-fly-toggle title="Fold this panel away">›</button>${iconHtml(ITEM_ICON[id], it.name, 44)}<h3>${it.name}</h3></div>
     <div><span class="chip">${it.tag}</span></div><p class="dim small">${it.description}</p>
-    <dl>${row('In the Bank', '<span data-fly-count></span>')}${row('Comes from', src.length ? src.join('<br>') : 'nowhere yet')}${row('Used for', use.length ? use.join('<br>') : 'nothing yet')}${it.equipment ? row('Gives', gearText(it)) : ''}</dl>
+    <dl>${row('In the Bank', '<span data-fly-count></span>')}${row('Comes from', sourcesHtml(src))}${row('Used for', use.length ? use.join('<br>') : 'nothing yet')}${it.equipment ? row('Gives', gearText(it)) : ''}</dl>
     ${it.equipment ? `<button data-equip="${id}">Wear (${ch.name})</button>` : ''}${sell}`;
 }
 
@@ -885,15 +899,24 @@ function abilityPanel(ch: Char): string {
 
 /** The paper-doll slot grid and the picker for the chosen slot, shared by the Equipment page and the fight view (D42). `compact` shows icons only. */
 function gearHtml(ch: Char, compact: boolean): { grid: string; picker: string } {
-  const cell = (slot: EquipmentSlot | null): string => {
-    if (!slot) return '<div></div>';
+  const extra = (kind: 'food' | 'ammo'): string => {
+    const id = kind === 'food' ? ch.food : ch.ammo;
+    const label = kind === 'food' ? 'Food' : 'Arrows';
+    const tab = kind === 'food' ? 'food' : 'supplies';
+    const icon = compact ? 36 : 48;
+    if (!id) return `<button class="slotcell" data-etab="${tab}" data-extra="${kind}" title="${label}: none chosen. Click to choose">${iconHtml(SLOT_ICON[kind], label, icon, true)}${compact ? '' : `<span>${label}</span><small class="dim">empty</small>`}</button>`;
+    const it = ITEM_BY_ID[id];
+    return `<button class="slotcell filled" data-etab="${tab}" data-extra="${kind}" title="${label}: ${it.name}, ${bankCount(state, id)} in the Bank. Click to change">${iconHtml(ITEM_ICON[id], it.name, icon)}${compact ? '' : `<span>${label}</span><small>${it.name} (${bankCount(state, id)})</small>`}</button>`;
+  };
+  const cell = (slot: EquipmentSlot | null, r = 0, c = 0): string => {
+    if (!slot) return EQUIPMENT_EXTRAS[`${r},${c}`] ? extra(EQUIPMENT_EXTRAS[`${r},${c}`]) : '<div></div>';
     const worn = ch.equipment[slot];
     const sel = slot === equipSlot ? ' sel' : '';
     if (!worn) return `<button class="slotcell${sel}" data-slot="${slot}" title="${SLOT_NAME[slot]}: empty. Click to choose an item">${iconHtml(SLOT_ICON[slot], SLOT_NAME[slot], compact ? 36 : 48, true)}${compact ? '' : `<span>${SLOT_NAME[slot]}</span><small class="dim">empty</small>`}</button>`;
     const it = ITEM_BY_ID[worn];
     return `<button class="slotcell filled${sel}" data-slot="${slot}" title="${SLOT_NAME[slot]}: ${it.name}. Click to change or remove">${iconHtml(ITEM_ICON[worn], it.name, compact ? 36 : 48)}${compact ? '' : `<span>${SLOT_NAME[slot]}</span><small>${it.name}</small>`}</button>`;
   };
-  const grid = EQUIPMENT_LAYOUT.map((row) => row.map(cell).join('')).join('');
+  const grid = EQUIPMENT_LAYOUT.map((row, r) => row.map((slot, c) => cell(slot, r, c)).join('')).join('');
   const wearRow = (i: (typeof ITEMS)[number]) => `<div class="gear"><button data-equip="${i.id}">Wear ${i.name}</button> <span class="dim">${gearText(i)} · you have ${bankCount(state, i.id)}</span></div>`;
   const owned = (slot?: EquipmentSlot) => ITEMS.filter((i) => i.equipment && (!slot || i.equipment.slot === slot) && bankCount(state, i.id) > 0).map(wearRow).join('');
   let picker = '<p class="dim">Click a slot to choose what to wear there.</p>';
