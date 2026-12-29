@@ -63,6 +63,8 @@ Archaeology (gathering, D53) works like Fishing: its page has four dig sites as 
 
 ## Crafting
 
+The Crafting page has three tabs (D86): **Planks** (the eight planks), **Materials** (Leather and the silver base items) and **Cloth** (no recipe yet: Tattered Cloth is only dropped). The Cooking page has two: **Fish** (every cooking recipe so far) and **Meat** (none yet). An empty tab says that nothing is there yet; a new recipe only needs a `group`.
+
 Crafting (crafting, D64) is in the game as a skill with its own page. Its recipes are **Leather** (D71): level 1, 2 s, 3 XP, one Cowhide (dropped by cows) makes one Leather (worth 7, a Material), and the three silver base items (D76): **Silver Ring**, **Silver Necklace** and **Silver Key**, each level 1, 2 s, 10 XP, one Silver Bar makes one item (worth 55 each). The ring and necklace are worn in the ring and amulet slots and have no stats; they are bases that gems will later turn into melee, magic or non-combat gear. The key is a Material with no use yet. The eight placeholder craftables of D64 are gone. The skill starts at level 1 for every character. It is meant to become the skill that makes bows, staves and arrows (backlog, D56); the designer supplies names, materials, levels and XP through the skill content form.
 
 ## Farming

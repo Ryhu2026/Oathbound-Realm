@@ -157,7 +157,13 @@ try {
 
   // Smithing by metal
   await click('button.nav[data-page="crafting"]');
-  { const j = (await page.locator('[data-card], .card.locked').allInnerTexts()).join(' '); check('crafting: Leather and a Plank for each of the eight woods, the later ones locked', /Leather/.test(j) && /Oak Plank/.test(j) && /Willow Plank/.test(j) && /Aetherbark Plank/.test(j) && (await page.locator('.card.locked').count()) >= 5, j.slice(0, 160)); }
+  { const tabs = await page.locator('.metaltabs button').allInnerTexts(); check('crafting: tabs Planks, Materials and Cloth, opening on Planks', tabs.join().replace(/\s+/g, '') === 'Planks,Materials,Cloth' && /Plank/.test(await text('.grid')) && !/Leather/.test(await text('.grid')), tabs.join()); }
+  { const j = (await page.locator('[data-card], .card.locked').allInnerTexts()).join(' '); check('crafting: the Planks tab has a Plank for each of the eight woods, the later ones locked', /Oak Plank/.test(j) && /Willow Plank/.test(j) && /Aetherbark Plank/.test(j) && (await page.locator('.card.locked').count()) >= 5, j.slice(0, 160)); }
+  await click('[data-spot="materials"]');
+  check('crafting: the Materials tab has Leather and the silver items and no plank', /Leather/.test(await text('.grid')) && /Silver Ring/.test(await text('.grid')) && !/Plank/.test(await text('.grid')));
+  await click('[data-spot="cloth"]');
+  check('crafting: the Cloth tab says nothing is there yet', /Nothing here yet/.test(await text('.grid')));
+  await click('[data-spot="planks"]');
   check('locked cards: a locked Crafting card names the item instead of saying Locked, with its level and XP', (await page.locator('.card.locked').first().innerText()).includes('Plank') && !/Locked/.test(await page.locator('.card.locked').first().innerText()) && /Level \d+/.test(await page.locator('.card.locked').first().innerText()) && /XP/.test(await page.locator('.card.locked').first().innerText()));
   await click('button.nav[data-page="smithing"]');
   const cardsOf = async () => (await page.locator('[data-card], .card.locked').allInnerTexts()).join(' ');
@@ -357,13 +363,17 @@ try {
   await click('[data-spot="river"]');
   check('fishing: the River tab shows river fish only', /Trout/.test(await cardsOf()) && !/Carp/.test(await cardsOf()));
   await page.locator('button.nav[data-page="crafting"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
-  check('crafting: the Leather recipe, the Plank and the three silver recipes (the other planks are locked at level 1), no placeholder cards and no combat block', (await page.locator('[data-craft]').count()) === 0 && (await page.locator('[data-action]').count()) === 5 && /Silver Ring/.test(await text('#page')) && /Silver Key/.test(await text('#page')) && /Leather/.test(await text('#page')) && !/Open Adventure|Your combat stats|undefined/.test(await text('#page')), (await text('#page')).slice(0, 200));
+  check('crafting: only the level 1 Plank shows on the opening Planks tab (the other planks are locked), no placeholder cards and no combat block', (await page.locator('[data-craft]').count()) === 0 && (await page.locator('[data-action]').count()) === 1 && /Plank/.test(await text('#page')) && !/Open Adventure|Your combat stats|undefined/.test(await text('#page')), (await text('#page')).slice(0, 200));
   await page.locator('button.nav[data-page="farming"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
   check('farming: three empty plots that say there are no seeds, and no sign of a harvest', (await page.locator('[data-plot]').count()) === 3 && (await text('#page')).includes('No seeds in the Bank'));
   check('farming: no combat note, no Open Adventure button, no combat stats, no "undefined"', !/Open Adventure|Your combat stats|trained by fighting|undefined/i.test(await text('#page')), (await text('#page')).slice(0, 300));
   await page.locator('button.nav[data-page="cooking"]').first().dispatchEvent('click');
   await page.waitForTimeout(150);
   { const t = await cardsOf(); check('cooking: the page lists Tench (12) before Trout (15) before Eel (22) before Salmon (25)', t.indexOf('Tench') < t.indexOf('Trout') && t.indexOf('Trout') < t.indexOf('Eel') && t.indexOf('Eel') < t.indexOf('Salmon') && t.indexOf('Carp') < t.indexOf('Tench')); }
+  check('cooking: tabs Fish and Meat, opening on Fish', (await page.locator('.metaltabs button').allInnerTexts()).join().replace(/\s+/g, '') === 'Fish,Meat');
+  await click('[data-spot="meat"]');
+  check('cooking: the Meat tab says nothing is there yet', /Nothing here yet/.test(await text('.grid')) && (await page.locator('[data-card]').count()) === 0);
+  await click('[data-spot="fish"]');
   await page.locator('button.nav[data-page="thieving"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
   check('thieving: a card shows its chance to fail', (await text('[data-card="pickpocket_villager"]')).includes('% to fail'));
   check('no page errors during the run', errors.length === 0, errors.join(' | '));

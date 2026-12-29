@@ -151,3 +151,5 @@ Every new piece of content is one list item here, so the balance pass knows what
 - **Skill and fight animations**
   - Open: animations in each skill's section.
   - Now: none.
+
+- Crafting "Cloth" and Cooking "Meat" tabs are empty frameworks (D86): add cloth recipes (from Tattered Cloth) and meat recipes when the designer defines them; give each action `group: 'cloth'` or `'meat'`.
