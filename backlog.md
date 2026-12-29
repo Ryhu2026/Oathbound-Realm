@@ -93,7 +93,7 @@ Every new piece of content is one list item here, so the balance pass knows what
   - Now: none.
 - **Shop unlock items (P53)**
   - Open: what goes into the Unlocks section.
-  - Now: the Unlocks section has four rows: Bank Slot, Longer Rest, Auto-eat and Extra Character Slot; more are open.
+  - Now: the Unlocks section exists and is empty (the four bought upgrades, Bank Slot, Longer Rest, Auto-eat and Extra Character Slot, are under Upgrades).
 - **Auto-collect (Q10)**
   - Open: an upgrade or item that collects loot; planned as a reward.
   - Now: none.

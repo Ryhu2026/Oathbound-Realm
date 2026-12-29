@@ -306,7 +306,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
       <span class="stat">XP per hour <b data-rate="${sk.id}"></b></span><span class="stat">Next level in <b data-eta="${sk.id}"></b></span><span class="stat">Next unlock <b data-nextunlock="${sk.id}"></b></span>
       <span class="bar xp wide"><span data-xp="${sk.id}"></span></span></section>
     <p><button data-milestones>Milestones ${milestonesOpen ? '▴' : '▾'}</button></p>${milestonesOpen ? milestonePanel(sk.id, lvl) : ''}${note}
-    ${sk.id === 'prayer' ? prayerAltar(ch) : ''}${sk.id === 'farming' ? farmPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards || '<p class="dim">Nothing here yet. Recipes for this group will come later.</p>'}${sk.id === 'prayer' ? offerCard(ch) : ''}</div>${sk.id === 'prayer' ? prayerList(ch) : ''}`,
+    ${sk.id === 'prayer' ? prayerAltar(ch) : ''}${sk.id === 'farming' ? farmPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards || (groups.length ? '<p class="dim">Nothing here yet. Recipes for this group will come later.</p>' : '')}${sk.id === 'prayer' ? offerCard(ch) : ''}</div>${sk.id === 'prayer' ? prayerList(ch) : ''}`,
   );
 }
 

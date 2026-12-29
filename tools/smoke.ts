@@ -377,6 +377,7 @@ try {
   check('crafting: only the level 1 Plank shows on the opening Planks tab (the other planks are locked), no placeholder cards and no combat block', (await page.locator('[data-craft]').count()) === 0 && (await page.locator('[data-action]').count()) === 1 && /Plank/.test(await text('#page')) && !/Open Adventure|Your combat stats|undefined/.test(await text('#page')), (await text('#page')).slice(0, 200));
   await page.locator('button.nav[data-page="farming"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
   check('farming: three empty plots that say there are no seeds, and no sign of a harvest', (await page.locator('[data-plot]').count()) === 3 && (await text('#page')).includes('No seeds in the Bank'));
+  check('farming: no empty-tab message on a page without tabs', !/Nothing here yet/.test(await text('#page')));
   check('farming: no combat note, no Open Adventure button, no combat stats, no "undefined"', !/Open Adventure|Your combat stats|trained by fighting|undefined/i.test(await text('#page')), (await text('#page')).slice(0, 300));
   await page.locator('button.nav[data-page="cooking"]').first().dispatchEvent('click');
   await page.waitForTimeout(150);

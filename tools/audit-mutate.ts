@@ -654,7 +654,7 @@ const M: Mutation[] = [
   fishing`, to: `    { id: 'fish', name: 'Fish' },
   ],
   fishing` },
-  { name: `tabs: an empty tab shows nothing`, file: 'src/ui/main.ts', from: `\${cards || '<p class="dim">Nothing here yet. Recipes for this group will come later.</p>'}`, to: `\${cards}` },
+  { name: `tabs: an empty tab shows nothing`, file: 'src/ui/main.ts', from: `\${cards || (groups.length ? '<p class="dim">Nothing here yet. Recipes for this group will come later.</p>' : '')}`, to: `\${cards}` },
   { name: `prayer page: the list comes before the Bury Bones card`, file: 'src/ui/main.ts', from: `\${sk.id === 'prayer' ? prayerAltar(ch) : ''}\${sk.id === 'farming'`, to: `\${sk.id === 'prayer' ? prayerAltar(ch) + prayerList(ch) : ''}\${sk.id === 'farming'` },
   { name: `prayer page: the view button does not remember the choice`, file: 'src/ui/main.ts', from: `settings.prayerView = t.dataset.prayerview === 'pills' ? 'pills' : 'list';
     saveSettings(settingsKey, settings);`, to: `settings.prayerView = t.dataset.prayerview === 'pills' ? 'pills' : 'list';` },
@@ -670,6 +670,7 @@ const M: Mutation[] = [
   { name: `shop cards: the Bank slot uses another icon`, file: 'src/ui/look.ts', from: `bank_slot: 'chest', rest`, to: `bank_slot: 'coin', rest` },
   { name: `prayer page: Offer Bones is not its own card`, file: 'src/ui/main.ts', from: `\${sk.id === 'prayer' ? offerCard(ch) : ''}</div>`, to: `</div>` },
   { name: `prayer page: no space between the cards and the prayers`, file: 'index.html', from: `#page .grid + .panel{margin-top:16px}`, to: `` },
+  { name: `tabs: a page with no tabs says nothing is there`, file: 'src/ui/main.ts', from: `(groups.length ? '<p class="dim">Nothing here yet`, to: `(true ? '<p class="dim">Nothing here yet` },
 ];
 
 function runAudit(): number {
