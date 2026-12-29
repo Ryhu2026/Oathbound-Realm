@@ -66,11 +66,6 @@ export const COMBAT_LEVEL_MELEE_WEIGHT = 0.325;
 /** Slots in a character's loot window; every item type takes one slot however many there are (D21). */
 export const LOOT_SLOTS = 20;
 
-/**
- * Kill XP is the monster's XP times this (D48). It makes combat levels need more experience than the monster table says, which is how
- * level 99 is brought toward the designer's 60 hours without changing every monster.
- */
-export const COMBAT_XP_MULTIPLIER = 0.62;
 
 /** A risky action (thieving) fails with its `risk` chance, which falls by this much per level above its requirement and never below FAIL_MIN (D52). */
 export const FAIL_DROP_PER_LEVEL = 0.01;

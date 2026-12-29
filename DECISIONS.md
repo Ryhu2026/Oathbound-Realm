@@ -676,3 +676,10 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **What was done.** (1) A locked skill card with no icon of its own falls back to the icon of the item it makes (Runecrafting, Smithing gear, Thieving targets). (2) The Smithing metal tabs wrap onto a second row and show the bar count on its own line, so 1024 px no longer scrolls sideways. (3) The four combat areas have icons (a sunlit hill, a barrow mound, a cave mouth, reeds in water), greyed while locked, and a locked area keeps its title at the top like the open one. (4) The Farming Water and Harvest buttons have 8 px between them. (5) Each preference on the Settings page has its own line.
 **Decisions of mine.** Thieving targets fall back to the Coins icon, as the open Villager card already shows; their own icons are left for the icon-art item in the backlog.
 **Measured.** Audit, build, smoke, screenshots at 1280 and 1024 px. **Not measured.** The full mutation run (commit 1 of 3 since the run started on 398f74c).
+
+## D90: The combat XP multiplier is removed
+
+**What was asked.** Remove the multiplier from the backlog item "Remove the combat XP scaling" (D48): combat levels come only from each monster's own XP.
+**What was done.** `COMBAT_XP_MULTIPLIER` (0.62) is gone from the constants, `REFERENCE.md` and `COMBAT.md`. A kill now gives the monster's XP from the table to each trained skill, and a third of it to Hitpoints. The backlog item is removed.
+**Decisions of mine.** No monster XP value was changed to make up for it; the 10 h (level 50) and 60 h (level 99) targets are a guideline (backlog), and the numbers belong to the balance pass.
+**Measured.** The combat simulator (`npm run sim -- --combat`: one idle character, Bronze Sword only, 60 h), all three melee skills together: before L50 14.8 h and L99 59.2 h; now L10 0.2 h, L20 1.8 h, L30 3.5 h, L50 8.4 h, L99 35.9 h. Audit, build, smoke. **Not measured.** Ranged and Magic; the full mutation run (commit 2 of 3).

@@ -35,7 +35,6 @@ Every constant, with the table that holds it. The audit checks each value here a
 | COMBAT_LEVEL_BASE_WEIGHT | 0.25 | Weight of Defence + Hitpoints in the combat level (D16) |
 | COMBAT_LEVEL_MELEE_WEIGHT | 0.325 | Weight of Attack + Strength in the combat level (D16) |
 | RARE_DROP_CHANCE | 0.1 | A drop with a chance below this is rare and raises a notice (D22) |
-| COMBAT_XP_MULTIPLIER | 0.62 | Kill XP is the monster XP times this (D48) |
 | FAIL_DROP_PER_LEVEL | 0.01 | A risky action's failure chance falls this much per level above its requirement (D52) |
 | FAIL_MIN | 0.05 | A risky action never fails less often than this (D52) |
 | PRAYER_DRAIN_UNIT_SECONDS | 36 | A prayer with drain value d loses a prayer point every 36 / d seconds in a fight; values add (D50) |

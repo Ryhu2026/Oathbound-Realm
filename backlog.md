@@ -73,9 +73,6 @@ Every new piece of content is one list item here, so the balance pass knows what
 - **More bone types and a prayer potion (D50, Q7)**
   - Open: bigger bones for more XP and points; a second way to refill prayer points.
   - Now: plain Bones only; they refill points first.
-- **Remove the combat XP scaling (D48)**
-  - Open: drop `COMBAT_XP_MULTIPLIER` and level combat only through each monster's own XP value. The 10 h (level 50) and 60 h (level 99) targets are a guideline, not a rule.
-  - Now: the multiplier is in use.
 
 ## Economy and items
 

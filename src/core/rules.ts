@@ -1,7 +1,7 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
 import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, type Ability } from '../data/abilities';
 import { PRAYER_BY_ID, prayerWorks, type Prayer } from '../data/prayers';
-import { PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, COMBAT_XP_MULTIPLIER, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
+import { PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
 import { ITEM_BY_ID, type AttackType, type CombatStyle, type EquipmentStats } from '../data/items';
 import { SPELL_BY_ID, type Spell } from '../data/spells';
 import { MONSTER_BY_ID, type Monster } from '../data/monsters';
@@ -255,8 +255,8 @@ export function barAbilities(state: GameState, ch: Character): Ability[] {
   return ch.abilityBar.map((id) => ABILITY_BY_ID[id]).filter((a): a is Ability => !!a && ok(a)).slice(0, ABILITY_BAR_SLOTS);
 }
 
-/** The XP one kill gives to each combat skill (D48): the monster's XP times COMBAT_XP_MULTIPLIER, at least 1. */
-export const killXp = (m: Monster): number => Math.max(1, Math.round(m.xp * COMBAT_XP_MULTIPLIER));
+/** The XP one kill gives to each combat skill: the monster's own XP (D90; the D48 multiplier is gone). */
+export const killXp = (m: Monster): number => m.xp;
 
 /** Combat level: Defence and Hitpoints, plus the best of the three styles; Ranged and Magic count twice because one skill does the work of two (D55). */
 export function combatLevel(ch: Character): number {

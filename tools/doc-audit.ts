@@ -1676,7 +1676,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const richSave = newGame(T0, 1);
   richSave.account.bank.coins = 1234;
   check('slots: the card shows the coins of the save', slotSummary(serialize(richSave))?.coins === 1234);
-  check('xp: a kill gives the monster XP times the multiplier, so less than the table says', C.COMBAT_XP_MULTIPLIER < 1 && killXp(MONSTER_BY_ID.t_goblin) === Math.max(1, Math.round(MONSTER_BY_ID.t_goblin.xp * C.COMBAT_XP_MULTIPLIER)) && killXp(MONSTER_BY_ID.t_goblin) < MONSTER_BY_ID.t_goblin.xp);
+  check('xp (D90): a kill gives exactly the monster XP from the table, with no multiplier', MONSTERS.every((m) => killXp(m) === m.xp) && !('COMBAT_XP_MULTIPLIER' in C));
   check('slots: an unreadable save gives no summary instead of an error', slotSummary('not a save') === null && slotSummary('{"version":999}') === null);
   check('title: the game opens on the title screen, the frame loop does not tick there, and saving only happens in a game', /let screen: 'title' \| 'game' = 'title'/.test(ui) && /if \(screen === 'title'\) \{\s*render\(\);\s*requestAnimationFrame\(frame\);\s*return;/.test(ui) && /if \(screen === 'game'\) localStorage\.setItem\(saveKey\(\)/.test(ui));
   check('title: the Menu button saves and goes back to the slots; erasing asks for the word ERASE', /id="menu"/.test(read('index.html')) && /leaveToTitle\(\)/.test(ui) && /=== 'ERASE'/.test(ui));
@@ -1896,7 +1896,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('xp: a ranged kill trains Ranged and Defence and Hitpoints, not Attack or Strength', xpOf(kr, 'ranged') > 0 && xpOf(kr, 'defence') === xpOf(kr, 'ranged') && xpOf(kr, 'attack') === 0 && xpOf(kr, 'strength') === 0 && xpOf(kr, 'magic') === 0 && xpOf(kr, 'hitpoints') === Math.floor(xpOf(kr, 'ranged') / 3));
   check('xp: a magic kill trains Magic and Defence and Hitpoints, not Attack, Strength or Ranged', xpOf(km, 'magic') > 0 && xpOf(km, 'defence') === xpOf(km, 'magic') && xpOf(km, 'attack') === 0 && xpOf(km, 'strength') === 0 && xpOf(km, 'ranged') === 0);
   check('xp: a melee kill still trains Attack, Strength and Defence and nothing else of the styles', xpOf(kmelee, 'attack') > 0 && xpOf(kmelee, 'strength') === xpOf(kmelee, 'attack') && xpOf(kmelee, 'ranged') === 0 && xpOf(kmelee, 'magic') === 0);
-  check('xp: the style XP equals the monster XP times COMBAT_XP_MULTIPLIER, like Attack does', xpOf(kr, 'ranged') === killXp(MONSTER_BY_ID.chicken) && xpOf(km, 'magic') === killXp(MONSTER_BY_ID.chicken));
+  check('xp: the style XP equals the kill XP, like Attack does', xpOf(kr, 'ranged') === killXp(MONSTER_BY_ID.chicken) && xpOf(km, 'magic') === killXp(MONSTER_BY_ID.chicken));
   // Training focus (D57)
   const foc = (weapon: string, focus: string, bank: Record<string, number> = {}) => { const g = gear(weapon, bank, weapon === 'shortbow' ? { ranged: 30 } : {}); g.characters[0].focus = focus; return g; };
   const split = (g: GameState) => { const r = trainingSplit(g.characters[0]); return `${r.skills.join('+')}x${r.share}`; };

@@ -8,7 +8,7 @@ A character does one thing at a time: a skill action or a fight. A fight is auto
 
 Active abilities reward active play: they work only while the game is open and visible, and never fire offline (D7, D9). Ordinary monsters are always beatable idle at their intended level; a boss may need active abilities while it is a progress boss, and is beatable idle once outgeared (D4). Every ordinary monster is beatable idle with a Bronze Sword and no armor once the character is a few levels above the area's gate; the area ladders (below) put the easy ones at the gate and the hard ones further up. The strongest monster of each area needs more levels or gear (measured in D44).
 
-Kill XP: a monster gives its XP, times `COMBAT_XP_MULTIPLIER` (rounded, at least 1; D48), to each of Attack, Strength and Defence, and a third of that (rounded down) to Hitpoints. The XP column of the monster table is the base value; the multiplier is what makes combat levels need more experience.
+Kill XP: a monster gives its XP, exactly as the monster table lists it (D90; the D48 multiplier is removed), to each of Attack, Strength and Defence, and a third of that (rounded down) to Hitpoints.
 
 ## Areas
 
