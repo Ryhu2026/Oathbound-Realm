@@ -1,6 +1,6 @@
 # Ideas
 
-Ideas that are not decided or scheduled yet. `backlog.markdown` holds what is decided to come later; an idea moves there once the designer commits to it, and leaves this file when it is built (the reasoning then goes to `DECISIONS.md`).
+Ideas that are not decided or scheduled yet. `backlog.md` holds what is decided to come later; an idea moves there once the designer commits to it, and leaves this file when it is built (the reasoning then goes to `DECISIONS.md`).
 
 Every entry has the same shape: a title with its references, **Status** (Not started, Partly done or Skipped), **Idea** (what it would be) and **Now** (what exists today).
 
