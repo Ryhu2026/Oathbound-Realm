@@ -41,6 +41,8 @@ export const ACTIONS: readonly SkillAction[] = [
   { id: 'mine_mithril', skill: 'mining', name: 'Mithril Ore', level: 35, seconds: 4, xp: 35, inputs: [], outputs: [{ item: 'mithril_ore', qty: 1 }] },
   { id: 'mine_adamantite', skill: 'mining', name: 'Adamantite Ore', level: 40, seconds: 4, xp: 40, inputs: [], outputs: [{ item: 'adamantite_ore', qty: 1 }] },
   { id: 'mine_oricalcum', skill: 'mining', name: 'Oricalcum Ore', level: 50, seconds: 4, xp: 45, inputs: [], outputs: [{ item: 'oricalcum_ore', qty: 1 }] },
+  { id: 'mine_titanite', skill: 'mining', name: 'Titanite Ore', level: 64, seconds: 5, xp: 55, inputs: [], outputs: [{ item: 'titanite_ore', qty: 1 }] },
+  { id: 'mine_cinderite', skill: 'mining', name: 'Cinderite Ore', level: 76, seconds: 5, xp: 60, inputs: [], outputs: [{ item: 'cinderite_ore', qty: 1 }] },
   { id: 'smelt_bronze_bar', skill: 'smithing', name: 'Bronze Bar', level: 1, seconds: 3, xp: 6, inputs: [{ item: 'copper_ore', qty: 1 }, { item: 'tin_ore', qty: 1 }], outputs: [{ item: 'bronze_bar', qty: 1 }] },
   { id: 'smelt_iron_bar', skill: 'smithing', name: 'Iron Bar', level: 15, seconds: 4, xp: 12, inputs: [{ item: 'iron_ore', qty: 1 }], outputs: [{ item: 'iron_bar', qty: 1 }] },
   { id: 'smelt_silver_bar', skill: 'smithing', name: 'Silver Bar', level: 20, seconds: 5, xp: 15, inputs: [{ item: 'silver_ore', qty: 1 }], outputs: [{ item: 'silver_bar', qty: 1 }] },
@@ -76,6 +78,8 @@ export const ACTIONS: readonly SkillAction[] = [
   { id: 'smelt_mithril_bar', skill: 'smithing', name: 'Mithril Bar', level: 35, seconds: 5, xp: 35, inputs: [{ item: 'mithril_ore', qty: 1 }], outputs: [{ item: 'mithril_bar', qty: 1 }] },
   { id: 'smelt_adamantite_bar', skill: 'smithing', name: 'Adamantite Bar', level: 40, seconds: 5, xp: 40, inputs: [{ item: 'adamantite_ore', qty: 1 }], outputs: [{ item: 'adamantite_bar', qty: 1 }] },
   { id: 'smelt_oricalcum_bar', skill: 'smithing', name: 'Oricalcum Bar', level: 50, seconds: 5, xp: 45, inputs: [{ item: 'oricalcum_ore', qty: 1 }], outputs: [{ item: 'oricalcum_bar', qty: 1 }] },
+  { id: 'smelt_titanite_bar', skill: 'smithing', name: 'Titanite Bar', level: 64, seconds: 5, xp: 55, inputs: [{ item: 'titanite_ore', qty: 1 }], outputs: [{ item: 'titanite_bar', qty: 1 }] },
+  { id: 'smelt_cinderite_bar', skill: 'smithing', name: 'Cinderite Bar', level: 76, seconds: 5, xp: 60, inputs: [{ item: 'cinderite_ore', qty: 1 }], outputs: [{ item: 'cinderite_bar', qty: 1 }] },
   { id: 'smith_mithril_sword', skill: 'smithing', name: 'Mithril Sword', level: 38, seconds: 7, xp: 120, inputs: [{ item: 'mithril_bar', qty: 2 }], outputs: [{ item: 'mithril_sword', qty: 1 }] },
   { id: 'smith_mithril_dagger', skill: 'smithing', name: 'Mithril Dagger', level: 37, seconds: 6, xp: 75, inputs: [{ item: 'mithril_bar', qty: 1 }], outputs: [{ item: 'mithril_dagger', qty: 1 }] },
   { id: 'smith_mithril_mace', skill: 'smithing', name: 'Mithril Mace', level: 39, seconds: 8, xp: 180, inputs: [{ item: 'mithril_bar', qty: 3 }], outputs: [{ item: 'mithril_mace', qty: 1 }] },
@@ -103,6 +107,24 @@ export const ACTIONS: readonly SkillAction[] = [
   { id: 'smith_oricalcum_shield', skill: 'smithing', name: 'Oricalcum Shield', level: 56, seconds: 10, xp: 200, inputs: [{ item: 'oricalcum_bar', qty: 2 }], outputs: [{ item: 'oricalcum_shield', qty: 1 }] },
   { id: 'smith_oricalcum_legs', skill: 'smithing', name: 'Oricalcum Legs', level: 57, seconds: 10, xp: 200, inputs: [{ item: 'oricalcum_bar', qty: 2 }], outputs: [{ item: 'oricalcum_legs', qty: 1 }] },
   { id: 'smith_oricalcum_body', skill: 'smithing', name: 'Oricalcum Body', level: 58, seconds: 11, xp: 300, inputs: [{ item: 'oricalcum_bar', qty: 3 }], outputs: [{ item: 'oricalcum_body', qty: 1 }] },
+  { id: 'smith_titanite_sword', skill: 'smithing', name: 'Titanite Sword', level: 67, seconds: 10, xp: 240, inputs: [{ item: 'titanite_bar', qty: 2 }], outputs: [{ item: 'titanite_sword', qty: 1 }] },
+  { id: 'smith_titanite_dagger', skill: 'smithing', name: 'Titanite Dagger', level: 66, seconds: 9, xp: 150, inputs: [{ item: 'titanite_bar', qty: 1 }], outputs: [{ item: 'titanite_dagger', qty: 1 }] },
+  { id: 'smith_titanite_mace', skill: 'smithing', name: 'Titanite Mace', level: 68, seconds: 11, xp: 360, inputs: [{ item: 'titanite_bar', qty: 3 }], outputs: [{ item: 'titanite_mace', qty: 1 }] },
+  { id: 'smith_titanite_helmet', skill: 'smithing', name: 'Titanite Helmet', level: 67, seconds: 10, xp: 150, inputs: [{ item: 'titanite_bar', qty: 1 }], outputs: [{ item: 'titanite_helmet', qty: 1 }] },
+  { id: 'smith_titanite_boots', skill: 'smithing', name: 'Titanite Boots', level: 68, seconds: 10, xp: 150, inputs: [{ item: 'titanite_bar', qty: 1 }], outputs: [{ item: 'titanite_boots', qty: 1 }] },
+  { id: 'smith_titanite_gloves', skill: 'smithing', name: 'Titanite Gloves', level: 69, seconds: 10, xp: 150, inputs: [{ item: 'titanite_bar', qty: 1 }], outputs: [{ item: 'titanite_gloves', qty: 1 }] },
+  { id: 'smith_titanite_shield', skill: 'smithing', name: 'Titanite Shield', level: 70, seconds: 11, xp: 240, inputs: [{ item: 'titanite_bar', qty: 2 }], outputs: [{ item: 'titanite_shield', qty: 1 }] },
+  { id: 'smith_titanite_legs', skill: 'smithing', name: 'Titanite Legs', level: 71, seconds: 11, xp: 240, inputs: [{ item: 'titanite_bar', qty: 2 }], outputs: [{ item: 'titanite_legs', qty: 1 }] },
+  { id: 'smith_titanite_body', skill: 'smithing', name: 'Titanite Body', level: 72, seconds: 12, xp: 360, inputs: [{ item: 'titanite_bar', qty: 3 }], outputs: [{ item: 'titanite_body', qty: 1 }] },
+  { id: 'smith_cinderite_sword', skill: 'smithing', name: 'Cinderite Sword', level: 79, seconds: 11, xp: 280, inputs: [{ item: 'cinderite_bar', qty: 2 }], outputs: [{ item: 'cinderite_sword', qty: 1 }] },
+  { id: 'smith_cinderite_dagger', skill: 'smithing', name: 'Cinderite Dagger', level: 78, seconds: 10, xp: 175, inputs: [{ item: 'cinderite_bar', qty: 1 }], outputs: [{ item: 'cinderite_dagger', qty: 1 }] },
+  { id: 'smith_cinderite_mace', skill: 'smithing', name: 'Cinderite Mace', level: 80, seconds: 12, xp: 420, inputs: [{ item: 'cinderite_bar', qty: 3 }], outputs: [{ item: 'cinderite_mace', qty: 1 }] },
+  { id: 'smith_cinderite_helmet', skill: 'smithing', name: 'Cinderite Helmet', level: 79, seconds: 11, xp: 175, inputs: [{ item: 'cinderite_bar', qty: 1 }], outputs: [{ item: 'cinderite_helmet', qty: 1 }] },
+  { id: 'smith_cinderite_boots', skill: 'smithing', name: 'Cinderite Boots', level: 80, seconds: 11, xp: 175, inputs: [{ item: 'cinderite_bar', qty: 1 }], outputs: [{ item: 'cinderite_boots', qty: 1 }] },
+  { id: 'smith_cinderite_gloves', skill: 'smithing', name: 'Cinderite Gloves', level: 81, seconds: 11, xp: 175, inputs: [{ item: 'cinderite_bar', qty: 1 }], outputs: [{ item: 'cinderite_gloves', qty: 1 }] },
+  { id: 'smith_cinderite_shield', skill: 'smithing', name: 'Cinderite Shield', level: 82, seconds: 12, xp: 280, inputs: [{ item: 'cinderite_bar', qty: 2 }], outputs: [{ item: 'cinderite_shield', qty: 1 }] },
+  { id: 'smith_cinderite_legs', skill: 'smithing', name: 'Cinderite Legs', level: 83, seconds: 12, xp: 280, inputs: [{ item: 'cinderite_bar', qty: 2 }], outputs: [{ item: 'cinderite_legs', qty: 1 }] },
+  { id: 'smith_cinderite_body', skill: 'smithing', name: 'Cinderite Body', level: 84, seconds: 13, xp: 420, inputs: [{ item: 'cinderite_bar', qty: 3 }], outputs: [{ item: 'cinderite_body', qty: 1 }] },
   { id: 'bury_bones', skill: 'prayer', name: 'Bury Bones', level: 1, seconds: 2, xp: 5, inputs: [{ item: 'bones', qty: 1 }], outputs: [] },
   { id: 'fish_carp', skill: 'fishing', name: 'Carp', level: 1, seconds: 3, xp: 8, group: 'pond', inputs: [], outputs: [{ item: 'raw_carp', qty: 1 }] },
   { id: 'fish_tench', skill: 'fishing', name: 'Tench', level: 12, seconds: 4, xp: 18, group: 'pond', inputs: [], outputs: [{ item: 'raw_tench', qty: 1 }] },
@@ -191,7 +213,7 @@ export function failChance(a: SkillAction, level: number): number {
 export const ACTION_BY_ID: Record<string, SkillAction> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
 
 /** The metals smithing is sorted by, lowest first (D31). Each has a bar; the smithing page shows one metal at a time. */
-export const METALS: readonly string[] = ['bronze', 'iron', 'silver', 'gold', 'steel', 'mithril', 'adamantite', 'oricalcum', ...PLACEHOLDER_TIERS.filter((t) => !t.treeOnly).map(tierId)];
+export const METALS: readonly string[] = ['bronze', 'iron', 'silver', 'gold', 'steel', 'mithril', 'adamantite', 'oricalcum', 'titanite', 'cinderite', ...PLACEHOLDER_TIERS.filter((t) => !t.treeOnly).map(tierId)];
 
 /** The metal an action belongs to: a smelting action by the bar it makes, a smithing action by the bar it uses (D31). */
 export function metalOf(a: SkillAction): string | undefined {

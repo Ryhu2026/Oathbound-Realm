@@ -157,15 +157,15 @@ try {
   // Smithing by metal
   await click('button.nav[data-page="smithing"]');
   const cardsOf = async () => (await page.locator('[data-card], .card.locked').allInnerTexts()).join(' ');
-  check('smithing: the bronze tab shows no iron or steel items', !/Iron |Steel /.test(await cardsOf()) && (await page.locator('[data-metal]').count()) === 11);
+  check('smithing: the bronze tab shows no iron or steel items', !/Iron |Steel /.test(await cardsOf()) && (await page.locator('[data-metal]').count()) === 10);
   await click('[data-metal="steel"]');
   check('smithing: the steel tab shows steel only', /Steel/.test(await text('.grid')) && !/Bronze|Iron/.test(await text('.grid')), await text('.grid'));
   await click('[data-metal="mithril"]');
   check('smithing: the mithril tab shows its bar and gear only', /Mithril Bar/.test(await text('.grid')) && /Mithril Body/.test(await text('.grid')) && !/Steel|Adamantite/.test(await text('.grid')), await text('.grid'));
   await click('[data-metal="adamantite"]');
   check('smithing: the adamantite tab shows its bar and gear only', /Adamantite Bar/.test(await text('.grid')) && /Adamantite Body/.test(await text('.grid')) && !/Mithril|Oricalcum/.test(await text('.grid')), await text('.grid'));
-  await click('[data-metal="tier6"]');
-  check('smithing: the tier 6 tab shows its placeholder bar and gear only', /Tier 6/.test(await text('.grid')) && !/Steel|Tier 7/.test(await text('.grid')), await text('.grid'));
+  await click('[data-metal="titanite"]');
+  check('smithing: the Titanite tab shows its bar and gear only', /Titanite Bar/.test(await text('.grid')) && /Titanite Sword/.test(await text('.grid')) && !/Steel|Cinderite|Oricalcum/.test(await text('.grid')), await text('.grid'));
   await click('[data-metal="bronze"]');
 
   // Characters (D35): a dialog, not a prompt box

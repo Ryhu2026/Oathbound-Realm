@@ -16,9 +16,8 @@ export interface PlaceholderTier {
 export const PLACEHOLDER_TIERS: readonly PlaceholderTier[] = [
   { n: 4, level: 40, treeOnly: true },
   { n: 5, level: 52, treeOnly: true },
-  { n: 6, level: 64 },
-  { n: 7, level: 76 },
-  { n: 8, level: 88 },
+  { n: 6, level: 64, treeOnly: true },
+  { n: 7, level: 76, treeOnly: true },
 ];
 
 /** Smithing level offsets and costs of the seven pieces, as bronze, iron and steel have them (D13, D25): [piece, level offset, bars, XP at steel]. */

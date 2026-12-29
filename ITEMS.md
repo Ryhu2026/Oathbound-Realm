@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 194 items.
+There are 182 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -22,6 +22,8 @@ There are 194 items.
 | mithril_ore | Mithril Ore | Ore | Mining: Mithril Ore | A lump of pale blue ore. | 30 |
 | adamantite_ore | Adamantite Ore | Ore | Mining: Adamantite Ore | A lump of Adamantite | 45 |
 | oricalcum_ore | Oricalcum Ore | Ore | Mining: Oricalcum Ore | A lump of Oricalcum | 60 |
+| titanite_ore | Titanite Ore | Ore | Mining: Titanite Ore | A lump of Titanite | 75 |
+| cinderite_ore | Cinderite Ore | Ore | Mining: Cinderite Ore | A lump of Cinderite | 90 |
 | bronze_bar | Bronze Bar | Bar | Smithing: Bronze Bar | A bar of bronze, the first metal a smith works. | 10 |
 | iron_bar | Iron Bar | Bar | Smithing: Iron Bar; Stone Ogre drop | A bar of iron, stronger than bronze. | 24 |
 | silver_bar | Silver Bar | Bar | Smithing: Silver Bar | A bar of silver. | 30 |
@@ -30,6 +32,8 @@ There are 194 items.
 | mithril_bar | Mithril Bar | Bar | Smithing: Mithril Bar | A bar of mithril. | 60 |
 | adamantite_bar | Adamantite Bar | Bar | Smithing: Adamantite Bar | A bar of adamantite. | 90 |
 | oricalcum_bar | Oricalcum Bar | Bar | Smithing: Oricalcum Bar | A bar of oricalcum. | 120 |
+| titanite_bar | Titanite Bar | Bar | Smithing: Titanite Bar | A bar of titanite. | 150 |
+| cinderite_bar | Cinderite Bar | Bar | Smithing: Cinderite Bar | A bar of cinderite. | 180 |
 | bronze_sword | Bronze Sword | Weapon | Smithing: Bronze Sword; Farm Hand drop | A plain bronze blade. A weapon for beginners. | 30 |
 | bronze_dagger | Bronze Dagger | Weapon | Smithing: Bronze Dagger | A short bronze blade that stabs quickly. | 15 |
 | bronze_mace | Bronze Mace | Weapon | Smithing: Bronze Mace | A heavy bronze mace that crushes slowly. | 45 |
@@ -84,6 +88,24 @@ There are 194 items.
 | oricalcum_shield | Oricalcum Shield | Armor | Smithing: Oricalcum Shield | An oricalcum shield held in the off hand. | 240 |
 | oricalcum_legs | Oricalcum Legs | Armor | Smithing: Oricalcum Legs | A pair of oricalcum greaves that guard the legs. | 240 |
 | oricalcum_body | Oricalcum Body | Armor | Smithing: Oricalcum Body | An oricalcum breastplate, the sturdiest piece of the set. | 360 |
+| titanite_sword | Titanite Sword | Weapon | Smithing: Titanite Sword | A violet blade, the best sword so far. | 600 |
+| titanite_dagger | Titanite Dagger | Weapon | Smithing: Titanite Dagger | A short titanite blade that stabs quickly. | 300 |
+| titanite_mace | Titanite Mace | Weapon | Smithing: Titanite Mace | A heavy titanite mace that crushes slowly. | 900 |
+| titanite_helmet | Titanite Helmet | Armor | Smithing: Titanite Helmet | A titanite helmet that guards the head. | 150 |
+| titanite_boots | Titanite Boots | Armor | Smithing: Titanite Boots | A pair of titanite boots. | 150 |
+| titanite_gloves | Titanite Gloves | Armor | Smithing: Titanite Gloves | A pair of titanite gauntlets for the hands. | 150 |
+| titanite_shield | Titanite Shield | Armor | Smithing: Titanite Shield | A titanite shield held in the off hand. | 300 |
+| titanite_legs | Titanite Legs | Armor | Smithing: Titanite Legs | A pair of titanite greaves that guard the legs. | 300 |
+| titanite_body | Titanite Body | Armor | Smithing: Titanite Body | A titanite breastplate, the sturdiest piece of the set. | 450 |
+| cinderite_sword | Cinderite Sword | Weapon | Smithing: Cinderite Sword | A ash grey blade, the best sword so far. | 720 |
+| cinderite_dagger | Cinderite Dagger | Weapon | Smithing: Cinderite Dagger | A short cinderite blade that stabs quickly. | 360 |
+| cinderite_mace | Cinderite Mace | Weapon | Smithing: Cinderite Mace | A heavy cinderite mace that crushes slowly. | 1080 |
+| cinderite_helmet | Cinderite Helmet | Armor | Smithing: Cinderite Helmet | A cinderite helmet that guards the head. | 180 |
+| cinderite_boots | Cinderite Boots | Armor | Smithing: Cinderite Boots | A pair of cinderite boots. | 180 |
+| cinderite_gloves | Cinderite Gloves | Armor | Smithing: Cinderite Gloves | A pair of cinderite gauntlets for the hands. | 180 |
+| cinderite_shield | Cinderite Shield | Armor | Smithing: Cinderite Shield | A cinderite shield held in the off hand. | 360 |
+| cinderite_legs | Cinderite Legs | Armor | Smithing: Cinderite Legs | A pair of cinderite greaves that guard the legs. | 360 |
+| cinderite_body | Cinderite Body | Armor | Smithing: Cinderite Body | A cinderite breastplate, the sturdiest piece of the set. | 540 |
 | rat_meat | Rat Meat | Food | Rat drop | A scrap of rat meat. Not tasty, but it fills you up. | 3 |
 | bread | Bread | Food | Farm Hand drop | A rough loaf a farm hand was carrying. | 4 |
 | egg | Egg | Food | Chicken, Duck drop | A fresh egg. Better than nothing. | 2 |
@@ -169,41 +191,7 @@ There are 194 items.
 | tier4_logs | Tier 4 Logs | Logs | Woodcutting: Tier 4 Tree | Placeholder logs from a Tier 4 Tree. The designer will supply the real name. | 13 |
 | tier5_logs | Tier 5 Logs | Logs | Woodcutting: Tier 5 Tree | Placeholder logs from a Tier 5 Tree. The designer will supply the real name. | 17 |
 | tier6_logs | Tier 6 Logs | Logs | Woodcutting: Tier 6 Tree | Placeholder logs from a Tier 6 Tree. The designer will supply the real name. | 21 |
-| tier6_ore | Tier 6 Ore | Ore | Mining: Tier 6 Ore | Placeholder ore of tier 6. The designer will supply the real name. | 23 |
-| tier6_bar | Tier 6 Bar | Bar | Smithing: Tier 6 Bar | A placeholder bar of tier 6. The designer will supply the real name. | 88 |
-| tier6_sword | Tier 6 Sword | Weapon | Smithing: Tier 6 Sword | A placeholder sword of tier 6. The designer will supply the real name. | 352 |
-| tier6_dagger | Tier 6 Dagger | Weapon | Smithing: Tier 6 Dagger | A placeholder dagger of tier 6. The designer will supply the real name. | 176 |
-| tier6_mace | Tier 6 Mace | Weapon | Smithing: Tier 6 Mace | A placeholder mace of tier 6. The designer will supply the real name. | 528 |
-| tier6_helmet | Tier 6 Helmet | Armor | Smithing: Tier 6 Helmet | A placeholder helmet of tier 6. The designer will supply the real name. | 88 |
-| tier6_boots | Tier 6 Boots | Armor | Smithing: Tier 6 Boots | A placeholder boots of tier 6. The designer will supply the real name. | 88 |
-| tier6_gloves | Tier 6 Gloves | Armor | Smithing: Tier 6 Gloves | A placeholder gloves of tier 6. The designer will supply the real name. | 88 |
-| tier6_shield | Tier 6 Shield | Armor | Smithing: Tier 6 Shield | A placeholder shield of tier 6. The designer will supply the real name. | 176 |
-| tier6_legs | Tier 6 Legs | Armor | Smithing: Tier 6 Legs | A placeholder legs of tier 6. The designer will supply the real name. | 176 |
-| tier6_body | Tier 6 Body | Armor | Smithing: Tier 6 Body | A placeholder body of tier 6. The designer will supply the real name. | 264 |
 | tier7_logs | Tier 7 Logs | Logs | Woodcutting: Tier 7 Tree | Placeholder logs from a Tier 7 Tree. The designer will supply the real name. | 25 |
-| tier7_ore | Tier 7 Ore | Ore | Mining: Tier 7 Ore | Placeholder ore of tier 7. The designer will supply the real name. | 28 |
-| tier7_bar | Tier 7 Bar | Bar | Smithing: Tier 7 Bar | A placeholder bar of tier 7. The designer will supply the real name. | 104 |
-| tier7_sword | Tier 7 Sword | Weapon | Smithing: Tier 7 Sword | A placeholder sword of tier 7. The designer will supply the real name. | 416 |
-| tier7_dagger | Tier 7 Dagger | Weapon | Smithing: Tier 7 Dagger | A placeholder dagger of tier 7. The designer will supply the real name. | 208 |
-| tier7_mace | Tier 7 Mace | Weapon | Smithing: Tier 7 Mace | A placeholder mace of tier 7. The designer will supply the real name. | 624 |
-| tier7_helmet | Tier 7 Helmet | Armor | Smithing: Tier 7 Helmet | A placeholder helmet of tier 7. The designer will supply the real name. | 104 |
-| tier7_boots | Tier 7 Boots | Armor | Smithing: Tier 7 Boots | A placeholder boots of tier 7. The designer will supply the real name. | 104 |
-| tier7_gloves | Tier 7 Gloves | Armor | Smithing: Tier 7 Gloves | A placeholder gloves of tier 7. The designer will supply the real name. | 104 |
-| tier7_shield | Tier 7 Shield | Armor | Smithing: Tier 7 Shield | A placeholder shield of tier 7. The designer will supply the real name. | 208 |
-| tier7_legs | Tier 7 Legs | Armor | Smithing: Tier 7 Legs | A placeholder legs of tier 7. The designer will supply the real name. | 208 |
-| tier7_body | Tier 7 Body | Armor | Smithing: Tier 7 Body | A placeholder body of tier 7. The designer will supply the real name. | 312 |
-| tier8_logs | Tier 8 Logs | Logs | Woodcutting: Tier 8 Tree | Placeholder logs from a Tier 8 Tree. The designer will supply the real name. | 29 |
-| tier8_ore | Tier 8 Ore | Ore | Mining: Tier 8 Ore | Placeholder ore of tier 8. The designer will supply the real name. | 33 |
-| tier8_bar | Tier 8 Bar | Bar | Smithing: Tier 8 Bar | A placeholder bar of tier 8. The designer will supply the real name. | 120 |
-| tier8_sword | Tier 8 Sword | Weapon | Smithing: Tier 8 Sword | A placeholder sword of tier 8. The designer will supply the real name. | 480 |
-| tier8_dagger | Tier 8 Dagger | Weapon | Smithing: Tier 8 Dagger | A placeholder dagger of tier 8. The designer will supply the real name. | 240 |
-| tier8_mace | Tier 8 Mace | Weapon | Smithing: Tier 8 Mace | A placeholder mace of tier 8. The designer will supply the real name. | 720 |
-| tier8_helmet | Tier 8 Helmet | Armor | Smithing: Tier 8 Helmet | A placeholder helmet of tier 8. The designer will supply the real name. | 120 |
-| tier8_boots | Tier 8 Boots | Armor | Smithing: Tier 8 Boots | A placeholder boots of tier 8. The designer will supply the real name. | 120 |
-| tier8_gloves | Tier 8 Gloves | Armor | Smithing: Tier 8 Gloves | A placeholder gloves of tier 8. The designer will supply the real name. | 120 |
-| tier8_shield | Tier 8 Shield | Armor | Smithing: Tier 8 Shield | A placeholder shield of tier 8. The designer will supply the real name. | 240 |
-| tier8_legs | Tier 8 Legs | Armor | Smithing: Tier 8 Legs | A placeholder legs of tier 8. The designer will supply the real name. | 240 |
-| tier8_body | Tier 8 Body | Armor | Smithing: Tier 8 Body | A placeholder body of tier 8. The designer will supply the real name. | 360 |
 
 ## Item card
 
@@ -323,27 +311,20 @@ The stats of everything worn add up. Only weapons have an attack speed; every ot
 | oricalcum_shield | shield | 0 | 0 | 18 | 9 | - | - |
 | oricalcum_legs | legs | 0 | 0 | 18 | 9 | - | - |
 | oricalcum_body | body | 0 | 0 | 30 | 15 | - | - |
-| tier6_sword | weapon | 12 | 24 | 0 | 0 | 2.4 | slash |
-| tier6_helmet | helmet | 0 | 0 | 12 | 6 | - | - |
-| tier6_boots | boots | 0 | 0 | 6 | 3 | - | - |
-| tier6_gloves | gloves | 0 | 0 | 6 | 3 | - | - |
-| tier6_shield | shield | 0 | 0 | 18 | 9 | - | - |
-| tier6_legs | legs | 0 | 0 | 18 | 9 | - | - |
-| tier6_body | body | 0 | 0 | 30 | 15 | - | - |
-| tier7_sword | weapon | 14 | 28 | 0 | 0 | 2.4 | slash |
-| tier7_helmet | helmet | 0 | 0 | 14 | 7 | - | - |
-| tier7_boots | boots | 0 | 0 | 7 | 4 | - | - |
-| tier7_gloves | gloves | 0 | 0 | 7 | 4 | - | - |
-| tier7_shield | shield | 0 | 0 | 21 | 11 | - | - |
-| tier7_legs | legs | 0 | 0 | 21 | 11 | - | - |
-| tier7_body | body | 0 | 0 | 35 | 18 | - | - |
-| tier8_sword | weapon | 16 | 32 | 0 | 0 | 2.4 | slash |
-| tier8_helmet | helmet | 0 | 0 | 16 | 8 | - | - |
-| tier8_boots | boots | 0 | 0 | 8 | 4 | - | - |
-| tier8_gloves | gloves | 0 | 0 | 8 | 4 | - | - |
-| tier8_shield | shield | 0 | 0 | 24 | 12 | - | - |
-| tier8_legs | legs | 0 | 0 | 24 | 12 | - | - |
-| tier8_body | body | 0 | 0 | 40 | 20 | - | - |
+| titanite_sword | weapon | 14 | 28 | 0 | 0 | 2.4 | slash |
+| titanite_helmet | helmet | 0 | 0 | 14 | 7 | - | - |
+| titanite_boots | boots | 0 | 0 | 7 | 4 | - | - |
+| titanite_gloves | gloves | 0 | 0 | 7 | 4 | - | - |
+| titanite_shield | shield | 0 | 0 | 21 | 11 | - | - |
+| titanite_legs | legs | 0 | 0 | 21 | 11 | - | - |
+| titanite_body | body | 0 | 0 | 35 | 18 | - | - |
+| cinderite_sword | weapon | 16 | 32 | 0 | 0 | 2.4 | slash |
+| cinderite_helmet | helmet | 0 | 0 | 16 | 8 | - | - |
+| cinderite_boots | boots | 0 | 0 | 8 | 4 | - | - |
+| cinderite_gloves | gloves | 0 | 0 | 8 | 4 | - | - |
+| cinderite_shield | shield | 0 | 0 | 24 | 12 | - | - |
+| cinderite_legs | legs | 0 | 0 | 24 | 12 | - | - |
+| cinderite_body | body | 0 | 0 | 40 | 20 | - | - |
 | bronze_dagger | weapon | 2 | 4 | 0 | 0 | 2 | stab |
 | bronze_mace | weapon | 3 | 4 | 0 | 0 | 2.8 | crush |
 | iron_dagger | weapon | 3 | 8 | 0 | 0 | 2 | stab |
@@ -356,11 +337,9 @@ The stats of everything worn add up. Only weapons have an attack speed; every ot
 | adamantite_mace | weapon | 13 | 20 | 0 | 0 | 2.8 | crush |
 | oricalcum_dagger | weapon | 9 | 24 | 0 | 0 | 2 | stab |
 | oricalcum_mace | weapon | 15 | 24 | 0 | 0 | 2.8 | crush |
-| tier6_dagger | weapon | 9 | 24 | 0 | 0 | 2 | stab |
-| tier6_mace | weapon | 15 | 24 | 0 | 0 | 2.8 | crush |
-| tier7_dagger | weapon | 11 | 28 | 0 | 0 | 2 | stab |
-| tier7_mace | weapon | 18 | 28 | 0 | 0 | 2.8 | crush |
-| tier8_dagger | weapon | 12 | 32 | 0 | 0 | 2 | stab |
-| tier8_mace | weapon | 20 | 32 | 0 | 0 | 2.8 | crush |
+| titanite_dagger | weapon | 10 | 28 | 0 | 0 | 2 | stab |
+| titanite_mace | weapon | 17 | 28 | 0 | 0 | 2.8 | crush |
+| cinderite_dagger | weapon | 11 | 32 | 0 | 0 | 2 | stab |
+| cinderite_mace | weapon | 19 | 32 | 0 | 0 | 2.8 | crush |
 | silver_ring | ring | 0 | 0 | 0 | 0 | - | - |
 | silver_necklace | amulet | 0 | 0 | 0 | 0 | - | - |

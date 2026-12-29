@@ -32,4 +32,9 @@ for metal, hue, sat, bright in (('adamantite', 0.4257, 1.0, 0.36), ('oricalcum',
     for piece in ('sword', 'dagger', 'mace', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body', 'bar'):
         recolour('steel_' + piece, metal + '_' + piece, hue, sat, bright, keep_brown=True)
     recolour('iron', metal + '_ore', hue, sat, bright)
+# Titanite (violet) and Cinderite (ash grey) (D81): the steel set and the iron ore, tinted
+for metal, hue, sat, bright in (('titanite', 0.76, 0.55, 0.85), ('cinderite', 0.02, 0.12, 0.5)):
+    for piece in ('sword', 'dagger', 'mace', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body', 'bar'):
+        recolour('steel_' + piece, metal + '_' + piece, hue, sat, bright, keep_brown=True)
+    recolour('iron', metal + '_ore', hue, sat, bright)
 print('done')

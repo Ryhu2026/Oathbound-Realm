@@ -107,6 +107,8 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | mine_mithril | mining | Mithril Ore | 35 | 4 | 35 | none | 1 mithril_ore |
 | mine_adamantite | mining | Adamantite Ore | 40 | 4 | 40 | none | 1 adamantite_ore |
 | mine_oricalcum | mining | Oricalcum Ore | 50 | 4 | 45 | none | 1 oricalcum_ore |
+| mine_titanite | mining | Titanite Ore | 64 | 5 | 55 | none | 1 titanite_ore |
+| mine_cinderite | mining | Cinderite Ore | 76 | 5 | 60 | none | 1 cinderite_ore |
 | smelt_bronze_bar | smithing | Bronze Bar | 1 | 3 | 6 | 1 copper_ore, 1 tin_ore | 1 bronze_bar |
 | smelt_iron_bar | smithing | Iron Bar | 15 | 4 | 12 | 1 iron_ore | 1 iron_bar |
 | smelt_silver_bar | smithing | Silver Bar | 20 | 5 | 15 | 1 silver_ore | 1 silver_bar |
@@ -142,6 +144,8 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smelt_mithril_bar | smithing | Mithril Bar | 35 | 5 | 35 | 1 mithril_ore | 1 mithril_bar |
 | smelt_adamantite_bar | smithing | Adamantite Bar | 40 | 5 | 40 | 1 adamantite_ore | 1 adamantite_bar |
 | smelt_oricalcum_bar | smithing | Oricalcum Bar | 50 | 5 | 45 | 1 oricalcum_ore | 1 oricalcum_bar |
+| smelt_titanite_bar | smithing | Titanite Bar | 64 | 5 | 55 | 1 titanite_ore | 1 titanite_bar |
+| smelt_cinderite_bar | smithing | Cinderite Bar | 76 | 5 | 60 | 1 cinderite_ore | 1 cinderite_bar |
 | smith_mithril_sword | smithing | Mithril Sword | 38 | 7 | 120 | 2 mithril_bar | 1 mithril_sword |
 | smith_mithril_dagger | smithing | Mithril Dagger | 37 | 6 | 75 | 1 mithril_bar | 1 mithril_dagger |
 | smith_mithril_mace | smithing | Mithril Mace | 39 | 8 | 180 | 3 mithril_bar | 1 mithril_mace |
@@ -169,6 +173,24 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smith_oricalcum_shield | smithing | Oricalcum Shield | 56 | 10 | 200 | 2 oricalcum_bar | 1 oricalcum_shield |
 | smith_oricalcum_legs | smithing | Oricalcum Legs | 57 | 10 | 200 | 2 oricalcum_bar | 1 oricalcum_legs |
 | smith_oricalcum_body | smithing | Oricalcum Body | 58 | 11 | 300 | 3 oricalcum_bar | 1 oricalcum_body |
+| smith_titanite_sword | smithing | Titanite Sword | 67 | 10 | 240 | 2 titanite_bar | 1 titanite_sword |
+| smith_titanite_dagger | smithing | Titanite Dagger | 66 | 9 | 150 | 1 titanite_bar | 1 titanite_dagger |
+| smith_titanite_mace | smithing | Titanite Mace | 68 | 11 | 360 | 3 titanite_bar | 1 titanite_mace |
+| smith_titanite_helmet | smithing | Titanite Helmet | 67 | 10 | 150 | 1 titanite_bar | 1 titanite_helmet |
+| smith_titanite_boots | smithing | Titanite Boots | 68 | 10 | 150 | 1 titanite_bar | 1 titanite_boots |
+| smith_titanite_gloves | smithing | Titanite Gloves | 69 | 10 | 150 | 1 titanite_bar | 1 titanite_gloves |
+| smith_titanite_shield | smithing | Titanite Shield | 70 | 11 | 240 | 2 titanite_bar | 1 titanite_shield |
+| smith_titanite_legs | smithing | Titanite Legs | 71 | 11 | 240 | 2 titanite_bar | 1 titanite_legs |
+| smith_titanite_body | smithing | Titanite Body | 72 | 12 | 360 | 3 titanite_bar | 1 titanite_body |
+| smith_cinderite_sword | smithing | Cinderite Sword | 79 | 11 | 280 | 2 cinderite_bar | 1 cinderite_sword |
+| smith_cinderite_dagger | smithing | Cinderite Dagger | 78 | 10 | 175 | 1 cinderite_bar | 1 cinderite_dagger |
+| smith_cinderite_mace | smithing | Cinderite Mace | 80 | 12 | 420 | 3 cinderite_bar | 1 cinderite_mace |
+| smith_cinderite_helmet | smithing | Cinderite Helmet | 79 | 11 | 175 | 1 cinderite_bar | 1 cinderite_helmet |
+| smith_cinderite_boots | smithing | Cinderite Boots | 80 | 11 | 175 | 1 cinderite_bar | 1 cinderite_boots |
+| smith_cinderite_gloves | smithing | Cinderite Gloves | 81 | 11 | 175 | 1 cinderite_bar | 1 cinderite_gloves |
+| smith_cinderite_shield | smithing | Cinderite Shield | 82 | 12 | 280 | 2 cinderite_bar | 1 cinderite_shield |
+| smith_cinderite_legs | smithing | Cinderite Legs | 83 | 12 | 280 | 2 cinderite_bar | 1 cinderite_legs |
+| smith_cinderite_body | smithing | Cinderite Body | 84 | 13 | 420 | 3 cinderite_bar | 1 cinderite_body |
 | bury_bones | prayer | Bury Bones | 1 | 2 | 5 | 1 bones | none |
 | fish_carp | fishing | Carp | 1 | 3 | 8 | none | 1 raw_carp |
 | fish_tench | fishing | Tench | 12 | 4 | 18 | none | 1 raw_tench |
@@ -232,41 +254,7 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | chop_tier4_tree | woodcutting | Tier 4 Tree | 40 | 6 | 75 | none | 1 tier4_logs |
 | chop_tier5_tree | woodcutting | Tier 5 Tree | 52 | 7 | 105 | none | 1 tier5_logs |
 | chop_tier6_tree | woodcutting | Tier 6 Tree | 64 | 8 | 135 | none | 1 tier6_logs |
-| mine_tier6_ore | mining | Tier 6 Ore | 64 | 8 | 90 | none | 1 tier6_ore |
-| smelt_tier6_bar | smithing | Tier 6 Bar | 64 | 8 | 64 | 1 tier6_ore, 3 coal | 1 tier6_bar |
-| smith_tier6_sword | smithing | Tier 6 Sword | 67 | 10 | 224 | 2 tier6_bar | 1 tier6_sword |
-| smith_tier6_dagger | smithing | Tier 6 Dagger | 66 | 9 | 140 | 1 tier6_bar | 1 tier6_dagger |
-| smith_tier6_mace | smithing | Tier 6 Mace | 68 | 10 | 336 | 3 tier6_bar | 1 tier6_mace |
-| smith_tier6_helmet | smithing | Tier 6 Helmet | 67 | 10 | 140 | 1 tier6_bar | 1 tier6_helmet |
-| smith_tier6_boots | smithing | Tier 6 Boots | 68 | 10 | 140 | 1 tier6_bar | 1 tier6_boots |
-| smith_tier6_gloves | smithing | Tier 6 Gloves | 69 | 10 | 140 | 1 tier6_bar | 1 tier6_gloves |
-| smith_tier6_shield | smithing | Tier 6 Shield | 70 | 11 | 224 | 2 tier6_bar | 1 tier6_shield |
-| smith_tier6_legs | smithing | Tier 6 Legs | 71 | 11 | 224 | 2 tier6_bar | 1 tier6_legs |
-| smith_tier6_body | smithing | Tier 6 Body | 72 | 11 | 336 | 3 tier6_bar | 1 tier6_body |
 | chop_tier7_tree | woodcutting | Tier 7 Tree | 76 | 9 | 165 | none | 1 tier7_logs |
-| mine_tier7_ore | mining | Tier 7 Ore | 76 | 9 | 110 | none | 1 tier7_ore |
-| smelt_tier7_bar | smithing | Tier 7 Bar | 76 | 9 | 78 | 1 tier7_ore, 3 coal | 1 tier7_bar |
-| smith_tier7_sword | smithing | Tier 7 Sword | 79 | 11 | 272 | 2 tier7_bar | 1 tier7_sword |
-| smith_tier7_dagger | smithing | Tier 7 Dagger | 78 | 10 | 170 | 1 tier7_bar | 1 tier7_dagger |
-| smith_tier7_mace | smithing | Tier 7 Mace | 80 | 11 | 408 | 3 tier7_bar | 1 tier7_mace |
-| smith_tier7_helmet | smithing | Tier 7 Helmet | 79 | 11 | 170 | 1 tier7_bar | 1 tier7_helmet |
-| smith_tier7_boots | smithing | Tier 7 Boots | 80 | 11 | 170 | 1 tier7_bar | 1 tier7_boots |
-| smith_tier7_gloves | smithing | Tier 7 Gloves | 81 | 11 | 170 | 1 tier7_bar | 1 tier7_gloves |
-| smith_tier7_shield | smithing | Tier 7 Shield | 82 | 12 | 272 | 2 tier7_bar | 1 tier7_shield |
-| smith_tier7_legs | smithing | Tier 7 Legs | 83 | 12 | 272 | 2 tier7_bar | 1 tier7_legs |
-| smith_tier7_body | smithing | Tier 7 Body | 84 | 12 | 408 | 3 tier7_bar | 1 tier7_body |
-| chop_tier8_tree | woodcutting | Tier 8 Tree | 88 | 10 | 195 | none | 1 tier8_logs |
-| mine_tier8_ore | mining | Tier 8 Ore | 88 | 10 | 130 | none | 1 tier8_ore |
-| smelt_tier8_bar | smithing | Tier 8 Bar | 88 | 10 | 92 | 1 tier8_ore, 3 coal | 1 tier8_bar |
-| smith_tier8_sword | smithing | Tier 8 Sword | 91 | 12 | 320 | 2 tier8_bar | 1 tier8_sword |
-| smith_tier8_dagger | smithing | Tier 8 Dagger | 90 | 11 | 200 | 1 tier8_bar | 1 tier8_dagger |
-| smith_tier8_mace | smithing | Tier 8 Mace | 92 | 12 | 480 | 3 tier8_bar | 1 tier8_mace |
-| smith_tier8_helmet | smithing | Tier 8 Helmet | 91 | 12 | 200 | 1 tier8_bar | 1 tier8_helmet |
-| smith_tier8_boots | smithing | Tier 8 Boots | 92 | 12 | 200 | 1 tier8_bar | 1 tier8_boots |
-| smith_tier8_gloves | smithing | Tier 8 Gloves | 93 | 12 | 200 | 1 tier8_bar | 1 tier8_gloves |
-| smith_tier8_shield | smithing | Tier 8 Shield | 94 | 13 | 320 | 2 tier8_bar | 1 tier8_shield |
-| smith_tier8_legs | smithing | Tier 8 Legs | 95 | 13 | 320 | 2 tier8_bar | 1 tier8_legs |
-| smith_tier8_body | smithing | Tier 8 Body | 96 | 13 | 480 | 3 tier8_bar | 1 tier8_body |
 
 ## Ranged and Magic
 
