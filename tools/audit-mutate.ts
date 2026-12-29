@@ -477,7 +477,7 @@ const M: Mutation[] = [
   { name: 'prayer: Piety is a smaller boost', file: 'src/data/prayers.ts', from: "{ attack: 20, strength: 23, defence: 25 }", to: "{ attack: 10, strength: 23, defence: 25 }" },
   { name: 'prayer: a prayer level changed', file: 'src/data/prayers.ts', from: "P('rock_skin', 'Rock Skin', 10,", to: "P('rock_skin', 'Rock Skin', 11," },
   { name: 'prayer: burying gives no XP', file: 'src/data/actions.ts', from: "name: 'Bury Bones', level: 1, seconds: 2, xp: 5,", to: "name: 'Bury Bones', level: 1, seconds: 2, xp: 0," },
-  { name: 'prayer: the page loses the altar', file: 'src/ui/main.ts', from: "${sk.id === 'prayer' ? prayerPanel(ch) : ''}", to: "" },
+  { name: 'prayer: the page loses the altar', file: 'src/ui/main.ts', from: "${sk.id === 'prayer' ? prayerAltar(ch) : ''}", to: "" },
   // D44: the four named areas
   { name: 'idle: the weakest monster of an area hits too hard for its level', file: 'src/data/monsters.ts', from: "id: 'tunnel_rat', name: 'Tunnel Rat', hitpoints: 40, accuracy: 24, defence: 20, maxHit: 6,", to: "id: 'tunnel_rat', name: 'Tunnel Rat', hitpoints: 40, accuracy: 24, defence: 20, maxHit: 90," },
   { name: 'idle: the strongest monster nobody can beat idle', file: 'src/data/monsters.ts', from: "id: 'swamp_hydra', name: 'Swamp Hydra', hitpoints: 420, accuracy: 80, defence: 72, maxHit: 28,", to: "id: 'swamp_hydra', name: 'Swamp Hydra', hitpoints: 420, accuracy: 80, defence: 72, maxHit: 280," },
@@ -655,6 +655,12 @@ const M: Mutation[] = [
   ],
   fishing` },
   { name: `tabs: an empty tab shows nothing`, file: 'src/ui/main.ts', from: `\${cards || '<p class="dim">Nothing here yet. Recipes for this group will come later.</p>'}`, to: `\${cards}` },
+  { name: `prayer page: the list comes before the Bury Bones card`, file: 'src/ui/main.ts', from: `\${sk.id === 'prayer' ? prayerAltar(ch) : ''}\${sk.id === 'farming'`, to: `\${sk.id === 'prayer' ? prayerAltar(ch) + prayerList(ch) : ''}\${sk.id === 'farming'` },
+  { name: `prayer page: the view button does not remember the choice`, file: 'src/ui/main.ts', from: `settings.prayerView = t.dataset.prayerview === 'pills' ? 'pills' : 'list';
+    saveSettings(settingsKey, settings);`, to: `settings.prayerView = t.dataset.prayerview === 'pills' ? 'pills' : 'list';` },
+  { name: `prayer page: the default view is pills`, file: 'src/ui/settings.ts', from: `prayerView: 'list' };`, to: `prayerView: 'pills' };` },
+  { name: `prayer page: the button always asks for pills`, file: 'src/ui/main.ts', from: `data-prayerview="\${pills ? 'list' : 'pills'}"`, to: `data-prayerview="pills"` },
+  { name: `prayer page: the Settings choice does nothing`, file: 'src/ui/main.ts', from: `if (el.id === 'set-prayer-view') {`, to: `if (el.id === 'set-prayer-view-off') {` },
 ];
 
 function runAudit(): number {

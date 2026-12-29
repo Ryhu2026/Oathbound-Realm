@@ -357,7 +357,15 @@ try {
   await page.waitForSelector('#nav .nav');
   check('title: slot 2 starts its own fresh game while slot 1 is kept', await page.evaluate(() => Object.keys(localStorage).filter((k) => /^oathbound-save[^]*$/.test(k) && !k.endsWith('-settings') && !k.endsWith('-last')).length === 2));
   await click('button.nav[data-page="prayer"]');
+  { const top = (sel: string) => page.evaluate((q) => document.querySelector(q)?.getBoundingClientRect().top ?? -1, sel); const h = [await top('[data-prayerpts]'), await top('[data-card="bury_bones"]'), await top('[data-prayerrow]')]; check('prayer: the order is the altar, then the Bury Bones card, then the prayers', h[0] > 0 && h[0] < h[1] && h[1] < h[2], h.join()); }
   check('prayer: the page has the altar, the Bury Bones card and every prayer', (await text('#page')).includes('Prayer points') && (await page.locator('[data-card="bury_bones"]').count()) === 1 && (await page.locator('[data-prayerrow]').count()) === 32);
+  await click('[data-prayerview="pills"]');
+  check('prayer: the View button switches to pills, one per prayer that works, and the list is gone', (await page.locator('[data-prayerrow]').count()) === 0 && (await page.locator('#page .pill').count()) > 3 && /View: Pills/.test(await text('#page')));
+  await click('#page .pill:not(.lock):not([disabled])');
+  check('prayer: a pill on the page switches its prayer on', (await page.locator('#page .pill.on').count()) === 1);
+  await click('#page .pill.on');
+  await click('[data-prayerview="list"]');
+  check('prayer: the View button switches back to the list of 32', (await page.locator('[data-prayerrow]').count()) === 32);
   await page.locator('button.nav[data-page="fishing"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
   check('fishing: the page has four area tabs and starts on the Pond', (await page.locator('[data-spot]').count()) === 4 && /Carp/.test(await cardsOf()) && !/Trout/.test(await cardsOf()));
   await click('[data-spot="river"]');

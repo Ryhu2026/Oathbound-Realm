@@ -13,9 +13,11 @@ export interface Settings {
   smithMetal: string;
   /** The group tab chosen on each skill page that has groups, such as the fishing area (D51). */
   groupTab: Record<string, string>;
+  /** The Prayer page shows the prayers as a list or as pills, like the fight window (D87). */
+  prayerView: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true, bankSort: 'newest', bankTag: 'all', bankSize: 'medium', smithMetal: 'bronze', groupTab: {} };
+export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true, bankSort: 'newest', bankTag: 'all', bankSize: 'medium', smithMetal: 'bronze', groupTab: {}, prayerView: 'list' };
 
 /** Bank tile sizes (D77): tiles per row on a wide screen and the icon width in pixels. Large is the old look, Medium the default. */
 export const BANK_SIZES: readonly { id: string; label: string; cols: number; icon: number }[] = [

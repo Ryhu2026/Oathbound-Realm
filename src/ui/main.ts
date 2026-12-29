@@ -306,7 +306,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
       <span class="stat">XP per hour <b data-rate="${sk.id}"></b></span><span class="stat">Next level in <b data-eta="${sk.id}"></b></span><span class="stat">Next unlock <b data-nextunlock="${sk.id}"></b></span>
       <span class="bar xp wide"><span data-xp="${sk.id}"></span></span></section>
     <p><button data-milestones>Milestones ${milestonesOpen ? '▴' : '▾'}</button></p>${milestonesOpen ? milestonePanel(sk.id, lvl) : ''}${note}
-    ${sk.id === 'prayer' ? prayerPanel(ch) : ''}${sk.id === 'farming' ? farmPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards || '<p class="dim">Nothing here yet. Recipes for this group will come later.</p>'}</div>`,
+    ${sk.id === 'prayer' ? prayerAltar(ch) : ''}${sk.id === 'farming' ? farmPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards || '<p class="dim">Nothing here yet. Recipes for this group will come later.</p>'}</div>${sk.id === 'prayer' ? prayerList(ch) : ''}`,
   );
 }
 
@@ -327,10 +327,30 @@ function farmPanel(ch: Char): string {
   return `<section class="panel"><h3>Plots</h3><p class="dim">Plant a seed from the Bank, water it, and harvest it when it has grown. A plant that is not watered still grows, at half speed, also while you are away. No seeds exist yet.</p><div class="grid">${plots}</div></section>`;
 }
 
-/** The prayer list and the altar (D50): points, offering bones, and one button per prayer. */
-function prayerPanel(ch: Char): string {
-  const lvl = skillLevel(ch, 'prayer');
+/** The altar (D50): points and offering bones. It comes first on the Prayer page, then the Bury Bones card, then the prayers (D87). */
+function prayerAltar(ch: Char): string {
   const bones = bankCount(state, 'bones');
+  return `<section class="panel"><h3>Prayer points <span data-prayerpts>${ch.prayerPoints}/${maxPrayerPoints(ch)}</span></h3>
+    <p class="dim">Prayers drain points only while ${ch.name} is in a fight, also while you are away. At 0 they switch off. Offering bones at the altar refills ${BONES.bones.points} points each; burying them trains Prayer.</p>
+    <p><button data-offer="1"${bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : ''}>Offer 1 bones</button> <button data-offer="10"${bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : ''}>Offer up to 10</button> <span class="dim">you have ${bones} in the Bank</span></p></section>`;
+}
+
+/** The prayers (D50), as one row each or, by the view button (D87), as pills like the fight window. The choice is kept in the settings. */
+function prayerList(ch: Char): string {
+  const lvl = skillLevel(ch, 'prayer');
+  const pills = settings.prayerView === 'pills';
+  const view = `<button data-prayerview="${pills ? 'list' : 'pills'}" title="Switch the view">View: ${pills ? 'Pills' : 'List'}</button>`;
+  if (pills) {
+    const usable = PRAYERS.filter((p) => prayerWorks(p));
+    const pill = (p: (typeof PRAYERS)[number]) => {
+      const on = ch.prayers.includes(p.id);
+      return `<button class="pill${on ? ' on' : ''}" data-prayer="${p.id}" aria-pressed="${on}" title="${p.text} · drain ${p.drain}"${ch.prayerPoints <= 0 && !on ? ' disabled' : ''}>${p.name}</button>`;
+    };
+    const open = usable.filter((p) => lvl >= p.level).map(pill).join('');
+    const locked = usable.filter((p) => lvl < p.level).map((p) => `<button class="pill lock" disabled title="${p.text}">${p.name} · level ${p.level}</button>`).join('');
+    const active = PRAYERS.filter((p) => ch.prayers.includes(p.id)).map((p) => `<b>${p.name}</b>: ${p.text}, drain ${p.drain}`).join(' · ');
+    return `<section class="panel"><h3>Prayers ${view}</h3><div class="pills">${open}${locked}</div><div class="prayernote">${active || 'No prayer is on.'}</div></section>`;
+  }
   const rows = PRAYERS.map((p) => {
     const on = ch.prayers.includes(p.id);
     const works = prayerWorks(p);
@@ -338,10 +358,7 @@ function prayerPanel(ch: Char): string {
     const note = !works ? '<span class="dim">no effect in the game yet</span>' : locked ? `<span class="chip level">Level ${p.level}</span>` : `<button data-prayer="${p.id}"${ch.prayerPoints <= 0 && !on ? ' disabled' : ''}>${on ? 'Switch off' : 'Switch on'}</button>`;
     return `<div class="goalrow${on ? ' done' : ''}${locked || !works ? ' dim' : ''}" data-prayerrow="${p.id}"><span><b>${p.name}</b> <span class="dim">level ${p.level} · drain ${p.drain}<br>${p.text}</span></span>${note}</div>`;
   }).join('');
-  return `<section class="panel"><h3>Prayer points <span data-prayerpts>${ch.prayerPoints}/${maxPrayerPoints(ch)}</span></h3>
-    <p class="dim">Prayers drain points only while ${ch.name} is in a fight, also while you are away. At 0 they switch off. Offering bones at the altar refills ${BONES.bones.points} points each; burying them trains Prayer.</p>
-    <p><button data-offer="1"${bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : ''}>Offer 1 bones</button> <button data-offer="10"${bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : ''}>Offer up to 10</button> <span class="dim">you have ${bones} in the Bank</span></p></section>
-    <section class="panel"><h3>Prayers</h3>${rows}</section>`;
+  return `<section class="panel"><h3>Prayers ${view}</h3>${rows}</section>`;
 }
 
 function milestonePanel(skillId: string, lvl: number): string {
@@ -599,7 +616,8 @@ function renderSettingsPage(): void {
     <section class="panel"><h3>Preferences</h3>
       <label><input type="checkbox" id="set-toasts" ${settings.toasts ? 'checked' : ''}> Show pop-up notices for levels, unlocks and rare drops (the bell menu always keeps them)</label><br>
       <label><input type="checkbox" id="set-confirms" ${settings.confirms ? 'checked' : ''}> Ask before an action that loses uncollected loot</label><br>
-      <label>Bank icon size <select id="set-bank-size">${bankSizeOptions()}</select></label></section>`,
+      <label>Bank icon size <select id="set-bank-size">${bankSizeOptions()}</select></label>
+      <label>Prayer page <select id="set-prayer-view"><option value="list"${settings.prayerView !== 'pills' ? ' selected' : ''}>List</option><option value="pills"${settings.prayerView === 'pills' ? ' selected' : ''}>Pills</option></select></label></section>`,
   );
 }
 
@@ -1159,6 +1177,11 @@ document.addEventListener('mouseover', (ev) => {
 
 document.addEventListener('change', (ev) => {
   const el = ev.target as HTMLSelectElement;
+  if (el.id === 'set-prayer-view') {
+    settings.prayerView = el.value === 'pills' ? 'pills' : 'list';
+    saveSettings(settingsKey, settings);
+    render();
+  }
   if (el.id === 'bank-tag') settings.bankTag = el.value;
   if (el.id === 'bank-sort') settings.bankSort = el.value;
   if (el.id === 'bank-size' || el.id === 'set-bank-size') {
@@ -1283,6 +1306,10 @@ document.addEventListener('click', (ev) => {
     bellOpen = !bellOpen;
     if (bellOpen) unread = 0;
   } else if (!t.closest('#bellmenu') || t.dataset.page) bellOpen = false;
+  if (t.dataset.prayerview) {
+    settings.prayerView = t.dataset.prayerview === 'pills' ? 'pills' : 'list';
+    saveSettings(settingsKey, settings);
+  }
   if (t.hasAttribute('data-milestones')) milestonesOpen = !milestonesOpen;
   if (t.hasAttribute('data-goals-toggle')) goalsOpen = !goalsOpen;
   if (t.id === 'menu') leaveToTitle();
