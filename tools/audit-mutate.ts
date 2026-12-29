@@ -279,7 +279,7 @@ const M: Mutation[] = [
   { name: 'kills: new games have no counter', file: 'src/core/state.ts', from: 'unlocks: [], kills: {}, goals: [], stats: emptyStats(), farm:', to: 'unlocks: [], goals: [], stats: emptyStats(), farm:' },
   { name: 'areas: the tab list loses Dungeons', file: 'src/data/areas.ts', from: "  { id: 'dungeons', label: 'Dungeons' },\n", to: '' },
   { name: 'areas: unseen monsters are shown in a locked area', file: 'src/ui/main.ts', from: 'const seen = (id: string) => !locked || (state.account.kills[id] ?? 0) > 0;', to: 'const seen = (id: string) => true;' },
-  { name: 'areas: locked area buttons stay enabled', file: 'src/ui/main.ts', from: `\${locked ? ' disabled' : ''}>\${iconHtml(undefined, a.name, 56)}`, to: `>\${iconHtml(undefined, a.name, 56)}` },
+  { name: 'areas: locked area buttons stay enabled', file: 'src/ui/main.ts', from: `\${locked ? ' disabled' : ''}>\${iconHtml(AREA_ICON[a.id], a.name, 56, locked)}`, to: `>\${iconHtml(AREA_ICON[a.id], a.name, 56, locked)}` },
   { name: 'docs: a monster stat changed in the document', file: 'COMBAT.md', from: '| deep_troll | Deep Troll | 135 | 52 | 48 | 17 | 4 | 150 |', to: '| deep_troll | Deep Troll | 135 | 52 | 48 | 18 | 4 | 150 |' },
   { name: 'docs: a loot chance changed in the document', file: 'COMBAT.md', from: '| stone_ogre | iron_bar | 0.1 | 1 |', to: '| stone_ogre | iron_bar | 0.2 | 1 |' },
   // --- Batch 4d (D28): goals ---
@@ -671,6 +671,12 @@ const M: Mutation[] = [
   { name: `prayer page: Offer Bones is not its own card`, file: 'src/ui/main.ts', from: `\${sk.id === 'prayer' ? offerCard(ch) : ''}</div>`, to: `</div>` },
   { name: `prayer page: no space between the cards and the prayers`, file: 'index.html', from: `#page .grid + .panel{margin-top:16px}`, to: `` },
   { name: `tabs: a page with no tabs says nothing is there`, file: 'src/ui/main.ts', from: `(groups.length ? '<p class="dim">Nothing here yet`, to: `(true ? '<p class="dim">Nothing here yet` },
+  { name: `UI: a locked card loses its item icon fallback`, file: 'src/ui/main.ts', from: `ACTION_ICON[a.id] ?? ITEM_ICON[a.outputs[0]?.item ?? '']`, to: `ACTION_ICON[a.id]` },
+  { name: `UI: the metal tabs do not wrap`, file: 'index.html', from: `.metaltabs{flex-wrap:wrap}`, to: `.metaltabs{flex-wrap:nowrap}` },
+  { name: `UI: an area loses its icon`, file: 'src/ui/look.ts', from: `harrowfen_reedlands: 'area_harrowfen_reedlands' };`, to: `};` },
+  { name: `UI: locked areas are centred again`, file: 'index.html', from: `.card.area.locked{justify-content:flex-start}`, to: `` },
+  { name: `UI: the plot buttons touch`, file: 'index.html', from: `.plotbtns{display:flex;gap:8px;`, to: `.plotbtns{display:flex;gap:0px;` },
+  { name: `UI: preferences share a line`, file: 'index.html', from: `#prefs label{display:block;margin:6px 0}`, to: `` },
 ];
 
 function runAudit(): number {

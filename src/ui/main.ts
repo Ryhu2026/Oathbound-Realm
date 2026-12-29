@@ -34,7 +34,7 @@ import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
 import { loadSettings, saveSettings, settingsKeyFor, BANK_SIZES, bankSize } from './settings';
-import { ACTION_ICON, EQUIPMENT_EXTRAS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SHOP_ICON, SHOP_PLUS, SLOT_NAME, VERB, ATTACK_NAME, gearText, iconHtml } from './look';
+import { ACTION_ICON, EQUIPMENT_EXTRAS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SHOP_ICON, AREA_ICON, SHOP_PLUS, SLOT_NAME, VERB, ATTACK_NAME, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
 const SAVE_BASE = saveKeyFor(location.pathname);
@@ -271,12 +271,12 @@ function renderSkillPage(ch: Char, skillId: string): void {
     ? `<div class="metaltabs" role="tablist">${groups.map((g) => `<button role="tab" class="${g.id === settings.groupTab[sk.id] ? 'sel' : ''}" aria-selected="${g.id === settings.groupTab[sk.id]}" data-spot="${g.id}">${g.name}</button>`).join('')}</div>`
     : '';
   const metalTabs = metals.length
-    ? `<div class="metaltabs" role="tablist">${metals.map((m) => `<button role="tab" class="${m === settings.smithMetal ? 'sel' : ''}" aria-selected="${m === settings.smithMetal}" data-metal="${m}">${iconHtml(ITEM_ICON[`${m}_bar`], metalName(m), 22)} ${metalName(m)} <span class="dim">(<b data-bank="${m}_bar"></b> bars)</span></button>`).join('')}</div>`
+    ? `<div class="metaltabs" role="tablist">${metals.map((m) => `<button role="tab" class="${m === settings.smithMetal ? 'sel' : ''}" aria-selected="${m === settings.smithMetal}" data-metal="${m}">${iconHtml(ITEM_ICON[`${m}_bar`], metalName(m), 22)} ${metalName(m)} <span class="dim small barcount"><b data-bank="${m}_bar"></b> bars</span></button>`).join('')}</div>`
     : '';
   const cards = actions
     .map((a) => {
       if (lvl < a.level) {
-        return `<div class="card locked">${iconHtml(ACTION_ICON[a.id], a.name, 84, true)}<span class="name">${a.name}</span><span class="chip level">Level ${a.level}</span><span class="dim small">${a.xp} XP</span></div>`;
+        return `<div class="card locked">${iconHtml(ACTION_ICON[a.id] ?? ITEM_ICON[a.outputs[0]?.item ?? ''], a.name, 84, true)}<span class="name">${a.name}</span><span class="chip level">Level ${a.level}</span><span class="dim small">${a.xp} XP</span></div>`;
       }
       const tag = ITEM_BY_ID[(a.outputs[0] ?? a.inputs[0]).item].tag;
       const needs = a.inputs.length
@@ -318,7 +318,7 @@ function farmPanel(ch: Char): string {
     if (!seed) {
       const options = SEEDS.filter((s) => (state.account.bank[s.item] ?? 0) > 0 && lvl >= s.level);
       const buttons = options.map((s) => `<button data-plant="${i}:${s.item}">Plant ${ITEM_BY_ID[s.item]?.name ?? s.item}</button>`).join(' ');
-      return `<div class="card plot" data-plot="${i}"><span class="name">Plot ${i + 1}</span><span class="dim small">Empty</span>${buttons || '<span class="dim small">No seeds in the Bank</span>'}<span class="dim small"><button disabled>Water</button> <button disabled>Harvest</button></span></div>`;
+      return `<div class="card plot" data-plot="${i}"><span class="name">Plot ${i + 1}</span><span class="dim small">Empty</span>${buttons || '<span class="dim small">No seeds in the Bank</span>'}<span class="dim small plotbtns"><button disabled>Water</button> <button disabled>Harvest</button></span></div>`;
     }
     const pct = Math.floor((plot.growMs / (seed.growSeconds * 1000)) * 100);
     const ready = pct >= 100;
@@ -626,9 +626,9 @@ function renderSettingsPage(): void {
     <section class="panel"><h3>Characters</h3>
       ${state.characters.map((c) => `<p><b>${c.name}</b> <span class="dim">Combat level ${combatLevel(c)}</span> <button data-rename-char="${c.id}">Rename</button> <button data-delete-char="${c.id}"${state.characters.length <= 1 ? ' disabled title="The last character cannot be deleted"' : ''}>Delete</button></p>`).join('')}
       <p class="dim small">${state.characters.length} of ${characterSlots(state)} character slots used. More slots are sold in the Shop.</p></section>
-    <section class="panel"><h3>Preferences</h3>
-      <label><input type="checkbox" id="set-toasts" ${settings.toasts ? 'checked' : ''}> Show pop-up notices for levels, unlocks and rare drops (the bell menu always keeps them)</label><br>
-      <label><input type="checkbox" id="set-confirms" ${settings.confirms ? 'checked' : ''}> Ask before an action that loses uncollected loot</label><br>
+    <section class="panel" id="prefs"><h3>Preferences</h3>
+      <label><input type="checkbox" id="set-toasts" ${settings.toasts ? 'checked' : ''}> Show pop-up notices for levels, unlocks and rare drops (the bell menu always keeps them)</label>
+      <label><input type="checkbox" id="set-confirms" ${settings.confirms ? 'checked' : ''}> Ask before an action that loses uncollected loot</label>
       <label>Bank icon size <select id="set-bank-size">${bankSizeOptions()}</select></label>
       <label>Prayer page <select id="set-prayer-view"><option value="list"${settings.prayerView !== 'pills' ? ' selected' : ''}>List</option><option value="pills"${settings.prayerView === 'pills' ? ' selected' : ''}>Pills</option></select></label></section>`,
   );
@@ -751,7 +751,7 @@ function renderAreaCards(ch: Char): string {
           .join('')}</ul>`
       : '';
     return `<div class="card area${locked ? ' locked' : ''}" data-areacard="${a.id}"><button class="info" data-areainfo="${a.id}">Area Info ${open ? '▴' : '▾'}</button>
-      <button class="areabtn" data-area="${a.id}"${locked ? ' disabled' : ''}>${iconHtml(undefined, a.name, 56)}<span class="name">${a.name}</span>${diffBadges(a)}<span class="chip lock" data-arealock="${a.id}">Needs combat level ${a.requiredCombatLevel}</span></button>${info}</div>`;
+      <button class="areabtn" data-area="${a.id}"${locked ? ' disabled' : ''}>${iconHtml(AREA_ICON[a.id], a.name, 56, locked)}<span class="name">${a.name}</span>${diffBadges(a)}<span class="chip lock" data-arealock="${a.id}">Needs combat level ${a.requiredCombatLevel}</span></button>${info}</div>`;
   }).join('')}</div>`;
 }
 

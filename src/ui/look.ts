@@ -290,12 +290,15 @@ export const SLOT_ICON: Record<string, string> = {
   weapon: 'slot_weapon', shield: 'slot_shield', helmet: 'slot_helmet', body: 'slot_body', legs: 'slot_legs', boots: 'slot_boots', gloves: 'slot_gloves', cape: 'slot_cape', amulet: 'slot_amulet', ring: 'slot_ring', food: 'slot_food', ammo: 'slot_ammo',
 };
 
+/** The icon of each combat area (D89). */
+export const AREA_ICON: Record<string, string> = { sunlit_commons: 'area_sunlit_commons', weeping_barrows: 'area_weeping_barrows', soot_choked_grotto: 'area_soot_choked_grotto', harrowfen_reedlands: 'area_harrowfen_reedlands' };
+
 /** The icon of each Shop upgrade (D88): the Bank chest for a Bank slot, a moon for a longer rest, a heart for auto-eat, a hero head for a character slot. A plus badge is drawn over the ones that add a slot. */
 export const SHOP_ICON: Record<string, string> = { bank_slot: 'chest', rest: 'shop_rest', auto_eat: 'heart', character_1: 'shop_character' };
 export const SHOP_PLUS: readonly string[] = ['bank_slot', 'character_1'];
 
 /** Every icon file the game refers to, so the audit can check each exists. */
-export const ALL_ICONS = [...new Set([...Object.values(ACTION_ICON), ...Object.values(ITEM_ICON), ...Object.values(SKILL_ICON), ...Object.values(PAGE_ICON), ...Object.values(MONSTER_ICON), ...Object.values(SLOT_ICON), ...Object.values(SHOP_ICON)])];
+export const ALL_ICONS = [...new Set([...Object.values(ACTION_ICON), ...Object.values(ITEM_ICON), ...Object.values(SKILL_ICON), ...Object.values(PAGE_ICON), ...Object.values(MONSTER_ICON), ...Object.values(SLOT_ICON), ...Object.values(SHOP_ICON), ...Object.values(AREA_ICON)])];
 
 /** An icon as HTML: the flat image, or a placeholder tile with the first letter when there is none yet. */
 export function iconHtml(file: string | undefined, label: string, size: number, grey = false): string {

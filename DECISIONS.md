@@ -669,3 +669,10 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **Measured.** Audit, build, smoke. **Not measured.** The full mutation run (commit 1 of 3 since the last green run); the look on very narrow windows.
 **Follow-up (smoke test).** The first GitHub run of D88 failed on the Bank icon-size check, which had also failed once on a local run: it read the grid right after the search box was cleared, before the page had redrawn. The check now waits for the tiles and a short pause first; three local runs passed.
 **Follow-up (D86 regression).** The empty-tab message also showed on pages with no tabs and no cards (Farming and the seven combat skill pages). It now shows only on a page that has tabs; an audit check, a mutation and a smoke check cover it.
+
+## D89: UI fixes from the page sweep
+
+**What was asked.** Fix the spacing and clipping problems found when every page was checked at 1280 and 1024 px wide, as one commit.
+**What was done.** (1) A locked skill card with no icon of its own falls back to the icon of the item it makes (Runecrafting, Smithing gear, Thieving targets). (2) The Smithing metal tabs wrap onto a second row and show the bar count on its own line, so 1024 px no longer scrolls sideways. (3) The four combat areas have icons (a sunlit hill, a barrow mound, a cave mouth, reeds in water), greyed while locked, and a locked area keeps its title at the top like the open one. (4) The Farming Water and Harvest buttons have 8 px between them. (5) Each preference on the Settings page has its own line.
+**Decisions of mine.** Thieving targets fall back to the Coins icon, as the open Villager card already shows; their own icons are left for the icon-art item in the backlog.
+**Measured.** Audit, build, smoke, screenshots at 1280 and 1024 px. **Not measured.** The full mutation run (commit 1 of 3 since the run started on 398f74c).
