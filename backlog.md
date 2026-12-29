@@ -24,6 +24,9 @@ Every new piece of content is one list item here, so the balance pass knows what
 - Trees Amberwood, Duskwood, Elderwood, Prismwood and Aetherbark: levels, seconds and XP copied from the matching ore, log values 13 to 35 (D82)
 - Planks (eight woods): Crafting level and XP copied from the tree, 2 s, two logs each, values double the logs (D84)
 - Silver Ring, Silver Necklace and Silver Key: Crafting level 1, 10 XP, 2 s, one bar each, values 55 (D76)
+- Weapon levels: Bronze 1 then ten per metal tier; bows, staves and the Crude Club 1, 10 and 20 (D91)
+- Monster attack types: every monster slashes for now (D93)
+- Monster XP after the multiplier was removed: the sim gives melee L50 in 8.4 h and L99 in 35.9 h (D90)
 - Crafting and Smithing XP curves and all skill levels, to be worked over in the balance patch
 
 ## Combat
@@ -37,30 +40,12 @@ Every new piece of content is one list item here, so the balance pass knows what
 - **Ability balance (Q5)**
   - Open: numbers, cooldowns and costs.
   - Now: the framework exists (D49); the values are placeholders.
-- **Special abilities**
-  - Open: abilities bought in the Shop or dropped by bosses; which ones.
-  - Now: the unlock rules exist; no ability uses them.
-- **Status effects (P47)**
-  - Open: poison, bleed, stun and similar effects in fights.
-  - Now: none.
-- **Jewelry slots and charm use (P48)**
-  - Open: rings and amulets, and what charms do.
-  - Now: the Ring and Amulet slots exist and the Silver Ring and Silver Necklace fit them (defence 0, D76); no jewelry gives a bonus and charms are only items.
-- **Area equipment sets (P49)**
-  - Open: a set bonus for gear found in one area.
-  - Now: none.
-- **Critical hits and more gear stats (D19)**
-  - Open: critical hit chance and multiplier, attack speed on gear, extra maximum hit points on gear.
-  - Now: gear gives damage, accuracy, defence and damage reduction.
-- **Ranged defence and effectiveness tables (P46)**
-  - Open: what is strong or weak against what.
-  - Now: ranged works like melee for defence.
 - **Crafting recipes (D56, D64)**
   - Open: the real names, materials, levels and XP for the craftables, and the materials themselves; the skill is meant to make the early and middle bows, staves and arrows, while the best stay drop-only.
   - Now: Crafting has real recipes (Leather, the three silver items and the eight planks, D71, D76, D84) on three tabs (D86); no bow, staff or arrow can be crafted, and those come from drops and the Shop.
-- **Weapon level requirements and growing spell damage (D55)**
-  - Open: levels needed to wield a bow or staff; spell damage that rises with Magic level.
-  - Now: no requirements; the level only unlocks stronger spells.
+- **Growing spell damage (D55)**
+  - Open: spell damage that rises with Magic level.
+  - Now: weapons need a level since D91; the Magic level only unlocks stronger spells.
 - **Ranged and Magic balance (D55)**
   - Open: measure with the simulator; arrow and rune costs.
   - Now: the style skill gets a full share of kill XP and may level too fast.
@@ -69,7 +54,7 @@ Every new piece of content is one list item here, so the balance pass knows what
   - Now: four strike spells.
 - **Prayers with no mechanic (D50)**
   - Open: Protect from Magic, Missiles and Melee, Protect Item, Rapid Restore, Retribution, Smite and Preserve.
-  - Now: listed but cannot be switched on; the other 24 work.
+  - Now: listed but cannot be switched on; the other 24 work. Every monster has an attack type since D93 (all Slashing), which the protection prayers will check.
 - **More bone types and a prayer potion (D50, Q7)**
   - Open: bigger bones for more XP and points; a second way to refill prayer points.
   - Now: plain Bones only; they refill points first.
@@ -88,12 +73,6 @@ Every new piece of content is one list item here, so the balance pass knows what
 - **Which items are unique (D92)**
   - Open: mark the special boss drops as unique when they exist.
   - Now: the unique mark exists and blocks selling; no item has it.
-- **Shop unlock items (P53)**
-  - Open: what goes into the Unlocks section.
-  - Now: the Unlocks section exists and is empty (the four bought upgrades, Bank Slot, Longer Rest, Auto-eat and Extra Character Slot, are under Upgrades).
-- **Auto-collect (Q10)**
-  - Open: an upgrade or item that collects loot; planned as a reward.
-  - Now: none.
 - **Bank tools (P52)**
   - Open: tools for managing a full Bank.
   - Now: a slot limit (more slots bought in the Shop), selling, search, sort, a tag filter, three tile sizes and the fly-in panel (D77, D80).
@@ -103,12 +82,6 @@ Every new piece of content is one list item here, so the balance pass knows what
 - **Cloth and Meat recipes (D86)**
   - Open: cloth recipes (from Tattered Cloth) and meat cooking recipes, as the designer defines them; each action gets `group: 'cloth'` or `'meat'`.
   - Now: the Crafting Cloth tab and the Cooking Meat tab exist and are empty.
-- **Cooking fuel and burning (D51)**
-  - Open: a burn chance and logs as fuel.
-  - Now: cooking takes no fuel and nothing burns.
-- **Thieving extras (D52)**
-  - Open: a stun or damage on failure, more targets and loot tables.
-  - Now: success or failure only.
 - **Farming (D54, P41)**
   - Open: seeds and their sources, more plots, a watering can.
   - Now: three plots with plant, water and harvest buttons; no seeds exist.
@@ -119,14 +92,49 @@ Every new piece of content is one list item here, so the balance pass knows what
   - Open: ways to earn more.
   - Now: two character slots to start, one more bought in the Shop; a 12 h base offline cap, raised by Longer Rest.
 
+## New systems (in this order; not scheduled yet)
+
+The designer agreed the order on 2026-12-29: one system at a time, after the balance pass.
+
+1. **Jewelry slots and charm use (P48)**
+   - Open: rings and amulets, and what charms do.
+   - Now: the Ring and Amulet slots exist and the Silver Ring and Silver Necklace fit them (defence 0, D76); no jewelry gives a bonus and charms are only items.
+2. **Critical hits and more gear stats (D19)**
+   - Open: critical hit chance and multiplier, attack speed on gear, extra maximum hit points on gear.
+   - Now: gear gives damage, accuracy, defence and damage reduction.
+3. **Status effects (P47)**
+   - Open: poison, bleed, stun and similar effects in fights.
+   - Now: none.
+4. **Area equipment sets (P49)**
+   - Open: a set bonus for gear found in one area.
+   - Now: none.
+5. **Ranged defence and effectiveness tables (P46)**
+   - Open: what is strong or weak against what.
+   - Now: ranged works like melee for defence.
+6. **Special abilities**
+   - Open: abilities bought in the Shop or dropped by bosses; which ones.
+   - Now: the unlock rules exist; no ability uses them.
+7. **Cooking fuel and burning (D51)**
+   - Open: a burn chance and logs as fuel.
+   - Now: cooking takes no fuel and nothing burns.
+8. **Thieving extras (D52)**
+   - Open: a stun or damage on failure, more targets and loot tables.
+   - Now: success or failure only.
+9. **Mastery (P16)**
+   - Open: a per-action mastery system.
+   - Now: none.
+10. **Active-session bonuses (P54)**
+   - Open: passives or unlocks that reward playing with the game open, for example double kills while active.
+   - Now: only the active abilities.
+11. **Auto-collect (Q10)**
+   - Open: an upgrade or item that collects loot; planned as a reward.
+   - Now: none.
+12. **Shop unlock items (P53)**
+   - Open: what goes into the Unlocks section.
+   - Now: the Unlocks section exists and is empty (the four bought upgrades, Bank Slot, Longer Rest, Auto-eat and Extra Character Slot, are under Upgrades).
+
 ## Progression and play
 
-- **Active-session bonuses (P54)**
-  - Open: passives or unlocks that reward playing with the game open, for example double kills while active.
-  - Now: only the active abilities.
-- **Mastery (P16)**
-  - Open: a per-action mastery system.
-  - Now: none.
 - **First-run guide (P29, P55)**
   - Open: a short guide for a new player; the very last action.
   - Now: none.
