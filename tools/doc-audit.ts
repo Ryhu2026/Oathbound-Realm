@@ -48,7 +48,7 @@ import { bankView, BANK_TAGS } from '../src/core/bankview';
 import { bankHasRoom, bankUsed } from '../src/core/loot';
 import { sellItem } from '../src/core/commands';
 import { attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
-import { isSellable } from '../src/data/items';
+import { isSellable, weaponLevel, weaponSkill, WEAPON_TIER_LEVEL, OTHER_WEAPON_LEVEL } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
 
 // D44: the fight tests use two fixed fixture monsters (the old placeholder Rat and Goblin, not in any area), so tuning the real monsters
@@ -187,6 +187,12 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
   check('UI (D89): a locked card falls back to the icon of the item it makes', /ACTION_ICON\[a\.id\] \?\? ITEM_ICON\[a\.outputs\[0\]\?\.item \?\? ''\]/.test(mainSrc));
   check('UI (D89): every combat area has its own icon on its card', AREAS.every((a) => !!AREA_ICON[a.id]) && /iconHtml\(AREA_ICON\[a\.id\], a\.name, 56, locked\)/.test(mainSrc));
   check('UI (D89): the Smithing metal tabs wrap and show the bar count on its own line; locked areas keep their title at the top; plot buttons and preferences are spaced', /\.metaltabs\{flex-wrap:wrap\}/.test(css) && /barcount/.test(mainSrc) && /\.card\.area\.locked\{justify-content:flex-start\}/.test(css) && /\.plotbtns\{display:flex;gap:8px/.test(css) && /#prefs label\{display:block/.test(css) && /id="prefs"/.test(mainSrc)); }
+  { const mainSrc = read('src/ui/main.ts');
+  const weapons = ITEMS.filter((i) => i.equipment?.slot === 'weapon');
+  check('weapons (D91): every weapon has a level, Bronze 1 then ten per metal tier, and the bows, staves and club are listed too', weapons.every((w) => WEAPON_TIER_LEVEL[w.id.split('_')[0]] !== undefined || OTHER_WEAPON_LEVEL[w.id] !== undefined) && Object.values(WEAPON_TIER_LEVEL).join() === '1,10,20,30,40,50,60,70' && weaponLevel(ITEM_BY_ID.bronze_sword) === 1 && weaponLevel(ITEM_BY_ID.iron_mace) === 10 && weaponLevel(ITEM_BY_ID.cinderite_dagger) === 70 && weaponLevel(ITEM_BY_ID.bronze_helmet) === 0);
+  check('weapons (D91): a bow needs Ranged, a staff Magic, a melee weapon Attack', weaponSkill(ITEM_BY_ID.longbow) === 'ranged' && weaponSkill(ITEM_BY_ID.mage_staff) === 'magic' && weaponSkill(ITEM_BY_ID.steel_sword) === 'attack');
+  check('weapons (D91): wearing a weapon below its level is refused and leaves it in the Bank; at the level it works', (() => { const g = newGame(0); g.account.bank.iron_sword = 1; const r = equip(g, 'c1', 'iron_sword'); const refused = !r.ok && g.account.bank.iron_sword === 1 && !g.characters[0].equipment.weapon; g.characters[0].skillXp.attack = totalXpForLevel(10); return refused && equip(g, 'c1', 'iron_sword').ok && g.characters[0].equipment.weapon === 'iron_sword'; })());
+  check('weapons (D91): the item card, the fly-in and the gear menu show the level needed and grey or disable what cannot be worn yet', /row\('Needs', /.test(mainSrc) && /\$\{weaponLevel\(it\) \? `<p class="small">Needs/.test(mainSrc) && /const low = !canWield\(ch, i\);/.test(mainSrc) && /class="req\$\{low \? ' bad' : ''\}"/.test(mainSrc) && /if \(!r\.ok\) notice = `Cannot wear that: \$\{r\.reason\}\.`;/.test(mainSrc)); }
   check('crafting and cooking (D86): pages without tabs, such as Farming and the combat skills, show no empty-tab message', /\(groups\.length \? '<p class="dim">Nothing here yet[^']*' : ''\)/.test(read('src/ui/main.ts')));
   check('crafting and cooking (D86): an empty tab says that nothing is there yet instead of showing a blank page', /\$\{cards \|\| \(groups\.length \? '<p class="dim">Nothing here yet\./.test(read('src/ui/main.ts')));
   { const mainSrc = read('src/ui/main.ts');
@@ -267,7 +273,7 @@ check('COMBAT.md names every Adventure tab (D20)', COMBAT_TABS.every((t) => comb
   check('Equipment page layout places every slot exactly once (D20)', placed.length === EQUIPMENT_SLOTS.length && EQUIPMENT_SLOTS.every((sl) => placed.filter((x) => x === sl).length === 1));
   const slotRows = tableUnder(read('ITEMS.md'), 'Slots');
   check('ITEMS.md lists every equipment slot exactly once, with its name', slotRows.length === EQUIPMENT_SLOTS.length && EQUIPMENT_SLOTS.every((sl) => slotRows.some((r) => r[0] === sl && r[1] === SLOT_NAME[sl])));
-  check('Equipment page: every slot is clickable and lists the wearable items for it; Bank equipment tiles equip on click (D21)', (read('src/ui/main.ts').match(/data-slot="\$\{slot\}"/g) ?? []).length >= 2 && /i\.equipment\.slot === slot|i\.equipment\.slot === equipSlot/.test(read('src/ui/main.ts')) && /<button data-equip="\$\{id\}">Wear \(\$\{ch\.name\}\)<\/button>/.test(read('src/ui/main.ts')) && /class="tile\$\{i\.id === bankPick \? ' picked' : ''\}" data-pick=/.test(read('src/ui/main.ts')));
+  check('Equipment page: every slot is clickable and lists the wearable items for it; Bank equipment tiles equip on click (D21)', (read('src/ui/main.ts').match(/data-slot="\$\{slot\}"/g) ?? []).length >= 2 && /i\.equipment\.slot === slot|i\.equipment\.slot === equipSlot/.test(read('src/ui/main.ts')) && /<button data-equip="\$\{id\}"\$\{canWield\(ch, it\) \? '' : ' disabled'\}>Wear \(\$\{ch\.name\}\)<\/button>/.test(read('src/ui/main.ts')) && /class="tile\$\{i\.id === bankPick \? ' picked' : ''\}" data-pick=/.test(read('src/ui/main.ts')));
 check('the loot window has a Collect all button and stopping a fight asks first (D21)', /data-collect/.test(read('src/ui/main.ts')) && (read('src/ui/main.ts').match(/stopFightingThen\(ch, /g) ?? []).length >= 2 && /askConfirm\('Stop fighting\?'/.test(read('src/ui/main.ts')));
 check('every skill card asks the bank how much of its output there is (D21)', /data-bank="\$\{o\.item\}"/.test(read('src/ui/main.ts')) && /bankCount\(state, el\.dataset\.bank!\)/.test(read('src/ui/main.ts')));
 check('the Adventure page lists tabs from COMBAT_TABS and hides the area list during a fight (D20)', /COMBAT_TABS\.map/.test(read('src/ui/main.ts')) && /pickerOpen = false; \/\/ the area list folds away/.test(read('src/ui/main.ts')));
@@ -571,6 +577,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const e = newGame(T0);
   e.account.bank.bronze_sword = 1;
   e.account.bank.iron_sword = 1;
+  e.characters[0].skillXp.attack = totalXpForLevel(10);
   equip(e, 'c1', 'bronze_sword');
   check('equip: the item leaves the bank and fills the slot', e.account.bank.bronze_sword === 0 && e.characters[0].equipment.weapon === 'bronze_sword');
   equip(e, 'c1', 'iron_sword');
@@ -1172,9 +1179,11 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   fill(eq, C.BASE_BANK_SLOTS - 2);
   eq.account.bank.bronze_sword = 1;
   eq.account.bank.iron_sword = 1;
+  eq.characters[0].skillXp.attack = totalXpForLevel(10);
   equip(eq, 'c1', 'bronze_sword');
   check('bank: wearing a sword frees its slot, so swapping works when full', equip(eq, 'c1', 'iron_sword').ok && eq.characters[0].equipment.weapon === 'iron_sword' && eq.account.bank.bronze_sword === 1);
   const wf = newGame(T);
+  wf.characters[0].skillXp.attack = totalXpForLevel(10);
   fill(wf, C.BASE_BANK_SLOTS - 2);
   wf.account.bank.iron_sword = 2;
   wf.account.bank.bronze_sword = 1;
@@ -1199,7 +1208,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('equipment menu (D78): five tabs in order, the first one named after the chosen slot', /\{ id: 'gear', label: 'Gear' \},\s*\{ id: 'food', label: 'Food' \},\s*\{ id: 'training', label: 'Training' \},\s*\{ id: 'ability', label: 'Ability bar' \},\s*\{ id: 'supplies', label: 'Arrows and spells' \}/.test(ui) && /t\.id === 'gear' && equipSlot \? SLOT_NAME\[equipSlot\] : t\.label/.test(ui) && /data-etab="\$\{t\.id\}"/.test(ui) && /\$\{equipPanel\(ch\)\}/.test(ui));
     check('equipment menu (D78): each tab shows its own panel and the old always-open stack is gone', /case 'food':\s*return foodPanel\(ch\);\s*case 'training':\s*return focusPanel\(ch\);\s*case 'ability':\s*return abilityPanel\(ch\);\s*case 'supplies':\s*return suppliesPanel\(ch\);\s*default:\s*return gearMenu\(ch\);/.test(ui) && !/\$\{focusPanel\(ch\)\}\$\{suppliesPanel\(ch\)\}/.test(ui) && !/\$\{foodPanel\(ch\)\}<h3>Training/.test(ui));
     check('equipment menu (D78): a slot click on the Equipment page always opens its item menu and clears the filters when the slot changes; the fight view keeps its toggle', /if \(page === EQUIPMENT_PAGE\) \{[^}]*if \(equipSlot !== chosen\) \{\s*equipAttack = 'all';\s*equipMetal = 'all';\s*\}\s*equipSlot = chosen;\s*equipTab = 'gear';\s*\} else equipSlot = equipSlot === chosen \? null : chosen;/.test(ui) && /t\.dataset\.etab\) equipTab = t\.dataset\.etab as EquipTab/.test(ui));
-    check('equipment menu (D78): the menu lists every piece that fits, the worn one included and marked, best first with a star, and offers Remove', /ITEMS\.filter\(\(i\) => i\.equipment\?\.slot === slot && \(bankCount\(state, i\.id\) > 0 \|\| i\.id === wornId\)\)/.test(ui) && /\.sort\(\(a, b\) => gearScore\(b\) - gearScore\(a\) \|\| a\.name\.localeCompare\(b\.name\)\)/.test(ui) && /\$\{isWorn \? '' : `data-equip="\$\{i\.id\}" `\}/.test(ui) && /best = pool\.length > 1 \? ranked\[0\]\.id : ''/.test(ui) && /\$\{w \? ` <button data-unequip="\$\{slot\}">Remove<\/button>` : ''\}/.test(ui) && /s\.damage \* 10 \+ s\.defence \* 3 \+ s\.accuracy \+ s\.reduction/.test(ui));
+    check('equipment menu (D78): the menu lists every piece that fits, the worn one included and marked, best first with a star, and offers Remove', /ITEMS\.filter\(\(i\) => i\.equipment\?\.slot === slot && \(bankCount\(state, i\.id\) > 0 \|\| i\.id === wornId\)\)/.test(ui) && /\.sort\(\(a, b\) => gearScore\(b\) - gearScore\(a\) \|\| a\.name\.localeCompare\(b\.name\)\)/.test(ui) && /\$\{isWorn \|\| low \? '' : `data-equip="\$\{i\.id\}" `\}/.test(ui) && /best = pool\.length > 1 \? \(ranked\.find\(\(i\) => canWield\(ch, i\)\)\?\.id \?\? ''\) : ''/.test(ui) && /\$\{w \? ` <button data-unequip="\$\{slot\}">Remove<\/button>` : ''\}/.test(ui) && /s\.damage \* 10 \+ s\.defence \* 3 \+ s\.accuracy \+ s\.reduction/.test(ui));
     check('equipment menu (D78): weapons filter by attack kind and every slot by metal, each only when there is a choice, and the kind is the attack type or the style', /kinds\.length > 1 \?/.test(ui) && /metals\.length > 1 \?/.test(ui) && /e\.attack \?\? e\.style \?\? ''/.test(ui) && /METALS\.find\(\(m\) => i\.id\.startsWith\(`\$\{m\}_`\)\)/.test(ui) && /data-efilter="\$\{key\}:\$\{val\}"/.test(ui));
     check('equipment menu (D78): hovering a tile compares it with the worn piece, green for better and red for worse, a shorter swing counting as better', /\(lowerIsBetter \? -v : v\) > 0 \? 'up' : 'down'/.test(ui) && /part\('speed', speed, ' s', true\)/.test(ui) && /part\('damage', e\.stats\.damage - \(b\?\.stats\.damage \?\? 0\)\)/.test(ui) && /part\('reduction', e\.stats\.reduction - \(b\?\.stats\.reduction \?\? 0\), '%'\)/.test(ui) && /if \(box && it\?\.equipment\) box\.innerHTML = compareText\(/.test(ui) && /'mouseover'/.test(ui) && /\.detail \.up \{ color: var\(--good\)/.test(read('index.html')));
   }
@@ -1224,7 +1233,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('fly-in (D80): one Sell button sells the chosen amount through the same confirmation as the card; picking another item resets the amount to 1', /sellStack\(bankPick, Math\.max\(1, Math\.min\(bankCount\(state, bankPick\), sellQty\)\)\)/.test(ui) && /if \(bankPick !== t\.dataset\.pick\) sellQty = 1;/.test(ui) && /function sellStack\(id: string, qty: number\)/.test(ui) && /total < SELL_CONFIRM_VALUE/.test(ui));
     check('fly-in (D80): the page keeps room for the open and the folded panel', /body\.fly-open main \{ padding-right: 334px; \}/.test(read('index.html')) && /body\.fly-tab main \{ padding-right: 60px; \}/.test(read('index.html')));
     check('fly-in (D80): it folds to an edge tab showing the item name, and the tab opens it again', /data-fly-toggle/.test(ui) && /flyOpen = !flyOpen;/.test(ui) && /class="flytab"/.test(ui) && /body\.fly-open main/.test(read('index.html')) && /body\.fly-tab main/.test(read('index.html')));
-    check('fly-in (D80): equipment gets a Wear button and what it gives in the panel; items that cannot be sold show no Sell part; tiles carry no stat text or buttons so all have one size', /it\.equipment \? `<button data-equip="\$\{id\}">Wear/.test(ui) && /isSellable\(it\)\s*\?\s*`<div class="sellbox">/.test(ui) && !/<span class="dim small">\$\{gearText\(i\)\}<\/span><button class="small" data-equip="\$\{i\.id\}">Wear/.test(ui));
+    check('fly-in (D80): equipment gets a Wear button and what it gives in the panel; items that cannot be sold show no Sell part; tiles carry no stat text or buttons so all have one size', /it\.equipment \? `<button data-equip="\$\{id\}"\$\{canWield\(ch, it\) \? '' : ' disabled'\}>Wear/.test(ui) && /isSellable\(it\)\s*\?\s*`<div class="sellbox">/.test(ui) && !/<span class="dim small">\$\{gearText\(i\)\}<\/span><button class="small" data-equip="\$\{i\.id\}">Wear/.test(ui));
   }
   check('skill cards say when the Bank is full', /Waiting: the Bank is full/.test(ui) && /bankHasRoom\(state, a\.outputs, a\.inputs\)/.test(ui));
   check('combat skill pages: effect text, XP split and your stats', /COMBAT_EFFECT\[sk\.id\]/.test(ui) && /a third of it \(rounded down\) to Hitpoints/.test(ui) && /\$\{statsPanel\(ch\)\}<\/section>`;/.test(ui));
@@ -1831,6 +1840,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const g = newGame(T0, 1);
     Object.assign(g.account.bank, { [weapon]: 1 }, bank);
     for (const [k, v] of Object.entries(lv)) g.characters[0].skillXp[k] = lvlXp(v);
+    const it = ITEM_BY_ID[weapon]; // D91: give the weapon's own level when the test does not set that skill
+    if (it && !(weaponSkill(it) in lv)) g.characters[0].skillXp[weaponSkill(it)] = lvlXp(weaponLevel(it));
     equip(g, 'c1', weapon);
     return g;
   };

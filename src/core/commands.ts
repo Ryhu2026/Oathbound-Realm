@@ -3,7 +3,7 @@
 import { NAME_MAX_LENGTH } from '../data/constants';
 import { ABILITY_BAR_SLOTS, ABILITY_BY_ID } from '../data/abilities';
 import { ACTION_BY_ID } from '../data/actions';
-import { ITEM_BY_ID, ITEMS, isSellable } from '../data/items';
+import { ITEM_BY_ID, ITEMS, isSellable, weaponLevel, weaponSkill } from '../data/items';
 import { SPELLS, SPELL_BY_ID } from '../data/spells';
 import { SHOP_GEAR } from '../data/gear-shop';
 import { eatOne } from './food';
@@ -113,6 +113,7 @@ export function equip(state: GameState, charId: string, itemId: string): Command
   if (!ch) return { ok: false, reason: 'no such character' };
   if (!item?.equipment) return { ok: false, reason: 'not equipment' };
   if ((state.account.bank[itemId] ?? 0) < 1) return { ok: false, reason: 'not in the bank' };
+  if (skillLevel(ch, weaponSkill(item)) < weaponLevel(item)) return { ok: false, reason: `needs ${weaponSkill(item)} level ${weaponLevel(item)}` };
   const old = ch.equipment[item.equipment.slot];
   state.account.bank[itemId] -= 1;
   if (old && !bankHasRoom(state, [{ item: old, qty: 1 }])) {

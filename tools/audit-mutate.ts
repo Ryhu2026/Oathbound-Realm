@@ -523,12 +523,13 @@ const M: Mutation[] = [
   { name: 'equipment menu slot: the filters are not cleared on a new slot', file: 'src/ui/main.ts', from: "        equipAttack = 'all';\n", to: '\n' },
   { name: 'equipment menu menu: the worn piece is not listed', file: 'src/ui/main.ts', from: '(bankCount(state, i.id) > 0 || i.id === wornId))', to: 'bankCount(state, i.id) > 0)' },
   { name: 'equipment menu menu: the best piece is sorted last', file: 'src/ui/main.ts', from: 'const ranked = [...pool].sort((a, b) => gearScore(b) - gearScore(a)', to: 'const ranked = [...pool].sort((a, b) => gearScore(a) - gearScore(b)' },
-  { name: 'equipment menu menu: the worn tile can be clicked', file: 'src/ui/main.ts', from: "${isWorn ? '' : `data-equip=\"${i.id}\" `}", to: 'data-equip="${i.id}" ' },
+  { name: 'equipment menu menu: the worn tile can be clicked', file: 'src/ui/main.ts', from: "${isWorn || low ? '' : `data-equip=\"${i.id}\" `}", to: "${low ? '' : `data-equip=\"${i.id}\" `}" },
   { name: 'equipment menu menu: Remove is gone', file: 'src/ui/main.ts', from: "${w ? ` <button data-unequip=\"${slot}\">Remove</button>` : ''}", to: '' },
   { name: 'equipment menu menu: the attack filter is hidden', file: 'src/ui/main.ts', from: 'kinds.length > 1 ?', to: 'kinds.length > 9 ?' },
   { name: 'equipment menu menu: the metal filter is hidden', file: 'src/ui/main.ts', from: 'metals.length > 1 ?', to: 'metals.length > 9 ?' },
   { name: 'equipment menu menu: a bow counts as no kind', file: 'src/ui/main.ts', from: "(e.attack ?? e.style ?? '')", to: "(e.attack ?? '')" },
-  { name: 'equipment menu menu: the star marks the worst piece', file: 'src/ui/main.ts', from: "const best = pool.length > 1 ? ranked[0].id : ''", to: "const best = pool.length > 1 ? ranked[ranked.length - 1].id : ''" },
+  { name: 'equipment menu menu: the star marks the worst piece', file: 'src/ui/main.ts', from: "const best = pool.length > 1 ? (ranked.find((i) => canWield(ch, i))?.id ?? '') : '';", to: "const best = pool.length > 1 ? ranked[ranked.length - 1].id : '';" },
+  { name: 'weapons: the star goes to a weapon above the level', file: 'src/ui/main.ts', from: "(ranked.find((i) => canWield(ch, i))?.id ?? '')", to: "ranked[0].id" },
   { name: 'equipment menu compare: better and worse are swapped', file: 'src/ui/main.ts', from: "(lowerIsBetter ? -v : v) > 0 ? 'up' : 'down'", to: "(lowerIsBetter ? -v : v) > 0 ? 'down' : 'up'" },
   { name: 'equipment menu compare: a slower weapon counts as better', file: 'src/ui/main.ts', from: "part('speed', speed, ' s', true)", to: "part('speed', speed, ' s', false)" },
   { name: 'equipment menu compare: reduction is left out', file: 'src/ui/main.ts', from: "    part('reduction', e.stats.reduction - (b?.stats.reduction ?? 0), '%'),\n", to: '' },
@@ -581,7 +582,7 @@ const M: Mutation[] = [
   { name: `fly-in: the Sell button sells one only`, file: 'src/ui/main.ts', from: `sellStack(bankPick, Math.max(1, Math.min(bankCount(state, bankPick), sellQty)));`, to: `sellStack(bankPick, 1);` },
   { name: `fly-in: the fold button does nothing`, file: 'src/ui/main.ts', from: `if (t.hasAttribute('data-fly-toggle')) flyOpen = !flyOpen;`, to: `if (t.hasAttribute('data-fly-toggle')) flyOpen = flyOpen;` },
   { name: `fly-in: the page keeps no room for the panel`, file: 'index.html', from: `body.fly-open main { padding-right: 334px; }`, to: `body.fly-open main { padding-right: 0; }` },
-  { name: `fly-in: equipment has no Wear button in the panel`, file: 'src/ui/main.ts', from: `\${it.equipment ? \`<button data-equip="\${id}">Wear (\${ch.name})</button>\` : ''}\${sell}`, to: `\${sell}` },
+  { name: `fly-in: equipment has no Wear button in the panel`, file: 'src/ui/main.ts', from: `\${it.equipment ? \`<button data-equip="\${id}"\${canWield(ch, it) ? '' : ' disabled'}>Wear (\${ch.name})</button>\` : ''}\${sell}`, to: `\${sell}` },
   { name: `fly-in: unsellable items still show the Sell part`, file: 'src/ui/main.ts', from: `const sell = isSellable(it)
     ?`, to: `const sell = true
     ?` },
@@ -676,6 +677,12 @@ const M: Mutation[] = [
   { name: `UI: locked areas are centred again`, file: 'index.html', from: `.card.area.locked{justify-content:flex-start}`, to: `` },
   { name: `UI: the plot buttons touch`, file: 'index.html', from: `.plotbtns{display:flex;gap:8px;`, to: `.plotbtns{display:flex;gap:0px;` },
   { name: `UI: preferences share a line`, file: 'index.html', from: `#prefs label{display:block;margin:6px 0}`, to: `` },
+  { name: `weapons: the level is not checked when wearing`, file: 'src/core/commands.ts', from: `  if (skillLevel(ch, weaponSkill(item)) < weaponLevel(item)) return`, to: `  if (false) return` },
+  { name: `weapons: iron needs level 1`, file: 'src/data/items.ts', from: `iron: 10, steel: 20`, to: `iron: 1, steel: 20` },
+  { name: `weapons: a bow needs Attack`, file: 'src/data/items.ts', from: `(it.equipment?.slot === 'weapon' && it.equipment.style ? it.equipment.style : 'attack')`, to: `('attack')` },
+  { name: `weapons: the Longbow is not listed`, file: 'src/data/items.ts', from: `longbow: 10, `, to: `` },
+  { name: `weapons: the gear menu does not grey what cannot be worn`, file: 'src/ui/main.ts', from: `      const low = !canWield(ch, i);`, to: `      const low = false;` },
+  { name: `weapons: a refused wear says nothing`, file: 'src/ui/main.ts', from: `    if (!r.ok) notice = \`Cannot wear that: \${r.reason}.\`;`, to: `` },
 ];
 
 function runAudit(): number {

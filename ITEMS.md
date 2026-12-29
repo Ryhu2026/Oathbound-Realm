@@ -260,6 +260,8 @@ A character has ten equipment slots (D20), laid out on the Equipment page like M
 
 The Equipment page also shows two cells that are not slots (D85): the food the character eats (top right, beside the head) and the arrows (right of the amulet). They show the chosen item and open the Food and the Arrows and spells tabs.
 
+Every weapon needs a level to wear (D91): Attack for a melee weapon, Ranged for a bow, Magic for a staff. The metal tiers need Bronze 1, Iron 10, Steel 20, Mithril 30, Adamantite 40, Oricalcum 50, Titanite 60, Cinderite 70; the Shortbow, Apprentice Staff and Crude Club need 1, the Longbow and Mage Staff 10, the Composite Bow and Battle Staff 20. Armor needs no level.
+
 Equipping takes the item from the shared bank, and what was worn goes back to the bank. Armor gives defence and reduction (no damage, no accuracy); every stat is still written in full for every piece.
 
 Every piece of equipment must state all four stats, even when one is 0 (D19; the code refuses a piece that leaves one out, and a weapon also needs an attack speed):

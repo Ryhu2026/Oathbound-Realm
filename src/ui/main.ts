@@ -8,7 +8,7 @@ import { actionsOf, ACTIONS, ACTION_BY_ID, ACTION_GROUPS, failChance, METALS, me
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
 import { ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_CONFIRM_VALUE, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
 import { COMBAT_EFFECT } from '../data/milestones';
-import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, isSellable, type EquipmentSlot } from '../data/items';
+import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, isSellable, weaponLevel, weaponSkill, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { PLANNED_SKILLS } from '../data/planned-skills';
 import { SKILLS, SKILL_BY_ID } from '../data/skills';
@@ -439,14 +439,18 @@ function sourcesHtml(src: string[]): string {
   return [...groups].map(([g, lines]) => `<details class="srcgroup"><summary>${g} <span class="dim">(${lines.length})</span></summary>${lines.join('<br>')}</details>`).join('');
 }
 
+/** A weapon's level need as text, "Attack 10" (D91), and whether the character meets it. */
+const weaponNeed = (it: (typeof ITEMS)[number]): string => `${SKILL_BY_ID[weaponSkill(it)].name} ${weaponLevel(it)}`;
+const canWield = (ch: Char, it: (typeof ITEMS)[number]): boolean => skillLevel(ch, weaponSkill(it)) >= weaponLevel(it);
+
 function itemCardHtml(ch: Char, id: string): string {
   const it = ITEM_BY_ID[id];
   const src = itemSources(id);
   const use = itemUses(id);
   const row = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`;
-  const wear = it.equipment && bankCount(state, id) > 0 ? `<button data-equip="${id}">Wear (${ch.name})</button> ` : '';
+  const wear = it.equipment && bankCount(state, id) > 0 ? `<button data-equip="${id}"${canWield(ch, it) ? '' : ' disabled'}>Wear (${ch.name})</button> ` : '';
   return `<section class="dialog small"><h2>${iconHtml(ITEM_ICON[id], it.name, 40)} ${it.name} <span class="chip">${it.tag}</span></h2><p>${it.description}</p>
-    <dl class="stats wide">${row('In the bank', String(bankCount(state, id)))}${row('Comes from', sourcesHtml(src))}${row('Used for', use.length ? use.join('<br>') : 'nothing yet')}${it.equipment ? row('Gives', gearText(it)) : ''}</dl>
+    <dl class="stats wide">${row('In the bank', String(bankCount(state, id)))}${row('Comes from', sourcesHtml(src))}${row('Used for', use.length ? use.join('<br>') : 'nothing yet')}${it.equipment ? row('Gives', gearText(it)) : ''}${weaponLevel(it) ? row('Needs', `<span class="${canWield(ch, it) ? '' : 'bad'}">${weaponNeed(it)}</span>`) : ''}</dl>
     ${isSellable(it) && bankCount(state, id) > 0 ? `<p>Worth <b>${it.value}</b> coins each. <button data-sell="${id}" data-qty="1">Sell 1</button> <button data-sell="${id}" data-qty="10"${bankCount(state, id) < 10 ? ' disabled' : ''}>Sell 10</button> <button data-sell="${id}" data-qty="all">Sell all (${bankCount(state, id)})</button></p>` : isSellable(it) ? `<p class="dim">Worth ${it.value} coins each.</p>` : '<p class="dim">Money cannot be sold.</p>'}
     <p>${wear}<button data-close>Close</button></p></section>`;
 }
@@ -497,7 +501,7 @@ function flyHtml(ch: Char, id: string): string {
   return `<div class="top"><button class="collapse" data-fly-toggle title="Fold this panel away">›</button>${iconHtml(ITEM_ICON[id], it.name, 44)}<h3>${it.name}</h3></div>
     <div><span class="chip">${it.tag}</span></div><p class="dim small">${it.description}</p>
     <dl>${row('In the Bank', '<span data-fly-count></span>')}${row('Comes from', sourcesHtml(src))}${row('Used for', use.length ? use.join('<br>') : 'nothing yet')}${it.equipment ? row('Gives', gearText(it)) : ''}</dl>
-    ${it.equipment ? `<button data-equip="${id}">Wear (${ch.name})</button>` : ''}${sell}`;
+    ${weaponLevel(it) ? `<p class="small">Needs <span class="${canWield(ch, it) ? '' : 'bad'}">${weaponNeed(it)}</span></p>` : ''}${it.equipment ? `<button data-equip="${id}"${canWield(ch, it) ? '' : ' disabled'}>Wear (${ch.name})</button>` : ''}${sell}`;
 }
 
 /** Shows, folds or hides the Bank's fly-in panel, and keeps its numbers current without rebuilding it (D80). */
@@ -949,7 +953,7 @@ function gearHtml(ch: Char, compact: boolean): { grid: string; picker: string } 
     return `<button class="slotcell filled${sel}" data-slot="${slot}" title="${SLOT_NAME[slot]}: ${it.name}. Click to change or remove">${iconHtml(ITEM_ICON[worn], it.name, compact ? 36 : 48)}${compact ? '' : `<span>${SLOT_NAME[slot]}</span><small>${it.name}</small>`}</button>`;
   };
   const grid = EQUIPMENT_LAYOUT.map((row, r) => row.map((slot, c) => cell(slot, r, c)).join('')).join('');
-  const wearRow = (i: (typeof ITEMS)[number]) => `<div class="gear"><button data-equip="${i.id}">Wear ${i.name}</button> <span class="dim">${gearText(i)} · you have ${bankCount(state, i.id)}</span></div>`;
+  const wearRow = (i: (typeof ITEMS)[number]) => `<div class="gear"><button data-equip="${i.id}"${canWield(ch, i) ? '' : ' disabled'}>Wear ${i.name}</button> <span class="dim">${gearText(i)}${weaponLevel(i) ? ` · needs ${weaponNeed(i)}` : ''} · you have ${bankCount(state, i.id)}</span></div>`;
   const owned = (slot?: EquipmentSlot) => ITEMS.filter((i) => i.equipment && (!slot || i.equipment.slot === slot) && bankCount(state, i.id) > 0).map(wearRow).join('');
   let picker = '<p class="dim">Click a slot to choose what to wear there.</p>';
   if (equipSlot) {
@@ -1026,11 +1030,12 @@ function gearMenu(ch: Char): string {
     (metals.length > 1 ? `<div class="pills"><span class="lab">Metal</span>${[pill(metal, 'all', 'All', 'metal'), ...metals.map((k) => pill(metal, k, metalLabel(k), 'metal'))].join('')}</div>` : '');
   const ranked = [...pool].sort((a, b) => gearScore(b) - gearScore(a) || a.name.localeCompare(b.name));
   const shown = ranked.filter((i) => (attack === 'all' || weaponKind(i) === attack) && (metal === 'all' || itemMetal(i) === metal));
-  const best = pool.length > 1 ? ranked[0].id : '';
+  const best = pool.length > 1 ? (ranked.find((i) => canWield(ch, i))?.id ?? '') : ''; // D91: the star goes to the best piece that can be worn now
   const tiles = shown
     .map((i) => {
       const isWorn = i.id === wornId;
-      return `<button class="itile${isWorn ? ' worn' : ''}${i.id === best ? ' best' : ''}" ${isWorn ? '' : `data-equip="${i.id}" `}data-hover-item="${i.id}">${iconHtml(ITEM_ICON[i.id], i.name, 40)}<span class="nm">${i.name}</span><span class="st">${shortStat(i)}</span>${isWorn ? '' : `<span class="qty">x${bankCount(state, i.id)}</span>`}</button>`;
+      const low = !canWield(ch, i);
+      return `<button class="itile${isWorn ? ' worn' : ''}${i.id === best ? ' best' : ''}${low ? ' low' : ''}" ${isWorn || low ? '' : `data-equip="${i.id}" `}${low && !isWorn ? `title="Needs ${weaponNeed(i)}" ` : ''}data-hover-item="${i.id}">${iconHtml(ITEM_ICON[i.id], i.name, 40, low)}<span class="nm">${i.name}</span><span class="st">${shortStat(i)}</span>${weaponLevel(i) > 1 ? `<span class="req${low ? ' bad' : ''}">${weaponNeed(i)}</span>` : ''}${isWorn ? '' : `<span class="qty">x${bankCount(state, i.id)}</span>`}</button>`;
     })
     .join('');
   return `<div class="menuhead"><h3>${SLOT_NAME[slot]}</h3><span class="dim">${w ? `Wearing <b>${w.name}</b>` : 'Nothing worn here'}</span>${w ? ` <button data-unequip="${slot}">Remove</button>` : ''}<span class="dim small right">${pool.length} that fit${pool.length > 1 ? ' · ★ best by stats' : ''}</span></div>
@@ -1410,7 +1415,10 @@ document.addEventListener('click', (ev) => {
       if (!res.ok) notice = `Cannot fight: ${res.reason}.`;
     }
   }
-  if (t.dataset.equip) equip(state, selected, t.dataset.equip);
+  if (t.dataset.equip) {
+    const r = equip(state, selected, t.dataset.equip);
+    if (!r.ok) notice = `Cannot wear that: ${r.reason}.`;
+  }
   if (t.dataset.unequip) unequip(state, selected, t.dataset.unequip);
   if (t.dataset.barSet !== undefined) {
     const [slotText, abId] = t.dataset.barSet.split(':');

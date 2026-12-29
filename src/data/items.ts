@@ -264,3 +264,12 @@ export const ITEMS: readonly Item[] = [
 ];
 
 export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+
+/** Level needed to wield a metal weapon (D91): Bronze 1, then ten levels per tier. Placeholder numbers for the balance pass. */
+export const WEAPON_TIER_LEVEL: Record<string, number> = { bronze: 1, iron: 10, steel: 20, mithril: 30, adamantite: 40, oricalcum: 50, titanite: 60, cinderite: 70 };
+/** Level needed to wield the weapons that are not made of a metal (D91), matched by their damage to a metal tier. */
+export const OTHER_WEAPON_LEVEL: Record<string, number> = { crude_club: 1, shortbow: 1, apprentice_staff: 1, longbow: 10, mage_staff: 10, composite_bow: 20, battle_staff: 20 };
+/** The level a weapon needs (D91); 0 for anything that is not a weapon. Every weapon is listed in one of the two tables above (the audit checks it). */
+export const weaponLevel = (it: Item): number => (it.equipment?.slot !== 'weapon' ? 0 : WEAPON_TIER_LEVEL[it.id.split('_')[0]] ?? OTHER_WEAPON_LEVEL[it.id] ?? 1);
+/** The skill whose level a weapon needs (D91): Ranged for a bow, Magic for a staff, Attack for a melee weapon. */
+export const weaponSkill = (it: Item): 'attack' | 'ranged' | 'magic' => (it.equipment?.slot === 'weapon' && it.equipment.style ? it.equipment.style : 'attack');
