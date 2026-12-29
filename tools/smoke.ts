@@ -199,6 +199,7 @@ try {
   await page.keyboard.press('6');
   await page.waitForTimeout(200);
   check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]:not([data-shoprow^="gear:"])').count()) === 4 && (await page.locator('[data-buy][disabled]').count()) >= 1);
+  check('shop: the upgrades are cards and the Bank slot icon is the Buy button with a plus badge', (await page.locator('.shopcard').count()) >= 7 && (await page.locator('button.shopbuy[data-buy="bank_slot"] .plusbadge').count()) === 1);
   check('shop: one Longer Rest row, +2 offline hours, bought 0 of 4, and no Longer Rest I or II', /Longer Rest/.test(await text('[data-shoprow="rest"]')) && /\+2 offline hours · bought 0 of 4/.test(await text('[data-shoprow="rest"]')) && !/Rest I\b|Rest II/.test(await text('#page')), await text('[data-shoprow="rest"]'));
 
   // Goals page
@@ -359,6 +360,7 @@ try {
   await click('button.nav[data-page="prayer"]');
   { const top = (sel: string) => page.evaluate((q) => document.querySelector(q)?.getBoundingClientRect().top ?? -1, sel); const h = [await top('[data-prayerpts]'), await top('[data-card="bury_bones"]'), await top('[data-prayerrow]')]; check('prayer: the order is the altar, then the Bury Bones card, then the prayers', h[0] > 0 && h[0] < h[1] && h[1] < h[2], h.join()); }
   check('prayer: the page has the altar, the Bury Bones card and every prayer', (await text('#page')).includes('Prayer points') && (await page.locator('[data-card="bury_bones"]').count()) === 1 && (await page.locator('[data-prayerrow]').count()) === 32);
+  check('prayer: Offer Bones is a card of its own next to Bury Bones', (await page.locator('.grid [data-card="offer_bones"] [data-offer]').count()) === 2);
   await click('[data-prayerview="pills"]');
   check('prayer: the View button switches to pills, one per prayer that works, and the list is gone', (await page.locator('[data-prayerrow]').count()) === 0 && (await page.locator('#page .pill').count()) > 3 && /View: Pills/.test(await text('#page')));
   await click('#page .pill:not(.lock):not([disabled])');

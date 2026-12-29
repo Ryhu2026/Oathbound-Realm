@@ -34,7 +34,7 @@ import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
 import { loadSettings, saveSettings, settingsKeyFor, BANK_SIZES, bankSize } from './settings';
-import { ACTION_ICON, EQUIPMENT_EXTRAS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SLOT_NAME, VERB, ATTACK_NAME, gearText, iconHtml } from './look';
+import { ACTION_ICON, EQUIPMENT_EXTRAS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SHOP_ICON, SHOP_PLUS, SLOT_NAME, VERB, ATTACK_NAME, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
 
 const SAVE_BASE = saveKeyFor(location.pathname);
@@ -306,7 +306,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
       <span class="stat">XP per hour <b data-rate="${sk.id}"></b></span><span class="stat">Next level in <b data-eta="${sk.id}"></b></span><span class="stat">Next unlock <b data-nextunlock="${sk.id}"></b></span>
       <span class="bar xp wide"><span data-xp="${sk.id}"></span></span></section>
     <p><button data-milestones>Milestones ${milestonesOpen ? '▴' : '▾'}</button></p>${milestonesOpen ? milestonePanel(sk.id, lvl) : ''}${note}
-    ${sk.id === 'prayer' ? prayerAltar(ch) : ''}${sk.id === 'farming' ? farmPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards || '<p class="dim">Nothing here yet. Recipes for this group will come later.</p>'}</div>${sk.id === 'prayer' ? prayerList(ch) : ''}`,
+    ${sk.id === 'prayer' ? prayerAltar(ch) : ''}${sk.id === 'farming' ? farmPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards || '<p class="dim">Nothing here yet. Recipes for this group will come later.</p>'}${sk.id === 'prayer' ? offerCard(ch) : ''}</div>${sk.id === 'prayer' ? prayerList(ch) : ''}`,
   );
 }
 
@@ -327,12 +327,17 @@ function farmPanel(ch: Char): string {
   return `<section class="panel"><h3>Plots</h3><p class="dim">Plant a seed from the Bank, water it, and harvest it when it has grown. A plant that is not watered still grows, at half speed, also while you are away. No seeds exist yet.</p><div class="grid">${plots}</div></section>`;
 }
 
-/** The altar (D50): points and offering bones. It comes first on the Prayer page, then the Bury Bones card, then the prayers (D87). */
+/** The altar (D50): the prayer points. It comes first on the Prayer page, then the cards (Bury Bones and Offer Bones), then the prayers (D87, D88). */
 function prayerAltar(ch: Char): string {
-  const bones = bankCount(state, 'bones');
   return `<section class="panel"><h3>Prayer points <span data-prayerpts>${ch.prayerPoints}/${maxPrayerPoints(ch)}</span></h3>
-    <p class="dim">Prayers drain points only while ${ch.name} is in a fight, also while you are away. At 0 they switch off. Offering bones at the altar refills ${BONES.bones.points} points each; burying them trains Prayer.</p>
-    <p><button data-offer="1"${bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : ''}>Offer 1 bones</button> <button data-offer="10"${bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : ''}>Offer up to 10</button> <span class="dim">you have ${bones} in the Bank</span></p></section>`;
+    <p class="dim">Prayers drain points only while ${ch.name} is in a fight, also while you are away. At 0 they switch off. Offering bones at the altar refills ${BONES.bones.points} points each; burying them trains Prayer.</p></section>`;
+}
+
+/** The Offer Bones card (D88): the altar's offer buttons as a card of its own beside the Bury Bones card; the commands are unchanged. */
+function offerCard(ch: Char): string {
+  const bones = bankCount(state, 'bones');
+  const off = bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : '';
+  return `<div class="card offercard" data-card="offer_bones">${iconHtml(ITEM_ICON.bones, 'Offer Bones', 84)}<span class="name">Offer Bones</span><span class="dim small">Refills ${BONES.bones.points} prayer points per bones. You have ${bones} in the Bank.</span><div class="offerbtns"><button data-offer="1"${off}>Offer 1 bones</button> <button data-offer="10"${off}>Offer up to 10</button></div></div>`;
 }
 
 /** One prayer pill, the same in the fight window and on the Prayer page (D87). */
@@ -547,31 +552,36 @@ function renderModal(): void {
 /** Shop page (P12, P28, D32): every upgrade row with its price; the player chooses what to buy (Q2). */
 function renderShopPage(): void {
   const coins = bankCount(state, 'coins');
+  const priceChip = (price: number) => `<span class="chip price">${iconHtml(ITEM_ICON.coins, 'Coins', 16)} ${price}</span>`;
+  /** A Shop card (D88): the icon is the Buy button; `plus` adds the plus badge, `attrs` is the buy command's attribute. */
+  const shopCard = (row: string, done: boolean, icon: string, plus: boolean, name: string, text: string, price: number | null, buy: string, status: string) =>
+    `<div class="card shopcard${done ? ' done' : ''}" data-shoprow="${row}"><button class="shopbuy" ${buy} title="Buy ${name}"><span class="shopicon">${icon}${plus ? '<span class="plusbadge">+</span>' : ''}</span><span class="small">Buy</span></button><b class="name">${name}</b><span class="dim small">${text}</span>${price === null ? '' : priceChip(price)}${status}</div>`;
   const rows = UNLOCKS.map((u) => {
     const count = ownedCount(state, u.id);
     const owned = (count > 0 && u.priceGrowth === undefined) || (u.maxCount !== undefined && count >= u.maxCount);
     const price = unlockPrice(u, count);
     const need = u.requires && !state.account.unlocks.includes(u.requires) ? UNLOCK_BY_ID[u.requires].name : '';
     const can = !owned && !need && coins >= price;
-    const state_ = owned ? `<span class="chip">${u.maxCount !== undefined ? 'All bought' : 'Owned'}</span>` : need ? `<span class="dim">Needs ${need} first</span>` : `<button data-buy="${u.id}"${can ? '' : ' disabled'}>Buy</button>`;
-    return `<div class="goalrow${owned ? ' done' : ''}" data-shoprow="${u.id}"><span><b>${u.name}</b><br><span class="dim">${effectText(u)}${u.priceGrowth === undefined ? '' : u.maxCount !== undefined ? ` · bought ${count} of ${u.maxCount}` : ` · bought ${count} so far`}</span></span><span class="chip price">${iconHtml(ITEM_ICON.coins, 'Coins', 16)} ${price}</span>${state_}</div>`;
+    const status = owned ? `<span class="chip">${u.maxCount !== undefined ? 'All bought' : 'Owned'}</span>` : need ? `<span class="dim small">Needs ${need} first</span>` : '';
+    const text = `${effectText(u)}${u.priceGrowth === undefined ? '' : u.maxCount !== undefined ? ` · bought ${count} of ${u.maxCount}` : ` · bought ${count} so far`}`;
+    return shopCard(u.id, owned, iconHtml(SHOP_ICON[u.id], u.name, 64, owned), SHOP_PLUS.includes(u.id), u.name, text, owned ? null : price, `data-buy="${u.id}"${can ? '' : ' disabled'}`, status);
   }).join('');
   const abilityRows = ABILITIES.filter((a) => a.unlock.kind === 'shop')
     .map((a) => {
       const owned = state.account.unlocks.includes(`ability:${a.id}`);
       const price = a.unlock.kind === 'shop' ? a.unlock.price : 0;
-      return `<div class="goalrow${owned ? ' done' : ''}" data-shoprow="ability:${a.id}"><span><b>${a.name}</b><br><span class="dim">${a.description}</span></span>${owned ? '<span class="chip">Owned</span>' : `<span class="chip price">${price} coins</span><button data-buy-ability="${a.id}"${coins >= price ? '' : ' disabled'}>Buy</button>`}</div>`;
+      return shopCard(`ability:${a.id}`, owned, iconHtml(undefined, a.name, 64, owned), false, a.name, a.description, owned ? null : price, `data-buy-ability="${a.id}"${coins >= price && !owned ? '' : ' disabled'}`, owned ? '<span class="chip">Owned</span>' : '');
     })
     .join('');
   const gearRows = SHOP_GEAR.map((g) => {
     const it = ITEM_BY_ID[g.item];
-    return `<div class="goalrow" data-shoprow="gear:${g.item}"><span><b>${it.name}${g.qty > 1 ? ` ×${g.qty}` : ''}</b><br><span class="dim">${it.description}</span></span><span class="chip price">${g.price} coins</span><button data-buy-gear="${g.item}"${coins >= g.price ? '' : ' disabled'}>Buy</button></div>`;
+    return shopCard(`gear:${g.item}`, false, iconHtml(ITEM_ICON[g.item], it.name, 64), false, `${it.name}${g.qty > 1 ? ` ×${g.qty}` : ''}`, it.description, g.price, `data-buy-gear="${g.item}"${coins >= g.price ? '' : ' disabled'}`, '');
   }).join('');
   setHtml($('#page'), `<section class="skillhead"><h2>Shop</h2><span class="stat">Coins <b>${coins}</b></span><span class="stat">Bank slots <b>${bankSlots(state)}</b></span><span class="stat">Offline cap <b>${offlineCapHours(state)} h</b></span><span class="stat">Character slots <b>${characterSlots(state)}</b></span></section>
     <p class="dim">Coins come from selling items and from fights. You choose what to buy. Most upgrades are bought once; a Bank slot can be bought again and again, each one a little dearer.</p>
-    <section class="panel"><h3>Upgrades</h3>${rows}</section>
-    <section class="panel"><h3>Gear</h3><p class="dim">A first bow and staff, and bronze arrows by the bundle. Better ones are dropped by monsters.</p>${gearRows}</section>
-    <section class="panel"><h3>Abilities</h3>${abilityRows || '<p class="dim">Nothing for sale here yet. Abilities are mostly earned with Attack levels.</p>'}</section>
+    <section class="panel"><h3>Upgrades</h3><div class="shopgrid">${rows}</div></section>
+    <section class="panel"><h3>Gear</h3><p class="dim">A first bow and staff, and bronze arrows by the bundle. Better ones are dropped by monsters.</p><div class="shopgrid">${gearRows}</div></section>
+    <section class="panel"><h3>Abilities</h3>${abilityRows ? `<div class="shopgrid">${abilityRows}</div>` : '<p class="dim">Nothing for sale here yet. Abilities are mostly earned with Attack levels.</p>'}</section>
     <section class="panel"><h3>Unlocks</h3><p class="dim">Nothing for sale here yet.</p></section>`);
 }
 
@@ -867,9 +877,9 @@ function focusPanel(ch: Char): string {
   const names = STYLE_TRAINING[combatStyle(ch)].map((id) => SKILL_BY_ID[id].name);
   const cur = trainingSplit(ch);
   const now = cur.skills.length === 1 ? cur.skills[0] : 'all';
-  const btn = (id: string, label: string) => `<button data-set-focus="${id}"${id === now ? ' disabled' : ''}>${label}</button>`;
-  const options = [btn('all', names.length === 3 ? 'All three' : names.join(' and ')), ...STYLE_TRAINING[combatStyle(ch)].map((id) => btn(id, `${SKILL_BY_ID[id].name} only`))].join(' ');
-  return `<div class="gear focus"><b>Training:</b> ${options} <span class="dim small">The whole XP of a kill goes to what you choose. Hitpoints always trains.</span></div>`;
+  const btn = (id: string, label: string) => `<button class="seg${id === now ? ' sel' : ''}" data-set-focus="${id}"${id === now ? ' disabled' : ''}>${label}</button>`;
+  const options = [btn('all', names.length === 3 ? 'All three' : names.join(' and ')), ...STYLE_TRAINING[combatStyle(ch)].map((id) => btn(id, `${SKILL_BY_ID[id].name} only`))].join('');
+  return `<div class="gear focus"><b>Training:</b> <div class="segrow">${options}</div> <span class="dim small">The whole XP of a kill goes to what you choose. Hitpoints always trains.</span></div>`;
 }
 
 /** What the chosen arrows or spell can still pay for, in words (D55). */
@@ -892,13 +902,17 @@ function suppliesPanel(ch: Char): string {
     ${SPELLS.map((s) => `<div class="gear"><button data-set-spell="${s.id}"${s.id === ch.spell || lvl < s.level ? ' disabled' : ''}>${s.id === ch.spell ? 'Casting' : 'Cast'} ${s.name}</button> <span class="dim">${lvl < s.level ? `Magic ${s.level} · ` : ''}hits up to ${s.maxHit} · ${costText(s, name)}</span></div>`).join('')}`;
 }
 
-/** The food slot (D34): which food this character eats, taken from the shared Bank. */
+/** The food slot (D34, D88): the chosen food and the foods in the Bank as small icon cards; a click on a card chooses it. */
 function foodPanel(ch: Char): string {
-  const foods = ITEMS.filter((i) => i.food && bankCount(state, i.id) > 0);
   const cur = ch.food ? ITEM_BY_ID[ch.food] : null;
+  const foods = ITEMS.filter((i) => i.food && (bankCount(state, i.id) > 0 || i.id === ch.food));
   const auto = autoEatUnlocked(state) ? `Auto-eat is on: eats below ${AUTO_EAT_PERCENT}% hit points.` : 'Auto-eat is sold in the Shop.';
-  return `<h3>Food</h3><div class="gear">${cur ? `Eats <b>${cur.name}</b> <span class="dim">heals ${cur.food!.heal} · you have ${bankCount(state, cur.id)}</span> <button data-eat>Eat now</button> <button data-set-food="">Clear</button>` : '<span class="dim">No food chosen.</span>'}</div>
-    ${foods.filter((f) => f.id !== ch.food).map((f) => `<div class="gear"><button data-set-food="${f.id}">Eat ${f.name}</button> <span class="dim">heals ${f.food!.heal} · you have ${bankCount(state, f.id)}</span></div>`).join('')}
+  const tile = (f: (typeof ITEMS)[number]) => {
+    const on = f.id === ch.food;
+    return `<button class="slotcell filled foodtile${on ? ' sel' : ''}" data-set-food="${f.id}"${on ? ' disabled' : ''} title="${f.name}: heals ${f.food!.heal}, ${bankCount(state, f.id)} in the Bank${on ? ' (chosen)' : '. Click to eat this'}">${iconHtml(ITEM_ICON[f.id], f.name, 48)}<span>${f.name}</span><small>heals ${f.food!.heal} · ${bankCount(state, f.id)}</small></button>`;
+  };
+  return `<h3>Food</h3><div class="gear">${cur ? `Eats <b>${cur.name}</b> <button data-eat>Eat now</button> <button data-set-food="">Clear</button>` : '<span class="dim">No food chosen. Click a card to choose.</span>'}</div>
+    <div class="foodgrid">${foods.map(tile).join('') || '<p class="dim small">No food in the Bank.</p>'}</div>
     <p class="dim small">${auto}</p>`;
 }
 

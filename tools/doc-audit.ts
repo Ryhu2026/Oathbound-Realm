@@ -24,7 +24,7 @@ import { SHOP_PAGE } from '../src/ui/nav';
 import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
 import { GOALS_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey } from '../src/ui/nav';
 import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE } from '../src/ui/nav';
-import { ACTION_ICON, ALL_ICONS, EQUIPMENT_EXTRAS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, ICON_BACKLOG, SLOT_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB, ATTACK_NAME, gearText } from '../src/ui/look';
+import { ACTION_ICON, ALL_ICONS, EQUIPMENT_EXTRAS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, ICON_BACKLOG, SLOT_ICON, PAGE_ICON, SKILL_ICON, SHOP_ICON, SHOP_PLUS, SLOT_NAME, VERB, ATTACK_NAME, gearText } from '../src/ui/look';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
@@ -177,6 +177,12 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
     }
   }
   check('crafting and cooking (D86): Crafting has Planks, Materials and Cloth tabs and Cooking has Fish and Meat tabs, every recipe is in a listed tab, Cloth and Meat are empty frameworks', ACTION_GROUPS.crafting.map((g) => g.id).join() === 'planks,materials,cloth' && ACTION_GROUPS.cooking.map((g) => g.id).join() === 'fish,meat' && ['crafting', 'cooking'].every((sk) => ACTIONS.filter((a) => a.skill === sk).every((a) => ACTION_GROUPS[sk].some((g) => g.id === a.group))) && ACTIONS.filter((a) => a.skill === 'crafting').every((a) => (a.group === 'planks') === a.id.endsWith('plank')) && ACTIONS.filter((a) => a.id.startsWith('craft_') && a.id.endsWith('plank')).length === 8 && ACTIONS.filter((a) => a.skill === 'crafting' && a.group === 'materials').map((a) => a.id).join() === 'craft_silver_ring,craft_silver_necklace,craft_silver_key,craft_leather' && ACTIONS.filter((a) => a.skill === 'cooking').every((a) => a.group === 'fish') && !ACTIONS.some((a) => a.group === 'cloth' || a.group === 'meat'));
+  { const mainSrc = read('src/ui/main.ts');
+  check('equipment (D88): the Training choice on the Equipment page uses the same highlighted seg buttons as the fight window', /function focusPanel[^]*?class="seg\$\{id === now \? ' sel' : ''\}" data-set-focus/.test(mainSrc));
+  check('equipment (D88): Food is shown as icon cards that choose the food, the chosen one highlighted and disabled', /function foodPanel[^]*?class="slotcell filled foodtile\$\{on \? ' sel' : ''\}" data-set-food="\$\{f\.id\}"\$\{on \? ' disabled' : ''\}/.test(mainSrc) && /<div class="foodgrid">/.test(mainSrc));
+  check('shop (D88): every upgrade, gear and ability is a card whose icon is the Buy button, a Bank slot shows the chest with a plus badge and a price', /<button class="shopbuy" \$\{buy\}/.test(mainSrc) && /SHOP_ICON\[u\.id\]/.test(mainSrc) && SHOP_ICON.bank_slot === 'chest' && SHOP_PLUS.includes('bank_slot') && SHOP_PLUS.includes('character_1') && /plusbadge/.test(mainSrc) && (mainSrc.match(/<div class="shopgrid">/g) ?? []).length >= 3);
+  check('prayer page (D88): Offer Bones is its own card in the cards grid, with the same offer commands', /<div class="grid">[^`]*prayer' \? offerCard\(ch\)/.test(mainSrc) && /function offerCard[^]*?data-offer="1"[^]*?data-offer="10"/.test(mainSrc) && !mainSrc.slice(mainSrc.indexOf('function prayerAltar'), mainSrc.indexOf('function offerCard')).includes('data-offer') && /#page \.grid \+ \.panel\{margin-top/.test(read('index.html')));
+  }
   check('crafting and cooking (D86): an empty tab says that nothing is there yet instead of showing a blank page', /\$\{cards \|\| '<p class="dim">Nothing here yet\./.test(read('src/ui/main.ts')));
   { const mainSrc = read('src/ui/main.ts');
   check('prayer page (D87): the altar, then the cards grid, then the prayer list, and a View button switches between list and pills, kept in the settings', /prayerAltar\(ch\) : ''\}[^`]*<div class="grid">[^`]*<\/div>\$\{sk\.id === 'prayer' \? prayerList\(ch\) : ''\}/.test(mainSrc) && /data-prayerview="\$\{pills \? 'list' : 'pills'\}"/.test(mainSrc) && /settings\.prayerView = t\.dataset\.prayerview === 'pills' \? 'pills' : 'list';\s+saveSettings\(settingsKey, settings\)/.test(mainSrc) && /prayerView: 'list'/.test(read('src/ui/settings.ts')));
@@ -1543,7 +1549,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('shop: rest and character rows change the offline cap and the character slots', offlineCapHours(ex) === C.BASE_OFFLINE_HOURS + rest.offlineHours! && characterSlots(ex) === C.BASE_CHARACTER_SLOTS + slot.characterSlots!);
   check('shop: exactly the price in coins is spent when the Bank holds exactly that', (() => { const e = newGame(T); e.account.bank.coins = first.price; return buyUnlock(e, first.id).ok && (e.account.bank.coins ?? 0) === 0; })());
   delete UNLOCK_BY_ID.__chain_a; delete UNLOCK_BY_ID.__chain_b;
-  check('shop page: rows, prices, Buy buttons that disable, owned and needs states', /data-shoprow="\$\{u\.id\}"/.test(ui) && /data-buy="\$\{u\.id\}"\$\{can \? '' : ' disabled'\}/.test(ui) && /const can = !owned && !need && coins >= price;/.test(ui) && /Needs \$\{need\} first/.test(ui) && /Owned/.test(ui) && /buyUnlock\(state, u\.id\)/.test(ui) && /page === SHOP_PAGE\) renderShopPage\(\)/.test(ui));
+  check('shop page: rows, prices, Buy buttons that disable, owned and needs states', /shopCard\(u\.id, owned/.test(ui) && /data-shoprow="\$\{row\}"/.test(ui) && /data-buy="\$\{u\.id\}"\$\{can \? '' : ' disabled'\}/.test(ui) && /const can = !owned && !need && coins >= price;/.test(ui) && /Needs \$\{need\} first/.test(ui) && /Owned/.test(ui) && /buyUnlock\(state, u\.id\)/.test(ui) && /page === SHOP_PAGE\) renderShopPage\(\)/.test(ui));
   // the repeatable Bank Slot row (D41)
   const bs = UNLOCK_BY_ID.bank_slot;
   const rb = newGame(T);
@@ -1968,7 +1974,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('pages: the skill pages have area and dig-site tabs, a fail chance on risky cards and a plot panel for Farming', /data-spot="\$\{g\.id\}"/.test(ui) && /settings\.groupTab\[page\] = t\.dataset\.spot/.test(ui) && /ACTION_GROUPS\[sk\.id\]/.test(ui) && /% to fail/.test(ui) && /farmPanel\(ch\)/.test(ui) && /data-plant=/.test(ui) && /data-water=/.test(ui) && /data-harvest=/.test(ui) && /plantSeed\(state, selected/.test(ui) && /harvestPlot\(state, selected/.test(ui) && /waterPlot\(state, Number/.test(ui));
   const thiefRows = tableUnder(read('SKILLS.md'), 'Thieving and Runecrafting');
   check('SKILLS.md lists the risk of every thieving target', ACTIONS.filter((a) => a.skill === 'thieving').every((a) => thiefRows.some((r) => r[0] === a.id && r[1] === String(a.risk))) && thiefRows.length === ACTIONS.filter((a) => a.skill === 'thieving').length);
-  check('shop page: the price shown and the price asked in the confirm are the scaled price', /const price = unlockPrice\(u, count\);/.test(ui) && /\$\{price\}<\/span>\$\{state_\}/.test(ui) && /unlockPrice\(u, ownedCount\(state, u\.id\)\)/.test(ui));
+  check('shop page: the price shown and the price asked in the confirm are the scaled price', /const price = unlockPrice\(u, count\);/.test(ui) && /owned \? null : price, `data-buy=/.test(ui) && /priceChip\(price\)/.test(ui) && /unlockPrice\(u, ownedCount\(state, u\.id\)\)/.test(ui));
   check('shop: in the panel, with the coin icon, and key 6', navPages().includes(SHOP_PAGE) && PAGE_ICON[SHOP_PAGE] === 'coin' && shortcutKey(SHOP_PAGE) === 6);
   check('panel: the counts beside the rows are the right ones', /\[SHOP_PAGE\]: `\$\{bankCount\(state, 'coins'\)\}`/.test(ui) && /\[GOALS_PAGE\]: `\$\{state\.account\.goals\.length\}\/\$\{GOALS\.length\}`/.test(ui));
 }

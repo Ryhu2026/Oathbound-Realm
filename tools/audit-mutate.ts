@@ -661,6 +661,15 @@ const M: Mutation[] = [
   { name: `prayer page: the default view is pills`, file: 'src/ui/settings.ts', from: `prayerView: 'list' };`, to: `prayerView: 'pills' };` },
   { name: `prayer page: the button always asks for pills`, file: 'src/ui/main.ts', from: `data-prayerview="\${pills ? 'list' : 'pills'}"`, to: `data-prayerview="pills"` },
   { name: `prayer page: the Settings choice does nothing`, file: 'src/ui/main.ts', from: `if (el.id === 'set-prayer-view') {`, to: `if (el.id === 'set-prayer-view-off') {` },
+  { name: `equipment training: the chosen style is not highlighted`, file: 'src/ui/main.ts', from: `class="seg\${id === now ? ' sel' : ''}" data-set-focus="\${id}"\${id === now ? ' disabled' : ''}>\${label}</button>\`;
+  const options = [btn('all', names.length === 3 ? 'All three' : names.join(' and ')), ...STYLE_TRAINING[combatStyle(ch)]`, to: `class="seg" data-set-focus="\${id}"\${id === now ? ' disabled' : ''}>\${label}</button>\`;
+  const options = [btn('all', names.length === 3 ? 'All three' : names.join(' and ')), ...STYLE_TRAINING[combatStyle(ch)]` },
+  { name: `food cards: the chosen food is not highlighted`, file: 'src/ui/main.ts', from: `foodtile\${on ? ' sel' : ''}" data-set-food`, to: `foodtile" data-set-food` },
+  { name: `shop cards: the icon is not the Buy button`, file: 'src/ui/main.ts', from: `<button class="shopbuy" \${buy}`, to: `<button class="shopbuy" data-x="1"` },
+  { name: `shop cards: the Bank slot has no plus badge`, file: 'src/ui/look.ts', from: `export const SHOP_PLUS: readonly string[] = ['bank_slot', 'character_1'];`, to: `export const SHOP_PLUS: readonly string[] = ['character_1'];` },
+  { name: `shop cards: the Bank slot uses another icon`, file: 'src/ui/look.ts', from: `bank_slot: 'chest', rest`, to: `bank_slot: 'coin', rest` },
+  { name: `prayer page: Offer Bones is not its own card`, file: 'src/ui/main.ts', from: `\${sk.id === 'prayer' ? offerCard(ch) : ''}</div>`, to: `</div>` },
+  { name: `prayer page: no space between the cards and the prayers`, file: 'index.html', from: `#page .grid + .panel{margin-top:16px}`, to: `` },
 ];
 
 function runAudit(): number {
