@@ -15,16 +15,16 @@ export interface Settings {
   groupTab: Record<string, string>;
 }
 
-export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true, bankSort: 'newest', bankTag: 'all', bankSize: 'small', smithMetal: 'bronze', groupTab: {} };
+export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true, bankSort: 'newest', bankTag: 'all', bankSize: 'medium', smithMetal: 'bronze', groupTab: {} };
 
-/** Bank tile sizes (D77): tiles per row on a wide screen and the icon width in pixels. Large is the old look. */
+/** Bank tile sizes (D77): tiles per row on a wide screen and the icon width in pixels. Large is the old look, Medium the default. */
 export const BANK_SIZES: readonly { id: string; label: string; cols: number; icon: number }[] = [
   { id: 'small', label: 'Small', cols: 8, icon: 32 },
   { id: 'medium', label: 'Medium', cols: 6, icon: 44 },
   { id: 'large', label: 'Large', cols: 4, icon: 56 },
 ];
 
-export const bankSize = (id: string) => BANK_SIZES.find((s) => s.id === id) ?? BANK_SIZES[0];
+export const bankSize = (id: string) => BANK_SIZES.find((s) => s.id === id) ?? BANK_SIZES[1];
 
 export const settingsKeyFor = (saveKey: string): string => `${saveKey}-settings`;
 

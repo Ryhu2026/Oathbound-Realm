@@ -25,7 +25,7 @@ The areas come from the designer's area table (D44). Each lists its monsters fro
 | soot_choked_grotto | Soot-Choked Grotto | Normal to Hard | 22 | tunnel_rat, cave_goblin, hobgoblin, stone_ogre, deep_troll, cavern_wyrm | - |
 | harrowfen_reedlands | Harrowfen Reedlands | Hard | 40 | mire_crab, bog_toad, reed_stalker, drowned_pikeman, fen_hag, swamp_hydra | - |
 
-The fight view (D42) has the fight area in two boxes. Yours: on the left the equipment slots (icons only, click one to see what you can wear there and swap it, the same picker as the Equipment page) with your hit points and attack bar under them; on the right your combat numbers. The monster's box is on the right. Under them the fight log is a narrow column and the loot box is wide and as tall as the log.
+The fight view (D42) has the fight area in two boxes. Yours: on the left the equipment slots (icons only, click one to see what you can wear there and swap it, with the plain list of what fits; the Equipment page has the icon menu of D78) with your hit points and attack bar under them; on the right your combat numbers. The monster's box is on the right. Under them the fight log is a narrow column and the loot box is wide and as tall as the log.
 
 ## Bosses
 

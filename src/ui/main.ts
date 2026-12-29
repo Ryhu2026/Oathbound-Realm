@@ -88,6 +88,11 @@ let pickerOpen = false;
 const openInfo = new Set<string>();
 /** Equipment page (D21): the slot whose wearable items are listed. */
 let equipSlot: EquipmentSlot | null = null;
+/** The Equipment page's menu tabs and the filters of the item menu (D78). */
+type EquipTab = 'gear' | 'food' | 'training' | 'ability' | 'supplies';
+let equipTab: EquipTab = 'gear';
+let equipAttack = 'all';
+let equipMetal = 'all';
 
 /** Read one slot: a loaded save (caught up to now) or a new game when the slot is empty. */
 /** A metal tab's name: bronze becomes Bronze, a placeholder tier4 becomes Tier 4 (D59). */
@@ -816,13 +821,106 @@ function gearHtml(ch: Char, compact: boolean): { grid: string; picker: string } 
   return { grid, picker };
 }
 
+/** The tabs on the Equipment page (D78). The first one is the item menu of the chosen slot and then carries the slot's name. */
+const EQUIP_TABS: readonly { id: EquipTab; label: string }[] = [
+  { id: 'gear', label: 'Gear' },
+  { id: 'food', label: 'Food' },
+  { id: 'training', label: 'Training' },
+  { id: 'ability', label: 'Ability bar' },
+  { id: 'supplies', label: 'Arrows and spells' },
+];
+
+type EquipItem = (typeof ITEMS)[number];
+/** The kind of blow a weapon makes, for the filter: a melee weapon by its attack type, a bow or staff by its style. */
+const weaponKind = (i: EquipItem): string => {
+  const e = i.equipment;
+  return e && 'speedSeconds' in e ? (e.attack ?? e.style ?? '') : '';
+};
+/** The metal an item is made of, taken from its id ("iron_sword" is iron); '' for anything else. */
+const itemMetal = (i: EquipItem): string => METALS.find((m) => i.id.startsWith(`${m}_`)) ?? '';
+const metalLabel = (m: string): string => ITEM_BY_ID[`${m}_bar`]?.name.replace(/ Bar$/, '') ?? m;
+/** A rough ranking for the menu, best first: damage counts most, then defence, accuracy and reduction. */
+const gearScore = (i: EquipItem): number => {
+  const s = i.equipment!.stats;
+  return s.damage * 10 + s.defence * 3 + s.accuracy + s.reduction;
+};
+const shortStat = (i: EquipItem): string => {
+  const s = i.equipment!.stats;
+  return i.equipment!.slot === 'weapon' || s.damage || s.accuracy ? `+${s.damage} / +${s.accuracy}` : s.defence ? `def +${s.defence}` : '-';
+};
+
+/** How an item compares with what the character wears in its slot, in words with green and red numbers (D78). */
+function compareText(ch: Char, it: EquipItem): string {
+  const e = it.equipment!;
+  const wornId = ch.equipment[e.slot];
+  if (wornId === it.id) return `<b>${it.name}</b> <span class="dim">${gearText(it)}</span><br>You are wearing this.`;
+  const cur = wornId ? ITEM_BY_ID[wornId] : null;
+  const b = cur?.equipment;
+  const part = (label: string, v: number, unit = '', lowerIsBetter = false): string => (v === 0 ? '' : `<span class="${(lowerIsBetter ? -v : v) > 0 ? 'up' : 'down'}">${label} ${v > 0 ? '+' : ''}${v}${unit}</span>`);
+  const speedOf = (x?: typeof e) => (x && 'speedSeconds' in x ? x.speedSeconds : undefined);
+  const speed = speedOf(e) !== undefined ? Math.round((speedOf(e)! - (speedOf(b) ?? speedOf(e)!)) * 10) / 10 : 0;
+  const parts = [
+    part('damage', e.stats.damage - (b?.stats.damage ?? 0)),
+    part('accuracy', e.stats.accuracy - (b?.stats.accuracy ?? 0)),
+    part('defence', e.stats.defence - (b?.stats.defence ?? 0)),
+    part('reduction', e.stats.reduction - (b?.stats.reduction ?? 0), '%'),
+    part('speed', speed, ' s', true),
+  ].filter(Boolean);
+  return `<b>${it.name}</b> <span class="dim">${gearText(it)}</span><br>Compared with ${cur ? cur.name : 'nothing worn'}: ${parts.join(', ') || 'no difference'}.`;
+}
+
+/** The item menu of the chosen slot (D78): the worn piece, filters, and one icon tile for every piece that fits, best first. */
+function gearMenu(ch: Char): string {
+  if (!equipSlot) return '<p class="dim">Click a slot on the left to see what you can wear there.</p>';
+  const slot = equipSlot;
+  const wornId = ch.equipment[slot];
+  const w = wornId ? ITEM_BY_ID[wornId] : null;
+  const pool = ITEMS.filter((i) => i.equipment?.slot === slot && (bankCount(state, i.id) > 0 || i.id === wornId));
+  const kinds = slot === 'weapon' ? [...new Set(pool.map(weaponKind))].filter(Boolean) : [];
+  const metals = [...new Set(pool.map(itemMetal))].filter(Boolean);
+  const attack = kinds.includes(equipAttack) ? equipAttack : 'all';
+  const metal = metals.includes(equipMetal) ? equipMetal : 'all';
+  const pill = (cur: string, val: string, label: string, key: string) => `<button class="${cur === val ? 'sel' : ''}" data-efilter="${key}:${val}">${label}</button>`;
+  const filters =
+    (kinds.length > 1 ? `<div class="pills"><span class="lab">Attack</span>${[pill(attack, 'all', 'All', 'attack'), ...kinds.map((k) => pill(attack, k, ATTACK_NAME[k as keyof typeof ATTACK_NAME] ?? k, 'attack'))].join('')}</div>` : '') +
+    (metals.length > 1 ? `<div class="pills"><span class="lab">Metal</span>${[pill(metal, 'all', 'All', 'metal'), ...metals.map((k) => pill(metal, k, metalLabel(k), 'metal'))].join('')}</div>` : '');
+  const ranked = [...pool].sort((a, b) => gearScore(b) - gearScore(a) || a.name.localeCompare(b.name));
+  const shown = ranked.filter((i) => (attack === 'all' || weaponKind(i) === attack) && (metal === 'all' || itemMetal(i) === metal));
+  const best = pool.length > 1 ? ranked[0].id : '';
+  const tiles = shown
+    .map((i) => {
+      const isWorn = i.id === wornId;
+      return `<button class="itile${isWorn ? ' worn' : ''}${i.id === best ? ' best' : ''}" ${isWorn ? '' : `data-equip="${i.id}" `}data-hover-item="${i.id}">${iconHtml(ITEM_ICON[i.id], i.name, 40)}<span class="nm">${i.name}</span><span class="st">${shortStat(i)}</span>${isWorn ? '' : `<span class="qty">x${bankCount(state, i.id)}</span>`}</button>`;
+    })
+    .join('');
+  return `<div class="menuhead"><h3>${SLOT_NAME[slot]}</h3><span class="dim">${w ? `Wearing <b>${w.name}</b>` : 'Nothing worn here'}</span>${w ? ` <button data-unequip="${slot}">Remove</button>` : ''}<span class="dim small right">${pool.length} that fit${pool.length > 1 ? ' · ★ best by stats' : ''}</span></div>
+    ${pool.length ? `${filters}<div class="iconsgrid">${tiles || '<span class="dim">Nothing matches these filters.</span>'}</div><div class="detail" data-equip-detail><span class="dim">Hover an item to compare it with what you wear. Click it to wear it.</span></div>` : `<p class="dim">You have nothing in your Bank that fits the ${SLOT_NAME[slot].toLowerCase()} slot.</p>`}`;
+}
+
+/** The panel of the chosen tab on the Equipment page (D78). */
+function equipPanel(ch: Char): string {
+  switch (equipTab) {
+    case 'food':
+      return foodPanel(ch);
+    case 'training':
+      return focusPanel(ch);
+    case 'ability':
+      return abilityPanel(ch);
+    case 'supplies':
+      return suppliesPanel(ch);
+    default:
+      return gearMenu(ch);
+  }
+}
+
 function renderEquipmentPage(ch: Char): void {
-  const { grid, picker } = gearHtml(ch, false);
+  const { grid } = gearHtml(ch, false);
+  const tabs = EQUIP_TABS.map((t) => `<button class="${t.id === equipTab ? 'sel' : ''}" data-etab="${t.id}">${t.id === 'gear' && equipSlot ? SLOT_NAME[equipSlot] : t.label}</button>`).join('');
   setHtml(
     $('#page'),
     `<section class="skillhead"><h2>Equipment</h2><span class="dim">${ch.name}. Click a slot to see what you can wear there.</span></section>
     <div class="equipwrap"><div class="slotgrid">${grid}</div>
-    <div>${foodPanel(ch)}<h3>Training</h3>${focusPanel(ch)}${suppliesPanel(ch)}${abilityPanel(ch)}${picker}${statsPanel(ch)}</div></div>`,
+    <div><div class="tabs">${tabs}</div><section class="menupanel">${equipPanel(ch)}</section>${statsPanel(ch)}</div></div>`,
   );
 }
 
@@ -939,6 +1037,14 @@ addEventListener('keydown', (ev) => {
     const a = barAbilities(state, state.characters.find((c) => c.id === selected)!)[Number(ev.key) - 1];
     if (a) useAbility(state, selected, a.id, isActive());
   }
+});
+
+/** Hovering an item in the Equipment menu compares it with what the character wears (D78). The text is written straight into the page, so nothing is rebuilt under the pointer. */
+document.addEventListener('mouseover', (ev) => {
+  const tile = (ev.target as HTMLElement).closest<HTMLElement>('[data-hover-item]');
+  const box = document.querySelector<HTMLElement>('[data-equip-detail]');
+  const it = tile && ITEM_BY_ID[tile.dataset.hoverItem!];
+  if (box && it?.equipment) box.innerHTML = compareText(state.characters.find((c) => c.id === selected)!, it);
 });
 
 document.addEventListener('change', (ev) => {
@@ -1096,7 +1202,24 @@ document.addEventListener('click', (ev) => {
     if (closedGroups.has(t.dataset.group)) closedGroups.delete(t.dataset.group);
     else closedGroups.add(t.dataset.group);
   }
-  if (t.dataset.slot) equipSlot = equipSlot === t.dataset.slot ? null : (t.dataset.slot as EquipmentSlot);
+  if (t.dataset.slot) {
+    const chosen = t.dataset.slot as EquipmentSlot;
+    if (page === EQUIPMENT_PAGE) {
+      // on the Equipment page a slot always opens its item menu (D78); the fight view keeps its toggle
+      if (equipSlot !== chosen) {
+        equipAttack = 'all';
+        equipMetal = 'all';
+      }
+      equipSlot = chosen;
+      equipTab = 'gear';
+    } else equipSlot = equipSlot === chosen ? null : chosen;
+  }
+  if (t.dataset.etab) equipTab = t.dataset.etab as EquipTab;
+  if (t.dataset.efilter) {
+    const [key, val] = t.dataset.efilter.split(':');
+    if (key === 'attack') equipAttack = val;
+    else equipMetal = val;
+  }
   if (t.dataset.tab) combatTab = t.dataset.tab;
   if (t.dataset.area && combatLevel(state.characters.find((c) => c.id === selected)!) >= (AREA_BY_ID[t.dataset.area]?.requiredCombatLevel ?? 1)) selectedArea = t.dataset.area;
   if (t.hasAttribute('data-back')) selectedArea = null;

@@ -82,6 +82,21 @@ try {
   await click('[data-slot="weapon"]');
   await click('button[data-equip="bronze_sword"]');
   check('equipment: the sword is worn', (await text('.slotcell.filled')).includes('Bronze Sword'));
+  {
+    // D78: the Equipment page is one menu with tabs; a slot opens its item menu as icon tiles
+    check('equipment menu: tabs for the slot, Food, Training, Ability bar and Arrows and spells, the slot tab named after the slot', (await page.locator('.tabs [data-etab]').count()) === 5 && /Weapon/.test(await text('.tabs [data-etab="gear"]')));
+    check('equipment menu: the worn sword is a Worn tile, with Remove', (await page.locator('.itile.worn').count()) === 1 && (await page.locator('button[data-unequip="weapon"]').count()) === 1);
+    await page.locator('.itile.worn').first().hover();
+    check('equipment menu: hovering a tile writes the comparison into the detail box', /You are wearing this/.test(await text('[data-equip-detail]')));
+    await click('[data-etab="food"]');
+    check('equipment menu: the Food tab shows the food panel and hides the item tiles', (await page.locator('.itile').count()) === 0 && (await page.locator('text=Auto-eat is sold in the Shop.').count()) === 1);
+    await click('[data-etab="training"]');
+    check('equipment menu: the Training tab shows the training choice', (await page.locator('.menupanel [data-set-focus]').count()) >= 1 && (await page.locator('.menupanel .itile').count()) === 0);
+    await click('[data-etab="ability"]');
+    check('equipment menu: the Ability bar tab shows the bar editor', (await page.locator('.menupanel [data-bar-set]').count()) >= 1);
+    await click('[data-slot="weapon"]');
+    check('equipment menu: a slot click returns to its item menu', (await page.locator('.menupanel .itile').count()) >= 1 && /Weapon/.test(await text('.tabs .sel')));
+  }
   await click('button.nav[data-page="adventure"]');
   await click('[data-area="sunlit_commons"]');
   await click('[data-fight="chicken"]');
@@ -109,6 +124,7 @@ try {
   await page.waitForTimeout(150);
   if (!(await page.locator('button[data-equip="shortbow"]').count())) await click('[data-slot="weapon"]');
   await click('button[data-equip="shortbow"]');
+  await click('[data-etab="supplies"]');
   check('ranged: the Equipment page offers arrows and spells and shows the attacks the arrows pay for', (await text('#page')).includes('Arrows and spells') && /arrows for \d+ attacks?/.test(await text('#page')) && (await page.locator('[data-set-spell]').count()) === 4);
   await page.locator('button.nav[data-page="adventure"]').first().dispatchEvent('click');
   await page.waitForTimeout(300);
@@ -163,6 +179,7 @@ try {
   // Food (D34)
   await page.keyboard.press('2');
   await page.waitForTimeout(200);
+  await click('[data-etab="food"]');
   check('food: the Equipment page has the food panel', (await page.locator('text=Auto-eat is sold in the Shop.').count()) === 1);
   // Statistics (D40)
   await page.keyboard.press('7');
@@ -208,7 +225,7 @@ try {
     // D77: small tiles by default (8 per row, 32 px icons), the old size on request, and the choice is on the Settings page too
     const cols = () => page.locator('#bank-grid').evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(' ').length);
     const iconW = () => page.locator('#bank-grid .tile img.icon').first().evaluate((i) => (i as HTMLImageElement).width);
-    check('bank: icons start small, eight tiles to a row with 32 px icons', (await cols()) === 8 && (await iconW()) === 32 && (await page.locator('#bank-size').inputValue()) === 'small');
+    check('bank: icons start medium, six tiles to a row with 44 px icons', (await cols()) === 6 && (await iconW()) === 44 && (await page.locator('#bank-size').inputValue()) === 'medium');
     await page.selectOption('#bank-size', 'large'); await page.waitForTimeout(150);
     check('bank: the Large icon size is the old look, four tiles to a row with 56 px icons', (await cols()) === 4 && (await iconW()) === 56);
     await click('button.nav[data-page="settings"]');
