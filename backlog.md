@@ -85,9 +85,9 @@ Every new piece of content is one list item here, so the balance pass knows what
 - **Sell confirmation limit as a setting (D80)**
   - Open: the limit above which a sale asks first should be adjustable, as a money amount.
   - Now: fixed at `SELL_CONFIRM_VALUE` (100 coins); the Settings page only turns the question on or off.
-- **Unique items that cannot be sold by accident (D80)**
-  - Open: an invisible tag marking unique items, such as special boss drops, so a stack is never sold by mistake.
-  - Now: none.
+- **Which items are unique (D92)**
+  - Open: mark the special boss drops as unique when they exist.
+  - Now: the unique mark exists and blocks selling; no item has it.
 - **Shop unlock items (P53)**
   - Open: what goes into the Unlocks section.
   - Now: the Unlocks section exists and is empty (the four bought upgrades, Bank Slot, Longer Rest, Auto-eat and Extra Character Slot, are under Upgrades).

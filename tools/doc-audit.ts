@@ -193,6 +193,14 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
   check('weapons (D91): a bow needs Ranged, a staff Magic, a melee weapon Attack', weaponSkill(ITEM_BY_ID.longbow) === 'ranged' && weaponSkill(ITEM_BY_ID.mage_staff) === 'magic' && weaponSkill(ITEM_BY_ID.steel_sword) === 'attack');
   check('weapons (D91): wearing a weapon below its level is refused and leaves it in the Bank; at the level it works', (() => { const g = newGame(0); g.account.bank.iron_sword = 1; const r = equip(g, 'c1', 'iron_sword'); const refused = !r.ok && g.account.bank.iron_sword === 1 && !g.characters[0].equipment.weapon; g.characters[0].skillXp.attack = totalXpForLevel(10); return refused && equip(g, 'c1', 'iron_sword').ok && g.characters[0].equipment.weapon === 'iron_sword'; })());
   check('weapons (D91): the item card, the fly-in and the gear menu show the level needed and grey or disable what cannot be worn yet', /row\('Needs', /.test(mainSrc) && /\$\{weaponLevel\(it\) \? `<p class="small">Needs/.test(mainSrc) && /const low = !canWield\(ch, i\);/.test(mainSrc) && /class="req\$\{low \? ' bad' : ''\}"/.test(mainSrc) && /if \(!r\.ok\) notice = `Cannot wear that: \$\{r\.reason\}\.`;/.test(mainSrc)); }
+  check('unique items (D92): an item marked unique cannot be sold by the card, the fly-in or the command, and keeps its stack; no item is marked yet', (() => {
+    const it = ITEM_BY_ID.cowhide as { unique?: true };
+    const g = newGame(0); g.account.bank.cowhide = 5;
+    it.unique = true;
+    const r = sellItem(g, 'cowhide', 1); const blocked = !r.ok && g.account.bank.cowhide === 5 && !isSellable(ITEM_BY_ID.cowhide);
+    delete it.unique;
+    return blocked && isSellable(ITEM_BY_ID.cowhide) && !ITEMS.some((i) => i.unique);
+  })());
   check('crafting and cooking (D86): pages without tabs, such as Farming and the combat skills, show no empty-tab message', /\(groups\.length \? '<p class="dim">Nothing here yet[^']*' : ''\)/.test(read('src/ui/main.ts')));
   check('crafting and cooking (D86): an empty tab says that nothing is there yet instead of showing a blank page', /\$\{cards \|\| \(groups\.length \? '<p class="dim">Nothing here yet\./.test(read('src/ui/main.ts')));
   { const mainSrc = read('src/ui/main.ts');

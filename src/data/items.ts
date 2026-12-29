@@ -51,10 +51,12 @@ export interface Item {
   food?: { heal: number };
   /** Present on arrows (D55): the damage added to the largest hit of a ranged attack. One arrow is spent per attack. */
   ammo?: { damage: number };
+  /** An invisible mark on a unique item, such as a special boss drop (D92): it can never be sold, so a stack is never sold by accident. No item has it yet. */
+  unique?: true;
 }
 
-/** Currency is money, not goods: it cannot be sold (D24). */
-export const isSellable = (item: Item): boolean => item.tag !== 'Currency';
+/** Currency is money, not goods, and a unique item is never sold (D24, D92). */
+export const isSellable = (item: Item): boolean => item.tag !== 'Currency' && !item.unique;
 
 const sword = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 2.4, attack: 'slash' });
 /** A mace crushes: slower and heavier than a sword (D72). */

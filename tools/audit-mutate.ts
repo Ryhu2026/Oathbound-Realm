@@ -683,6 +683,7 @@ const M: Mutation[] = [
   { name: `weapons: the Longbow is not listed`, file: 'src/data/items.ts', from: `longbow: 10, `, to: `` },
   { name: `weapons: the gear menu does not grey what cannot be worn`, file: 'src/ui/main.ts', from: `      const low = !canWield(ch, i);`, to: `      const low = false;` },
   { name: `weapons: a refused wear says nothing`, file: 'src/ui/main.ts', from: `    if (!r.ok) notice = \`Cannot wear that: \${r.reason}.\`;`, to: `` },
+  { name: `unique items: a unique item can be sold`, file: 'src/data/items.ts', from: `item.tag !== 'Currency' && !item.unique;`, to: `item.tag !== 'Currency';` },
 ];
 
 function runAudit(): number {
