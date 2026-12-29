@@ -6,13 +6,18 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 182 items.
+There are 183 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
 | normal_logs | Normal Logs | Logs | Woodcutting: Normal Tree | Plain timber from an ordinary tree. | 2 |
 | oak_logs | Oak Logs | Logs | Woodcutting: Oak Tree | Hard, dense wood from an oak. | 5 |
 | willow_logs | Willow Logs | Logs | Woodcutting: Willow Tree | Pale, flexible wood from a willow. | 9 |
+| amberwood_logs | Amberwood Logs | Logs | Woodcutting: Amberwood Tree | Dark amber wood that glows warm in the light. | 13 |
+| duskwood_logs | Duskwood Logs | Logs | Woodcutting: Duskwood Tree | Dense plum-dark wood from trees that grow in the gloom. | 17 |
+| elderwood_logs | Elderwood Logs | Logs | Woodcutting: Elderwood Tree | Gnarled, grey-green wood from a very old tree. | 22 |
+| prismwood_logs | Prismwood Logs | Logs | Woodcutting: Prismwood Tree | Glassy wood that throws a rainbow shimmer. | 28 |
+| aetherbark_logs | Aetherbark Logs | Logs | Woodcutting: Aetherbark Tree | Pale, weightless bark that hums faintly. | 35 |
 | copper_ore | Copper Ore | Ore | Mining: Copper Ore; Thieving: Rusty Chest | Soft reddish ore. Smelted with tin it makes bronze. | 3 |
 | tin_ore | Tin Ore | Ore | Mining: Tin Ore | Pale grey ore. Smelted with copper it makes bronze. | 3 |
 | iron_ore | Iron Ore | Ore | Mining: Iron Ore; Thieving: Ironbound Chest; Hobgoblin drop | Heavy ore that smelts into iron. | 8 |
@@ -188,10 +193,6 @@ There are 182 items.
 | steel_arrow | Steel Arrow | Ammo | Hobgoblin, Drowned Pikeman drop | A steel-tipped arrow, the best arrow so far. | 4 |
 | coins | Coins | Currency | Monster loot | The common currency of the realm. | 1 |
 | bones | Bones | Bones | Monster loot | Bones left by a fallen monster. | 2 |
-| tier4_logs | Tier 4 Logs | Logs | Woodcutting: Tier 4 Tree | Placeholder logs from a Tier 4 Tree. The designer will supply the real name. | 13 |
-| tier5_logs | Tier 5 Logs | Logs | Woodcutting: Tier 5 Tree | Placeholder logs from a Tier 5 Tree. The designer will supply the real name. | 17 |
-| tier6_logs | Tier 6 Logs | Logs | Woodcutting: Tier 6 Tree | Placeholder logs from a Tier 6 Tree. The designer will supply the real name. | 21 |
-| tier7_logs | Tier 7 Logs | Logs | Woodcutting: Tier 7 Tree | Placeholder logs from a Tier 7 Tree. The designer will supply the real name. | 25 |
 
 ## Item card
 

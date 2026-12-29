@@ -98,6 +98,11 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | chop_normal_tree | woodcutting | Normal Tree | 1 | 3 | 10 | none | 1 normal_logs |
 | chop_oak_tree | woodcutting | Oak Tree | 10 | 4 | 25 | none | 1 oak_logs |
 | chop_willow_tree | woodcutting | Willow Tree | 25 | 5 | 45 | none | 1 willow_logs |
+| chop_amberwood_tree | woodcutting | Amberwood Tree | 35 | 4 | 35 | none | 1 amberwood_logs |
+| chop_duskwood_tree | woodcutting | Duskwood Tree | 40 | 4 | 40 | none | 1 duskwood_logs |
+| chop_elderwood_tree | woodcutting | Elderwood Tree | 50 | 4 | 45 | none | 1 elderwood_logs |
+| chop_prismwood_tree | woodcutting | Prismwood Tree | 64 | 5 | 55 | none | 1 prismwood_logs |
+| chop_aetherbark_tree | woodcutting | Aetherbark Tree | 76 | 5 | 60 | none | 1 aetherbark_logs |
 | mine_copper | mining | Copper Ore | 1 | 3 | 7 | none | 1 copper_ore |
 | mine_tin | mining | Tin Ore | 1 | 3 | 7 | none | 1 tin_ore |
 | mine_iron | mining | Iron Ore | 15 | 4 | 20 | none | 1 iron_ore |
@@ -251,10 +256,6 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | dig_4_1 | archaeology | Relic 4-1 | 60 | 8 | 102 | none | 1 relic_4_1 |
 | dig_4_2 | archaeology | Relic 4-2 | 70 | 9 | 118 | none | 1 relic_4_2 |
 | dig_4_3 | archaeology | Relic 4-3 | 80 | 10 | 134 | none | 1 relic_4_3 |
-| chop_tier4_tree | woodcutting | Tier 4 Tree | 40 | 6 | 75 | none | 1 tier4_logs |
-| chop_tier5_tree | woodcutting | Tier 5 Tree | 52 | 7 | 105 | none | 1 tier5_logs |
-| chop_tier6_tree | woodcutting | Tier 6 Tree | 64 | 8 | 135 | none | 1 tier6_logs |
-| chop_tier7_tree | woodcutting | Tier 7 Tree | 76 | 9 | 165 | none | 1 tier7_logs |
 
 ## Ranged and Magic
 

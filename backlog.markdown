@@ -21,6 +21,7 @@ Every new piece of content is one list item here, so the balance pass knows what
 - Daggers and maces for every metal: damage and speed ratios (0.75 and 1.25 times a sword), bar counts, smithing level, XP and values (D72)
 - Weakness bonus 1.25 times damage, and which monster is weak to which attack type (D72)
 - Titanite and Cinderite: levels 64 and 76, mining 5 s with 55 and 60 XP, smelting XP, ore and bar values, the nine gear pieces with their defence, damage and accuracy steps, smithing XP and seconds (D81)
+- Trees Amberwood, Duskwood, Elderwood, Prismwood and Aetherbark: levels, seconds and XP copied from the matching ore, log values 13 to 35 (D82)
 - Silver Ring, Silver Necklace and Silver Key: Crafting level 1, 10 XP, 2 s, one bar each, values 55 (D76)
 - Crafting and Smithing XP curves and all skill levels, to be worked over in the balance patch
 
@@ -77,9 +78,12 @@ Every new piece of content is one list item here, so the balance pass knows what
 
 ## Economy and items
 
-- **Real content for the placeholder tiers (P51, D59)**
-  - Open: names, levels and XP for the trees (all four are still placeholders); Tier 8 was removed (D81) and has no idea yet; levels 77 to 99 have no placeholder above them.
-  - Now: Tier 4 to Tier 7 trees (levels 40 to 76) in `src/data/tiers.ts`; change a row to replace it. The ores and metals of Tier 4 to 7 are real (D70, D81).
+- **A Tier 8 and the levels above 76 (P51, D81)**
+  - Open: ideas for Tier 8 (tree, ore, bar and gear); levels 77 to 99 have no content yet.
+  - Now: none; every tier up to 7 is real (D70, D81, D82).
+- **Boss-drop woods: Pale Sovereign and Eidolon Timber**
+  - Open: the designer noted these two as possible boss drops (not trees you can chop); which boss drops which, and what they are used for.
+  - Now: not built; only a note.
 - **Sell confirmation limit as a setting (D80)**
   - Open: the limit above which a sale asks first should be adjustable, as a money amount.
   - Now: fixed at `SELL_CONFIRM_VALUE` (100 coins); the Settings page only turns the question on or off.

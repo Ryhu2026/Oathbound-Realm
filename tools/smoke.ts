@@ -55,6 +55,7 @@ try {
 
   // a skill: start, progress, the bank count goes up
   await click('button.nav[data-page="woodcutting"]');
+  { const t = await page.locator('[data-card], .card.locked').allInnerTexts(); const j = t.join(' '); check('woodcutting: the page lists the five new trees after Willow, in level order', ['Willow Tree', 'Amberwood Tree', 'Duskwood Tree', 'Elderwood Tree', 'Prismwood Tree', 'Aetherbark Tree'].every((w, k, all) => j.includes(w) && (k === 0 || j.indexOf(w) > j.indexOf(all[k - 1]))) && !/Tier \d Tree/.test(j), j.slice(0, 200)); }
   await click('[data-card="chop_normal_tree"]');
   await page.waitForTimeout(3600);
   check('skill: a started action fills the bank', Number(await text('[data-bank="normal_logs"]')) >= 1);

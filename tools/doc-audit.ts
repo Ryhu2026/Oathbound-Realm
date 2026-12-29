@@ -1405,7 +1405,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check(`smithing: ${m} shows its bar and only its own items`, mine.some((a) => a.id === `smelt_${m}_bar`) && mine.every((a) => a.id === `smelt_${m}_bar` || (a.inputs.length === 1 && a.inputs[0].item === `${m}_bar`)) && mine.length >= 1);
   }
   // placeholder tiers (D59)
-  check('tiers: four placeholder tiers numbered 4 to 7 with rising levels; all four keep only their tree, the ore, bar and gear being real metals (D70, D81)', PLACEHOLDER_TIERS.length === 4 && PLACEHOLDER_TIERS.every((t, k) => t.n === k + 4 && (k === 0 || t.level > PLACEHOLDER_TIERS[k - 1].level) && !!t.treeOnly) && PLACEHOLDER_TIERS[0].level > 38 && !ITEM_BY_ID['tier8_logs'] && !ACTION_BY_ID['chop_tier8_tree']);
+  check('tiers: no placeholder tier is left; every tree of Tier 3 to 7 is a real wood and no Tier 4 to 8 placeholder logs, ores or gear remain (D70, D81, D82)', PLACEHOLDER_TIERS.length === 0 && [4, 5, 6, 7, 8].every((n) => !ITEM_BY_ID[`tier${n}_logs`] && !ITEM_BY_ID[`tier${n}_ore`] && !ACTION_BY_ID[`chop_tier${n}_tree`]));
   for (const t of PLACEHOLDER_TIERS) {
     const id = tierId(t);
     const tree = ACTION_BY_ID[`chop_${id}_tree`], ore = ACTION_BY_ID[`mine_${id}_ore`], bar = ACTION_BY_ID[`smelt_${id}_bar`];
@@ -1432,7 +1432,19 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
       check(`${m}: gear beats the metal before it, sword damage ${dmg}, defence ${defMult} times the base`, (ITEM_BY_ID[`${m}_sword`].equipment?.stats.damage ?? 0) === dmg && dmg > prevSword && ITEM_BY_ID[`${m}_body`].equipment?.stats.defence === 5 * defMult && ITEM_BY_ID[`${m}_helmet`].equipment?.stats.defence === 2 * defMult);
       prevSword = dmg;
     }
-    check('titanite and cinderite: Tier 8 is gone, but the Tier 6 and Tier 7 trees and logs remain', !ITEM_BY_ID['tier8_logs'] && !ACTION_BY_ID['chop_tier8_tree'] && !!ACTION_BY_ID['chop_tier6_tree'] && !!ACTION_BY_ID['chop_tier7_tree'] && !!ITEM_BY_ID['tier6_logs'] && !!ITEM_BY_ID['tier7_logs']);
+    check('titanite and cinderite: Tier 8 is gone', !ITEM_BY_ID['tier8_logs'] && !ACTION_BY_ID['chop_tier8_tree'] && !ITEM_BY_ID['tier8_ore']);
+  }
+  // trees (D82): Amberwood, Duskwood, Elderwood, Prismwood and Aetherbark copy the level, speed and XP of their matching ore
+  {
+    const trees = [['amberwood', 'mithril', 13, 'logs_amberwood'], ['duskwood', 'adamantite', 17, 'logs_duskwood'], ['elderwood', 'oricalcum', 22, 'logs_elderwood'], ['prismwood', 'titanite', 28, 'logs_prismwood'], ['aetherbark', 'cinderite', 35, 'logs_aetherbark']] as const;
+    let prevLevel = ACTION_BY_ID['chop_willow_tree'].level;
+    for (const [w, ore, value, icon] of trees) {
+      const tree = ACTION_BY_ID[`chop_${w}_tree`], o = ACTION_BY_ID[`mine_${ore}`];
+      check(`${w}: the tree copies ${ore}'s level, seconds and XP, gives one ${w} log, and unlocks after the tree before it`, !!tree && tree.level === o.level && tree.seconds === o.seconds && tree.xp === o.xp && tree.level > prevLevel && tree.inputs.length === 0 && tree.outputs.length === 1 && tree.outputs[0].item === `${w}_logs` && tree.outputs[0].qty === 1 && tree.skill === 'woodcutting');
+      check(`${w}: logs worth ${value}, tagged Logs, with their own icon file`, ITEM_BY_ID[`${w}_logs`]?.value === value && ITEM_BY_ID[`${w}_logs`].tag === 'Logs' && ITEM_ICON[`${w}_logs`] === icon && existsSync(join(ROOT, 'src/assets/icons', `${icon}.png`)));
+      prevLevel = tree.level;
+    }
+    check('trees: Normal, Oak and Willow are unchanged (levels 1, 10, 25)', ACTION_BY_ID['chop_normal_tree'].level === 1 && ACTION_BY_ID['chop_oak_tree'].level === 10 && ACTION_BY_ID['chop_willow_tree'].level === 25);
   }
   // mithril (D66): a designed metal between steel and the placeholder tiers
   {

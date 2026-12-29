@@ -13,12 +13,8 @@ export interface PlaceholderTier {
   treeOnly?: boolean;
 }
 
-export const PLACEHOLDER_TIERS: readonly PlaceholderTier[] = [
-  { n: 4, level: 40, treeOnly: true },
-  { n: 5, level: 52, treeOnly: true },
-  { n: 6, level: 64, treeOnly: true },
-  { n: 7, level: 76, treeOnly: true },
-];
+/** No placeholder tiers are left: the trees of Tier 4 to 7 became Duskwood, Elderwood, Prismwood and Aetherbark (D82), and the ore, bar and gear were replaced earlier (D70, D81). The generator below stays for any future placeholder tier. */
+export const PLACEHOLDER_TIERS: readonly PlaceholderTier[] = [];
 
 /** Smithing level offsets and costs of the seven pieces, as bronze, iron and steel have them (D13, D25): [piece, level offset, bars, XP at steel]. */
 const PIECES: readonly (readonly [string, string, number, number, number])[] = [

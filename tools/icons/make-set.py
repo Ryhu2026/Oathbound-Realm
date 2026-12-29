@@ -32,6 +32,13 @@ for name, k in (('logs', 0), ('logs_oak', 1), ('logs_willow', 2)):
         d.rounded_rectangle([x - 270, y - 135, x + 270, y + 135], 120, fill=rgba(base))
         d.ellipse([x - 270, y - 135, x - 20, y + 135], fill=rgba(lighter(base, .4))); d.ellipse([x - 200, y - 70, x - 90, y + 70], fill=rgba(base))
     save(right_shade(im, base, 600, .2), name)
+# Woodcutting trees of Tier 3 to 7 (D82): the same logs in the wood's own colour
+for name, base in (('logs_amberwood', (150, 95, 25)), ('logs_duskwood', (88, 58, 92)), ('logs_elderwood', (112, 124, 96)), ('logs_prismwood', (70, 176, 190)), ('logs_aetherbark', (176, 192, 232))):
+    im, d = canvas()
+    for (x, y) in [(300, 700), (730, 700), (515, 440)]:
+        d.rounded_rectangle([x - 270, y - 135, x + 270, y + 135], 120, fill=rgba(base))
+        d.ellipse([x - 270, y - 135, x - 20, y + 135], fill=rgba(lighter(base, .4))); d.ellipse([x - 200, y - 70, x - 90, y + 70], fill=rgba(base))
+    save(right_shade(im, base, 600, .2), name)
 im, d = canvas()   # bones: two crossed bones
 for sgn in (1, -1):
     x0, y0, x1, y1 = (200, 200 if sgn > 0 else 820, 820, 820 if sgn > 0 else 200)
