@@ -235,10 +235,46 @@ try {
     check('bank: the size chosen in Settings is applied', (await cols()) === 8 && (await page.locator('#bank-size').inputValue()) === 'small');
   }
   await page.selectOption('#bank-sort', 'name');
-  await click('.tile[data-info="normal_logs"]');
-  await click('[data-sell="normal_logs"][data-qty="1"]');
-  check('bank: selling from the item card pays coins', (await text('#notice')).includes('Sold 1 Normal Logs for 2 coins'), await text('#notice'));
-  await page.keyboard.press('Escape');
+  await click('.tile[data-pick="normal_logs"]');
+  await page.fill('#fly-num', '1');
+  await click('[data-fly-sell]');
+  check('bank: selling from the fly-in pays coins', (await text('#notice')).includes('Sold 1 Normal Logs for 2 coins'), await text('#notice'));
+  {
+    // D80: the Bank's fly-in panel with a slider, an exact amount box and Max
+    await click('#dev-tab'); await page.fill('#dev-qty', '684'); await page.selectOption('#dev-item', 'rat_meat'); await click('#dev-give');
+    await page.fill('#dev-qty', '1'); await page.selectOption('#dev-item', 'iron_dagger'); await click('#dev-give'); await click('#dev-tab');
+    await click('button.nav[data-page="bank"]');
+    check('bank tiles: no stat text and no Wear button inside a tile, so every tile has the standard size', (await page.locator('#bank-grid .tile button').count()) === 0 && !/damage \+/.test(await text('#bank-grid')));
+    await click('.tile[data-pick="rat_meat"]');
+    check('fly-in: picking a tile opens the panel with the facts, the tile marked, and no pop-up', (await page.locator('#fly').isVisible()) && /Rat Meat/.test(await text('#fly')) && /Comes from/.test(await text('#fly')) && /Used for/.test(await text('#fly')) && (await page.locator('.tile.picked').count()) === 1 && (await page.locator('#modal').isHidden()));
+    check('fly-in: the slider runs from 1 to everything in the Bank and starts at 1', (await page.locator('#fly-range').getAttribute('max')) === '684' && (await page.locator('#fly-range').getAttribute('min')) === '1' && (await page.locator('#fly-num').inputValue()) === '1');
+    await page.fill('#fly-num', '500');
+    await page.waitForTimeout(150);
+    check('fly-in: typing an exact amount moves the slider and the Sell button', (await page.locator('#fly-range').inputValue()) === '500' && (await text('[data-fly-sell]')) === 'Sell 500 for 1500 coins');
+    await page.locator('#fly-num').blur();
+    await page.locator('#fly-range').evaluate((r) => { (r as HTMLInputElement).value = '250'; r.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.waitForTimeout(150);
+    check('fly-in: moving the slider changes the amount box', (await page.locator('#fly-num').inputValue()) === '250' && (await text('[data-fly-sell]')) === 'Sell 250 for 750 coins');
+    await click('[data-fly-max]');
+    check('fly-in: Max sets everything', (await page.locator('#fly-num').inputValue()) === '684' && (await page.locator('#fly-range').inputValue()) === '684');
+    await page.fill('#fly-num', '9999');
+    await page.waitForTimeout(150);
+    check('fly-in: an amount above what you own is held at the total', (await text('[data-fly-sell]')) === 'Sell 684 for 2052 coins');
+    await click('#fly [data-fly-toggle]');
+    check('fly-in: folding leaves only the edge tab and gives the grid its room back', (await page.locator('#fly .flytab').count()) === 1 && (await page.locator('#fly-range').count()) === 0 && (await page.evaluate(() => document.body.classList.contains('fly-tab'))));
+    await click('#fly .flytab');
+    check('fly-in: the tab opens it again', (await page.locator('#fly-range').count()) === 1);
+    await click('.tile[data-pick="iron_dagger"]');
+    check('fly-in: another item switches the panel and resets the amount; equipment shows what it gives and a Wear button', /Iron Dagger/.test(await text('#fly')) && /Gives/.test(await text('#fly')) && (await page.locator('#fly button[data-equip="iron_dagger"]').count()) === 1 && (await page.locator('#fly-num').inputValue()) === '1');
+    await click('.tile[data-pick="rat_meat"]');
+    await page.fill('#fly-num', '84');
+    await page.waitForTimeout(150);
+    page.once('dialog', (d) => d.dismiss());
+    await click('[data-fly-sell]');
+    check('fly-in: selling an amount above the limit asks in the game, then sells that many', (await page.locator('#confirm-ok').count()) === 1);
+    await click('#confirm-ok');
+    check('fly-in: after the sale the panel shows what is left', (await text('#notice')).includes('Sold 84 Rat Meat for 252 coins') && (await text('[data-fly-count]')) === '600', await text('#notice'));
+  }
   {
     // D79: a question is asked inside the game page, never with the browser's confirm box (which an antivirus can block)
     let browserBoxes = 0;
@@ -246,12 +282,13 @@ try {
     page.on('dialog', (d) => { count(); d.dismiss(); });
     await click('#dev-tab'); await page.fill('#dev-qty', '1'); await page.selectOption('#dev-item', 'oricalcum_bar'); await click('#dev-give'); await click('#dev-tab');
     await click('button.nav[data-page="bank"]');
-    await click('.tile[data-info="oricalcum_bar"]');
-    await click('[data-sell="oricalcum_bar"][data-qty="all"]');
-    check('confirm: selling 120 coins of goods asks in the game, with Sell and Cancel, and nothing was sold yet', (await page.locator('#modal #confirm-ok').count()) === 1 && /Sell 1 Oricalcum Bar/.test(await text('#modal')) && (await page.locator('.tile[data-info="oricalcum_bar"]').count()) === 1);
+    await click('.tile[data-pick="oricalcum_bar"]');
+    await click('[data-fly-max]');
+    await click('[data-fly-sell]');
+    check('confirm: selling 120 coins of goods asks in the game, with Sell and Cancel, and nothing was sold yet', (await page.locator('#modal #confirm-ok').count()) === 1 && /Sell 1 Oricalcum Bar/.test(await text('#modal')) && (await page.locator('.tile[data-pick="oricalcum_bar"]').count()) === 1);
     await click('#modal [data-close]');
-    check('confirm: Cancel closes only the question, the item card stays and nothing was sold', (await page.locator('#confirm-ok').count()) === 0 && (await page.locator('#modal [data-sell="oricalcum_bar"][data-qty="all"]').count()) === 1);
-    await click('[data-sell="oricalcum_bar"][data-qty="all"]');
+    check('confirm: Cancel closes only the question, the fly-in stays and nothing was sold', (await page.locator('#confirm-ok').count()) === 0 && (await page.locator('#fly [data-fly-sell]').count()) === 1);
+    await click('[data-fly-sell]');
     await click('#confirm-ok');
     check('confirm: OK sells, saves at once and shows the notice; the browser showed no box at all', (await text('#notice')).includes('Sold 1 Oricalcum Bar for 120 coins') && browserBoxes === 0 && (await page.evaluate(() => Object.keys(localStorage).some((k) => localStorage.getItem(k)!.length > 100))), `${browserBoxes} browser boxes`);
     page.removeAllListeners('dialog');
@@ -260,11 +297,10 @@ try {
 
   // item card from the Bank, character chips
   await click('button.nav[data-page="bank"]');
-  await click('.tile[data-info]');
-  check('item card: clicking a Bank tile opens it with sources and uses', (await text('#modal')).includes('Comes from') && (await text('#modal')).includes('Used for'));
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
-  check('item card: Escape closes it', await page.locator('#modal').isHidden());
+  await click('.tile[data-pick]');
+  check('fly-in: any Bank tile opens it with sources and uses', (await text('#fly')).includes('Comes from') && (await text('#fly')).includes('Used for'));
+  await click('button.nav[data-page="equipment"]');
+  check('fly-in: it goes away when the page changes', await page.locator('#fly').isHidden());
   check('chips: the header shows what the character is doing', (await text('.charchip .doing')).length > 3);
 
   // away report: leave, pretend three hours passed, come back

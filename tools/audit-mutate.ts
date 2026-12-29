@@ -130,7 +130,6 @@ const M: Mutation[] = [
   { name: 'loot: defeat keeps the loot', file: 'src/core/combat.ts', from: '  ch.loot = [];\n', to: '' },
   { name: 'loot: switching enemy wipes the window', file: 'src/core/commands.ts', from: "  ch.action = null;\n  ch.combat = { monsterId,", to: "  ch.action = null;\n  ch.loot = [];\n  ch.combat = { monsterId," },
   { name: 'ui: skill cards stop querying the bank', file: 'src/ui/main.ts', from: "(el.textContent = String(bankCount(state, el.dataset.bank!)))", to: "(el.textContent = '')" },
-  { name: 'ui: Bank equipment tiles are not clickable', file: 'src/ui/main.ts', from: '<button class="small" data-equip="${i.id}">Wear</button>', to: '<button class="small" data-x="${i.id}">Wear</button>' },
   { name: 'ui: slots are not clickable', file: 'src/ui/main.ts', from: 'data-slot="${slot}" title="${SLOT_NAME[slot]}: empty. Click to choose an item"', to: 'title="${SLOT_NAME[slot]}: empty. Click to choose an item"' },
   { name: 'monsters: a loot line changes without the docs', file: 'src/data/monsters.ts', from: "chance: 0.05, min: 1, max: 1", to: "chance: 0.5, min: 1, max: 1" },
   { name: 'tick: delete the XP grant', file: 'src/core/tick.ts', from: '    add(ch.skillXp, action.skill, action.xp);\n', to: '' },
@@ -232,7 +231,6 @@ const M: Mutation[] = [
   { name: 'ui: the away report opens for any absence', file: 'src/ui/main.ts', from: 'r.awayMs > AWAY_REPORT_MIN_SECONDS * 1000', to: 'r.awayMs > 0' },
   { name: 'ui: collect-and-close only reaches the selected character', file: 'src/ui/main.ts', from: 'for (const c of state.characters) collectLoot(state, c.id);', to: 'collectLoot(state, selected);' },
   { name: 'ui: the character chip no longer shows what they are doing', file: 'src/ui/main.ts', from: 'const doing = describeActivity(activityOf(c));', to: "const doing = '';" },
-  { name: 'ui: Bank tiles no longer open the item card', file: 'src/ui/main.ts', from: 'data-info="${i.id}" title="Click for details"', to: 'title="Click for details"' },
   { name: 'ui: Escape no longer closes the dialogs', file: 'src/ui/main.ts', from: "if (ev.key === 'Escape') {", to: "if (ev.key === 'Esc') {" },
   { name: 'ui: the Needs line loses its item tooltip', file: 'src/ui/main.ts', from: 'data-needs="${a.id}" title="', to: 'data-needs="${a.id}" data-t="' },
   { name: 'docs: the Away report section is deleted', file: 'PROGRESSION.md', from: '## Away report\n', to: '## Other\n' },
@@ -542,7 +540,7 @@ const M: Mutation[] = [
   { name: 'confirm: buying asks again with the browser box', file: 'src/ui/main.ts', from: "else askConfirm(`Buy ${u.name}?`, `${effectText(u)}. It costs ${unlockPrice(u, ownedCount(state, u.id))} coins.`, 'Buy', doBuy);", to: "else if (confirm(`Buy ${u.name}?`)) doBuy();" },
   { name: 'confirm: buying skips the question', file: 'src/ui/main.ts', from: "if (!settings.confirms) doBuy();\n    else askConfirm(`Buy", to: "if (true) doBuy();\n    else askConfirm(`Buy" },
   { name: 'confirm: a purchase is not saved at once', file: 'src/ui/main.ts', from: "      save(); // a purchase is kept at once, not at the next autosave\n", to: "\n" },
-  { name: 'confirm: a sale is not saved at once', file: 'src/ui/main.ts', from: "for ${total} coins.` : `Could not sell: ${r.reason}.`;\n      save();", to: "for ${total} coins.` : `Could not sell: ${r.reason}.`;" },
+  { name: 'confirm: a sale is not saved at once', file: 'src/ui/main.ts', from: "    sellQty = 1;\n    save();\n  };\n  if (!settings.confirms || total < SELL_CONFIRM_VALUE)", to: "    sellQty = 1;\n  };\n  if (!settings.confirms || total < SELL_CONFIRM_VALUE)" },
   { name: 'confirm: selling skips the limit', file: 'src/ui/main.ts', from: "!settings.confirms || total < SELL_CONFIRM_VALUE)", to: "!settings.confirms || total < 0)" },
   { name: 'confirm: stopping a fight never asks', file: 'src/ui/main.ts', from: "if (!settings.confirms || !ch.combat || ch.loot.length === 0) run();", to: "run();" },
   { name: 'confirm: OK does not run the action', file: 'src/ui/main.ts', from: "    c?.run();\n    save();", to: "    save();" },
@@ -579,6 +577,31 @@ const M: Mutation[] = [
   { name: 'tiers: the tier icons are not mapped', file: 'src/ui/look.ts', from: '...Object.fromEntries(tierItems().map((i) => [i.id, i.id])),', to: '' },
   { name: 'tiers: a tab says Tier4 instead of Tier 4', file: 'src/ui/main.ts', from: '`Tier ${m.slice(4)}`', to: 'm[0].toUpperCase() + m.slice(1)' },
   { name: 'ui: the fight card shows damage per second again', file: 'src/ui/main.ts', from: '${matchupRows(ch, mo)}</dl>', to: "${matchupRows(ch, mo)}${statRow('Damage/s you deal', playerDps(ch, mo).toFixed(2))}</dl>" },
+  { name: `fly-in: Bank tiles no longer pick an item`, file: 'src/ui/main.ts', from: `data-pick="\${i.id}" title="Click for details and to sell"`, to: `title="Click for details and to sell"` },
+  { name: `fly-in: picking an item does not remember it`, file: 'src/ui/main.ts', from: `    bankPick = t.dataset.pick;
+`, to: `    bankPick = bankPick;
+` },
+  { name: `fly-in: picking another item keeps the old amount`, file: 'src/ui/main.ts', from: `if (bankPick !== t.dataset.pick) sellQty = 1;`, to: `if (bankPick !== t.dataset.pick) sellQty = sellQty;` },
+  { name: `fly-in: the panel shows on every page`, file: 'src/ui/main.ts', from: `const show = page === BANK_PAGE && bankPick !== null;`, to: `const show = bankPick !== null;` },
+  { name: `fly-in: the slider starts above 1`, file: 'src/ui/main.ts', from: `id="fly-range" type="range" min="1"`, to: `id="fly-range" type="range" min="0"` },
+  { name: `fly-in: Max sells nothing extra`, file: 'src/ui/main.ts', from: `sellQty = bankCount(state, bankPick);`, to: `sellQty = 1;` },
+  { name: `fly-in: a typed amount is not held at the total`, file: 'src/ui/main.ts', from: `sellQty = Math.max(1, Math.min(bankCount(state, bankPick), v));`, to: `sellQty = Math.max(1, v);` },
+  { name: `fly-in: an amount above the Bank stays above after a sale`, file: 'src/ui/main.ts', from: `sellQty = Math.max(1, Math.min(n, sellQty));`, to: `sellQty = Math.max(1, sellQty);` },
+  { name: `fly-in: the Sell button sells one only`, file: 'src/ui/main.ts', from: `sellStack(bankPick, Math.max(1, Math.min(bankCount(state, bankPick), sellQty)));`, to: `sellStack(bankPick, 1);` },
+  { name: `fly-in: the fold button does nothing`, file: 'src/ui/main.ts', from: `if (t.hasAttribute('data-fly-toggle')) flyOpen = !flyOpen;`, to: `if (t.hasAttribute('data-fly-toggle')) flyOpen = flyOpen;` },
+  { name: `fly-in: the page keeps no room for the panel`, file: 'index.html', from: `body.fly-open main { padding-right: 334px; }`, to: `body.fly-open main { padding-right: 0; }` },
+  { name: `fly-in: equipment has no Wear button in the panel`, file: 'src/ui/main.ts', from: `\${it.equipment ? \`<button data-equip="\${id}">Wear (\${ch.name})</button>\` : ''}\${sell}`, to: `\${sell}` },
+  { name: `fly-in: unsellable items still show the Sell part`, file: 'src/ui/main.ts', from: `const sell = isSellable(it)
+    ?`, to: `const sell = true
+    ?` },
+  { name: `fly-in: the panel overwrites a box being typed in`, file: 'src/ui/main.ts', from: `if (document.activeElement !== r && r.value !== String(sellQty)) r.value = String(sellQty);
+  });
+  put('#fly-num'`, to: `r.value = String(sellQty);
+  });
+  put('#fly-num'` },
+  { name: `fly-in: tiles carry stat text and a Wear button again`, file: 'src/ui/main.ts', from: `<span class="chip">\${i.tag}</span><b>\${state.account.bank[i.id]}</b>\`;`, to: `<span class="chip">\${i.tag}</span>\${i.equipment ? \`<span class="dim small">\${gearText(i)}</span><button class="small" data-equip="\${i.id}">Wear</button>\` : ''}<b>\${state.account.bank[i.id]}</b>\`;` },
+  { name: `fly-in: a sale above the limit no longer asks`, file: 'src/ui/main.ts', from: `if (!settings.confirms || total < SELL_CONFIRM_VALUE) doSell();`, to: `if (true) doSell();` },
+  { name: `fly-in: a sold-out item keeps its empty panel`, file: 'src/ui/main.ts', from: `if (bankCount(state, it.id) === 0 && bankPick === it.id) bankPick = null;`, to: `` },
 ];
 
 function runAudit(): number {

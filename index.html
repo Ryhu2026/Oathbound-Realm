@@ -120,6 +120,21 @@
   .itile.worn { background: var(--panel2); border-color: var(--accent); cursor: default; } .itile.worn::after { content: "Worn"; position: absolute; top: 2px; right: 3px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
   .itile.best::before { content: "\2605"; position: absolute; top: 1px; left: 4px; font-size: 12px; color: var(--accent2); }
   .detail { margin-top: 10px; padding: 8px 10px; background: var(--bg); border: 1px dashed var(--border); border-radius: 4px; min-height: 58px; } .detail .up { color: var(--good); } .detail .down { color: var(--danger); }
+  /* The Bank's fly-in panel (D80) */
+  .fly { position: fixed; right: 0; bottom: 0; width: 310px; background: var(--panel); border-left: 3px solid var(--accent); box-shadow: -6px 0 18px rgba(43,31,20,.22); padding: 14px 16px; z-index: 20; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  .fly[hidden] { display: none; } .fly.folded { width: 40px; padding: 0; background: transparent; border: 0; box-shadow: none; overflow: visible; bottom: auto; }
+  .fly .top { display: flex; align-items: center; gap: 10px; } .fly .top h3 { margin: 0; font: 700 22px var(--head); flex: 1; } .fly .collapse { padding: 2px 10px; font-size: 18px; }
+  .fly dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; } .fly dt { color: var(--muted); } .fly dd { margin: 0; font-weight: 500; } .fly p { margin: 0; }
+  .fly .sellbox { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .fly .sellbox h4 { margin: 0; font: 700 16px var(--head); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .fly .readout { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .fly .amount { display: flex; gap: 6px; align-items: center; }
+  .fly #fly-num { width: 96px; font: 700 20px var(--head); color: var(--accent); text-align: right; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); }
+  .fly input[type=range] { width: 100%; accent-color: var(--accent); height: 22px; } .fly .ticks { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .fly .sell { background: var(--accent); color: var(--panel); border-color: var(--accent); padding: 8px 12px; font-size: 18px; font-weight: 500; }
+  .flytab { width: 38px; margin-left: 2px; margin-top: 140px; background: var(--accent); color: var(--panel); border: 0; border-radius: 8px 0 0 8px; padding: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: -3px 0 10px rgba(43,31,20,.25); }
+  .flytab span { writing-mode: vertical-rl; font: 700 15px var(--head); letter-spacing: .08em; }
+  body.fly-open main { padding-right: 334px; } body.fly-tab main { padding-right: 60px; }
+  .tile.picked { outline: 3px solid var(--accent2); outline-offset: -2px; background: var(--panel2); } .tile[data-pick] { cursor: pointer; }
   .grid.bank { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } .grid.bank.size-small { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); } .grid.bank.size-medium { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   @media (min-width: 1000px) { .grid.bank.size-small { grid-template-columns: repeat(8, minmax(0,1fr)); } .grid.bank.size-medium { grid-template-columns: repeat(6, minmax(0,1fr)); } .grid.bank.size-large { grid-template-columns: repeat(4, minmax(0,1fr)); } }
   .size-small .tile { padding: 4px; gap: 1px; } .size-small .tile .name { font-size: 12px; } .size-small .tile .chip { font-size: 10px; padding: 0 5px; } .size-small .tile b { font-size: 14px; } .size-small .tile .small { font-size: 10px; } .size-medium .tile { padding: 6px; } .size-medium .tile .name { font-size: 14px; } .size-medium .tile b { font-size: 16px; }
@@ -134,6 +149,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 <body>
 <header><h1 id="title">Oathbound Realm</h1><span id="characters"></span><span id="status"></span><button id="menu" title="Save and return to the save slots">Menu</button><button id="bell" aria-label="Notices">Notices</button><div id="bellmenu" hidden></div></header><div id="toasts"></div><div id="modal" hidden></div>
 <nav id="nav"></nav>
+<aside id="fly" class="fly" hidden></aside>
 <main><p id="notice"></p><div id="page"></div></main>
 <script type="module" src="./main.js"></script>
 </body>

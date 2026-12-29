@@ -49,6 +49,10 @@ let away: AwaySummary | null = null;
 let awayEvents: GameEvent[] = [];
 /** The item whose card is open (D23). */
 let itemOpen: string | null = null;
+/** The Bank's fly-in panel (D80): the item picked in the Bank, whether the panel is open or folded to its edge tab, and the amount the slider is set to sell. */
+let bankPick: string | null = null;
+let flyOpen = true;
+let sellQty = 1;
 /** Whether the Recent drops list in the fight view is expanded (D42). */
 let dropsOpen = false;
 /** The character dialog that is open: create, rename or delete (D35). */
@@ -423,6 +427,77 @@ function charDialogHtml(d: NonNullable<typeof charDialog>): string {
     <p><input id="char-name" autocomplete="off" maxlength="${NAME_MAX_LENGTH}" value="${value}"> <button id="char-save" data-id="${d.id ?? ''}">${d.kind === 'create' ? 'Create' : 'Rename'}</button> <button data-close>Cancel</button></p></section>`;
 }
 
+/** Sells `qty` of an item from the Bank, asking first when the total reaches the confirm limit (D79). Used by the item card and the Bank's fly-in panel. */
+function sellStack(id: string, qty: number): void {
+  const it = ITEM_BY_ID[id];
+  const total = qty * it.value;
+  const doSell = (): void => {
+    const r = sellItem(state, it.id, qty);
+    notice = r.ok ? `Sold ${qty} ${it.name} for ${total} coins.` : `Could not sell: ${r.reason}.`;
+    if (bankCount(state, it.id) === 0 && bankPick === it.id) bankPick = null;
+    sellQty = 1;
+    save();
+  };
+  if (!settings.confirms || total < SELL_CONFIRM_VALUE) doSell();
+  else askConfirm(`Sell ${qty} ${it.name}?`, `You get ${total} coins.`, 'Sell', doSell);
+}
+
+/** The fly-in panel of the Bank (D80). The markup depends only on the picked item; every number is written into it each frame by syncFly, so typing and dragging are never interrupted. */
+function flyHtml(ch: Char, id: string): string {
+  const it = ITEM_BY_ID[id];
+  const src = itemSources(id);
+  const use = itemUses(id);
+  const row = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const sell = isSellable(it)
+    ? `<div class="sellbox"><h4>Sell</h4>
+        <div class="readout"><span class="dim">Amount</span><span class="amount"><input id="fly-num" type="number" min="1" step="1" inputmode="numeric" aria-label="Amount to sell"> <button data-fly-max>Max</button></span></div>
+        <input id="fly-range" type="range" min="1" step="1" aria-label="Amount to sell">
+        <div class="ticks"><span>1</span><span data-fly-maxlabel></span></div>
+        <div class="dim small" data-fly-worth></div>
+        <button class="sell" data-fly-sell></button></div>`
+    : '<p class="dim small">This item cannot be sold.</p>';
+  return `<div class="top"><button class="collapse" data-fly-toggle title="Fold this panel away">›</button>${iconHtml(ITEM_ICON[id], it.name, 44)}<h3>${it.name}</h3></div>
+    <div><span class="chip">${it.tag}</span></div><p class="dim small">${it.description}</p>
+    <dl>${row('In the Bank', '<span data-fly-count></span>')}${row('Comes from', src.length ? src.join('<br>') : 'nowhere yet')}${row('Used for', use.length ? use.join('<br>') : 'nothing yet')}${it.equipment ? row('Gives', gearText(it)) : ''}</dl>
+    ${it.equipment ? `<button data-equip="${id}">Wear (${ch.name})</button>` : ''}${sell}`;
+}
+
+/** Shows, folds or hides the Bank's fly-in panel, and keeps its numbers current without rebuilding it (D80). */
+function renderFly(ch: Char): void {
+  const fly = $('#fly');
+  if (bankPick && bankCount(state, bankPick) === 0) bankPick = null;
+  const show = page === BANK_PAGE && bankPick !== null;
+  document.body.classList.toggle('fly-open', show && flyOpen);
+  document.body.classList.toggle('fly-tab', show && !flyOpen);
+  fly.hidden = !show;
+  if (!show) {
+    setHtml(fly, '');
+    return;
+  }
+  fly.style.top = `${document.querySelector('header')!.getBoundingClientRect().bottom}px`;
+  const id = bankPick!;
+  const it = ITEM_BY_ID[id];
+  fly.classList.toggle('folded', !flyOpen);
+  setHtml(fly, flyOpen ? flyHtml(ch, id) : `<button class="flytab" data-fly-toggle title="Open the item panel"><b>‹</b><span>${it.name}</span></button>`);
+  if (!flyOpen) return;
+  const n = bankCount(state, id);
+  sellQty = Math.max(1, Math.min(n, sellQty));
+  put('[data-fly-count]', (el) => (el.textContent = String(n)));
+  put('[data-fly-maxlabel]', (el) => (el.textContent = `${n} (all)`));
+  put('[data-fly-worth]', (el) => (el.innerHTML = `Worth ${it.value} coins each. You get <b>${sellQty * it.value} coins</b>.`));
+  put('[data-fly-sell]', (el) => (el.textContent = `Sell ${sellQty} for ${sellQty * it.value} coins`));
+  put('#fly-range', (el) => {
+    const r = el as HTMLInputElement;
+    r.max = String(n);
+    if (document.activeElement !== r && r.value !== String(sellQty)) r.value = String(sellQty);
+  });
+  put('#fly-num', (el) => {
+    const r = el as HTMLInputElement;
+    r.max = String(n);
+    if (document.activeElement !== r && r.value !== String(sellQty)) r.value = String(sellQty);
+  });
+}
+
 function confirmDialogHtml(d: NonNullable<typeof confirmDialog>): string {
   return `<section class="dialog small"><h2>${d.title}</h2><p>${d.text}</p><p><button id="confirm-ok" data-confirm-ok>${d.ok}</button> <button data-close>Cancel</button></p></section>`;
 }
@@ -537,8 +612,8 @@ function renderBankPage(): void {
   if (box.value !== bankSearch) box.value = bankSearch;
   const tiles = bankView(state, { search: bankSearch, tag: settings.bankTag, sort: settings.bankSort as BankSort })
     .map((i) => {
-      const inner = `${iconHtml(ITEM_ICON[i.id], i.name, bankSize(settings.bankSize).icon)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span>${i.equipment ? `<span class="dim small">${gearText(i)}</span><button class="small" data-equip="${i.id}">Wear</button>` : ''}<b>${state.account.bank[i.id]}</b>`;
-      return `<div class="tile${i.equipment ? ' wearable' : ''}" data-info="${i.id}" title="Click for details">${inner}</div>`;
+      const inner = `${iconHtml(ITEM_ICON[i.id], i.name, bankSize(settings.bankSize).icon)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span><b>${state.account.bank[i.id]}</b>`;
+      return `<div class="tile${i.id === bankPick ? ' picked' : ''}" data-pick="${i.id}" title="Click for details and to sell">${inner}</div>`;
     })
     .join('');
   setHtml($('#bank-grid'), tiles || '<p class="dim">Nothing matches.</p>');
@@ -989,6 +1064,7 @@ function render(): void {
   }
   renderModal();
   renderNav(ch);
+  renderFly(ch);
   if (page === ADVENTURE_PAGE) renderAdventure(ch);
   else if (page === BANK_PAGE) renderBankPage();
   else if (page === EQUIPMENT_PAGE) renderEquipmentPage(ch);
@@ -1083,6 +1159,10 @@ document.addEventListener(
 document.addEventListener('input', (ev) => {
   const el = ev.target as HTMLInputElement;
   if (el.id === 'bank-search') bankSearch = el.value;
+  if ((el.id === 'fly-range' || el.id === 'fly-num') && bankPick) {
+    const v = Math.floor(Number(el.value));
+    if (Number.isFinite(v) && el.value !== '') sellQty = Math.max(1, Math.min(bankCount(state, bankPick), v));
+  }
   if (el.id === 'char-confirm') {
     const target_ = state.characters.find((c) => c.id === charDialog?.id);
     (document.getElementById('char-delete') as HTMLButtonElement).disabled = !target_ || el.value !== target_.name;
@@ -1092,7 +1172,15 @@ document.addEventListener('input', (ev) => {
 
 document.addEventListener('click', (ev) => {
   const target = ev.target as HTMLElement;
-  const t = target.closest<HTMLElement>('button') ?? target.closest<HTMLElement>('[data-info]') ?? target; // a card is one button; clicks land on its children
+  const t = target.closest<HTMLElement>('button') ?? target.closest<HTMLElement>('[data-info]') ?? target.closest<HTMLElement>('[data-pick]') ?? target; // a card is one button; clicks land on its children
+  if (t.dataset.pick) {
+    if (bankPick !== t.dataset.pick) sellQty = 1;
+    bankPick = t.dataset.pick;
+    flyOpen = true;
+  }
+  if (t.hasAttribute('data-fly-toggle')) flyOpen = !flyOpen;
+  if (t.hasAttribute('data-fly-max') && bankPick) sellQty = bankCount(state, bankPick);
+  if (t.hasAttribute('data-fly-sell') && bankPick) sellStack(bankPick, Math.max(1, Math.min(bankCount(state, bankPick), sellQty)));
   if (t.dataset.char) selected = t.dataset.char;
   if (t.hasAttribute('data-new-char')) {
     charDialog = { kind: 'create' };
@@ -1148,16 +1236,7 @@ document.addEventListener('click', (ev) => {
   }
   if (t.dataset.info) itemOpen = t.dataset.info;
   if (t.dataset.sell) {
-    const it = ITEM_BY_ID[t.dataset.sell];
-    const qty = t.dataset.qty === 'all' ? bankCount(state, it.id) : Number(t.dataset.qty);
-    const total = qty * it.value;
-    const doSell = (): void => {
-      const r = sellItem(state, it.id, qty);
-      notice = r.ok ? `Sold ${qty} ${it.name} for ${total} coins.` : `Could not sell: ${r.reason}.`;
-      save();
-    };
-    if (!settings.confirms || total < SELL_CONFIRM_VALUE) doSell();
-    else askConfirm(`Sell ${qty} ${it.name}?`, `You get ${total} coins.`, 'Sell', doSell);
+    sellStack(t.dataset.sell, t.dataset.qty === 'all' ? bankCount(state, t.dataset.sell) : Number(t.dataset.qty));
   }
   if (t.hasAttribute('data-confirm-ok')) {
     const c = confirmDialog;

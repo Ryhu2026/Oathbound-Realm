@@ -79,6 +79,12 @@ Every new piece of content is one list item here, so the balance pass knows what
 - **Real content for the placeholder tiers (P51, D59)**
   - Open: names, levels and XP for trees, ores and metals; levels 96 to 99 have no placeholder above them.
   - Now: Tier 4 to Tier 8 (levels 40 to 88) in `src/data/tiers.ts`; change a row to replace it.
+- **Sell confirmation limit as a setting (D80)**
+  - Open: the limit above which a sale asks first should be adjustable, as a money amount.
+  - Now: fixed at `SELL_CONFIRM_VALUE` (100 coins); the Settings page only turns the question on or off.
+- **Unique items that cannot be sold by accident (D80)**
+  - Open: an invisible tag marking unique items, such as special boss drops, so a stack is never sold by mistake.
+  - Now: none.
 - **Shop unlock items (P53)**
   - Open: what goes into the Unlocks section.
   - Now: the section exists and is empty.
