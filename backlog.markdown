@@ -22,6 +22,7 @@ Every new piece of content is one list item here, so the balance pass knows what
 - Weakness bonus 1.25 times damage, and which monster is weak to which attack type (D72)
 - Titanite and Cinderite: levels 64 and 76, mining 5 s with 55 and 60 XP, smelting XP, ore and bar values, the nine gear pieces with their defence, damage and accuracy steps, smithing XP and seconds (D81)
 - Trees Amberwood, Duskwood, Elderwood, Prismwood and Aetherbark: levels, seconds and XP copied from the matching ore, log values 13 to 35 (D82)
+- Planks (eight woods): Crafting level and XP copied from the tree, 2 s, two logs each, values double the logs (D84)
 - Silver Ring, Silver Necklace and Silver Key: Crafting level 1, 10 XP, 2 s, one bar each, values 55 (D76)
 - Crafting and Smithing XP curves and all skill levels, to be worked over in the balance patch
 

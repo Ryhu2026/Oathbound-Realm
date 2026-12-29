@@ -244,6 +244,14 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | craft_silver_necklace | crafting | Silver Necklace | 1 | 2 | 10 | 1 silver_bar | 1 silver_necklace |
 | craft_silver_key | crafting | Silver Key | 1 | 2 | 10 | 1 silver_bar | 1 silver_key |
 | craft_leather | crafting | Leather | 1 | 2 | 3 | 1 cowhide | 1 leather |
+| craft_plank | crafting | Plank | 1 | 2 | 10 | 2 normal_logs | 1 plank |
+| craft_oak_plank | crafting | Oak Plank | 10 | 2 | 25 | 2 oak_logs | 1 oak_plank |
+| craft_willow_plank | crafting | Willow Plank | 25 | 2 | 45 | 2 willow_logs | 1 willow_plank |
+| craft_amberwood_plank | crafting | Amberwood Plank | 35 | 2 | 35 | 2 amberwood_logs | 1 amberwood_plank |
+| craft_duskwood_plank | crafting | Duskwood Plank | 40 | 2 | 40 | 2 duskwood_logs | 1 duskwood_plank |
+| craft_elderwood_plank | crafting | Elderwood Plank | 50 | 2 | 45 | 2 elderwood_logs | 1 elderwood_plank |
+| craft_prismwood_plank | crafting | Prismwood Plank | 64 | 2 | 55 | 2 prismwood_logs | 1 prismwood_plank |
+| craft_aetherbark_plank | crafting | Aetherbark Plank | 76 | 2 | 60 | 2 aetherbark_logs | 1 aetherbark_plank |
 | dig_1_1 | archaeology | Relic 1-1 | 1 | 5 | 7 | none | 1 relic_1_1 |
 | dig_1_2 | archaeology | Relic 1-2 | 8 | 6 | 18 | none | 1 relic_1_2 |
 | dig_1_3 | archaeology | Relic 1-3 | 16 | 7 | 31 | none | 1 relic_1_3 |

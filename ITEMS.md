@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 183 items.
+There are 191 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -123,6 +123,14 @@ There are 183 items.
 | silver_ring | Silver Ring | Armor | Crafting: Silver Ring | A ring made out of pure silver. | 55 |
 | silver_necklace | Silver Necklace | Armor | Crafting: Silver Necklace | An unstrung necklace made out of pure silver. | 55 |
 | silver_key | Silver Key | Material | Crafting: Silver Key | A key made of silver. | 55 |
+| plank | Plank | Material | Crafting: Plank | A plain wooden board. | 4 |
+| oak_plank | Oak Plank | Material | Crafting: Oak Plank | A sturdy oak board. | 10 |
+| willow_plank | Willow Plank | Material | Crafting: Willow Plank | A pale, flexible willow board. | 18 |
+| amberwood_plank | Amberwood Plank | Material | Crafting: Amberwood Plank | A warm amber board. | 26 |
+| duskwood_plank | Duskwood Plank | Material | Crafting: Duskwood Plank | A dark board with a blue sheen. | 34 |
+| elderwood_plank | Elderwood Plank | Material | Crafting: Elderwood Plank | A dark green board of old wood. | 44 |
+| prismwood_plank | Prismwood Plank | Material | Crafting: Prismwood Plank | A glassy light blue board. | 56 |
+| aetherbark_plank | Aetherbark Plank | Material | Crafting: Aetherbark Plank | A light violet board. | 70 |
 | leather | Leather | Material | Crafting: Leather | A soft piece of leather. | 7 |
 | grain | Grain | Material | Farm Hand, Master Farmer drop | A handful of farm grain. | 2 |
 | seed_pouch | Seed Pouch | Seeds | Farm Hand, Master Farmer drop | A pouch of mixed seeds. Nothing grows them yet. | 8 |

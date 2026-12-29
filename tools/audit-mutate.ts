@@ -619,6 +619,16 @@ const M: Mutation[] = [
 `, to: `` },
   { name: `trees: Aetherbark shows the Normal Tree`, file: 'src/ui/look.ts', from: `  chop_aetherbark_tree: 'tree_aetherbark',`, to: `  chop_aetherbark_tree: 'tree',` },
   { name: `trees: Willow logs use the Oak log icon`, file: 'src/ui/look.ts', from: `  willow_logs: 'logs_willow',`, to: `  willow_logs: 'logs_oak',` },
+  { name: `planks: a plank needs one log`, file: 'src/data/actions.ts', from: `name: 'Oak Plank', level: 10, seconds: 2, xp: 25, inputs: [{ item: 'oak_logs', qty: 2 }]`, to: `name: 'Oak Plank', level: 10, seconds: 2, xp: 25, inputs: [{ item: 'oak_logs', qty: 1 }]` },
+  { name: `planks: the Amberwood Plank unlocks at another level`, file: 'src/data/actions.ts', from: `name: 'Amberwood Plank', level: 35`, to: `name: 'Amberwood Plank', level: 34` },
+  { name: `planks: the Normal Plank takes 3 seconds`, file: 'src/data/actions.ts', from: `name: 'Plank', level: 1, seconds: 2`, to: `name: 'Plank', level: 1, seconds: 3` },
+  { name: `planks: the Aetherbark Plank gives different XP`, file: 'src/data/actions.ts', from: `name: 'Aetherbark Plank', level: 76, seconds: 2, xp: 60`, to: `name: 'Aetherbark Plank', level: 76, seconds: 2, xp: 50` },
+  { name: `planks: the Willow Plank is worth the same as its logs`, file: 'src/data/items.ts', from: `name: 'Willow Plank', tag: 'Material', description: 'A pale, flexible willow board.', value: 18`, to: `name: 'Willow Plank', tag: 'Material', description: 'A pale, flexible willow board.', value: 9` },
+  { name: `planks: the Prismwood Plank is a Logs item`, file: 'src/data/items.ts', from: `name: 'Prismwood Plank', tag: 'Material'`, to: `name: 'Prismwood Plank', tag: 'Logs'` },
+  { name: `planks: the Duskwood Plank has no icon mapped`, file: 'src/ui/look.ts', from: `  duskwood_plank: 'duskwood_plank',
+`, to: `` },
+  { name: `planks: the Elderwood Plank card has no icon mapped`, file: 'src/ui/look.ts', from: `  craft_elderwood_plank: 'elderwood_plank',
+`, to: `` },
 ];
 
 function runAudit(): number {

@@ -155,7 +155,7 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
   check('icons: every combat skill and the Bank page have an icon, so no first-letter tile shows for them', ['attack', 'strength', 'defence', 'hitpoints'].every((id) => !!SKILL_ICON[id]) && !!PAGE_ICON[BANK_PAGE]);
   check('icons: ranged, magic and prayer have their own sidebar icons', ['ranged', 'magic', 'prayer'].every((id) => SKILL_ICON[id] === `skill_${id}`));
   // D64: the Crafting skill and its placeholder craftables
-  check('crafting: a crafting-kind skill whose actions are Leather and the three silver base items (D71, D76), an anvil for Smithing and nails and a hammer for Crafting', SKILLS.find((k) => k.id === 'crafting')?.kind === 'crafting' && ACTIONS.filter((a) => a.skill === 'crafting').map((a) => a.id).join() === 'craft_silver_ring,craft_silver_necklace,craft_silver_key,craft_leather' && SKILL_ICON.smithing === 'skill_smithing' && SKILL_ICON.crafting === 'skill_crafting' && existsSync(join(ROOT, 'src/assets/icons/skill_smithing.png')) && existsSync(join(ROOT, 'src/assets/icons/skill_crafting.png')));
+  check('crafting: a crafting-kind skill whose actions are Leather and the three silver base items (D71, D76), an anvil for Smithing and nails and a hammer for Crafting', SKILLS.find((k) => k.id === 'crafting')?.kind === 'crafting' && ACTIONS.filter((a) => a.skill === 'crafting').map((a) => a.id).join() === 'craft_silver_ring,craft_silver_necklace,craft_silver_key,craft_leather,craft_plank,craft_oak_plank,craft_willow_plank,craft_amberwood_plank,craft_duskwood_plank,craft_elderwood_plank,craft_prismwood_plank,craft_aetherbark_plank' && SKILL_ICON.smithing === 'skill_smithing' && SKILL_ICON.crafting === 'skill_crafting' && existsSync(join(ROOT, 'src/assets/icons/skill_smithing.png')) && existsSync(join(ROOT, 'src/assets/icons/skill_crafting.png')));
   {
     // D76: silver ring, necklace and key, one Silver Bar each, no placeholder craftables left
     const sv = ['ring', 'necklace', 'key'].map((k) => ACTION_BY_ID[`craft_silver_${k}`]);
@@ -166,6 +166,15 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
     const lc = ACTION_BY_ID['craft_leather'];
     check('leather (D71): Crafting level 1, 2 seconds, 3 XP, one existing Cowhide makes one Leather', lc?.skill === 'crafting' && lc.level === 1 && lc.seconds === 2 && lc.xp === 3 && lc.inputs.length === 1 && lc.inputs[0].item === 'cowhide' && lc.inputs[0].qty === 1 && lc.outputs.length === 1 && lc.outputs[0].item === 'leather' && lc.outputs[0].qty === 1);
     check('leather (D71): a Material worth 7 with its own icon, and no second hide item', ITEM_BY_ID['leather'].tag === 'Material' && ITEM_BY_ID['leather'].value === 7 && ITEM_BY_ID['cowhide'].value === 5 && ITEM_ICON['leather'] === 'leather' && existsSync(join(ROOT, 'src/assets/icons/leather.png')) && ITEMS.filter((i) => /hide/i.test(i.name)).length === 1);
+  }
+  {
+    // D84: a plank for every wood, two logs each
+    const planks = [['plank', 'normal', 'chop_normal_tree', 2], ['oak_plank', 'oak', 'chop_oak_tree', 5], ['willow_plank', 'willow', 'chop_willow_tree', 9], ['amberwood_plank', 'amberwood', 'chop_amberwood_tree', 13], ['duskwood_plank', 'duskwood', 'chop_duskwood_tree', 17], ['elderwood_plank', 'elderwood', 'chop_elderwood_tree', 22], ['prismwood_plank', 'prismwood', 'chop_prismwood_tree', 28], ['aetherbark_plank', 'aetherbark', 'chop_aetherbark_tree', 35]] as const;
+    for (const [id, w, treeId, logValue] of planks) {
+      const a = ACTION_BY_ID[`craft_${id}`], tree = ACTION_BY_ID[treeId], it = ITEM_BY_ID[id];
+      check(`${id} (D84): Crafting at the level and XP of the ${w} tree, 2 seconds, two ${w} logs make one plank`, a?.skill === 'crafting' && a.level === tree.level && a.xp === tree.xp && a.seconds === 2 && a.inputs.length === 1 && a.inputs[0].item === `${w}_logs` && a.inputs[0].qty === 2 && a.outputs.length === 1 && a.outputs[0].item === id && a.outputs[0].qty === 1);
+      check(`${id} (D84): a Material worth double its logs (${2 * logValue}) with its own icon file`, it?.tag === 'Material' && it.value === 2 * logValue && ITEM_BY_ID[`${w}_logs`].value === logValue && ITEM_ICON[id] === id && ACTION_ICON[`craft_${id}`] === id && existsSync(join(ROOT, 'src/assets/icons', `${id}.png`)));
+    }
   }
   check('goals page: a toggle folds the list, the list starts open and the toggle is wired', /let goalsOpen = true;/.test(read('src/ui/main.ts')) && /goalsOpen \? rows : ''/.test(read('src/ui/main.ts')) && /goalsOpen = !goalsOpen/.test(read('src/ui/main.ts')));
   check('icons: every skill has its own sidebar icon file, so no first-letter tile shows for a skill', SKILLS.every((k) => !!SKILL_ICON[k.id] && existsSync(join(ROOT, 'src/assets/icons', `${SKILL_ICON[k.id]}.png`))));

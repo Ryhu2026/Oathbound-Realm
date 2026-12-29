@@ -156,6 +156,8 @@ try {
   check('settings: typing RESET unlocks the reset button', await page.locator('#reset').isEnabled());
 
   // Smithing by metal
+  await click('button.nav[data-page="crafting"]');
+  { const j = (await page.locator('[data-card], .card.locked').allInnerTexts()).join(' '); check('crafting: Leather and a Plank for each of the eight woods, the later ones locked', /Leather/.test(j) && /Oak Plank/.test(j) && /Willow Plank/.test(j) && /Aetherbark Plank/.test(j) && (await page.locator('.card.locked').count()) >= 5, j.slice(0, 160)); }
   await click('button.nav[data-page="smithing"]');
   const cardsOf = async () => (await page.locator('[data-card], .card.locked').allInnerTexts()).join(' ');
   check('smithing: the bronze tab shows no iron or steel items', !/Iron |Steel /.test(await cardsOf()) && (await page.locator('[data-metal]').count()) === 10);
@@ -338,7 +340,7 @@ try {
   await click('[data-spot="river"]');
   check('fishing: the River tab shows river fish only', /Trout/.test(await cardsOf()) && !/Carp/.test(await cardsOf()));
   await page.locator('button.nav[data-page="crafting"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
-  check('crafting: the Leather recipe and the three silver recipes, no placeholder cards and no combat block', (await page.locator('[data-craft]').count()) === 0 && (await page.locator('[data-action]').count()) === 4 && /Silver Ring/.test(await text('#page')) && /Silver Key/.test(await text('#page')) && /Leather/.test(await text('#page')) && !/Open Adventure|Your combat stats|undefined/.test(await text('#page')), (await text('#page')).slice(0, 200));
+  check('crafting: the Leather recipe, the Plank and the three silver recipes (the other planks are locked at level 1), no placeholder cards and no combat block', (await page.locator('[data-craft]').count()) === 0 && (await page.locator('[data-action]').count()) === 5 && /Silver Ring/.test(await text('#page')) && /Silver Key/.test(await text('#page')) && /Leather/.test(await text('#page')) && !/Open Adventure|Your combat stats|undefined/.test(await text('#page')), (await text('#page')).slice(0, 200));
   await page.locator('button.nav[data-page="farming"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
   check('farming: three empty plots that say there are no seeds, and no sign of a harvest', (await page.locator('[data-plot]').count()) === 3 && (await text('#page')).includes('No seeds in the Bank'));
   check('farming: no combat note, no Open Adventure button, no combat stats, no "undefined"', !/Open Adventure|Your combat stats|trained by fighting|undefined/i.test(await text('#page')), (await text('#page')).slice(0, 300));
