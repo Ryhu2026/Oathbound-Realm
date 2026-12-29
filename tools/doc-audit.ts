@@ -24,7 +24,7 @@ import { SHOP_PAGE } from '../src/ui/nav';
 import { checkGoals, goalDone, goalProgress, goalText } from '../src/core/goals';
 import { GOALS_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey } from '../src/ui/nav';
 import { navPages, navTree, isGroup, ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE } from '../src/ui/nav';
-import { ALL_ICONS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, ICON_BACKLOG, SLOT_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB, ATTACK_NAME, gearText } from '../src/ui/look';
+import { ACTION_ICON, ALL_ICONS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, ICON_BACKLOG, SLOT_ICON, PAGE_ICON, SKILL_ICON, SLOT_NAME, VERB, ATTACK_NAME, gearText } from '../src/ui/look';
 import { ACTIONS, ACTION_BY_ID, type SkillAction } from '../src/data/actions';
 import { UNLOCK_BY_ID } from '../src/data/unlocks';
 import { newGame, type GameState } from '../src/core/state';
@@ -1444,6 +1444,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
       check(`${w}: logs worth ${value}, tagged Logs, with their own icon file`, ITEM_BY_ID[`${w}_logs`]?.value === value && ITEM_BY_ID[`${w}_logs`].tag === 'Logs' && ITEM_ICON[`${w}_logs`] === icon && existsSync(join(ROOT, 'src/assets/icons', `${icon}.png`)));
       prevLevel = tree.level;
     }
+    check('trees (D83): every one of the eight trees has its own tree icon and its own log icon, (the outline-free look of the Normal Tree was checked by eye, D83)', ['normal', 'oak', 'willow', 'amberwood', 'duskwood', 'elderwood', 'prismwood', 'aetherbark'].every((w) => { const act = ACTION_BY_ID[`chop_${w}_tree`]; const tree = ACTION_ICON[act.id]; const logs = ITEM_ICON[`${w}_logs`]; return tree === (w === 'normal' ? 'tree' : `tree_${w}`) && logs === (w === 'normal' ? 'logs' : `logs_${w}`) && existsSync(join(ROOT, 'src/assets/icons', `${tree}.png`)) && existsSync(join(ROOT, 'src/assets/icons', `${logs}.png`)); }));
     check('trees: Normal, Oak and Willow are unchanged (levels 1, 10, 25)', ACTION_BY_ID['chop_normal_tree'].level === 1 && ACTION_BY_ID['chop_oak_tree'].level === 10 && ACTION_BY_ID['chop_willow_tree'].level === 25);
   }
   // mithril (D66): a designed metal between steel and the placeholder tiers

@@ -26,14 +26,14 @@ def spot(im, x, y, r, col=(255, 255, 255, 120)):
 
 # ---- items without a metal
 for name, k in (('logs', 0), ('logs_oak', 1), ('logs_willow', 2)):
-    base = {0: WOOD, 1: (120, 78, 40), 2: (150, 150, 90)}[k]
+    base = {0: WOOD, 1: (98, 62, 32), 2: (112, 158, 84)}[k]
     im, d = canvas()
     for (x, y) in [(300, 700), (730, 700), (515, 440)]:
         d.rounded_rectangle([x - 270, y - 135, x + 270, y + 135], 120, fill=rgba(base))
         d.ellipse([x - 270, y - 135, x - 20, y + 135], fill=rgba(lighter(base, .4))); d.ellipse([x - 200, y - 70, x - 90, y + 70], fill=rgba(base))
     save(right_shade(im, base, 600, .2), name)
 # Woodcutting trees of Tier 3 to 7 (D82): the same logs in the wood's own colour
-for name, base in (('logs_amberwood', (150, 95, 25)), ('logs_duskwood', (88, 58, 92)), ('logs_elderwood', (112, 124, 96)), ('logs_prismwood', (70, 176, 190)), ('logs_aetherbark', (176, 192, 232))):
+for name, base in (('logs_amberwood', (214, 92, 30)), ('logs_duskwood', (30, 36, 66)), ('logs_elderwood', (28, 88, 74)), ('logs_prismwood', (140, 204, 238)), ('logs_aetherbark', (144, 104, 204))):
     im, d = canvas()
     for (x, y) in [(300, 700), (730, 700), (515, 440)]:
         d.rounded_rectangle([x - 270, y - 135, x + 270, y + 135], 120, fill=rgba(base))

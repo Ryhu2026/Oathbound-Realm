@@ -615,6 +615,10 @@ const M: Mutation[] = [
   { name: `trees: Prismwood logs have no icon mapped`, file: 'src/ui/look.ts', from: `  prismwood_logs: 'logs_prismwood',
 `, to: `` },
   { name: `trees: Willow Tree level changed`, file: 'src/data/actions.ts', from: `name: 'Willow Tree', level: 25,`, to: `name: 'Willow Tree', level: 26,` },
+  { name: `trees: Oak shows a log stack on its card again`, file: 'src/ui/look.ts', from: `  chop_oak_tree: 'tree_oak',
+`, to: `` },
+  { name: `trees: Aetherbark shows the Normal Tree`, file: 'src/ui/look.ts', from: `  chop_aetherbark_tree: 'tree_aetherbark',`, to: `  chop_aetherbark_tree: 'tree',` },
+  { name: `trees: Willow logs use the Oak log icon`, file: 'src/ui/look.ts', from: `  willow_logs: 'logs_willow',`, to: `  willow_logs: 'logs_oak',` },
 ];
 
 function runAudit(): number {

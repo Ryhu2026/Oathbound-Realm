@@ -11,6 +11,13 @@ export const VERB: Record<string, string> = { woodcutting: 'Chop', mining: 'Mine
 /** Icon file (without .png) by action id. */
 export const ACTION_ICON: Record<string, string> = {
   chop_normal_tree: 'tree',
+  chop_oak_tree: 'tree_oak',
+  chop_willow_tree: 'tree_willow',
+  chop_amberwood_tree: 'tree_amberwood',
+  chop_duskwood_tree: 'tree_duskwood',
+  chop_elderwood_tree: 'tree_elderwood',
+  chop_prismwood_tree: 'tree_prismwood',
+  chop_aetherbark_tree: 'tree_aetherbark',
   mine_copper: 'copper',
   mine_tin: 'tin',
   mine_iron: 'iron',
