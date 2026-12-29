@@ -54,8 +54,8 @@ import { itemSources, itemUses } from '../src/core/itemfacts';
 // D44: the fight tests use two fixed fixture monsters (the old placeholder Rat and Goblin, not in any area), so tuning the real monsters
 // in src/data/monsters.ts never breaks a fight test. They are only in MONSTER_BY_ID, never in MONSTERS, so the document checks do not see them.
 const fixtureMonster = (m: (typeof MONSTERS)[number]) => { (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>)[m.id] = m; };
-fixtureMonster({ id: 't_rat', name: 'Rat', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'stab', xp: 20, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 1, max: 2 }, { item: 'rat_meat', chance: 0.25, min: 1, max: 1 }] });
-fixtureMonster({ id: 't_goblin', name: 'Goblin', hitpoints: 20, accuracy: 10, defence: 10, maxHit: 3, attackSeconds: 3, weakness: 'stab', xp: 50, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 2, max: 6 }, { item: 'bronze_sword', chance: 0.05, min: 1, max: 1 }, { item: 'bread', chance: 0.25, min: 1, max: 1 }] });
+fixtureMonster({ id: 't_rat', name: 'Rat', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 20, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 1, max: 2 }, { item: 'rat_meat', chance: 0.25, min: 1, max: 1 }] });
+fixtureMonster({ id: 't_goblin', name: 'Goblin', hitpoints: 20, accuracy: 10, defence: 10, maxHit: 3, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 50, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 2, max: 6 }, { item: 'bronze_sword', chance: 0.05, min: 1, max: 1 }, { item: 'bread', chance: 0.25, min: 1, max: 1 }] });
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
@@ -201,6 +201,7 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
     delete it.unique;
     return blocked && isSellable(ITEM_BY_ID.cowhide) && !ITEMS.some((i) => i.unique);
   })());
+  check('monsters (D93): every monster has an attack type, Slashing for all of them for now, and the monster info shows it', MONSTERS.every((m) => m.attack === 'slash') && /statRow\('It attacks with', ATTACK_NAME\[mo\.attack\]\)/.test(read('src/ui/main.ts')));
   check('crafting and cooking (D86): pages without tabs, such as Farming and the combat skills, show no empty-tab message', /\(groups\.length \? '<p class="dim">Nothing here yet[^']*' : ''\)/.test(read('src/ui/main.ts')));
   check('crafting and cooking (D86): an empty tab says that nothing is there yet instead of showing a blank page', /\$\{cards \|\| \(groups\.length \? '<p class="dim">Nothing here yet\./.test(read('src/ui/main.ts')));
   { const mainSrc = read('src/ui/main.ts');
@@ -840,7 +841,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     // the window holds at most LOOT_SLOTS item types; more are lost and counted
     const ids = Array.from({ length: C.LOOT_SLOTS + 5 }, (_, i) => `test_item_${i}`);
     for (const id of ids) ITEM_BY_ID[id] = { id, name: id, tag: 'Test', description: 'x', value: 0 };
-    MONSTER_BY_ID.test_many = { id: 'test_many', name: 'Many', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, weakness: 'stab', xp: 0, loot: ids.map((item) => ({ item, chance: 1, min: 3, max: 3 })) };
+    MONSTER_BY_ID.test_many = { id: 'test_many', name: 'Many', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 0, loot: ids.map((item) => ({ item, chance: 1, min: 3, max: 3 })) };
     const big = armed(6);
     startFight(big, 'c1', 'test_many');
     const br = run(big, 20_000);
@@ -848,7 +849,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('loot: the window never holds more than LOOT_SLOTS item types', w.length === C.LOOT_SLOTS);
     check('loot: stacks keep growing in a full window and extra item types are lost and counted', w.every((l) => l.qty >= 3) && Object.keys(br.lost).length === 5);
     // a monster with an empty loot table works and drops nothing
-    MONSTER_BY_ID.test_empty = { id: 'test_empty', name: 'Empty', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, weakness: 'stab', xp: 0, loot: [] };
+    MONSTER_BY_ID.test_empty = { id: 'test_empty', name: 'Empty', hitpoints: 1, accuracy: 1, defence: 1, maxHit: 1, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 0, loot: [] };
     const em = armed(7);
     startFight(em, 'c1', 'test_empty');
     const er = run(em, 60_000);

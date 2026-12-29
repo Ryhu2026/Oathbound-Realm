@@ -722,7 +722,7 @@ function matchupRows(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {
   const youHit = Math.round(100 * playerHitChance(ch, mo.defence));
   const itHits = Math.round(100 * hitChance(mo.accuracy, defenceRating(ch)));
   const weak = attackType(ch) === mo.weakness;
-  return `${statRow('Weak to', `${ATTACK_NAME[mo.weakness]}${weak ? ` (your hits do ${WEAKNESS_MULTIPLIER} times the damage)` : ''}`, weak ? 'good' : '')}${statRow('Your attack', ATTACK_NAME[attackType(ch)])}${statRow('You hit it', `${youHit}%`, youHit >= 50 ? 'good' : 'bad')}${statRow('It hits you', `${itHits}%`, itHits <= 50 ? 'good' : 'bad')}`;
+  return `${statRow('Weak to', `${ATTACK_NAME[mo.weakness]}${weak ? ` (your hits do ${WEAKNESS_MULTIPLIER} times the damage)` : ''}`, weak ? 'good' : '')}${statRow('It attacks with', ATTACK_NAME[mo.attack])}${statRow('Your attack', ATTACK_NAME[attackType(ch)])}${statRow('You hit it', `${youHit}%`, youHit >= 50 ? 'good' : 'bad')}${statRow('It hits you', `${itHits}%`, itHits <= 50 ? 'good' : 'bad')}`;
 }
 
 function monsterCard(ch: Char, mo: (typeof MONSTER_BY_ID)[string]): string {

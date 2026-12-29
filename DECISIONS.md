@@ -697,3 +697,10 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **What was done.** An item can carry `unique: true`. It is not shown anywhere as a tag; it makes the item unsellable, the same way Currency is: the sell command refuses it, and the item card and the Bank panel show no Sell buttons ("This item cannot be sold"). No item is marked yet; the backlog keeps "which items are unique" for when boss drops exist.
 **Decisions of mine.** Unique items cannot be sold at all, rather than only asking first, since the point is that they are never sold by mistake.
 **Measured.** Audit (a temporarily marked item cannot be sold and keeps its stack), build, smoke. **Not measured.** The full mutation run.
+
+## D93: Every monster has an attack type
+
+**What was asked.** For the prayers with no mechanic yet (Protect from Melee, Missiles and Magic need to know how a monster attacks), give every monster an attack style, Slashing for all of them for now; the balance pass changes them later.
+**What was done.** Every monster has `attack` set to Slashing. The monster info (the stats beside the fight) shows "It attacks with Slashing". Nothing in a fight uses it yet.
+**Decisions of mine.** It uses the same five kinds as the weaknesses (slashing, crushing, stabbing, ranged, magic), so a protection prayer can later group the three melee kinds as melee.
+**Measured.** Audit, build, smoke. **Not measured.** The full mutation run.

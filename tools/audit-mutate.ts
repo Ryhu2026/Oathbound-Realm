@@ -684,6 +684,8 @@ const M: Mutation[] = [
   { name: `weapons: the gear menu does not grey what cannot be worn`, file: 'src/ui/main.ts', from: `      const low = !canWield(ch, i);`, to: `      const low = false;` },
   { name: `weapons: a refused wear says nothing`, file: 'src/ui/main.ts', from: `    if (!r.ok) notice = \`Cannot wear that: \${r.reason}.\`;`, to: `` },
   { name: `unique items: a unique item can be sold`, file: 'src/data/items.ts', from: `item.tag !== 'Currency' && !item.unique;`, to: `item.tag !== 'Currency';` },
+  { name: `monsters: the chicken crushes`, file: 'src/data/monsters.ts', from: `name: 'Chicken', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'slash', attack: 'slash'`, to: `name: 'Chicken', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'slash', attack: 'crush'` },
+  { name: `monsters: the info hides the attack type`, file: 'src/ui/main.ts', from: `\${statRow('It attacks with', ATTACK_NAME[mo.attack])}`, to: `` },
 ];
 
 function runAudit(): number {

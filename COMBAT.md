@@ -63,6 +63,8 @@ Accuracy and Defence are ratings (D19), not levels: a monster's accuracy against
 
 ## Attack types and weaknesses (D72)
 
+Every monster also has the kind of attack it makes (D93), shown in its info as "It attacks with". All of them slash for now; the real kinds come with the balance pass and are what the protection prayers will check.
+
 Every attack is one of five kinds. Melee has three, chosen by the weapon: a **sword slashes**, a **mace crushes**, a **dagger stabs**; with no weapon the fists crush. A **bow** is ranged and a **staff** is magic. A monster is **weak to** exactly one kind (the last column of the Monsters table) and a hit of that kind does **1.25 times** the damage, rounded to a whole number; the damage roll and everything else stay as they are, so the other four kinds do normal damage. There is no resistance yet. The weakness is always shown (and the fight view's Damage roll includes the bonus, D73): on the monster's card and in the fight view, next to the kind of attack the worn weapon deals.
 
 | Weapon | Kind | Attack speed | Damage compared with the sword | Smithing bars |
