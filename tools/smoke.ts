@@ -239,6 +239,24 @@ try {
   await click('[data-sell="normal_logs"][data-qty="1"]');
   check('bank: selling from the item card pays coins', (await text('#notice')).includes('Sold 1 Normal Logs for 2 coins'), await text('#notice'));
   await page.keyboard.press('Escape');
+  {
+    // D79: a question is asked inside the game page, never with the browser's confirm box (which an antivirus can block)
+    let browserBoxes = 0;
+    const count = () => { browserBoxes++; };
+    page.on('dialog', (d) => { count(); d.dismiss(); });
+    await click('#dev-tab'); await page.fill('#dev-qty', '1'); await page.selectOption('#dev-item', 'oricalcum_bar'); await click('#dev-give'); await click('#dev-tab');
+    await click('button.nav[data-page="bank"]');
+    await click('.tile[data-info="oricalcum_bar"]');
+    await click('[data-sell="oricalcum_bar"][data-qty="all"]');
+    check('confirm: selling 120 coins of goods asks in the game, with Sell and Cancel, and nothing was sold yet', (await page.locator('#modal #confirm-ok').count()) === 1 && /Sell 1 Oricalcum Bar/.test(await text('#modal')) && (await page.locator('.tile[data-info="oricalcum_bar"]').count()) === 1);
+    await click('#modal [data-close]');
+    check('confirm: Cancel closes only the question, the item card stays and nothing was sold', (await page.locator('#confirm-ok').count()) === 0 && (await page.locator('#modal [data-sell="oricalcum_bar"][data-qty="all"]').count()) === 1);
+    await click('[data-sell="oricalcum_bar"][data-qty="all"]');
+    await click('#confirm-ok');
+    check('confirm: OK sells, saves at once and shows the notice; the browser showed no box at all', (await text('#notice')).includes('Sold 1 Oricalcum Bar for 120 coins') && browserBoxes === 0 && (await page.evaluate(() => Object.keys(localStorage).some((k) => localStorage.getItem(k)!.length > 100))), `${browserBoxes} browser boxes`);
+    page.removeAllListeners('dialog');
+    await page.keyboard.press('Escape');
+  }
 
   // item card from the Bank, character chips
   await click('button.nav[data-page="bank"]');

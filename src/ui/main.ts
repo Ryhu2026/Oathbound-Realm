@@ -53,6 +53,8 @@ let itemOpen: string | null = null;
 let dropsOpen = false;
 /** The character dialog that is open: create, rename or delete (D35). */
 let charDialog: { kind: 'create' | 'rename' | 'delete'; id?: string } | null = null;
+/** An in-game question (D79) in place of the browser's confirm box, which an antivirus can block after a few in a row. `run` is what OK does. */
+let confirmDialog: { title: string; text: string; ok: string; run: () => void } | null = null;
 let state: GameState = newGame(Date.now(), Date.now() & 0x7fffffff);
 let selected = state.characters[0].id;
 /** What the three title-screen cards show: a summary, 'empty' or 'bad'; refreshed when the title screen opens or a slot changes. */
@@ -421,9 +423,13 @@ function charDialogHtml(d: NonNullable<typeof charDialog>): string {
     <p><input id="char-name" autocomplete="off" maxlength="${NAME_MAX_LENGTH}" value="${value}"> <button id="char-save" data-id="${d.id ?? ''}">${d.kind === 'create' ? 'Create' : 'Rename'}</button> <button data-close>Cancel</button></p></section>`;
 }
 
+function confirmDialogHtml(d: NonNullable<typeof confirmDialog>): string {
+  return `<section class="dialog small"><h2>${d.title}</h2><p>${d.text}</p><p><button id="confirm-ok" data-confirm-ok>${d.ok}</button> <button data-close>Cancel</button></p></section>`;
+}
+
 function renderModal(): void {
   const ch = state.characters.find((c) => c.id === selected)!;
-  const html = charDialog ? charDialogHtml(charDialog) : away ? awayHtml(away) : itemOpen ? itemCardHtml(ch, itemOpen) : '';
+  const html = confirmDialog ? confirmDialogHtml(confirmDialog) : charDialog ? charDialogHtml(charDialog) : away ? awayHtml(away) : itemOpen ? itemCardHtml(ch, itemOpen) : '';
   $('#modal').hidden = !html;
   setHtml($('#modal'), html);
 }
@@ -572,10 +578,15 @@ function lootText(mo: (typeof MONSTER_BY_ID)[string]): string {
     .join(' · ');
 }
 
-/** True when it is fine to end the fight: nothing to lose, or the player confirms losing the uncollected loot (D21). */
-function okToStopFighting(ch: Char): boolean {
-  if (!settings.confirms || !ch.combat || ch.loot.length === 0) return true;
-  return confirm(`Stop fighting? The loot you have not collected (${ch.loot.length} of ${LOOT_SLOTS} slots) will be lost.`);
+/** Ask first (D79): the dialog is part of the game page, so the browser never sees a pop-up. OK runs the action and saves at once. */
+function askConfirm(title: string, text: string, ok: string, run: () => void): void {
+  confirmDialog = { title, text, ok, run };
+}
+
+/** Runs `run` when it is fine to end the fight: nothing to lose, or the player confirms losing the uncollected loot (D21, D79). */
+function stopFightingThen(ch: Char, run: () => void): void {
+  if (!settings.confirms || !ch.combat || ch.loot.length === 0) run();
+  else askConfirm('Stop fighting?', `The loot you have not collected (${ch.loot.length} of ${LOOT_SLOTS} slots) will be lost.`, 'Stop fighting', run);
 }
 
 const areaOf = (monsterId: string) => AREAS.find((a) => a.monsters.includes(monsterId) || a.boss === monsterId);
@@ -1021,7 +1032,8 @@ function render(): void {
 
 addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') {
-    if (charDialog) charDialog = null;
+    if (confirmDialog) confirmDialog = null;
+    else if (charDialog) charDialog = null;
     else if (itemOpen) itemOpen = null;
     else if (away) away = null;
     else bellOpen = false;
@@ -1118,10 +1130,13 @@ document.addEventListener('click', (ev) => {
   }
   if (t.dataset.buy) {
     const u = UNLOCK_BY_ID[t.dataset.buy];
-    if (!settings.confirms || confirm(`Buy ${u.name} (${effectText(u)}) for ${unlockPrice(u, ownedCount(state, u.id))} coins?`)) {
+    const doBuy = (): void => {
       const r = buyUnlock(state, u.id);
       notice = r.ok ? `Bought ${u.name}.` : `Could not buy: ${r.reason}.`;
-    }
+      save(); // a purchase is kept at once, not at the next autosave
+    };
+    if (!settings.confirms) doBuy();
+    else askConfirm(`Buy ${u.name}?`, `${effectText(u)}. It costs ${unlockPrice(u, ownedCount(state, u.id))} coins.`, 'Buy', doBuy);
   }
   if (t.dataset.spot) {
     settings.groupTab[page] = t.dataset.spot;
@@ -1136,14 +1151,26 @@ document.addEventListener('click', (ev) => {
     const it = ITEM_BY_ID[t.dataset.sell];
     const qty = t.dataset.qty === 'all' ? bankCount(state, it.id) : Number(t.dataset.qty);
     const total = qty * it.value;
-    if (!settings.confirms || total < SELL_CONFIRM_VALUE || confirm(`Sell ${qty} ${it.name} for ${total} coins?`)) {
+    const doSell = (): void => {
       const r = sellItem(state, it.id, qty);
       notice = r.ok ? `Sold ${qty} ${it.name} for ${total} coins.` : `Could not sell: ${r.reason}.`;
-    }
+      save();
+    };
+    if (!settings.confirms || total < SELL_CONFIRM_VALUE) doSell();
+    else askConfirm(`Sell ${qty} ${it.name}?`, `You get ${total} coins.`, 'Sell', doSell);
   }
-  if (t.hasAttribute('data-close') || target.id === 'modal') {
-    itemOpen = null;
-    charDialog = null;
+  if (t.hasAttribute('data-confirm-ok')) {
+    const c = confirmDialog;
+    confirmDialog = null;
+    c?.run();
+    save();
+  } else if (t.hasAttribute('data-close') || target.id === 'modal') {
+    // a confirmation closes alone; the item card or dialog under it stays
+    if (confirmDialog) confirmDialog = null;
+    else {
+      itemOpen = null;
+      charDialog = null;
+    }
   }
   if (t.hasAttribute('data-away-close')) away = null;
   if (t.hasAttribute('data-away-collect')) {
@@ -1234,7 +1261,8 @@ document.addEventListener('click', (ev) => {
     selectedArea = areaOf(t.dataset.fight)?.id ?? selectedArea;
     const ch = state.characters.find((c) => c.id === selected)!;
     if (ch.combat?.monsterId === t.dataset.fight) {
-      if (okToStopFighting(ch)) stopAction(state, selected);
+      const id = selected;
+      stopFightingThen(ch, () => stopAction(state, id));
     } else {
       const res = startFight(state, selected, t.dataset.fight); // switching enemy keeps the loot window
       if (!res.ok) notice = `Cannot fight: ${res.reason}.`;
@@ -1267,7 +1295,11 @@ document.addEventListener('click', (ev) => {
   if (t.dataset.action && ACTION_BY_ID[t.dataset.action]) {
     const ch = state.characters.find((c) => c.id === selected)!;
     if (ch.action?.actionId === t.dataset.action) stopAction(state, selected);
-    else if (okToStopFighting(ch)) startAction(state, selected, t.dataset.action); // starting a skill ends a fight
+    else {
+      const id = selected;
+      const action = t.dataset.action;
+      stopFightingThen(ch, () => startAction(state, id, action)); // starting a skill ends a fight
+    }
   }
   if (t.id === 'export') navigator.clipboard?.writeText(exportString(state)).then(() => (notice = 'Save copied.'));
   if (t.id === 'import') {
