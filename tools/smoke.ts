@@ -249,6 +249,19 @@ try {
     check('bank: the size chosen in Settings is applied', (await cols()) === 8 && (await page.locator('#bank-size').inputValue()) === 'small');
   }
   await click('#dev-tab'); await page.fill('#dev-qty', '100'); await page.selectOption('#dev-item', 'normal_logs'); await click('#dev-give'); await click('#dev-tab');
+  { // D101: the skill sort and the from: search
+    await page.selectOption('#bank-sort', 'skill');
+    await page.waitForTimeout(150);
+    check('bank (D101): the sort dropdown offers the skill that uses an item', (await page.locator('#bank-sort option[value="skill"]').count()) === 1 && (await page.locator('#bank-grid .tile').count()) > 1);
+    await page.fill('#bank-search', 'from:chicken');
+    await page.waitForTimeout(200);
+    const some = await page.locator('#bank-grid .tile').count();
+    await page.fill('#bank-search', 'from:zzzznothing');
+    await page.waitForTimeout(200);
+    check('bank (D101): from: narrows the Bank to what that monster drops, and an unknown name shows nothing', some > 0 && (await page.locator('#bank-grid .tile').count()) === 0, String(some));
+    await page.fill('#bank-search', '');
+    await page.waitForTimeout(200);
+  }
   await page.selectOption('#bank-sort', 'name');
   await click('.tile[data-pick="normal_logs"]');
   await page.fill('#fly-num', '1');

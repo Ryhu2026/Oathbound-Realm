@@ -44,7 +44,7 @@ import { COMBAT_EFFECT } from '../src/data/milestones';
 import { settingsKeyFor, BANK_SIZES, DEFAULT_SETTINGS, bankSize } from '../src/ui/settings';
 import { activityProgress, describeActivity, activityOf } from '../src/core/activity';
 import { awaySummary } from '../src/core/away';
-import { bankView, BANK_TAGS } from '../src/core/bankview';
+import { bankView, droppedFrom, usingSkill, BANK_SORTS, BANK_TAGS } from '../src/core/bankview';
 import { bankHasRoom, bankUsed } from '../src/core/loot';
 import { sellItem } from '../src/core/commands';
 import { attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
@@ -1290,6 +1290,9 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const names = (q: Parameters<typeof bankView>[1]) => bankView(bv, q).map((i) => i.id).join();
   check('bank view: sorts by name, quantity, value each and newest first', names({ search: '', tag: 'all', sort: 'name' }) === 'bones,bronze_sword,coins,copper_ore' && names({ search: '', tag: 'all', sort: 'quantity' }) === 'bones,coins,copper_ore,bronze_sword' && names({ search: '', tag: 'all', sort: 'value' }).startsWith('bronze_sword') && names({ search: '', tag: 'all', sort: 'newest' }) === 'coins,bronze_sword,bones,copper_ore');
   check('bank view: search and kind filters narrow the list', names({ search: 'COP', tag: 'all', sort: 'name' }) === 'copper_ore' && names({ search: '', tag: 'Weapon', sort: 'name' }) === 'bronze_sword' && names({ search: 'zzz', tag: 'all', sort: 'name' }) === '' && BANK_TAGS.includes('Ore'));
+  check('bank view (D101): the skill sort stands items with the skill that uses them, in the skills\' order, and what nothing uses last', usingSkill('copper_ore') === 'Smithing' && usingSkill('normal_logs') === 'Crafting' && usingSkill('bones') === 'Prayer' && usingSkill('coins') === '' && BANK_SORTS.some((s) => s.id === 'skill') && names({ search: '', tag: 'all', sort: 'skill' }) === 'copper_ore,bones,bronze_sword,coins', names({ search: '', tag: 'all', sort: 'skill' }));
+  check('bank view (D101): from: searches where an item comes from, by monster and by area, and the kind filter still applies', droppedFrom('bones').includes('rat') && droppedFrom('bones').includes('weeping barrows') && names({ search: 'from:chicken', tag: 'all', sort: 'name' }) === 'bones,coins' && names({ search: 'from:sunlit', tag: 'all', sort: 'name' }) === 'bones,bronze_sword,coins' && names({ search: 'from:chicken', tag: 'Currency', sort: 'name' }) === 'coins' && names({ search: 'from:zzz', tag: 'all', sort: 'name' }) === '' && names({ search: 'from:', tag: 'all', sort: 'name' }) === 'bones,bronze_sword,coins,copper_ore');
+  check('bank view (D101): the search box says that from: works there', /placeholder="Search items, or from:rat"/.test(ui) && /from: a monster or an area/.test(ui));
   check('bank view: items that are not in the Bank are never listed', !names({ search: '', tag: 'all', sort: 'name' }).includes('iron_sword'));
 
   // screens

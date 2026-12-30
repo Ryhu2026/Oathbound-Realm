@@ -744,6 +744,17 @@ const M: Mutation[] = [
   { name: `mutate: the retry ignores an edited check line`, file: 'tools/audit-mutate.ts', from: `    const edited = removedOrChangedChecks(since);`, to: `    const edited = 0;`, last: true },
   { name: `mutate: the misses file is committed`, file: '.gitignore', from: `
 .mutate-misses.json`, to: `` },
+  { name: `bank: the skill sort is gone`, file: 'src/core/bankview.ts', from: `  { id: 'skill', label: 'Skill that uses it' },
+`, to: `` },
+  { name: `bank: an item is grouped by the skill that makes it`, file: 'src/core/bankview.ts', from: `const action = ACTIONS.find((a) => a.inputs.some((i) => i.item === itemId));`, to: `const action = ACTIONS.find((a) => a.outputs.some((i) => i.item === itemId));` },
+  { name: `bank: what nothing uses is listed first`, file: 'src/core/bankview.ts', from: `      if (sa !== sb) return sa === '' ? 1 : sb === '' ? -1 : `, to: `      if (sa !== sb) return sa === '' ? -1 : sb === '' ? 1 : ` },
+  { name: `bank: the skill sort ignores the skills' order`, file: 'src/core/bankview.ts', from: `SKILLS.findIndex((s) => s.name === sa) - SKILLS.findIndex((s) => s.name === sb);`, to: `sa.localeCompare(sb);` },
+  { name: `bank: from: no longer looks at where an item comes from`, file: 'src/core/bankview.ts', from: `    return asksSource ? droppedFrom(i.id).some((n) => n.includes(needle)) : i.name.toLowerCase().includes(needle);`, to: `    return i.name.toLowerCase().includes(needle);` },
+  { name: `bank: from: forgets the area a monster lives in`, file: 'src/core/bankview.ts', from: `    const area = areaOfMonster(m.id);
+    if (area) names.push(area.name.toLowerCase());
+`, to: `` },
+  { name: `bank: from: with nothing after it hides everything`, file: 'src/core/bankview.ts', from: `    if (!needle) return true;`, to: `    if (!needle) return !asksSource;` },
+  { name: `bank: the search box says nothing about from:`, file: 'src/ui/main.ts', from: `placeholder="Search items, or from:rat"`, to: `placeholder="Search items"` },
 ];
 
 function runAudit(): number {

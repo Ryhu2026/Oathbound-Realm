@@ -653,7 +653,7 @@ function renderBankPage(): void {
   setHtml(
     $('#page'),
     `<section class="skillhead"><h2>Bank</h2><span class="stat">Slots <b data-bankcount></b></span><span class="dim">Shared by all characters. One slot per kind of item.</span></section>
-    <div class="toolbar"><input id="bank-search" type="search" placeholder="Search items" autocomplete="off">
+    <div class="toolbar"><input id="bank-search" type="search" placeholder="Search items, or from:rat" title="A name, or from: a monster or an area, such as from:rat or from:barrows" autocomplete="off">
       <select id="bank-tag"><option value="all">All kinds</option>${BANK_TAGS.map((t) => `<option value="${t}"${t === settings.bankTag ? ' selected' : ''}>${t}</option>`).join('')}</select>
       <select id="bank-sort">${BANK_SORTS.map((o) => `<option value="${o.id}"${o.id === settings.bankSort ? ' selected' : ''}>${o.label}</option>`).join('')}</select>
       <label class="dim small">Icon size <select id="bank-size">${bankSizeOptions()}</select></label></div>

@@ -26,7 +26,6 @@ Every new piece of content is one list item here, so the balance pass knows what
 - Trees Amberwood, Duskwood, Elderwood, Prismwood and Aetherbark: levels, seconds and XP copied from the matching ore, log values 13 to 35 (D82)
 - Planks (eight woods): Crafting level, XP and time copied from the tree (D84, D97), two logs each, values double the logs
 - Silver Ring, Silver Necklace and Silver Key: Crafting level 1, 10 XP, 2 s, one bar each, values 55 (D76)
-- Weapon levels: Bronze 1 then ten per metal tier; bows, staves and the Crude Club 1, 10 and 20 (D91)
 - Monster attack types: every monster slashes for now (D93)
 - Combat pace under the OSRS table (D94): monster XP not retuned yet (D90 removed the multiplier)
 - Prayer and Runecrafting pace (D95): too few actions to reach level 99 in 220 to 250 h until their new content comes (see Economy)
@@ -81,8 +80,8 @@ Every new piece of content is one list item here, so the balance pass knows what
   - Open: mark the special boss drops as unique when they exist.
   - Now: the unique mark exists and blocks selling; no item has it.
 - **Bank tools (P52)**
-  - Open: tools for managing a full Bank.
-  - Now: a slot limit (more slots bought in the Shop), selling, search, sort, a tag filter, three tile sizes and the fly-in panel (D77, D80).
+  - Open: nothing asked for; a new ask opens a new entry.
+  - Now: a slot limit (more slots bought in the Shop), selling, search by name or `from:` a monster or area, five sorts including the skill that uses an item, a tag filter, three tile sizes and the fly-in panel (D77, D80, D101).
 - **Items with no use yet**
   - Open: what the Tomb key, Seed pouch and charms do.
   - Now: items only.
