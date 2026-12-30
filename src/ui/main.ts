@@ -3,7 +3,7 @@
 // It renders state and calls core commands; it never changes state itself (D2).
 import { SEEDS, SEED_BY_ITEM } from '../data/farming';
 import { BONES, PRAYERS, prayerWorks } from '../data/prayers';
-import { ABILITIES, ABILITY_BAR_SLOTS, unlockText } from '../data/abilities';
+import { ABILITIES, ABILITY_BAR_SLOTS, kindText, unlockText } from '../data/abilities';
 import { actionsOf, ACTIONS, ACTION_BY_ID, ACTION_GROUPS, failChance, METALS, metalOf } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
 import { ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_WARN_PERCENT, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
@@ -924,6 +924,11 @@ function foodPanel(ch: Char): string {
     <p class="dim small">${auto}</p>`;
 }
 
+/** What an ability does, under its row in the bar editor (D99): the kind, the effect and the cooldown. */
+function abilityText(a: (typeof ABILITIES)[number]): string {
+  return `<p class="abilitytext dim small">${a.description}. ${kindText(a.kind)}. Cooldown ${a.cooldownSeconds} seconds.</p>`;
+}
+
 /** The ability bar editor (D49): each slot offers the unlocked abilities; the rest show how they are earned. */
 function abilityPanel(ch: Char): string {
   const bar = barAbilities(state, ch);
@@ -931,9 +936,9 @@ function abilityPanel(ch: Char): string {
   const slots = Array.from({ length: ABILITY_BAR_SLOTS }, (_, i) => {
     const cur = bar[i];
     const options = unlocked.filter((a) => a.id !== cur?.id).map((a) => `<button data-bar-set="${i}:${a.id}">${a.name}</button>`).join(' ');
-    return `<div class="gear">Key ${i + 1}: ${cur ? `<b>${cur.name}</b> <button data-bar-set="${i}:">Clear</button>` : '<span class="dim">empty</span>'} ${options}</div>`;
+    return `<div class="gear">Key ${i + 1}: ${cur ? `<b>${cur.name}</b> <button data-bar-set="${i}:">Clear</button>` : '<span class="dim">empty</span>'} ${options}</div>${cur ? abilityText(cur) : ''}`;
   }).join('');
-  const locked = ABILITIES.filter((a) => !abilityUnlocked(state, ch, a)).map((a) => `<div class="gear dim">${a.name}: ${unlockText(a.unlock)}</div>`).join('');
+  const locked = ABILITIES.filter((a) => !abilityUnlocked(state, ch, a)).map((a) => `<div class="gear dim">${a.name}: ${unlockText(a.unlock)}</div>${abilityText(a)}`).join('');
   return `<h3>Ability bar</h3>${slots}${locked}<p class="dim small">Abilities need the game open and visible and never fire offline.</p>`;
 }
 

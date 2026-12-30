@@ -14,7 +14,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | BASE_CHARACTER_SLOTS | 2 | Character slots before unlocks (D3) |
 | CATCH_UP_STEP_MS | 1000 | Offline catch-up step (D2) |
 | AUTOSAVE_SECONDS | 10 | Browser autosave interval (D2) |
-| SAVE_VERSION | 18 | Save format version; 2 added combat (D2, D14), 3 the full equipment slot list (D20), 4 the loot window (D21), 5 per-monster kill counts (D27), 6 the goals reached (D28), 7 each character's food slot (D34), 8 the loot log (D37), 9 the statistics (D40), 10 one repeatable Bank Slot row (D41), 11 the named areas (D44), 12 the ability bar (D49), 13 the Prayer skill (D50), 14 the farm plots (D54), 15 Ranged, Magic, arrows and spells (D55), 16 the training focus (D57), 17 one repeatable Longer Rest row (D63), 18 the Crafting skill (D64) |
+| SAVE_VERSION | 19 | Save format version; 2 added combat (D2, D14), 3 the full equipment slot list (D20), 4 the loot window (D21), 5 per-monster kill counts (D27), 6 the goals reached (D28), 7 each character's food slot (D34), 8 the loot log (D37), 9 the statistics (D40), 10 one repeatable Bank Slot row (D41), 11 the named areas (D44), 12 the ability bar (D49), 13 the Prayer skill (D50), 14 the farm plots (D54), 15 Ranged, Magic, arrows and spells (D55), 16 the training focus (D57), 17 one repeatable Longer Rest row (D63), 18 the Crafting skill (D64), 19 the stagger a fight owes (D99) |
 | LOOT_SLOTS | 20 | Slots in the loot window; one slot per item type, any quantity (D21) |
 | START_HITPOINTS_LEVEL | 10 | A new character's Hitpoints level (D14) |
 | HP_PER_LEVEL | 5 | Maximum hit points per Hitpoints level (D14) |
@@ -44,6 +44,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | XP_RATE_WINDOW_SECONDS | 300 | XP per hour and time to the next level are measured over this many seconds of play (D22) |
 | AWAY_REPORT_MIN_SECONDS | 120 | Time away after which the while-you-were-away report opens (D23) |
 | BASE_BANK_SLOTS | 25 | Item types the Bank holds before unlocks; one slot per type, any quantity (D24, placeholder) |
+| STAGGER_DELAY_MS | 300 | How long each monster attack a stagger delays is pushed back, in milliseconds (D99) |
 | SELL_WARN_PERCENT | 25 | Selling this share of a stack or more asks first; the Settings page changes it, 0 never asks (D24, D98) |
 | SAVE_KEY | oathbound-save | Browser save slot of the released page (D12) |
 | DEV_SAVE_KEY | oathbound-save-dev | Browser save slot of the playtest page under /dev/ (D12) |

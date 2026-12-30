@@ -101,7 +101,7 @@ export function startFight(state: GameState, charId: string, monsterId: string):
   const need = areaOfMonster(monsterId)?.requiredCombatLevel ?? 1;
   if (combatLevel(ch) < need) return { ok: false, reason: `combat level ${need} needed` };
   ch.action = null;
-  ch.combat = { monsterId, monsterHp: m.hitpoints, playerMs: playerAttackMs(ch), monsterMs: Math.round(m.attackSeconds * 1000), respawnMs: 0, powerStrike: false };
+  ch.combat = { monsterId, monsterHp: m.hitpoints, playerMs: playerAttackMs(ch), monsterMs: Math.round(m.attackSeconds * 1000), respawnMs: 0, powerStrike: false, stagger: 0 };
   ch.log = [`You face a ${m.name}.`];
   return { ok: true };
 }

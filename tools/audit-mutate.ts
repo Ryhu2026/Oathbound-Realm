@@ -162,7 +162,6 @@ const M: Mutation[] = [
   { name: 'combat: kills give no XP', file: 'src/core/combat.ts', from: 'ch.skillXp[id] = (ch.skillXp[id] ?? 0) + xp * split.share;', to: 'ch.skillXp[id] = (ch.skillXp[id] ?? 0) + 0;' },
   { name: 'combat: loot is never rolled in', file: 'src/core/combat.ts', from: "if (roll(state) >= d.chance) continue;", to: "continue;" },
   { name: 'combat: defeat does not restore hit points', file: 'src/core/combat.ts', from: "  ch.combat = null;\n  ch.hp = maxHp(ch);", to: "  ch.combat = null;\n  ch.hp = 1;" },
-  { name: 'combat: Power Strike multiplier ignored', file: 'src/core/combat.ts', from: "const multiplier = c.powerStrike ? ABILITY_BY_ID.power_strike.amount : 1;", to: "const multiplier = 1;" },
   { name: 'combat: hit points never regenerate', file: 'src/core/combat.ts', from: "ch.hp = Math.min(top, ch.hp + Math.ceil(top * REGEN_FRACTION));", to: "ch.hp = ch.hp;" },
   { name: 'combat: events handled once per tick, so tick size matters', file: 'src/core/combat.ts', from: "  while (left > 0) {", to: "  if (left > 0) {" },
   { name: 'rules: worn equipment adds no damage', file: 'src/core/rules.ts', from: '+ equipmentTotals(ch).damage + arrow;', to: '+ arrow;' },
@@ -407,7 +406,7 @@ const M: Mutation[] = [
   { name: 'mutate: the release gate stops running the full mutation test', file: 'tools/release.ts', from: "['mutation test', 'npm run -s mutate']", to: "['mutation test', 'npm run -s mutate:changed']" },
   { name: 'mutate: the partial run is no longer documented', file: 'CLAUDE.md', from: '| `npm run mutate:changed` |', to: '| `npm run mutate:x` |' },
   // --- Data without documents ---
-  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 18;', to: 'export const SAVE_VERSION = 18;\nexport const AUDIT_STRAY = 3;' },
+  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 19;', to: 'export const SAVE_VERSION = 19;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },
   { name: 'data: action outputs an item that does not exist', file: 'src/data/actions.ts', from: "outputs: [{ item: 'normal_logs', qty: 1 }]", to: "outputs: [{ item: 'oak_logs', qty: 1 }]" },
   { name: 'data: action XP changed without the document', file: 'src/data/actions.ts', from: "name: 'Normal Tree', level: 1, seconds: 3, xp: 9,", to: "name: 'Normal Tree', level: 1, seconds: 3, xp: 12," },
@@ -546,7 +545,7 @@ const M: Mutation[] = [
   { name: 'confirm: switching to a skill ignores the loot question', file: 'src/ui/main.ts', from: "stopFightingThen(ch, () => startAction(state, id, action));", to: "startAction(state, id, action);" },
   { name: 'leather: the item loses its icon entry', file: 'src/ui/look.ts', from: "  leather: 'leather',\n", to: '' },
   { name: 'leather: the Crafting card has no verb', file: 'src/ui/look.ts', from: "runecrafting: 'Craft', crafting: 'Craft' }", to: "runecrafting: 'Craft' }" },
-  { name: 'weakness: the multiplier is gone from the hit', file: 'src/core/combat.ts', from: " * multiplier * weaknessMultiplier(ch, m));", to: " * multiplier * 1);" },
+  { name: 'weakness: the multiplier is gone from the hit', file: 'src/core/combat.ts', from: " * weaknessMultiplier(ch, m));", to: " * 1);" },
   { name: 'weakness: the bonus is another size', file: 'src/core/rules.ts', from: "export const WEAKNESS_MULTIPLIER = 1.25;", to: "export const WEAKNESS_MULTIPLIER = 1.5;" },
   { name: 'weakness: the dps ignores the weakness', file: 'src/core/rules.ts', from: "* averageHit(playerMaxHit(ch)) * weaknessMultiplier(ch, m))", to: "* averageHit(playerMaxHit(ch)))" },
   { name: 'weakness: bare hands slash instead of crush', file: 'src/core/rules.ts', from: "e.attack ? e.attack : 'crush'", to: "e.attack ? e.attack : 'slash'" },
@@ -697,6 +696,31 @@ const M: Mutation[] = [
   { name: `sell warning: the setting is not kept`, file: 'src/ui/main.ts', from: `    settings.sellWarnPercent = Math.max(0, Math.min(100, Math.round(Number(el.value) || 0)));\n    saveSettings(settingsKey, settings);`, to: `    settings.sellWarnPercent = Math.max(0, Math.min(100, Math.round(Number(el.value) || 0)));` },
   { name: `sell warning: the setting takes any number`, file: 'src/ui/main.ts', from: `Math.max(0, Math.min(100, Math.round(Number(el.value) || 0)))`, to: `Math.round(Number(el.value) || 0)` },
   { name: `sell warning: no box in Settings`, file: 'src/ui/main.ts', from: `<input type="number" id="set-sell-pct" min="0" max="100" step="5"`, to: `<input type="number" id="set-sell-pctX" min="0" max="100" step="5"` },
+  { name: `abilities: a landed Power Strike staggers nothing`, file: 'src/core/combat.ts', from: `  if (strike) {
+    c.stagger = ABILITY_BY_ID.power_strike.amount;
+    stagger(c);
+  }
+`, to: `` },
+  { name: `abilities: the stagger is never spent`, file: 'src/core/combat.ts', from: `  c.stagger -= 1;
+  c.monsterMs += STAGGER_DELAY_MS;`, to: `  c.monsterMs += STAGGER_DELAY_MS;` },
+  { name: `abilities: the monster's later attacks are not delayed`, file: 'src/core/combat.ts', from: `  c.monsterMs = Math.round(m.attackSeconds * 1000);
+  stagger(c);`, to: `  c.monsterMs = Math.round(m.attackSeconds * 1000);` },
+  { name: `abilities: the stagger carries to the next monster`, file: 'src/core/combat.ts', from: `      ch.combat.stagger = 0;
+      say(ch, \`A \${m.name} appears.\`);`, to: `      say(ch, \`A \${m.name} appears.\`);` },
+  { name: `abilities: a miss keeps Power Strike armed`, file: 'src/core/combat.ts', from: `  const strike = c.powerStrike;
+  c.powerStrike = false;
+  if (roll(state) >= playerHitChance(ch, m.defence)) {`, to: `  const strike = c.powerStrike;
+  if (roll(state) >= playerHitChance(ch, m.defence)) {` },
+  { name: `abilities: the stagger delay is longer`, file: 'src/data/constants.ts', from: `export const STAGGER_DELAY_MS = 300;`, to: `export const STAGGER_DELAY_MS = 500;` },
+  { name: `abilities: Power Strike is defensive`, file: 'src/data/abilities.ts', from: `name: 'Power Strike', effect: 'power_strike', kind: 'offensive'`, to: `name: 'Power Strike', effect: 'power_strike', kind: 'defensive'` },
+  { name: `abilities: Second Wind is offensive`, file: 'src/data/abilities.ts', from: `name: 'Second Wind', effect: 'second_wind', kind: 'defensive'`, to: `name: 'Second Wind', effect: 'second_wind', kind: 'offensive'` },
+  { name: `abilities: Power Strike delays one attack`, file: 'src/data/abilities.ts', from: `kind: 'offensive', cooldownSeconds: 30, amount: 2`, to: `kind: 'offensive', cooldownSeconds: 30, amount: 1` },
+  { name: `abilities: Second Wind heals twice as much`, file: 'src/data/abilities.ts', from: `kind: 'defensive', cooldownSeconds: 45, amount: 0.15`, to: `kind: 'defensive', cooldownSeconds: 45, amount: 0.3` },
+  { name: `abilities: the bar editor says nothing about the chosen ability`, file: 'src/ui/main.ts', from: `\${cur ? abilityText(cur) : ''}`, to: `` },
+  { name: `abilities: the bar editor hides the cooldown`, file: 'src/ui/main.ts', from: `\${a.description}. \${kindText(a.kind)}. Cooldown \${a.cooldownSeconds} seconds.`, to: `\${a.description}.` },
+  { name: `abilities: a new fight owes a stagger`, file: 'src/core/commands.ts', from: `respawnMs: 0, powerStrike: false, stagger: 0 }`, to: `respawnMs: 0, powerStrike: false, stagger: 2 }` },
+  { name: `saves: an old fight is left without its stagger`, file: 'src/core/save.ts', from: `    for (const c of old.characters) if (c.combat) c.combat.stagger = 0;
+`, to: `` },
 ];
 
 function runAudit(): number {

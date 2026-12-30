@@ -25,7 +25,7 @@ export const CATCH_UP_STEP_MS = 1000;
 export const AUTOSAVE_SECONDS = 10;
 
 /** Save format version; bump it and add a migration in core/save.ts when the shape of the state changes (D2). */
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 
 /** Browser save slot of the released page; the playtest page under /dev/ uses its own (D12). */
 export const SAVE_KEY = 'oathbound-save';
@@ -95,6 +95,9 @@ export const AWAY_REPORT_MIN_SECONDS = 120;
 export const BASE_BANK_SLOTS = 25;
 /** Selling this share of a stack or more asks first, so a stack is never emptied by accident (D24, D98). The player can change it, or set 0 to never ask. */
 export const SELL_WARN_PERCENT = 25;
+
+/** How long each attack a stagger delays is pushed back, in milliseconds (D99). Placeholder (D6). */
+export const STAGGER_DELAY_MS = 300;
 
 /** The most damage reduction (percent) worn equipment can give; hits that land still do at least 1 (D26). Placeholder (D6). */
 export const DAMAGE_REDUCTION_CAP = 50;

@@ -170,6 +170,12 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 18;
     return old;
   },
+  // Version 19 adds the stagger a running fight owes the monster (D99); an old fight owes none.
+  18: (old) => {
+    for (const c of old.characters) if (c.combat) c.combat.stagger = 0;
+    old.version = 19;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

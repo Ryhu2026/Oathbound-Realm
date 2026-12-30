@@ -13,7 +13,7 @@ import { SPELLS, SPELL_BY_ID } from '../src/data/spells';
 import { SEEDS, FARM_PLOTS, UNWATERED_SPEED, type Seed } from '../src/data/farming';
 import { harvestPlot, plantSeed, waterPlot } from '../src/core/commands';
 import { PRAYERS, PRAYER_BY_ID, BONES, prayerWorks } from '../src/data/prayers';
-import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, unlockText, type Ability } from '../src/data/abilities';
+import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, kindText, unlockText, type Ability } from '../src/data/abilities';
 import { AREAS, COMBAT_TABS, areaOfMonster } from '../src/data/areas';
 import { GOALS } from '../src/data/goals';
 import { UNLOCKS, effectText, unlockPrice } from '../src/data/unlocks';
@@ -55,6 +55,7 @@ import { itemSources, itemUses } from '../src/core/itemfacts';
 // in src/data/monsters.ts never breaks a fight test. They are only in MONSTER_BY_ID, never in MONSTERS, so the document checks do not see them.
 const fixtureMonster = (m: (typeof MONSTERS)[number]) => { (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>)[m.id] = m; };
 fixtureMonster({ id: 't_rat', name: 'Rat', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 20, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 1, max: 2 }, { item: 'rat_meat', chance: 0.25, min: 1, max: 1 }] });
+fixtureMonster({ id: 't_wall', name: 'Wall', hitpoints: 1000, accuracy: 1, defence: 100000, maxHit: 1, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 0, loot: [] });
 fixtureMonster({ id: 't_goblin', name: 'Goblin', hitpoints: 20, accuracy: 10, defence: 10, maxHit: 3, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 50, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 2, max: 6 }, { item: 'bronze_sword', chance: 0.05, min: 1, max: 1 }, { item: 'bread', chance: 0.25, min: 1, max: 1 }] });
 
 const ROOT = join(import.meta.dirname, '..');
@@ -227,6 +228,10 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
     check('rare finds (D96): the item card lists the action as a source with its chance, and no action has a rare find yet', src.some((s) => s === 'Mining: Copper Ore, rare find (5%)') && !ACTIONS.some((a) => a.rare?.length));
     check('rare finds (D96): a skill card shows its rare finds and chances', /data-rare="\$\{a\.id\}">Rare: /.test(read('src/ui/main.ts'))); }
   { const mainSrc = read('src/ui/main.ts');
+  { const mainSrc = read('src/ui/main.ts');
+  check('abilities (D99): each ability is offensive or defensive, and the two in the game are set', ABILITIES.every((a) => a.kind === 'offensive' || a.kind === 'defensive') && ABILITY_BY_ID.power_strike.kind === 'offensive' && ABILITY_BY_ID.second_wind.kind === 'defensive' && kindText('offensive').startsWith('Offensive') && kindText('defensive').startsWith('Defensive'));
+  check('abilities (D99): the bar editor prints what each ability does, its kind and its cooldown, for the chosen and the locked ones', /function abilityText[^]*?\$\{a\.description\}\. \$\{kindText\(a\.kind\)\}\. Cooldown \$\{a\.cooldownSeconds\} seconds\./.test(mainSrc) && /\$\{cur \? abilityText\(cur\) : ''\}/.test(mainSrc) && /unlockText\(a\.unlock\)\}<\/div>\$\{abilityText\(a\)\}/.test(mainSrc));
+  check('abilities (D99): the next monster is not born staggered', /ch\.combat\.stagger = 0;\s+say\(ch, `A \$\{m\.name\} appears\.`\)/.test(read('src/core/combat.ts'))); }
   check('sell warning (D98): a sale asks at this share of the stack or more, from any sell button, and the coin value no longer decides', C.SELL_WARN_PERCENT === 25 && DEFAULT_SETTINGS.sellWarnPercent === C.SELL_WARN_PERCENT && /qty \* 100 < settings\.sellWarnPercent \* have/.test(mainSrc) && /const have = bankCount\(state, id\);/.test(mainSrc) && !/SELL_CONFIRM_VALUE/.test(mainSrc) && !mainSrc.includes('total < '));
   check('sell warning (D98): the question names the share and the stack', /That is \$\{Math\.round\(\(qty \/ have\) \* 100\)\}% of the \$\{have\} you have\./.test(mainSrc));
   check('sell warning (D98): Settings has a share box from 0 to 100 that is kept, and 0 never asks', /id="set-sell-pct" min="0" max="100"/.test(mainSrc) && /settings\.sellWarnPercent = Math\.max\(0, Math\.min\(100, Math\.round\(Number\(el\.value\) \|\| 0\)\)\);\s+saveSettings\(settingsKey, settings\);/.test(mainSrc) && /settings\.sellWarnPercent <= 0 \|\|/.test(mainSrc)); }
@@ -632,7 +637,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     addBoss('t_boss_idle', false);
     const mk = (monster: string) => {
       const h = armed();
-      h.characters[0].combat = { monsterId: monster, monsterHp: 5, playerMs: 500, monsterMs: 500, respawnMs: 0, powerStrike: false };
+      h.characters[0].combat = { monsterId: monster, monsterHp: 5, playerMs: 500, monsterMs: 500, respawnMs: 0, powerStrike: false, stagger: 0 };
       return h;
     };
     const off = mk('t_boss');
@@ -735,7 +740,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('hit: accuracy above the defence rating is a sure hit', playerHitChance(ch, acc - 1) === 1 && playerHitChance(ch, 0) === 1);
     check('hit: equal ratings are not a sure hit, and the ratio applies below', playerHitChance(ch, acc) === 0.5 && Math.abs(playerHitChance(ch, acc + 3) - acc / (2 * acc + 3)) < 1e-12);
     (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>).t_weak = { ...MONSTER_BY_ID.t_rat, id: 't_weak', name: 't_weak', defence: acc - 1, hitpoints: 1000, maxHit: 1, accuracy: 0 };
-    h.characters[0].combat = { monsterId: 't_weak', monsterHp: 1000, playerMs: 100, monsterMs: 999999, respawnMs: 0, powerStrike: false };
+    h.characters[0].combat = { monsterId: 't_weak', monsterHp: 1000, playerMs: 100, monsterMs: 999999, respawnMs: 0, powerStrike: false, stagger: 0 };
     run(h, 60_000, 1000, false);
     check('hit: a weak monster is never missed over a long fight', !h.characters[0].log.some((l) => l.startsWith('You miss')) && h.characters[0].combat!.monsterHp < 1000);
     check('hit: expected damage per second uses the sure hit', Math.abs(playerDps(ch, MONSTER_BY_ID.t_weak) - averageHit(playerMaxHit(ch)) / (playerAttackMs(ch) / 1000)) < 1e-9);
@@ -776,7 +781,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
       h.account.bank.bread = 50;
       h.characters[0].food = 'bread';
       if (own) h.account.unlocks.push('auto_eat');
-      h.characters[0].combat = { monsterId: 't_rat', monsterHp: 99, playerMs: 99999, monsterMs: 1, respawnMs: 0, powerStrike: false };
+      h.characters[0].combat = { monsterId: 't_rat', monsterHp: 99, playerMs: 99999, monsterMs: 1, respawnMs: 0, powerStrike: false, stagger: 0 };
       h.characters[0].hp = maxHp(h.characters[0]);
       return h;
     };
@@ -963,23 +968,63 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('abilities: refused outside a fight', !useAbility(armed(), 'c1', 'power_strike', true).ok);
   check('abilities: Power Strike arms the next attack', useAbility(a, 'c1', 'power_strike', true).ok && a.characters[0].combat!.powerStrike);
   check('abilities: cooldown blocks a second use', !useAbility(a, 'c1', 'power_strike', true).ok);
-  let tripled = false;
-  for (let t = 0; t < 300_000 && !tripled; t += 100) {
+  let staggered = false, overMax = false;
+  for (let t = 0; t < 300_000 && !staggered; t += 100) {
     if (a.characters[0].combat && !a.characters[0].combat.powerStrike && (a.characters[0].abilityCdMs.power_strike ?? 0) <= 0) useAbility(a, 'c1', 'power_strike', true);
     tick(a, 100, { active: true });
-    for (const l of a.characters[0].log.filter((x) => x.startsWith('Power Strike! You hit'))) {
+    for (const l of a.characters[0].log.filter((x) => x.startsWith('Power Strike! The '))) {
       const dmg = Number(/for (\d+)\./.exec(l)![1]);
-      if (dmg % 3 === 0 && dmg > playerMaxHit(a.characters[0])) tripled = true;
+      staggered = true;
+      if (dmg > playerMaxHit(a.characters[0])) overMax = true;
     }
   }
-  check('abilities: Power Strike triples the next hit and is then used up', tripled);
+  check('abilities (D99): a Power Strike that lands says the monster staggers and does no more than a normal hit', staggered && !overMax);
+  { // D99: a landed Power Strike pushes the monster's next two attacks back, one delay at a time
+    const g = armed();
+    g.characters[0].skillXp.hitpoints = totalXpForLevel(99);
+    g.characters[0].hp = maxHp(g.characters[0]);
+    startFight(g, 'c1', 't_rat');
+    const c = g.characters[0].combat!;
+    c.monsterHp = 1_000_000;
+    const last = () => g.characters[0].log[g.characters[0].log.length - 1] ?? '';
+    const base = Math.round(MONSTER_BY_ID.t_rat.attackSeconds * 1000);
+    let landed = false, misses = 0, delayedAgain = false;
+    for (let t = 0; t < 400_000 && !delayedAgain; t += 1) {
+      if (!c.powerStrike && !landed && (g.characters[0].abilityCdMs.power_strike ?? 0) <= 0) useAbility(g, 'c1', 'power_strike', true);
+      const armedBefore = c.powerStrike;
+      tick(g, 1, { active: true });
+      if (!landed && armedBefore && !c.powerStrike && last().startsWith('You miss')) misses += 1;
+      if (!landed && last().startsWith('Power Strike! The ')) {
+        landed = true;
+        check('abilities (D99): the landed strike delays the monster at once and still owes one delay', c.stagger === 1 && c.monsterMs >= C.STAGGER_DELAY_MS - 1, `${c.stagger} ${c.monsterMs}`);
+      } else if (landed && c.stagger === 0 && c.monsterMs > base) {
+        delayedAgain = true;
+        check('abilities (D99): the monster\'s attack after that one is delayed too, then the stagger is spent', c.monsterMs >= base + C.STAGGER_DELAY_MS - 1, String(c.monsterMs));
+      }
+    }
+    check('abilities (D99): both delays were used and the stagger is spent', landed && delayedAgain && c.stagger === 0);
+  }
+  { // D99: a swing that misses wastes the ability, and nothing is staggered
+    const g = armed();
+    g.characters[0].skillXp.hitpoints = totalXpForLevel(99);
+    g.characters[0].hp = maxHp(g.characters[0]);
+    startFight(g, 'c1', 't_wall');
+    const c = g.characters[0].combat!;
+    useAbility(g, 'c1', 'power_strike', true);
+    let missed = false;
+    for (let t = 0; t < 60_000 && !missed; t += 1) {
+      tick(g, 1, { active: true });
+      missed = (g.characters[0].log[g.characters[0].log.length - 1] ?? '').startsWith('You miss');
+    }
+    check('abilities (D99): a Power Strike that misses is wasted and staggers nothing', missed && !c.powerStrike && c.stagger === 0 && c.monsterMs <= Math.round(MONSTER_BY_ID.t_wall.attackSeconds * 1000));
+  }
   const w = armed();
   startFight(w, 'c1', 't_goblin');
   w.characters[0].combat!.monsterHp = 1e9;
   w.characters[0].hp = 10;
   w.characters[0].skillXp.attack = totalXpForLevel(5);
   useAbility(w, 'c1', 'second_wind', true);
-  check('abilities: Second Wind heals 30% of maximum hit points', w.characters[0].hp === 10 + Math.ceil(maxHp(w.characters[0]) * 0.3));
+  check('abilities (D99): Second Wind heals 15% of maximum hit points at once', w.characters[0].hp === 10 + Math.ceil(maxHp(w.characters[0]) * 0.15) && ABILITY_BY_ID.second_wind.amount === 0.15);
   const off = armed();
   startFight(off, 'c1', 't_goblin');
   catchUp(off, T0 + 3600_000);
@@ -1648,11 +1693,11 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   m10.version = 10;
   m10.account.bank = { wolf_meat: 3, bread: 2 };
   m10.account.kills = { rat: 7, goblin: 9, wolf: 4 };
-  m10.characters[0].combat = { monsterId: 'goblin', monsterHp: 5, playerMs: 0, monsterMs: 0, respawnMs: 0, powerStrike: false };
+  m10.characters[0].combat = { monsterId: 'goblin', monsterHp: 5, playerMs: 0, monsterMs: 0, respawnMs: 0, powerStrike: false, stagger: 0 };
   m10.characters[0].food = 'wolf_meat';
   m10.characters[0].loot = [{ item: 'wolf_meat', qty: 2 }];
   m10.characters[0].lootLog = [{ item: 'wolf_meat', qty: 1, rare: false, lost: false }];
-  m10.characters.push({ ...JSON.parse(JSON.stringify(m10.characters[0])), id: 'c9', name: 'Sam', combat: { monsterId: 'rat', monsterHp: 5, playerMs: 0, monsterMs: 0, respawnMs: 0, powerStrike: false } });
+  m10.characters.push({ ...JSON.parse(JSON.stringify(m10.characters[0])), id: 'c9', name: 'Sam', combat: { monsterId: 'rat', monsterHp: 5, playerMs: 0, monsterMs: 0, respawnMs: 0, powerStrike: false, stagger: 0 } });
   const mm10 = deserialize(JSON.stringify(m10));
   check('save: a version-10 save renames Wolf Meat to Beef everywhere and keeps the amounts', mm10.account.bank.beef === 3 && mm10.account.bank.bread === 2 && !('wolf_meat' in mm10.account.bank) && mm10.characters[0].food === 'beef' && mm10.characters[0].loot[0].item === 'beef' && mm10.characters[0].lootLog[0].item === 'beef');
   check('save: a version-10 save ends a fight against a removed monster, keeps one against a monster that still exists, and drops kills of removed monsters', mm10.characters[0].combat === null && mm10.characters[1].combat?.monsterId === 'rat' && mm10.account.kills.rat === 7 && !('goblin' in mm10.account.kills) && !('wolf' in mm10.account.kills));
@@ -1685,8 +1730,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   setAbilitySlot(abLow, 'c1', 0, 'power_strike');
   abLow.characters[0].abilityBar = ['power_strike', 'second_wind'];
   check('abilities: a locked ability left on a saved bar does not count', barAbilities(abLow, abLow.characters[0]).map((x) => x.id).join() === 'power_strike');
-  const shopAb: Ability = { id: 't_shop', name: 'T', effect: 'second_wind', cooldownSeconds: 5, amount: 0.1, description: 't', unlock: { kind: 'shop', price: 50 } };
-  const dropAb: Ability = { id: 't_drop', name: 'D', effect: 'second_wind', cooldownSeconds: 5, amount: 0.1, description: 'd', unlock: { kind: 'drop' } };
+  const shopAb: Ability = { id: 't_shop', name: 'T', effect: 'second_wind', kind: 'defensive' as const, cooldownSeconds: 5, amount: 0.1, description: 't', unlock: { kind: 'shop', price: 50 } };
+  const dropAb: Ability = { id: 't_drop', name: 'D', effect: 'second_wind', kind: 'defensive' as const, cooldownSeconds: 5, amount: 0.1, description: 'd', unlock: { kind: 'drop' } };
   const shopAb2: Ability = { ...shopAb, id: 't_shop2' };
   (ABILITIES as Ability[]).push(shopAb, dropAb, shopAb2);
   ABILITY_BY_ID.t_shop2 = shopAb2;

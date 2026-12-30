@@ -382,6 +382,13 @@ try {
   await click('[data-slot-play="2"]');
   await page.waitForSelector('#nav .nav');
   check('title: slot 2 starts its own fresh game while slot 1 is kept', await page.evaluate(() => Object.keys(localStorage).filter((k) => /^oathbound-save[^]*$/.test(k) && !k.endsWith('-settings') && !k.endsWith('-last')).length === 2));
+  { // D99: the Equipment page says what each ability does
+    await click('button.nav[data-page="equipment"]');
+    await page.locator('[data-etab="ability"]').first().dispatchEvent('click');
+    await page.waitForTimeout(250);
+    const t = await text('#page');
+    check('equipment (D99): the ability bar says what each ability does, its kind and its cooldown', /staggers the monster/.test(t) && /Offensive: arms your next attack/.test(t) && /Cooldown 30 seconds/.test(t) && /Defensive: works at once/.test(t) && /Cooldown 45 seconds/.test(t), t.slice(0, 200));
+  }
   await click('button.nav[data-page="prayer"]');
   { const top = (sel: string) => page.evaluate((q) => document.querySelector(q)?.getBoundingClientRect().top ?? -1, sel); const h = [await top('[data-prayerpts]'), await top('[data-card="bury_bones"]'), await top('[data-prayerrow]')]; check('prayer: the order is the altar, then the Bury Bones card, then the prayers', h[0] > 0 && h[0] < h[1] && h[1] < h[2], h.join()); }
   check('prayer: the page has the altar, the Bury Bones card and every prayer', (await text('#page')).includes('Prayer points') && (await page.locator('[data-card="bury_bones"]').count()) === 1 && (await page.locator('[data-prayerrow]').count()) === 32);

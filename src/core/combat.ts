@@ -1,7 +1,7 @@
 // Combat (D14): a visible fight, one attack at a time, advanced event by event so the result does not
 // depend on how big a tick is. The browser (small ticks) and offline catch-up (1 s ticks) agree exactly.
 import { ABILITY_BY_ID } from '../data/abilities';
-import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECONDS, RARE_DROP_CHANCE, REDEMPTION_HEAL, REDEMPTION_PERCENT, REGEN_FRACTION } from '../data/constants';
+import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECONDS, RARE_DROP_CHANCE, REDEMPTION_HEAL, REDEMPTION_PERCENT, REGEN_FRACTION, STAGGER_DELAY_MS } from '../data/constants';
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { eatOne } from './food';
@@ -9,7 +9,7 @@ import { combatStyle, chosenAmmo, chosenSpell, suppliesLeft, trainingSplit, STYL
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
-import type { Character, GameState, LootLogEntry } from './state';
+import type { Character, Combat, GameState, LootLogEntry } from './state';
 import { credit, creditDeath, type TickReport } from './report';
 
 function roll(state: GameState): number {
@@ -44,16 +44,20 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
   }
   if (style === 'ranged') state.account.bank[chosenAmmo(ch)!.id] -= 1;
   if (style === 'magic') for (const r of chosenSpell(ch)!.cost) state.account.bank[r.item] -= r.qty;
-  const multiplier = c.powerStrike ? ABILITY_BY_ID.power_strike.amount : 1;
   const strike = c.powerStrike;
   c.powerStrike = false;
   if (roll(state) >= playerHitChance(ch, m.defence)) {
     say(ch, `You miss the ${m.name}.`);
     return;
   }
-  const dmg = Math.round(rollInt(state, 1, playerMaxHit(ch)) * multiplier * weaknessMultiplier(ch, m));
+  // D99: Power Strike does its normal damage; a swing that lands staggers the monster, and a miss wastes it.
+  if (strike) {
+    c.stagger = ABILITY_BY_ID.power_strike.amount;
+    stagger(c);
+  }
+  const dmg = Math.round(rollInt(state, 1, playerMaxHit(ch)) * weaknessMultiplier(ch, m));
   c.monsterHp -= dmg;
-  say(ch, `${strike ? 'Power Strike! ' : ''}${style === 'magic' ? `You cast ${chosenSpell(ch)?.name ?? 'a spell'} and hit` : style === 'ranged' ? 'Your arrow hits' : 'You hit'} the ${m.name} for ${dmg}.`);
+  say(ch, `${strike ? `Power Strike! The ${m.name} staggers. ` : ''}${style === 'magic' ? `You cast ${chosenSpell(ch)?.name ?? 'a spell'} and hit` : style === 'ranged' ? 'Your arrow hits' : 'You hit'} the ${m.name} for ${dmg}.`);
   if (c.monsterHp > 0) return;
 
   say(ch, `The ${m.name} dies.`);
@@ -90,6 +94,7 @@ function monsterAttack(state: GameState, ch: Character, report: TickReport): voi
   const c = ch.combat!;
   const m = MONSTER_BY_ID[c.monsterId];
   c.monsterMs = Math.round(m.attackSeconds * 1000);
+  stagger(c);
   if (roll(state) >= hitChance(m.accuracy, defenceRating(ch))) {
     say(ch, `The ${m.name} misses you.`);
     return;
@@ -141,6 +146,13 @@ function regen(ch: Character): void {
   ch.hp = Math.min(top, ch.hp + Math.ceil(top * REGEN_FRACTION));
 }
 
+/** Push the monster's next attack back while a stagger is owed (D99), one of its attacks at a time. */
+function stagger(c: Combat): void {
+  if (c.stagger <= 0) return;
+  c.stagger -= 1;
+  c.monsterMs += STAGGER_DELAY_MS;
+}
+
 /** Advance one character's fight, regeneration and ability cooldowns by `dtMs`, event by event. */
 export function advanceCharacter(state: GameState, ch: Character, dtMs: number, report: TickReport, active: boolean): void {
   for (const id of Object.keys(ch.abilityCdMs)) ch.abilityCdMs[id] = Math.max(0, ch.abilityCdMs[id] - dtMs);
@@ -189,6 +201,7 @@ export function advanceCharacter(state: GameState, ch: Character, dtMs: number, 
       ch.combat.monsterHp = m.hitpoints;
       ch.combat.playerMs = playerAttackMs(ch);
       ch.combat.monsterMs = Math.round(m.attackSeconds * 1000);
+      ch.combat.stagger = 0;
       say(ch, `A ${m.name} appears.`);
     }
     if (draining && ch.prayerMs <= 0) {

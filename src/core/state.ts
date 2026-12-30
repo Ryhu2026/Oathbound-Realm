@@ -21,8 +21,10 @@ export interface Combat {
   monsterMs: number;
   /** Above zero while waiting for the next monster. */
   respawnMs: number;
-  /** Power Strike is armed: the next attack is multiplied. */
+  /** Power Strike is armed: the next attack that lands staggers the monster (D99). */
   powerStrike: boolean;
+  /** How many of the monster's coming attacks are still delayed by a stagger (D99). */
+  stagger: number;
 }
 
 export interface LootLogEntry {

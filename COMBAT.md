@@ -255,10 +255,12 @@ Usable only in a fight and only in an active session; each has its own cooldown,
 
 | Id | Name | Effect | Cooldown seconds | Amount | Unlock |
 |---|---|---|---|---|---|
-| power_strike | Power Strike | power_strike | 14 | 3 | Attack level 1 |
-| second_wind | Second Wind | second_wind | 30 | 0.3 | Attack level 5 |
+| power_strike | Power Strike | power_strike | 30 | 2 | Attack level 1 |
+| second_wind | Second Wind | second_wind | 45 | 0.15 | Attack level 5 |
 
-Power Strike: your next attack deals triple damage if it hits (the attack is used up either way). Second Wind: heal 30% of maximum hit points, rounded up.
+**Offensive and defensive (D99).** An offensive ability arms the next swing, shot or cast and takes effect when that attack lands; a defensive one works the moment it is used. The bar editor shows each ability's kind, what it does and its cooldown.
+
+Power Strike (offensive): the next attack keeps its normal damage, and when it lands the monster staggers, so each of its next `amount` attacks comes `STAGGER_DELAY_MS` later. A swing that misses wastes it, and the cooldown runs either way. Second Wind (defensive): heals `amount` of maximum hit points at once, rounded up, and clears anything harmful on the character; it costs no food. Nothing harmful exists yet, so that part has nothing to clear until status effects are built.
 
 ## Prayers
 
