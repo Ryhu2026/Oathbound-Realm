@@ -8,7 +8,7 @@ The XP curve is the Old School RuneScape table, also used by Melvor Idle (D94): 
 
 **Rare finds (D96).** A skill action can carry rare finds: an item and a chance, rolled once per completed action, also while away. A find goes to the Bank with a notice; the card shows "Rare: Item (chance)". No action has one yet.
 
-**Pace (D95).** With the OSRS table, one character always on the best action it may do reaches level 99 in: Mining 238 h, Woodcutting 237 h, Fishing 224 h, Thieving 231 h, Archaeology 251 h (level 50 in 3 to 5 h, level 70 in 16 to 21 h). Higher actions give more XP per hour (the top ore about 7.8 times copper, the top tree about 5.2 times the Normal Tree). Smelting copies the ore's XP and a plank the tree's, so they moved with them. Cooking, Smithing and Crafting are not retuned yet; Prayer and Runecrafting have too few actions to reach the target.
+**Pace (D95, D97).** With the OSRS table, one character always on the best action it may do (its inputs in the Bank) reaches level 99 in: Mining 238 h, Woodcutting 237 h, Fishing 224 h, Thieving 231 h, Archaeology 251 h, Smithing 244 h, Cooking 218 h, Crafting 237 h (level 50 in 1 to 5 h, level 70 in about 16 to 21 h). Higher actions give more XP per hour (the top ore about 7.8 times copper, the top tree about 5.2 times the Normal Tree). A bar gives half its ore's XP and Smithing is trained by making gear; a plank takes its tree's level, XP and time. Prayer and Runecrafting have too few actions to reach the target until their new bones and runes come.
 
 ## Skill list
 
@@ -120,88 +120,88 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | mine_oricalcum | mining | Oricalcum Ore | 50 | 4 | 52 | none | 1 oricalcum_ore |
 | mine_titanite | mining | Titanite Ore | 64 | 5 | 67 | none | 1 titanite_ore |
 | mine_cinderite | mining | Cinderite Ore | 76 | 5 | 78 | none | 1 cinderite_ore |
-| smelt_bronze_bar | smithing | Bronze Bar | 1 | 3 | 5 | 1 copper_ore, 1 tin_ore | 1 bronze_bar |
-| smelt_iron_bar | smithing | Iron Bar | 15 | 4 | 11 | 1 iron_ore | 1 iron_bar |
-| smelt_silver_bar | smithing | Silver Bar | 20 | 5 | 15 | 1 silver_ore | 1 silver_bar |
-| smelt_gold_bar | smithing | Gold Bar | 28 | 5 | 19 | 1 gold_ore | 1 gold_bar |
-| smelt_steel_bar | smithing | Steel Bar | 30 | 5 | 23 | 1 iron_ore, 2 coal | 1 steel_bar |
-| smith_bronze_sword | smithing | Bronze Sword | 3 | 5 | 20 | 2 bronze_bar | 1 bronze_sword |
-| smith_bronze_dagger | smithing | Bronze Dagger | 2 | 4 | 13 | 1 bronze_bar | 1 bronze_dagger |
-| smith_bronze_mace | smithing | Bronze Mace | 4 | 6 | 30 | 3 bronze_bar | 1 bronze_mace |
-| smith_iron_sword | smithing | Iron Sword | 18 | 6 | 45 | 2 iron_bar | 1 iron_sword |
-| smith_iron_dagger | smithing | Iron Dagger | 17 | 5 | 28 | 1 iron_bar | 1 iron_dagger |
-| smith_iron_mace | smithing | Iron Mace | 19 | 7 | 68 | 3 iron_bar | 1 iron_mace |
-| smith_steel_sword | smithing | Steel Sword | 33 | 7 | 80 | 2 steel_bar | 1 steel_sword |
-| smith_steel_dagger | smithing | Steel Dagger | 32 | 6 | 50 | 1 steel_bar | 1 steel_dagger |
-| smith_steel_mace | smithing | Steel Mace | 34 | 8 | 120 | 3 steel_bar | 1 steel_mace |
-| smith_bronze_helmet | smithing | Bronze Helmet | 3 | 5 | 12 | 1 bronze_bar | 1 bronze_helmet |
-| smith_bronze_boots | smithing | Bronze Boots | 4 | 5 | 12 | 1 bronze_bar | 1 bronze_boots |
-| smith_bronze_gloves | smithing | Bronze Gloves | 5 | 5 | 12 | 1 bronze_bar | 1 bronze_gloves |
-| smith_bronze_shield | smithing | Bronze Shield | 6 | 6 | 20 | 2 bronze_bar | 1 bronze_shield |
-| smith_bronze_legs | smithing | Bronze Legs | 7 | 6 | 20 | 2 bronze_bar | 1 bronze_legs |
-| smith_bronze_body | smithing | Bronze Body | 8 | 7 | 30 | 3 bronze_bar | 1 bronze_body |
-| smith_iron_helmet | smithing | Iron Helmet | 18 | 6 | 28 | 1 iron_bar | 1 iron_helmet |
-| smith_iron_boots | smithing | Iron Boots | 19 | 6 | 28 | 1 iron_bar | 1 iron_boots |
-| smith_iron_gloves | smithing | Iron Gloves | 20 | 6 | 28 | 1 iron_bar | 1 iron_gloves |
-| smith_iron_shield | smithing | Iron Shield | 21 | 7 | 45 | 2 iron_bar | 1 iron_shield |
-| smith_iron_legs | smithing | Iron Legs | 22 | 7 | 45 | 2 iron_bar | 1 iron_legs |
-| smith_iron_body | smithing | Iron Body | 23 | 8 | 67 | 3 iron_bar | 1 iron_body |
-| smith_steel_helmet | smithing | Steel Helmet | 33 | 7 | 50 | 1 steel_bar | 1 steel_helmet |
-| smith_steel_boots | smithing | Steel Boots | 34 | 7 | 50 | 1 steel_bar | 1 steel_boots |
-| smith_steel_gloves | smithing | Steel Gloves | 35 | 7 | 50 | 1 steel_bar | 1 steel_gloves |
-| smith_steel_shield | smithing | Steel Shield | 36 | 8 | 80 | 2 steel_bar | 1 steel_shield |
-| smith_steel_legs | smithing | Steel Legs | 37 | 8 | 80 | 2 steel_bar | 1 steel_legs |
-| smith_steel_body | smithing | Steel Body | 38 | 9 | 120 | 3 steel_bar | 1 steel_body |
-| smelt_mithril_bar | smithing | Mithril Bar | 35 | 5 | 37 | 1 mithril_ore | 1 mithril_bar |
-| smelt_adamantite_bar | smithing | Adamantite Bar | 40 | 5 | 44 | 1 adamantite_ore | 1 adamantite_bar |
-| smelt_oricalcum_bar | smithing | Oricalcum Bar | 50 | 5 | 52 | 1 oricalcum_ore | 1 oricalcum_bar |
-| smelt_titanite_bar | smithing | Titanite Bar | 64 | 5 | 67 | 1 titanite_ore | 1 titanite_bar |
-| smelt_cinderite_bar | smithing | Cinderite Bar | 76 | 5 | 78 | 1 cinderite_ore | 1 cinderite_bar |
-| smith_mithril_sword | smithing | Mithril Sword | 38 | 7 | 120 | 2 mithril_bar | 1 mithril_sword |
-| smith_mithril_dagger | smithing | Mithril Dagger | 37 | 6 | 75 | 1 mithril_bar | 1 mithril_dagger |
-| smith_mithril_mace | smithing | Mithril Mace | 39 | 8 | 180 | 3 mithril_bar | 1 mithril_mace |
-| smith_mithril_helmet | smithing | Mithril Helmet | 38 | 7 | 75 | 1 mithril_bar | 1 mithril_helmet |
-| smith_mithril_boots | smithing | Mithril Boots | 39 | 7 | 75 | 1 mithril_bar | 1 mithril_boots |
-| smith_mithril_gloves | smithing | Mithril Gloves | 40 | 7 | 75 | 1 mithril_bar | 1 mithril_gloves |
-| smith_mithril_shield | smithing | Mithril Shield | 41 | 8 | 120 | 2 mithril_bar | 1 mithril_shield |
-| smith_mithril_legs | smithing | Mithril Legs | 42 | 8 | 120 | 2 mithril_bar | 1 mithril_legs |
-| smith_mithril_body | smithing | Mithril Body | 43 | 9 | 180 | 3 mithril_bar | 1 mithril_body |
-| smith_adamantite_sword | smithing | Adamantite Sword | 43 | 8 | 160 | 2 adamantite_bar | 1 adamantite_sword |
-| smith_adamantite_dagger | smithing | Adamantite Dagger | 42 | 7 | 100 | 1 adamantite_bar | 1 adamantite_dagger |
-| smith_adamantite_mace | smithing | Adamantite Mace | 44 | 9 | 240 | 3 adamantite_bar | 1 adamantite_mace |
-| smith_adamantite_helmet | smithing | Adamantite Helmet | 43 | 8 | 100 | 1 adamantite_bar | 1 adamantite_helmet |
-| smith_adamantite_boots | smithing | Adamantite Boots | 44 | 8 | 100 | 1 adamantite_bar | 1 adamantite_boots |
-| smith_adamantite_gloves | smithing | Adamantite Gloves | 45 | 8 | 100 | 1 adamantite_bar | 1 adamantite_gloves |
-| smith_adamantite_shield | smithing | Adamantite Shield | 46 | 9 | 160 | 2 adamantite_bar | 1 adamantite_shield |
-| smith_adamantite_legs | smithing | Adamantite Legs | 47 | 9 | 160 | 2 adamantite_bar | 1 adamantite_legs |
-| smith_adamantite_body | smithing | Adamantite Body | 48 | 10 | 240 | 3 adamantite_bar | 1 adamantite_body |
-| smith_oricalcum_sword | smithing | Oricalcum Sword | 53 | 9 | 200 | 2 oricalcum_bar | 1 oricalcum_sword |
-| smith_oricalcum_dagger | smithing | Oricalcum Dagger | 52 | 8 | 125 | 1 oricalcum_bar | 1 oricalcum_dagger |
-| smith_oricalcum_mace | smithing | Oricalcum Mace | 54 | 10 | 300 | 3 oricalcum_bar | 1 oricalcum_mace |
-| smith_oricalcum_helmet | smithing | Oricalcum Helmet | 53 | 9 | 125 | 1 oricalcum_bar | 1 oricalcum_helmet |
-| smith_oricalcum_boots | smithing | Oricalcum Boots | 54 | 9 | 125 | 1 oricalcum_bar | 1 oricalcum_boots |
-| smith_oricalcum_gloves | smithing | Oricalcum Gloves | 55 | 9 | 125 | 1 oricalcum_bar | 1 oricalcum_gloves |
-| smith_oricalcum_shield | smithing | Oricalcum Shield | 56 | 10 | 200 | 2 oricalcum_bar | 1 oricalcum_shield |
-| smith_oricalcum_legs | smithing | Oricalcum Legs | 57 | 10 | 200 | 2 oricalcum_bar | 1 oricalcum_legs |
-| smith_oricalcum_body | smithing | Oricalcum Body | 58 | 11 | 300 | 3 oricalcum_bar | 1 oricalcum_body |
-| smith_titanite_sword | smithing | Titanite Sword | 67 | 10 | 240 | 2 titanite_bar | 1 titanite_sword |
-| smith_titanite_dagger | smithing | Titanite Dagger | 66 | 9 | 150 | 1 titanite_bar | 1 titanite_dagger |
-| smith_titanite_mace | smithing | Titanite Mace | 68 | 11 | 360 | 3 titanite_bar | 1 titanite_mace |
-| smith_titanite_helmet | smithing | Titanite Helmet | 67 | 10 | 150 | 1 titanite_bar | 1 titanite_helmet |
-| smith_titanite_boots | smithing | Titanite Boots | 68 | 10 | 150 | 1 titanite_bar | 1 titanite_boots |
-| smith_titanite_gloves | smithing | Titanite Gloves | 69 | 10 | 150 | 1 titanite_bar | 1 titanite_gloves |
-| smith_titanite_shield | smithing | Titanite Shield | 70 | 11 | 240 | 2 titanite_bar | 1 titanite_shield |
-| smith_titanite_legs | smithing | Titanite Legs | 71 | 11 | 240 | 2 titanite_bar | 1 titanite_legs |
-| smith_titanite_body | smithing | Titanite Body | 72 | 12 | 360 | 3 titanite_bar | 1 titanite_body |
-| smith_cinderite_sword | smithing | Cinderite Sword | 79 | 11 | 280 | 2 cinderite_bar | 1 cinderite_sword |
-| smith_cinderite_dagger | smithing | Cinderite Dagger | 78 | 10 | 175 | 1 cinderite_bar | 1 cinderite_dagger |
-| smith_cinderite_mace | smithing | Cinderite Mace | 80 | 12 | 420 | 3 cinderite_bar | 1 cinderite_mace |
-| smith_cinderite_helmet | smithing | Cinderite Helmet | 79 | 11 | 175 | 1 cinderite_bar | 1 cinderite_helmet |
-| smith_cinderite_boots | smithing | Cinderite Boots | 80 | 11 | 175 | 1 cinderite_bar | 1 cinderite_boots |
-| smith_cinderite_gloves | smithing | Cinderite Gloves | 81 | 11 | 175 | 1 cinderite_bar | 1 cinderite_gloves |
-| smith_cinderite_shield | smithing | Cinderite Shield | 82 | 12 | 280 | 2 cinderite_bar | 1 cinderite_shield |
-| smith_cinderite_legs | smithing | Cinderite Legs | 83 | 12 | 280 | 2 cinderite_bar | 1 cinderite_legs |
-| smith_cinderite_body | smithing | Cinderite Body | 84 | 13 | 420 | 3 cinderite_bar | 1 cinderite_body |
+| smelt_bronze_bar | smithing | Bronze Bar | 1 | 3 | 3 | 1 copper_ore, 1 tin_ore | 1 bronze_bar |
+| smelt_iron_bar | smithing | Iron Bar | 15 | 4 | 6 | 1 iron_ore | 1 iron_bar |
+| smelt_silver_bar | smithing | Silver Bar | 20 | 5 | 8 | 1 silver_ore | 1 silver_bar |
+| smelt_gold_bar | smithing | Gold Bar | 28 | 5 | 10 | 1 gold_ore | 1 gold_bar |
+| smelt_steel_bar | smithing | Steel Bar | 30 | 5 | 12 | 1 iron_ore, 2 coal | 1 steel_bar |
+| smith_bronze_sword | smithing | Bronze Sword | 3 | 5 | 6 | 2 bronze_bar | 1 bronze_sword |
+| smith_bronze_dagger | smithing | Bronze Dagger | 2 | 4 | 4 | 1 bronze_bar | 1 bronze_dagger |
+| smith_bronze_mace | smithing | Bronze Mace | 4 | 6 | 9 | 3 bronze_bar | 1 bronze_mace |
+| smith_iron_sword | smithing | Iron Sword | 18 | 6 | 15 | 2 iron_bar | 1 iron_sword |
+| smith_iron_dagger | smithing | Iron Dagger | 17 | 5 | 9 | 1 iron_bar | 1 iron_dagger |
+| smith_iron_mace | smithing | Iron Mace | 19 | 7 | 22 | 3 iron_bar | 1 iron_mace |
+| smith_steel_sword | smithing | Steel Sword | 33 | 7 | 28 | 2 steel_bar | 1 steel_sword |
+| smith_steel_dagger | smithing | Steel Dagger | 32 | 6 | 18 | 1 steel_bar | 1 steel_dagger |
+| smith_steel_mace | smithing | Steel Mace | 34 | 8 | 43 | 3 steel_bar | 1 steel_mace |
+| smith_bronze_helmet | smithing | Bronze Helmet | 3 | 5 | 4 | 1 bronze_bar | 1 bronze_helmet |
+| smith_bronze_boots | smithing | Bronze Boots | 4 | 5 | 4 | 1 bronze_bar | 1 bronze_boots |
+| smith_bronze_gloves | smithing | Bronze Gloves | 5 | 5 | 4 | 1 bronze_bar | 1 bronze_gloves |
+| smith_bronze_shield | smithing | Bronze Shield | 6 | 6 | 6 | 2 bronze_bar | 1 bronze_shield |
+| smith_bronze_legs | smithing | Bronze Legs | 7 | 6 | 6 | 2 bronze_bar | 1 bronze_legs |
+| smith_bronze_body | smithing | Bronze Body | 8 | 7 | 9 | 3 bronze_bar | 1 bronze_body |
+| smith_iron_helmet | smithing | Iron Helmet | 18 | 6 | 9 | 1 iron_bar | 1 iron_helmet |
+| smith_iron_boots | smithing | Iron Boots | 19 | 6 | 9 | 1 iron_bar | 1 iron_boots |
+| smith_iron_gloves | smithing | Iron Gloves | 20 | 6 | 9 | 1 iron_bar | 1 iron_gloves |
+| smith_iron_shield | smithing | Iron Shield | 21 | 7 | 15 | 2 iron_bar | 1 iron_shield |
+| smith_iron_legs | smithing | Iron Legs | 22 | 7 | 15 | 2 iron_bar | 1 iron_legs |
+| smith_iron_body | smithing | Iron Body | 23 | 8 | 22 | 3 iron_bar | 1 iron_body |
+| smith_steel_helmet | smithing | Steel Helmet | 33 | 7 | 18 | 1 steel_bar | 1 steel_helmet |
+| smith_steel_boots | smithing | Steel Boots | 34 | 7 | 18 | 1 steel_bar | 1 steel_boots |
+| smith_steel_gloves | smithing | Steel Gloves | 35 | 7 | 18 | 1 steel_bar | 1 steel_gloves |
+| smith_steel_shield | smithing | Steel Shield | 36 | 8 | 29 | 2 steel_bar | 1 steel_shield |
+| smith_steel_legs | smithing | Steel Legs | 37 | 8 | 29 | 2 steel_bar | 1 steel_legs |
+| smith_steel_body | smithing | Steel Body | 38 | 9 | 43 | 3 steel_bar | 1 steel_body |
+| smelt_mithril_bar | smithing | Mithril Bar | 35 | 5 | 19 | 1 mithril_ore | 1 mithril_bar |
+| smelt_adamantite_bar | smithing | Adamantite Bar | 40 | 5 | 22 | 1 adamantite_ore | 1 adamantite_bar |
+| smelt_oricalcum_bar | smithing | Oricalcum Bar | 50 | 5 | 26 | 1 oricalcum_ore | 1 oricalcum_bar |
+| smelt_titanite_bar | smithing | Titanite Bar | 64 | 5 | 34 | 1 titanite_ore | 1 titanite_bar |
+| smelt_cinderite_bar | smithing | Cinderite Bar | 76 | 5 | 39 | 1 cinderite_ore | 1 cinderite_bar |
+| smith_mithril_sword | smithing | Mithril Sword | 38 | 7 | 43 | 2 mithril_bar | 1 mithril_sword |
+| smith_mithril_dagger | smithing | Mithril Dagger | 37 | 6 | 27 | 1 mithril_bar | 1 mithril_dagger |
+| smith_mithril_mace | smithing | Mithril Mace | 39 | 8 | 66 | 3 mithril_bar | 1 mithril_mace |
+| smith_mithril_helmet | smithing | Mithril Helmet | 38 | 7 | 27 | 1 mithril_bar | 1 mithril_helmet |
+| smith_mithril_boots | smithing | Mithril Boots | 39 | 7 | 27 | 1 mithril_bar | 1 mithril_boots |
+| smith_mithril_gloves | smithing | Mithril Gloves | 40 | 7 | 27 | 1 mithril_bar | 1 mithril_gloves |
+| smith_mithril_shield | smithing | Mithril Shield | 41 | 8 | 44 | 2 mithril_bar | 1 mithril_shield |
+| smith_mithril_legs | smithing | Mithril Legs | 42 | 8 | 44 | 2 mithril_bar | 1 mithril_legs |
+| smith_mithril_body | smithing | Mithril Body | 43 | 9 | 67 | 3 mithril_bar | 1 mithril_body |
+| smith_adamantite_sword | smithing | Adamantite Sword | 43 | 8 | 59 | 2 adamantite_bar | 1 adamantite_sword |
+| smith_adamantite_dagger | smithing | Adamantite Dagger | 42 | 7 | 37 | 1 adamantite_bar | 1 adamantite_dagger |
+| smith_adamantite_mace | smithing | Adamantite Mace | 44 | 9 | 90 | 3 adamantite_bar | 1 adamantite_mace |
+| smith_adamantite_helmet | smithing | Adamantite Helmet | 43 | 8 | 37 | 1 adamantite_bar | 1 adamantite_helmet |
+| smith_adamantite_boots | smithing | Adamantite Boots | 44 | 8 | 37 | 1 adamantite_bar | 1 adamantite_boots |
+| smith_adamantite_gloves | smithing | Adamantite Gloves | 45 | 8 | 37 | 1 adamantite_bar | 1 adamantite_gloves |
+| smith_adamantite_shield | smithing | Adamantite Shield | 46 | 9 | 60 | 2 adamantite_bar | 1 adamantite_shield |
+| smith_adamantite_legs | smithing | Adamantite Legs | 47 | 9 | 61 | 2 adamantite_bar | 1 adamantite_legs |
+| smith_adamantite_body | smithing | Adamantite Body | 48 | 10 | 91 | 3 adamantite_bar | 1 adamantite_body |
+| smith_oricalcum_sword | smithing | Oricalcum Sword | 53 | 9 | 78 | 2 oricalcum_bar | 1 oricalcum_sword |
+| smith_oricalcum_dagger | smithing | Oricalcum Dagger | 52 | 8 | 48 | 1 oricalcum_bar | 1 oricalcum_dagger |
+| smith_oricalcum_mace | smithing | Oricalcum Mace | 54 | 10 | 117 | 3 oricalcum_bar | 1 oricalcum_mace |
+| smith_oricalcum_helmet | smithing | Oricalcum Helmet | 53 | 9 | 49 | 1 oricalcum_bar | 1 oricalcum_helmet |
+| smith_oricalcum_boots | smithing | Oricalcum Boots | 54 | 9 | 49 | 1 oricalcum_bar | 1 oricalcum_boots |
+| smith_oricalcum_gloves | smithing | Oricalcum Gloves | 55 | 9 | 49 | 1 oricalcum_bar | 1 oricalcum_gloves |
+| smith_oricalcum_shield | smithing | Oricalcum Shield | 56 | 10 | 79 | 2 oricalcum_bar | 1 oricalcum_shield |
+| smith_oricalcum_legs | smithing | Oricalcum Legs | 57 | 10 | 79 | 2 oricalcum_bar | 1 oricalcum_legs |
+| smith_oricalcum_body | smithing | Oricalcum Body | 58 | 11 | 120 | 3 oricalcum_bar | 1 oricalcum_body |
+| smith_titanite_sword | smithing | Titanite Sword | 67 | 10 | 100 | 2 titanite_bar | 1 titanite_sword |
+| smith_titanite_dagger | smithing | Titanite Dagger | 66 | 9 | 62 | 1 titanite_bar | 1 titanite_dagger |
+| smith_titanite_mace | smithing | Titanite Mace | 68 | 11 | 150 | 3 titanite_bar | 1 titanite_mace |
+| smith_titanite_helmet | smithing | Titanite Helmet | 67 | 10 | 62 | 1 titanite_bar | 1 titanite_helmet |
+| smith_titanite_boots | smithing | Titanite Boots | 68 | 10 | 63 | 1 titanite_bar | 1 titanite_boots |
+| smith_titanite_gloves | smithing | Titanite Gloves | 69 | 10 | 63 | 1 titanite_bar | 1 titanite_gloves |
+| smith_titanite_shield | smithing | Titanite Shield | 70 | 11 | 101 | 2 titanite_bar | 1 titanite_shield |
+| smith_titanite_legs | smithing | Titanite Legs | 71 | 11 | 101 | 2 titanite_bar | 1 titanite_legs |
+| smith_titanite_body | smithing | Titanite Body | 72 | 12 | 153 | 3 titanite_bar | 1 titanite_body |
+| smith_cinderite_sword | smithing | Cinderite Sword | 79 | 11 | 122 | 2 cinderite_bar | 1 cinderite_sword |
+| smith_cinderite_dagger | smithing | Cinderite Dagger | 78 | 10 | 76 | 1 cinderite_bar | 1 cinderite_dagger |
+| smith_cinderite_mace | smithing | Cinderite Mace | 80 | 12 | 185 | 3 cinderite_bar | 1 cinderite_mace |
+| smith_cinderite_helmet | smithing | Cinderite Helmet | 79 | 11 | 77 | 1 cinderite_bar | 1 cinderite_helmet |
+| smith_cinderite_boots | smithing | Cinderite Boots | 80 | 11 | 77 | 1 cinderite_bar | 1 cinderite_boots |
+| smith_cinderite_gloves | smithing | Cinderite Gloves | 81 | 11 | 77 | 1 cinderite_bar | 1 cinderite_gloves |
+| smith_cinderite_shield | smithing | Cinderite Shield | 82 | 12 | 124 | 2 cinderite_bar | 1 cinderite_shield |
+| smith_cinderite_legs | smithing | Cinderite Legs | 83 | 12 | 125 | 2 cinderite_bar | 1 cinderite_legs |
+| smith_cinderite_body | smithing | Cinderite Body | 84 | 13 | 188 | 3 cinderite_bar | 1 cinderite_body |
 | bury_bones | prayer | Bury Bones | 1 | 2 | 5 | 1 bones | none |
 | fish_carp | fishing | Carp | 1 | 3 | 5 | none | 1 raw_carp |
 | fish_tench | fishing | Tench | 12 | 4 | 12 | none | 1 raw_tench |
@@ -218,21 +218,21 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | fish_swordfish | fishing | Swordfish | 50 | 7 | 84 | none | 1 raw_swordfish |
 | fish_king_crab | fishing | King Crab | 60 | 8 | 115 | none | 1 raw_king_crab |
 | fish_shark | fishing | Shark | 70 | 9 | 148 | none | 1 raw_shark |
-| cook_carp | cooking | Carp | 1 | 3 | 12 | 1 raw_carp | 1 cooked_carp |
-| cook_tench | cooking | Tench | 12 | 3 | 27 | 1 raw_tench | 1 cooked_tench |
-| cook_eel | cooking | Eel | 22 | 3 | 48 | 1 raw_eel | 1 cooked_eel |
-| cook_trout | cooking | Trout | 15 | 3 | 36 | 1 raw_trout | 1 cooked_trout |
-| cook_salmon | cooking | Salmon | 25 | 3 | 60 | 1 raw_salmon | 1 cooked_salmon |
-| cook_pike | cooking | Pike | 35 | 3 | 90 | 1 raw_pike | 1 cooked_pike |
-| cook_shrimp | cooking | Shrimp | 1 | 3 | 12 | 1 raw_shrimp | 1 cooked_shrimp |
-| cook_sardine | cooking | Sardine | 8 | 3 | 21 | 1 raw_sardine | 1 cooked_sardine |
-| cook_herring | cooking | Herring | 15 | 3 | 33 | 1 raw_herring | 1 cooked_herring |
-| cook_crab | cooking | Crab | 25 | 3 | 57 | 1 raw_crab | 1 cooked_crab |
-| cook_lobster | cooking | Lobster | 40 | 3 | 105 | 1 raw_lobster | 1 cooked_lobster |
-| cook_tuna | cooking | Tuna | 35 | 3 | 98 | 1 raw_tuna | 1 cooked_tuna |
-| cook_swordfish | cooking | Swordfish | 50 | 3 | 150 | 1 raw_swordfish | 1 cooked_swordfish |
-| cook_king_crab | cooking | King Crab | 60 | 3 | 195 | 1 raw_king_crab | 1 cooked_king_crab |
-| cook_shark | cooking | Shark | 70 | 3 | 240 | 1 raw_shark | 1 cooked_shark |
+| cook_carp | cooking | Carp | 1 | 3 | 2 | 1 raw_carp | 1 cooked_carp |
+| cook_tench | cooking | Tench | 12 | 3 | 4 | 1 raw_tench | 1 cooked_tench |
+| cook_eel | cooking | Eel | 22 | 3 | 8 | 1 raw_eel | 1 cooked_eel |
+| cook_trout | cooking | Trout | 15 | 3 | 6 | 1 raw_trout | 1 cooked_trout |
+| cook_salmon | cooking | Salmon | 25 | 3 | 10 | 1 raw_salmon | 1 cooked_salmon |
+| cook_pike | cooking | Pike | 35 | 3 | 16 | 1 raw_pike | 1 cooked_pike |
+| cook_shrimp | cooking | Shrimp | 1 | 3 | 2 | 1 raw_shrimp | 1 cooked_shrimp |
+| cook_sardine | cooking | Sardine | 8 | 3 | 3 | 1 raw_sardine | 1 cooked_sardine |
+| cook_herring | cooking | Herring | 15 | 3 | 5 | 1 raw_herring | 1 cooked_herring |
+| cook_crab | cooking | Crab | 25 | 3 | 10 | 1 raw_crab | 1 cooked_crab |
+| cook_lobster | cooking | Lobster | 40 | 3 | 20 | 1 raw_lobster | 1 cooked_lobster |
+| cook_tuna | cooking | Tuna | 35 | 3 | 18 | 1 raw_tuna | 1 cooked_tuna |
+| cook_swordfish | cooking | Swordfish | 50 | 3 | 29 | 1 raw_swordfish | 1 cooked_swordfish |
+| cook_king_crab | cooking | King Crab | 60 | 3 | 40 | 1 raw_king_crab | 1 cooked_king_crab |
+| cook_shark | cooking | Shark | 70 | 3 | 52 | 1 raw_shark | 1 cooked_shark |
 | pickpocket_villager | thieving | Villager | 1 | 2 | 4 | none | 6 coins |
 | pickpocket_farmer | thieving | Farmer | 10 | 3 | 11 | none | 14 coins |
 | open_rusty_chest | thieving | Rusty Chest | 15 | 4 | 20 | none | 20 coins, 2 copper_ore |
@@ -250,14 +250,14 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | craft_silver_necklace | crafting | Silver Necklace | 1 | 2 | 10 | 1 silver_bar | 1 silver_necklace |
 | craft_silver_key | crafting | Silver Key | 1 | 2 | 10 | 1 silver_bar | 1 silver_key |
 | craft_leather | crafting | Leather | 1 | 2 | 3 | 1 cowhide | 1 leather |
-| craft_plank | crafting | Plank | 1 | 2 | 9 | 2 normal_logs | 1 plank |
-| craft_oak_plank | crafting | Oak Plank | 10 | 2 | 23 | 2 oak_logs | 1 oak_plank |
-| craft_willow_plank | crafting | Willow Plank | 25 | 2 | 46 | 2 willow_logs | 1 willow_plank |
-| craft_amberwood_plank | crafting | Amberwood Plank | 35 | 2 | 37 | 2 amberwood_logs | 1 amberwood_plank |
-| craft_duskwood_plank | crafting | Duskwood Plank | 40 | 2 | 44 | 2 duskwood_logs | 1 duskwood_plank |
-| craft_elderwood_plank | crafting | Elderwood Plank | 50 | 2 | 52 | 2 elderwood_logs | 1 elderwood_plank |
-| craft_prismwood_plank | crafting | Prismwood Plank | 64 | 2 | 67 | 2 prismwood_logs | 1 prismwood_plank |
-| craft_aetherbark_plank | crafting | Aetherbark Plank | 76 | 2 | 78 | 2 aetherbark_logs | 1 aetherbark_plank |
+| craft_plank | crafting | Plank | 1 | 3 | 9 | 2 normal_logs | 1 plank |
+| craft_oak_plank | crafting | Oak Plank | 10 | 4 | 23 | 2 oak_logs | 1 oak_plank |
+| craft_willow_plank | crafting | Willow Plank | 25 | 5 | 46 | 2 willow_logs | 1 willow_plank |
+| craft_amberwood_plank | crafting | Amberwood Plank | 35 | 4 | 37 | 2 amberwood_logs | 1 amberwood_plank |
+| craft_duskwood_plank | crafting | Duskwood Plank | 40 | 4 | 44 | 2 duskwood_logs | 1 duskwood_plank |
+| craft_elderwood_plank | crafting | Elderwood Plank | 50 | 4 | 52 | 2 elderwood_logs | 1 elderwood_plank |
+| craft_prismwood_plank | crafting | Prismwood Plank | 64 | 5 | 67 | 2 prismwood_logs | 1 prismwood_plank |
+| craft_aetherbark_plank | crafting | Aetherbark Plank | 76 | 5 | 78 | 2 aetherbark_logs | 1 aetherbark_plank |
 | dig_1_1 | archaeology | Relic 1-1 | 1 | 5 | 5 | none | 1 relic_1_1 |
 | dig_1_2 | archaeology | Relic 1-2 | 8 | 6 | 14 | none | 1 relic_1_2 |
 | dig_1_3 | archaeology | Relic 1-3 | 16 | 7 | 25 | none | 1 relic_1_3 |

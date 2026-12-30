@@ -27,8 +27,7 @@ Every new piece of content is one list item here, so the balance pass knows what
 - Weapon levels: Bronze 1 then ten per metal tier; bows, staves and the Crude Club 1, 10 and 20 (D91)
 - Monster attack types: every monster slashes for now (D93)
 - Combat pace under the OSRS table (D94): monster XP not retuned yet (D90 removed the multiplier)
-- Cooking, Smithing and Crafting pace (D95): not retuned; how to measure production skills is the designer's call
-- Prayer and Runecrafting pace (D95): too few actions to reach level 99 in 220 to 250 h
+- Prayer and Runecrafting pace (D95): too few actions to reach level 99 in 220 to 250 h until their new content comes (see Economy)
 - Crafting and Smithing XP curves and all skill levels, to be worked over in the balance patch
 
 ## Combat
@@ -62,6 +61,13 @@ Every new piece of content is one list item here, so the balance pass knows what
   - Now: plain Bones only; they refill points first.
 
 ## Economy and items
+
+- **More Prayer XP sources (designer, 2026-12-30)**
+  - Open: new bones that give more XP (Big Bones, Hydra Bones, Giant Bones and others), and altars made with Crafting that give an XP multiplier; how altars work is still being thought through.
+  - Now: only Bones exist, buried for Prayer XP or offered for points.
+- **More runes (designer, 2026-12-30)**
+  - Open: more runes and combination runes for the higher tiers.
+  - Now: Runecrafting has actions up to level 14.
 
 - **A Tier 8 and the levels above 76 (P51, D81)**
   - Open: ideas for Tier 8 (tree, ore, bar and gear); levels 77 to 99 have no content yet.
