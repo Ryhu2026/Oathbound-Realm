@@ -26,7 +26,9 @@ Every new piece of content is one list item here, so the balance pass knows what
 - Silver Ring, Silver Necklace and Silver Key: Crafting level 1, 10 XP, 2 s, one bar each, values 55 (D76)
 - Weapon levels: Bronze 1 then ten per metal tier; bows, staves and the Crude Club 1, 10 and 20 (D91)
 - Monster attack types: every monster slashes for now (D93)
-- Monster XP after the multiplier was removed: the sim gives melee L50 in 8.4 h and L99 in 35.9 h (D90)
+- Combat pace under the OSRS table (D94): monster XP not retuned yet (D90 removed the multiplier)
+- Cooking, Smithing and Crafting pace (D95): not retuned; how to measure production skills is the designer's call
+- Prayer and Runecrafting pace (D95): too few actions to reach level 99 in 220 to 250 h
 - Crafting and Smithing XP curves and all skill levels, to be worked over in the balance patch
 
 ## Combat

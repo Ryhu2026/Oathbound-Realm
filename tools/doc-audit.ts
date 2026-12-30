@@ -202,6 +202,11 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
     return blocked && isSellable(ITEM_BY_ID.cowhide) && !ITEMS.some((i) => i.unique);
   })());
   check('monsters (D93): every monster has an attack type, Slashing for all of them for now, and the monster info shows it', MONSTERS.every((m) => m.attack === 'slash') && /statRow\('It attacks with', ATTACK_NAME\[mo\.attack\]\)/.test(read('src/ui/main.ts')));
+  { // D95: hours to level 99 for one character always on the best action it may do (failures counted)
+    const hoursTo99 = (sk: string) => { const acts = ACTIONS.filter((a) => a.skill === sk); let h = 0; for (let L = 1; L < 99; L++) { const best = Math.max(...acts.filter((a) => a.level <= L).map((a) => (a.xp * (1 - failChance(a, L))) / a.seconds * 3600)); h += xpToNext(L) / best; } return h; };
+    const pace = ['mining', 'woodcutting', 'fishing', 'thieving', 'archaeology'].map((s) => [s, Math.round(hoursTo99(s))] as const);
+    check('pace (D95): each gathering skill reaches level 99 in 220 to 255 hours on its best action', pace.every(([, h]) => h >= 220 && h <= 255), JSON.stringify(pace));
+    check('pace (D95): the top tier gives at least five times the XP per hour of the first', [['mine_copper', 'mine_cinderite'], ['chop_normal_tree', 'chop_aetherbark_tree']].every(([a, b]) => ACTION_BY_ID[b].xp / ACTION_BY_ID[b].seconds >= 5 * (ACTION_BY_ID[a].xp / ACTION_BY_ID[a].seconds))); }
   check('crafting and cooking (D86): pages without tabs, such as Farming and the combat skills, show no empty-tab message', /\(groups\.length \? '<p class="dim">Nothing here yet[^']*' : ''\)/.test(read('src/ui/main.ts')));
   check('crafting and cooking (D86): an empty tab says that nothing is there yet instead of showing a blank page', /\$\{cards \|\| \(groups\.length \? '<p class="dim">Nothing here yet\./.test(read('src/ui/main.ts')));
   { const mainSrc = read('src/ui/main.ts');
@@ -1112,7 +1117,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const sum = awaySummary(aw, cr);
   const [one, two] = sum.characters;
   check('away: every character is reported, with what they were doing when they left', sum.characters.length === 2 && one.doing === 'Mining: Copper Ore' && two.doing === 'Fighting Goblin');
-  check('away: actions and XP are the character\'s own', one.completions === 3600 && one.xp.find((x) => x.name === 'Mining')?.amount === 3600 * 7 && two.completions === 0, JSON.stringify(one.xp));
+  check('away: actions and XP are the character\'s own', one.completions === 3600 && one.xp.find((x) => x.name === 'Mining')?.amount === 3600 * ACTION_BY_ID.mine_copper.xp && two.completions === 0, JSON.stringify(one.xp));
   check('away: kills, items and levels are the fighter\'s own', two.kills.some((k) => k.name === 'Goblin' && k.count > 100) && two.items.some((i) => i.name === 'Bones') && two.levels.some((l) => l.name === 'Attack' && l.to > l.from) && one.levels.some((l) => l.name === 'Mining' && l.to > 1) && one.kills.length === 0);
   check('away: only skills that gained a level are listed', sum.characters.every((c) => c.levels.every((l) => l.to > l.from)) && !one.levels.some((l) => l.name === 'Attack'));
   const dth = newGame(T);
@@ -1466,7 +1471,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   }
   // titanite and cinderite (D81): pure metals that replaced the Tier 6 and Tier 7 ore, bar and gear; Tier 8 was removed
   {
-    const cases = [['titanite', 64, 55, 150, 75, 7, 14, 'violet'], ['cinderite', 76, 60, 180, 90, 8, 16, 'ash']] as const;
+    const cases = [['titanite', 64, 67, 150, 75, 7, 14, 'violet'], ['cinderite', 76, 78, 180, 90, 8, 16, 'ash']] as const;
     let prevSword = ITEM_BY_ID['oricalcum_sword'].equipment?.stats.damage ?? 0;
     for (const [m, lvl, xp, barValue, oreValue, defMult, dmg] of cases) {
       const mine = ACTION_BY_ID[`mine_${m}`]; const bar = ACTION_BY_ID[`smelt_${m}_bar`];
@@ -1496,15 +1501,15 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   {
     const mBar = ACTION_BY_ID['smelt_mithril_bar'];
     const mPieces = ACTIONS.filter((a) => a.id.startsWith('smith_mithril_'));
-    check('mithril: mined at level 35 for one ore, 4 seconds, 35 XP', ACTION_BY_ID['mine_mithril']?.level === 35 && ACTION_BY_ID['mine_mithril'].seconds === 4 && ACTION_BY_ID['mine_mithril'].xp === 35 && ACTION_BY_ID['mine_mithril'].outputs[0]?.item === 'mithril_ore' && ACTION_BY_ID['mine_mithril'].outputs[0]?.qty === 1);
-    check('mithril: a pure metal, so the bar needs its ore alone and no coal, level 35, 5 seconds', mBar?.level === 35 && mBar.seconds === 5 && mBar.xp === 35 && mBar.inputs.length === 1 && mBar.inputs[0].item === 'mithril_ore' && mBar.inputs[0].qty === 1 && mBar.outputs[0]?.item === 'mithril_bar');
+    check('mithril: mined at level 35 for one ore, 4 seconds, 37 XP (D95)', ACTION_BY_ID['mine_mithril']?.level === 35 && ACTION_BY_ID['mine_mithril'].seconds === 4 && ACTION_BY_ID['mine_mithril'].xp === 37 && ACTION_BY_ID['mine_mithril'].outputs[0]?.item === 'mithril_ore' && ACTION_BY_ID['mine_mithril'].outputs[0]?.qty === 1);
+    check('mithril: a pure metal, so the bar needs its ore alone and no coal, level 35, 5 seconds', mBar?.level === 35 && mBar.seconds === 5 && mBar.xp === 37 && mBar.inputs.length === 1 && mBar.inputs[0].item === 'mithril_ore' && mBar.inputs[0].qty === 1 && mBar.outputs[0]?.item === 'mithril_bar');
     check('mithril: the seven armor and sword pieces with the steel bar counts, each unlocking after the bar (and a dagger and a mace, D72)', mPieces.length === 9 && ['sword', 'helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => { const m = ACTION_BY_ID[`smith_mithril_${k}`]; const st = ACTION_BY_ID[`smith_steel_${k}`]; return !!m && !!st && m.inputs[0].item === 'mithril_bar' && m.inputs[0].qty === st.inputs[0].qty && m.level - 35 === st.level - 30 && m.level > mBar.level; }));
     check('mithril: the smithing tab sits right after steel, and its gear beats steel', METALS.indexOf('mithril') === METALS.indexOf('steel') + 1 && (ITEM_BY_ID['mithril_sword'].equipment?.stats.damage ?? 0) > (ITEM_BY_ID['steel_sword'].equipment?.stats.damage ?? 0) && ['helmet', 'boots', 'gloves', 'shield', 'legs', 'body'].every((k) => (ITEM_BY_ID[`mithril_${k}`].equipment?.stats.defence ?? 0) > (ITEM_BY_ID[`steel_${k}`].equipment?.stats.defence ?? 0)));
     check('mithril: ore 30, bar 60, and every item has its own icon file', ITEM_BY_ID['mithril_ore'].value === 30 && ITEM_BY_ID['mithril_bar'].value === 60 && ITEMS.filter((i) => i.id.startsWith('mithril_')).length === 11 && ITEMS.filter((i) => i.id.startsWith('mithril_')).every((i) => ITEM_ICON[i.id] === i.id && existsSync(join(ROOT, 'src/assets/icons', `${i.id}.png`))));
   }
   // adamantite and oricalcum (D70): pure metals that replaced the Tier 4 and Tier 5 ore, bar and gear
   {
-    const cases = [['adamantite', 40, 40, 90, 45, 5, 10], ['oricalcum', 50, 45, 120, 60, 6, 12]] as const;
+    const cases = [['adamantite', 40, 44, 90, 45, 5, 10], ['oricalcum', 50, 52, 120, 60, 6, 12]] as const;
     let prevSword = ITEM_BY_ID['mithril_sword'].equipment?.stats.damage ?? 0;
     for (const [m, lvl, xp, barValue, oreValue, defMult, dmg] of cases) {
       const mine = ACTION_BY_ID[`mine_${m}`]; const bar = ACTION_BY_ID[`smelt_${m}_bar`];
@@ -1528,8 +1533,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   // gold (D69): ore and bar only, like silver
   {
     const gm = ACTION_BY_ID['mine_gold']; const gb = ACTION_BY_ID['smelt_gold_bar'];
-    check('gold: mined at level 28 for one Gold Ore, 4 seconds, 18 XP', gm?.level === 28 && gm.seconds === 4 && gm.xp === 18 && gm.outputs.length === 1 && gm.outputs[0].item === 'gold_ore' && gm.outputs[0].qty === 1);
-    check('gold: the bar needs one ore and no coal, level 28, 5 seconds, 18 XP', gb?.level === 28 && gb.seconds === 5 && gb.xp === 18 && gb.inputs.length === 1 && gb.inputs[0].item === 'gold_ore' && gb.inputs[0].qty === 1 && gb.outputs[0]?.item === 'gold_bar');
+    check('gold: mined at level 28 for one Gold Ore, 4 seconds, 19 XP (D95)', gm?.level === 28 && gm.seconds === 4 && gm.xp === 19 && gm.outputs.length === 1 && gm.outputs[0].item === 'gold_ore' && gm.outputs[0].qty === 1);
+    check('gold: the bar needs one ore and no coal, level 28, 5 seconds, 19 XP (D95)', gb?.level === 28 && gb.seconds === 5 && gb.xp === 19 && gb.inputs.length === 1 && gb.inputs[0].item === 'gold_ore' && gb.inputs[0].qty === 1 && gb.outputs[0]?.item === 'gold_bar');
     check('gold: its tab sits between silver and steel, with the bar and no gear', METALS.indexOf('gold') === METALS.indexOf('silver') + 1 && METALS.indexOf('steel') === METALS.indexOf('gold') + 1 && ACTIONS.filter((a) => metalOf(a) === 'gold').length === 1);
     check('gold: ore 15, bar 25, with their own icon files', ITEM_BY_ID['gold_ore'].value === 15 && ITEM_BY_ID['gold_bar'].value === 25 && ['gold_ore', 'gold_bar'].every((id) => ITEM_ICON[id] === id && existsSync(join(ROOT, 'src/assets/icons', `${id}.png`))));
   }

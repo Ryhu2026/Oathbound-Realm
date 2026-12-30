@@ -6,6 +6,8 @@ What is true now. Every skill and action in `src/data/skills.ts` and `src/data/a
 
 The XP curve is the Old School RuneScape table, also used by Melvor Idle (D94): the total XP for level L is `floor(Σ_{l=1}^{L−1} floor(l + XP_CURVE_BASE × 2^(l / XP_CURVE_DOUBLING)) / XP_CURVE_DIVISOR)` with `XP_CURVE_BASE` 300, `XP_CURVE_DOUBLING` 7 and `XP_CURVE_DIVISOR` 4. Level 50 needs 101,333 XP, level 92 6,517,253 and level 99 13,034,431: a quick start that slows down a lot. There is no level cap: the formula continues past 99, and any amount of XP maps to a level. Levels are derived from total XP and never stored.
 
+**Pace (D95).** With the OSRS table, one character always on the best action it may do reaches level 99 in: Mining 238 h, Woodcutting 237 h, Fishing 224 h, Thieving 231 h, Archaeology 251 h (level 50 in 3 to 5 h, level 70 in 16 to 21 h). Higher actions give more XP per hour (the top ore about 7.8 times copper, the top tree about 5.2 times the Normal Tree). Smelting copies the ore's XP and a plank the tree's, so they moved with them. Cooking, Smithing and Crafting are not retuned yet; Prayer and Runecrafting have too few actions to reach the target.
+
 ## Skill list
 
 There are 17 skills.
@@ -97,30 +99,30 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 
 | Id | Skill | Name | Level | Seconds | XP | Inputs | Outputs |
 |---|---|---|---|---|---|---|---|
-| chop_normal_tree | woodcutting | Normal Tree | 1 | 3 | 10 | none | 1 normal_logs |
-| chop_oak_tree | woodcutting | Oak Tree | 10 | 4 | 25 | none | 1 oak_logs |
-| chop_willow_tree | woodcutting | Willow Tree | 25 | 5 | 45 | none | 1 willow_logs |
-| chop_amberwood_tree | woodcutting | Amberwood Tree | 35 | 4 | 35 | none | 1 amberwood_logs |
-| chop_duskwood_tree | woodcutting | Duskwood Tree | 40 | 4 | 40 | none | 1 duskwood_logs |
-| chop_elderwood_tree | woodcutting | Elderwood Tree | 50 | 4 | 45 | none | 1 elderwood_logs |
-| chop_prismwood_tree | woodcutting | Prismwood Tree | 64 | 5 | 55 | none | 1 prismwood_logs |
-| chop_aetherbark_tree | woodcutting | Aetherbark Tree | 76 | 5 | 60 | none | 1 aetherbark_logs |
-| mine_copper | mining | Copper Ore | 1 | 3 | 7 | none | 1 copper_ore |
-| mine_tin | mining | Tin Ore | 1 | 3 | 7 | none | 1 tin_ore |
-| mine_iron | mining | Iron Ore | 15 | 4 | 20 | none | 1 iron_ore |
+| chop_normal_tree | woodcutting | Normal Tree | 1 | 3 | 9 | none | 1 normal_logs |
+| chop_oak_tree | woodcutting | Oak Tree | 10 | 4 | 23 | none | 1 oak_logs |
+| chop_willow_tree | woodcutting | Willow Tree | 25 | 5 | 46 | none | 1 willow_logs |
+| chop_amberwood_tree | woodcutting | Amberwood Tree | 35 | 4 | 37 | none | 1 amberwood_logs |
+| chop_duskwood_tree | woodcutting | Duskwood Tree | 40 | 4 | 44 | none | 1 duskwood_logs |
+| chop_elderwood_tree | woodcutting | Elderwood Tree | 50 | 4 | 52 | none | 1 elderwood_logs |
+| chop_prismwood_tree | woodcutting | Prismwood Tree | 64 | 5 | 67 | none | 1 prismwood_logs |
+| chop_aetherbark_tree | woodcutting | Aetherbark Tree | 76 | 5 | 78 | none | 1 aetherbark_logs |
+| mine_copper | mining | Copper Ore | 1 | 3 | 6 | none | 1 copper_ore |
+| mine_tin | mining | Tin Ore | 1 | 3 | 6 | none | 1 tin_ore |
+| mine_iron | mining | Iron Ore | 15 | 4 | 19 | none | 1 iron_ore |
 | mine_silver | mining | Silver Ore | 20 | 3 | 15 | none | 1 silver_ore |
-| mine_gold | mining | Gold Ore | 28 | 4 | 18 | none | 1 gold_ore |
-| mine_coal | mining | Coal | 30 | 5 | 30 | none | 1 coal |
-| mine_mithril | mining | Mithril Ore | 35 | 4 | 35 | none | 1 mithril_ore |
-| mine_adamantite | mining | Adamantite Ore | 40 | 4 | 40 | none | 1 adamantite_ore |
-| mine_oricalcum | mining | Oricalcum Ore | 50 | 4 | 45 | none | 1 oricalcum_ore |
-| mine_titanite | mining | Titanite Ore | 64 | 5 | 55 | none | 1 titanite_ore |
-| mine_cinderite | mining | Cinderite Ore | 76 | 5 | 60 | none | 1 cinderite_ore |
-| smelt_bronze_bar | smithing | Bronze Bar | 1 | 3 | 6 | 1 copper_ore, 1 tin_ore | 1 bronze_bar |
-| smelt_iron_bar | smithing | Iron Bar | 15 | 4 | 12 | 1 iron_ore | 1 iron_bar |
+| mine_gold | mining | Gold Ore | 28 | 4 | 19 | none | 1 gold_ore |
+| mine_coal | mining | Coal | 30 | 5 | 31 | none | 1 coal |
+| mine_mithril | mining | Mithril Ore | 35 | 4 | 37 | none | 1 mithril_ore |
+| mine_adamantite | mining | Adamantite Ore | 40 | 4 | 44 | none | 1 adamantite_ore |
+| mine_oricalcum | mining | Oricalcum Ore | 50 | 4 | 52 | none | 1 oricalcum_ore |
+| mine_titanite | mining | Titanite Ore | 64 | 5 | 67 | none | 1 titanite_ore |
+| mine_cinderite | mining | Cinderite Ore | 76 | 5 | 78 | none | 1 cinderite_ore |
+| smelt_bronze_bar | smithing | Bronze Bar | 1 | 3 | 5 | 1 copper_ore, 1 tin_ore | 1 bronze_bar |
+| smelt_iron_bar | smithing | Iron Bar | 15 | 4 | 11 | 1 iron_ore | 1 iron_bar |
 | smelt_silver_bar | smithing | Silver Bar | 20 | 5 | 15 | 1 silver_ore | 1 silver_bar |
-| smelt_gold_bar | smithing | Gold Bar | 28 | 5 | 18 | 1 gold_ore | 1 gold_bar |
-| smelt_steel_bar | smithing | Steel Bar | 30 | 5 | 22 | 1 iron_ore, 2 coal | 1 steel_bar |
+| smelt_gold_bar | smithing | Gold Bar | 28 | 5 | 19 | 1 gold_ore | 1 gold_bar |
+| smelt_steel_bar | smithing | Steel Bar | 30 | 5 | 23 | 1 iron_ore, 2 coal | 1 steel_bar |
 | smith_bronze_sword | smithing | Bronze Sword | 3 | 5 | 20 | 2 bronze_bar | 1 bronze_sword |
 | smith_bronze_dagger | smithing | Bronze Dagger | 2 | 4 | 13 | 1 bronze_bar | 1 bronze_dagger |
 | smith_bronze_mace | smithing | Bronze Mace | 4 | 6 | 30 | 3 bronze_bar | 1 bronze_mace |
@@ -148,11 +150,11 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smith_steel_shield | smithing | Steel Shield | 36 | 8 | 80 | 2 steel_bar | 1 steel_shield |
 | smith_steel_legs | smithing | Steel Legs | 37 | 8 | 80 | 2 steel_bar | 1 steel_legs |
 | smith_steel_body | smithing | Steel Body | 38 | 9 | 120 | 3 steel_bar | 1 steel_body |
-| smelt_mithril_bar | smithing | Mithril Bar | 35 | 5 | 35 | 1 mithril_ore | 1 mithril_bar |
-| smelt_adamantite_bar | smithing | Adamantite Bar | 40 | 5 | 40 | 1 adamantite_ore | 1 adamantite_bar |
-| smelt_oricalcum_bar | smithing | Oricalcum Bar | 50 | 5 | 45 | 1 oricalcum_ore | 1 oricalcum_bar |
-| smelt_titanite_bar | smithing | Titanite Bar | 64 | 5 | 55 | 1 titanite_ore | 1 titanite_bar |
-| smelt_cinderite_bar | smithing | Cinderite Bar | 76 | 5 | 60 | 1 cinderite_ore | 1 cinderite_bar |
+| smelt_mithril_bar | smithing | Mithril Bar | 35 | 5 | 37 | 1 mithril_ore | 1 mithril_bar |
+| smelt_adamantite_bar | smithing | Adamantite Bar | 40 | 5 | 44 | 1 adamantite_ore | 1 adamantite_bar |
+| smelt_oricalcum_bar | smithing | Oricalcum Bar | 50 | 5 | 52 | 1 oricalcum_ore | 1 oricalcum_bar |
+| smelt_titanite_bar | smithing | Titanite Bar | 64 | 5 | 67 | 1 titanite_ore | 1 titanite_bar |
+| smelt_cinderite_bar | smithing | Cinderite Bar | 76 | 5 | 78 | 1 cinderite_ore | 1 cinderite_bar |
 | smith_mithril_sword | smithing | Mithril Sword | 38 | 7 | 120 | 2 mithril_bar | 1 mithril_sword |
 | smith_mithril_dagger | smithing | Mithril Dagger | 37 | 6 | 75 | 1 mithril_bar | 1 mithril_dagger |
 | smith_mithril_mace | smithing | Mithril Mace | 39 | 8 | 180 | 3 mithril_bar | 1 mithril_mace |
@@ -199,21 +201,21 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | smith_cinderite_legs | smithing | Cinderite Legs | 83 | 12 | 280 | 2 cinderite_bar | 1 cinderite_legs |
 | smith_cinderite_body | smithing | Cinderite Body | 84 | 13 | 420 | 3 cinderite_bar | 1 cinderite_body |
 | bury_bones | prayer | Bury Bones | 1 | 2 | 5 | 1 bones | none |
-| fish_carp | fishing | Carp | 1 | 3 | 8 | none | 1 raw_carp |
-| fish_tench | fishing | Tench | 12 | 4 | 18 | none | 1 raw_tench |
-| fish_eel | fishing | Eel | 22 | 5 | 32 | none | 1 raw_eel |
-| fish_trout | fishing | Trout | 15 | 4 | 24 | none | 1 raw_trout |
-| fish_salmon | fishing | Salmon | 25 | 5 | 40 | none | 1 raw_salmon |
-| fish_pike | fishing | Pike | 35 | 6 | 60 | none | 1 raw_pike |
-| fish_shrimp | fishing | Shrimp | 1 | 3 | 8 | none | 1 raw_shrimp |
-| fish_sardine | fishing | Sardine | 8 | 3 | 14 | none | 1 raw_sardine |
-| fish_herring | fishing | Herring | 15 | 4 | 22 | none | 1 raw_herring |
-| fish_crab | fishing | Crab | 25 | 5 | 38 | none | 1 raw_crab |
-| fish_lobster | fishing | Lobster | 40 | 6 | 70 | none | 1 raw_lobster |
-| fish_tuna | fishing | Tuna | 35 | 6 | 65 | none | 1 raw_tuna |
-| fish_swordfish | fishing | Swordfish | 50 | 7 | 100 | none | 1 raw_swordfish |
-| fish_king_crab | fishing | King Crab | 60 | 8 | 130 | none | 1 raw_king_crab |
-| fish_shark | fishing | Shark | 70 | 9 | 160 | none | 1 raw_shark |
+| fish_carp | fishing | Carp | 1 | 3 | 5 | none | 1 raw_carp |
+| fish_tench | fishing | Tench | 12 | 4 | 12 | none | 1 raw_tench |
+| fish_eel | fishing | Eel | 22 | 5 | 23 | none | 1 raw_eel |
+| fish_trout | fishing | Trout | 15 | 4 | 17 | none | 1 raw_trout |
+| fish_salmon | fishing | Salmon | 25 | 5 | 30 | none | 1 raw_salmon |
+| fish_pike | fishing | Pike | 35 | 6 | 47 | none | 1 raw_pike |
+| fish_shrimp | fishing | Shrimp | 1 | 3 | 5 | none | 1 raw_shrimp |
+| fish_sardine | fishing | Sardine | 8 | 3 | 9 | none | 1 raw_sardine |
+| fish_herring | fishing | Herring | 15 | 4 | 15 | none | 1 raw_herring |
+| fish_crab | fishing | Crab | 25 | 5 | 28 | none | 1 raw_crab |
+| fish_lobster | fishing | Lobster | 40 | 6 | 56 | none | 1 raw_lobster |
+| fish_tuna | fishing | Tuna | 35 | 6 | 51 | none | 1 raw_tuna |
+| fish_swordfish | fishing | Swordfish | 50 | 7 | 84 | none | 1 raw_swordfish |
+| fish_king_crab | fishing | King Crab | 60 | 8 | 115 | none | 1 raw_king_crab |
+| fish_shark | fishing | Shark | 70 | 9 | 148 | none | 1 raw_shark |
 | cook_carp | cooking | Carp | 1 | 3 | 12 | 1 raw_carp | 1 cooked_carp |
 | cook_tench | cooking | Tench | 12 | 3 | 27 | 1 raw_tench | 1 cooked_tench |
 | cook_eel | cooking | Eel | 22 | 3 | 48 | 1 raw_eel | 1 cooked_eel |
@@ -229,15 +231,15 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | cook_swordfish | cooking | Swordfish | 50 | 3 | 150 | 1 raw_swordfish | 1 cooked_swordfish |
 | cook_king_crab | cooking | King Crab | 60 | 3 | 195 | 1 raw_king_crab | 1 cooked_king_crab |
 | cook_shark | cooking | Shark | 70 | 3 | 240 | 1 raw_shark | 1 cooked_shark |
-| pickpocket_villager | thieving | Villager | 1 | 2 | 8 | none | 6 coins |
-| pickpocket_farmer | thieving | Farmer | 10 | 3 | 20 | none | 14 coins |
-| open_rusty_chest | thieving | Rusty Chest | 15 | 4 | 34 | none | 20 coins, 2 copper_ore |
-| pickpocket_merchant | thieving | Merchant | 20 | 3 | 36 | none | 30 coins |
-| pickpocket_guard | thieving | Guard | 32 | 4 | 60 | none | 55 coins |
-| open_ironbound_chest | thieving | Ironbound Chest | 40 | 5 | 85 | none | 70 coins, 2 iron_ore |
-| pickpocket_noble | thieving | Noble | 45 | 4 | 95 | none | 100 coins |
-| pickpocket_knight | thieving | Knight | 60 | 5 | 140 | none | 160 coins |
-| mine_rune_essence | mining | Rune Essence | 1 | 3 | 5 | none | 1 rune_essence |
+| pickpocket_villager | thieving | Villager | 1 | 2 | 4 | none | 6 coins |
+| pickpocket_farmer | thieving | Farmer | 10 | 3 | 11 | none | 14 coins |
+| open_rusty_chest | thieving | Rusty Chest | 15 | 4 | 20 | none | 20 coins, 2 copper_ore |
+| pickpocket_merchant | thieving | Merchant | 20 | 3 | 22 | none | 30 coins |
+| pickpocket_guard | thieving | Guard | 32 | 4 | 38 | none | 55 coins |
+| open_ironbound_chest | thieving | Ironbound Chest | 40 | 5 | 57 | none | 70 coins, 2 iron_ore |
+| pickpocket_noble | thieving | Noble | 45 | 4 | 65 | none | 100 coins |
+| pickpocket_knight | thieving | Knight | 60 | 5 | 102 | none | 160 coins |
+| mine_rune_essence | mining | Rune Essence | 1 | 3 | 4 | none | 1 rune_essence |
 | craft_air_rune | runecrafting | Air Rune | 1 | 2 | 5 | 1 rune_essence | 2 air_rune |
 | craft_water_rune | runecrafting | Water Rune | 5 | 2 | 8 | 1 rune_essence | 2 water_rune |
 | craft_earth_rune | runecrafting | Earth Rune | 9 | 2 | 12 | 1 rune_essence | 2 earth_rune |
@@ -246,26 +248,26 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | craft_silver_necklace | crafting | Silver Necklace | 1 | 2 | 10 | 1 silver_bar | 1 silver_necklace |
 | craft_silver_key | crafting | Silver Key | 1 | 2 | 10 | 1 silver_bar | 1 silver_key |
 | craft_leather | crafting | Leather | 1 | 2 | 3 | 1 cowhide | 1 leather |
-| craft_plank | crafting | Plank | 1 | 2 | 10 | 2 normal_logs | 1 plank |
-| craft_oak_plank | crafting | Oak Plank | 10 | 2 | 25 | 2 oak_logs | 1 oak_plank |
-| craft_willow_plank | crafting | Willow Plank | 25 | 2 | 45 | 2 willow_logs | 1 willow_plank |
-| craft_amberwood_plank | crafting | Amberwood Plank | 35 | 2 | 35 | 2 amberwood_logs | 1 amberwood_plank |
-| craft_duskwood_plank | crafting | Duskwood Plank | 40 | 2 | 40 | 2 duskwood_logs | 1 duskwood_plank |
-| craft_elderwood_plank | crafting | Elderwood Plank | 50 | 2 | 45 | 2 elderwood_logs | 1 elderwood_plank |
-| craft_prismwood_plank | crafting | Prismwood Plank | 64 | 2 | 55 | 2 prismwood_logs | 1 prismwood_plank |
-| craft_aetherbark_plank | crafting | Aetherbark Plank | 76 | 2 | 60 | 2 aetherbark_logs | 1 aetherbark_plank |
-| dig_1_1 | archaeology | Relic 1-1 | 1 | 5 | 7 | none | 1 relic_1_1 |
-| dig_1_2 | archaeology | Relic 1-2 | 8 | 6 | 18 | none | 1 relic_1_2 |
-| dig_1_3 | archaeology | Relic 1-3 | 16 | 7 | 31 | none | 1 relic_1_3 |
-| dig_2_1 | archaeology | Relic 2-1 | 20 | 6 | 38 | none | 1 relic_2_1 |
-| dig_2_2 | archaeology | Relic 2-2 | 28 | 7 | 50 | none | 1 relic_2_2 |
-| dig_2_3 | archaeology | Relic 2-3 | 36 | 8 | 63 | none | 1 relic_2_3 |
-| dig_3_1 | archaeology | Relic 3-1 | 40 | 7 | 70 | none | 1 relic_3_1 |
-| dig_3_2 | archaeology | Relic 3-2 | 48 | 8 | 82 | none | 1 relic_3_2 |
+| craft_plank | crafting | Plank | 1 | 2 | 9 | 2 normal_logs | 1 plank |
+| craft_oak_plank | crafting | Oak Plank | 10 | 2 | 23 | 2 oak_logs | 1 oak_plank |
+| craft_willow_plank | crafting | Willow Plank | 25 | 2 | 46 | 2 willow_logs | 1 willow_plank |
+| craft_amberwood_plank | crafting | Amberwood Plank | 35 | 2 | 37 | 2 amberwood_logs | 1 amberwood_plank |
+| craft_duskwood_plank | crafting | Duskwood Plank | 40 | 2 | 44 | 2 duskwood_logs | 1 duskwood_plank |
+| craft_elderwood_plank | crafting | Elderwood Plank | 50 | 2 | 52 | 2 elderwood_logs | 1 elderwood_plank |
+| craft_prismwood_plank | crafting | Prismwood Plank | 64 | 2 | 67 | 2 prismwood_logs | 1 prismwood_plank |
+| craft_aetherbark_plank | crafting | Aetherbark Plank | 76 | 2 | 78 | 2 aetherbark_logs | 1 aetherbark_plank |
+| dig_1_1 | archaeology | Relic 1-1 | 1 | 5 | 5 | none | 1 relic_1_1 |
+| dig_1_2 | archaeology | Relic 1-2 | 8 | 6 | 14 | none | 1 relic_1_2 |
+| dig_1_3 | archaeology | Relic 1-3 | 16 | 7 | 25 | none | 1 relic_1_3 |
+| dig_2_1 | archaeology | Relic 2-1 | 20 | 6 | 32 | none | 1 relic_2_1 |
+| dig_2_2 | archaeology | Relic 2-2 | 28 | 7 | 43 | none | 1 relic_2_2 |
+| dig_2_3 | archaeology | Relic 2-3 | 36 | 8 | 57 | none | 1 relic_2_3 |
+| dig_3_1 | archaeology | Relic 3-1 | 40 | 7 | 65 | none | 1 relic_3_1 |
+| dig_3_2 | archaeology | Relic 3-2 | 48 | 8 | 79 | none | 1 relic_3_2 |
 | dig_3_3 | archaeology | Relic 3-3 | 56 | 9 | 95 | none | 1 relic_3_3 |
-| dig_4_1 | archaeology | Relic 4-1 | 60 | 8 | 102 | none | 1 relic_4_1 |
-| dig_4_2 | archaeology | Relic 4-2 | 70 | 9 | 118 | none | 1 relic_4_2 |
-| dig_4_3 | archaeology | Relic 4-3 | 80 | 10 | 134 | none | 1 relic_4_3 |
+| dig_4_1 | archaeology | Relic 4-1 | 60 | 8 | 104 | none | 1 relic_4_1 |
+| dig_4_2 | archaeology | Relic 4-2 | 70 | 9 | 125 | none | 1 relic_4_2 |
+| dig_4_3 | archaeology | Relic 4-3 | 80 | 10 | 148 | none | 1 relic_4_3 |
 
 ## Ranged and Magic
 
