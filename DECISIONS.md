@@ -704,3 +704,10 @@ Append-only. A reversed decision stays, with the reversal noted beneath it. Ever
 **What was done.** Every monster has `attack` set to Slashing. The monster info (the stats beside the fight) shows "It attacks with Slashing". Nothing in a fight uses it yet.
 **Decisions of mine.** It uses the same five kinds as the weaknesses (slashing, crushing, stabbing, ranged, magic), so a protection prayer can later group the three melee kinds as melee.
 **Measured.** Audit, build, smoke. **Not measured.** The full mutation run.
+
+## D94: The OSRS XP table
+
+**What was asked.** Pace the skills like Old School RuneScape: a moderate start, then slower even though higher activities give more XP per hour, because they give valuable resources or a chance at rare items. Use the OSRS table; changes to existing levels do not matter yet (only the designer's test account exists).
+**What was done.** The XP curve (D1, D39) is replaced by the OSRS formula, also used by Melvor Idle: level 2 at 83 XP, 50 at 101,333, 92 at 6,517,253 (about half of 99), 99 at 13,034,431. It continues past 99, so skills stay open-ended. Three constants (`XP_CURVE_BASE` 300, `XP_CURVE_DOUBLING` 7, `XP_CURVE_DIVISOR` 4) replace the five old ones.
+**Decisions of mine.** The table is built on demand and searched, instead of a closed formula, because the OSRS formula rounds at every level.
+**Measured.** Audit (the table values, levels 1 to 300 invert exactly), build, smoke. The hours per skill come with the XP retune in the next commit. **Not measured.** The full mutation run (commit 1 of 3).

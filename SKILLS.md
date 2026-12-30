@@ -4,7 +4,7 @@ What is true now. Every skill and action in `src/data/skills.ts` and `src/data/a
 
 ## XP curve
 
-XP needed to go from level L to L+1 is `EARLY_XP_BASE × EARLY_XP_GROWTH^(L−1)` below level `EARLY_LEVELS` (10) with `EARLY_XP_BASE` 50 and `EARLY_XP_GROWTH` 1.3, a fast start, and from level 10 on `XP_BASE × XP_GROWTH^(L−10)` with `XP_BASE` 2700 and `XP_GROWTH` 1.04 (D1, D39). The numbers are fitted so a character on the best action reaches level 50 in about 10 hours and level 99 in about 40 to 100 hours idle (D39). There is no level cap: any amount of XP maps to a level. Levels are derived from total XP and never stored.
+The XP curve is the Old School RuneScape table, also used by Melvor Idle (D94): the total XP for level L is `floor(Σ_{l=1}^{L−1} floor(l + XP_CURVE_BASE × 2^(l / XP_CURVE_DOUBLING)) / XP_CURVE_DIVISOR)` with `XP_CURVE_BASE` 300, `XP_CURVE_DOUBLING` 7 and `XP_CURVE_DIVISOR` 4. Level 50 needs 101,333 XP, level 92 6,517,253 and level 99 13,034,431: a quick start that slows down a lot. There is no level cap: the formula continues past 99, and any amount of XP maps to a level. Levels are derived from total XP and never stored.
 
 ## Skill list
 

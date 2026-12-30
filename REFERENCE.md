@@ -7,11 +7,9 @@ Every constant, with the table that holds it. The audit checks each value here a
 | Constant | Value | Meaning |
 |---|---|---|
 | GAME_NAME | Oathbound Realm | Name of the game, from the GitHub repository (D1, D10) |
-| XP_BASE | 2700 | XP from level 10 to 11, the first step of the main curve (D1, D39) |
-| XP_GROWTH | 1.04 | Growth of XP per level on the main curve (D1, D39) |
-| EARLY_LEVELS | 10 | Levels below this use the fast-start curve (D39) |
-| EARLY_XP_BASE | 50 | XP from level 1 to 2 (D39) |
-| EARLY_XP_GROWTH | 1.3 | Growth of XP per level on the fast-start curve (D39) |
+| XP_CURVE_BASE | 300 | The 300 in the OSRS curve: each level adds about 300 × 2^(L/7) points (D94) |
+| XP_CURVE_DOUBLING | 7 | Levels for the XP per level to double (D94) |
+| XP_CURVE_DIVISOR | 4 | The point sum is divided by this to give XP (D94) |
 | BASE_OFFLINE_HOURS | 12 | Offline cap before unlocks (D1) |
 | BASE_CHARACTER_SLOTS | 2 | Character slots before unlocks (D3) |
 | CATCH_UP_STEP_MS | 1000 | Offline catch-up step (D2) |
@@ -52,7 +50,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 
 ## Formulas
 
-- XP to next level: below `EARLY_LEVELS`, `EARLY_XP_BASE × EARLY_XP_GROWTH^(L−1)`; from there, `XP_BASE × XP_GROWTH^(L−EARLY_LEVELS)` (`src/core/xp.ts`).
+- Total XP for level L: `floor(Σ_{l=1}^{L−1} floor(l + XP_CURVE_BASE × 2^(l / XP_CURVE_DOUBLING)) / XP_CURVE_DIVISOR)`, the OSRS table (`src/core/xp.ts`, D94). Level 99 is 13,034,431 XP; level 92 is about half of it.
 - Total XP for level L: the sum of those, each part a geometric series.
 - Active session: the page or app is open and visible on a screen (`sessionActive` in `src/core/rules.ts`, D9).
 - Browser save slot: `saveKeyFor(pathname)` in `src/core/rules.ts` gives `DEV_SAVE_KEY` for a path containing `/dev/`, otherwise `SAVE_KEY` (D12).

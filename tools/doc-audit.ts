@@ -473,11 +473,10 @@ check('active: no input-timer rule is left in the game', !/lastInputMs|pointerdo
 }
 
 // 9f. XP curve uses its constants and inverts exactly.
-check('xp: level 1 to 2 costs EARLY_XP_BASE', xpToNext(1) === C.EARLY_XP_BASE);
-check('xp: level EARLY_LEVELS to the next costs XP_BASE', xpToNext(C.EARLY_LEVELS) === C.XP_BASE);
-check('xp: the fast start grows by EARLY_XP_GROWTH', Math.abs(xpToNext(3) / xpToNext(2) - C.EARLY_XP_GROWTH) < 1e-9);
+check('xp (D94): the curve is the OSRS table: level 2 at 83, 10 at 1,154, 50 at 101,333, 92 at 6,517,253, 99 at 13,034,431', totalXpForLevel(2) === 83 && totalXpForLevel(10) === 1154 && totalXpForLevel(50) === 101333 && totalXpForLevel(92) === 6517253 && totalXpForLevel(99) === 13034431 && totalXpForLevel(1) === 0);
+check('xp (D94): the curve reads its constants', C.XP_CURVE_BASE === 300 && C.XP_CURVE_DOUBLING === 7 && C.XP_CURVE_DIVISOR === 4 && /XP_CURVE_BASE \* Math\.pow\(2, l \/ XP_CURVE_DOUBLING\)/.test(read('src/core/xp.ts')) && /pointsAt\(level\) \/ XP_CURVE_DIVISOR/.test(read('src/core/xp.ts')));
 check('xp: totals match the sum of the steps and levels invert them, across both parts of the curve', [1, 2, 9, 10, 11, 50, 99, 150].every((l) => Math.abs(totalXpForLevel(l + 1) - totalXpForLevel(l) - xpToNext(l)) < 1e-6 * totalXpForLevel(l + 1) && levelForXp(totalXpForLevel(l)) === l && (l === 1 || levelForXp(totalXpForLevel(l) - 0.5) === l - 1)));
-check('xp: each level on the main curve grows by XP_GROWTH', Math.abs(xpToNext(C.EARLY_LEVELS + 2) / xpToNext(C.EARLY_LEVELS + 1) - C.XP_GROWTH) < 1e-9);
+check('xp (D94): every level costs more than the one before, and the cost roughly doubles every seven levels', [10, 40, 80, 120].every((l) => xpToNext(l + 1) > xpToNext(l) && Math.abs(xpToNext(l + 7) / xpToNext(l) - 2) < 0.1));
 check('xp: no level cap', levelForXp(totalXpForLevel(500)) === 500);
 let inverts = true;
 for (let L = 1; L <= 300; L++) {

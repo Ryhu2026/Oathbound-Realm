@@ -66,7 +66,9 @@ try {
   // toasts: level up the skill with the developer panel
   await click('#dev-tab');
   await page.selectOption('#dev-skill', 'woodcutting');
-  await page.fill('#dev-xp', '35');
+  await page.fill('#dev-level', '1');
+  await click('#dev-set-level');
+  await page.fill('#dev-xp', '75');
   await click('#dev-add-xp');
   await page.waitForTimeout(3600);
   check('notices: a level-up appears in the bell menu', (await page.locator('#bell b').count()) === 1);
