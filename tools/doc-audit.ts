@@ -207,6 +207,25 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
     const pace = ['mining', 'woodcutting', 'fishing', 'thieving', 'archaeology'].map((s) => [s, Math.round(hoursTo99(s))] as const);
     check('pace (D95): each gathering skill reaches level 99 in 220 to 255 hours on its best action', pace.every(([, h]) => h >= 220 && h <= 255), JSON.stringify(pace));
     check('pace (D95): the top tier gives at least five times the XP per hour of the first', [['mine_copper', 'mine_cinderite'], ['chop_normal_tree', 'chop_aetherbark_tree']].every(([a, b]) => ACTION_BY_ID[b].xp / ACTION_BY_ID[b].seconds >= 5 * (ACTION_BY_ID[a].xp / ACTION_BY_ID[a].seconds))); }
+  { // D96: rare finds on skill actions, with a temporary entry since no action has one yet
+    const act = ACTION_BY_ID.mine_copper as SkillAction & { rare?: { item: string; chance: number }[] };
+    const run = (chance: number, ms: number, offline = false) => {
+      act.rare = [{ item: 'bones', chance }];
+      const g = newGame(0); startAction(g, 'c1', 'mine_copper');
+      const r = offline ? (g.lastSeenMs = 0, catchUp(g, ms).report) : tick(g, ms, { active: true });
+      delete act.rare;
+      return { g, r };
+    };
+    const sure = run(1, act.seconds * 1000 * 3);
+    const never = run(0, act.seconds * 1000 * 3);
+    const away = run(1, 3_600_000, true);
+    check('rare finds (D96): a sure find adds one per completed action and raises a rare-find notice; a zero chance never does', sure.g.account.bank.bones === 3 && sure.r.events.some((e) => e.kind === 'rare' && /rare find, Bones/.test(e.text)) && !never.g.account.bank.bones);
+    check('rare finds (D96): they are also rolled while away', (away.g.account.bank.bones ?? 0) > 100);
+    act.rare = [{ item: 'bones', chance: 0.05 }];
+    const src = itemSources('bones');
+    delete act.rare;
+    check('rare finds (D96): the item card lists the action as a source with its chance, and no action has a rare find yet', src.some((s) => s === 'Mining: Copper Ore, rare find (5%)') && !ACTIONS.some((a) => a.rare?.length));
+    check('rare finds (D96): a skill card shows its rare finds and chances', /data-rare="\$\{a\.id\}">Rare: /.test(read('src/ui/main.ts'))); }
   check('crafting and cooking (D86): pages without tabs, such as Farming and the combat skills, show no empty-tab message', /\(groups\.length \? '<p class="dim">Nothing here yet[^']*' : ''\)/.test(read('src/ui/main.ts')));
   check('crafting and cooking (D86): an empty tab says that nothing is there yet instead of showing a blank page', /\$\{cards \|\| \(groups\.length \? '<p class="dim">Nothing here yet\./.test(read('src/ui/main.ts')));
   { const mainSrc = read('src/ui/main.ts');

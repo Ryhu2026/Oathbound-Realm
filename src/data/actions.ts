@@ -22,6 +22,8 @@ export interface SkillAction {
   group?: string;
   /** Chance to fail at the required level (D52). A failed try takes its time and gives nothing; the chance falls with levels above the requirement. */
   risk?: number;
+  /** Rare finds (D96): each completed action rolls each entry once and, on a hit, adds one of that item to the Bank (lost if the Bank has no slot for a new type). No action has any yet; the designer fills them in. */
+  rare?: readonly { item: string; chance: number }[];
   /** Taken from the shared bank per completion; the action waits if they are missing. */
   inputs: readonly ItemStack[];
   /** Added to the shared bank per completion. */

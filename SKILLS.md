@@ -6,6 +6,8 @@ What is true now. Every skill and action in `src/data/skills.ts` and `src/data/a
 
 The XP curve is the Old School RuneScape table, also used by Melvor Idle (D94): the total XP for level L is `floor(Σ_{l=1}^{L−1} floor(l + XP_CURVE_BASE × 2^(l / XP_CURVE_DOUBLING)) / XP_CURVE_DIVISOR)` with `XP_CURVE_BASE` 300, `XP_CURVE_DOUBLING` 7 and `XP_CURVE_DIVISOR` 4. Level 50 needs 101,333 XP, level 92 6,517,253 and level 99 13,034,431: a quick start that slows down a lot. There is no level cap: the formula continues past 99, and any amount of XP maps to a level. Levels are derived from total XP and never stored.
 
+**Rare finds (D96).** A skill action can carry rare finds: an item and a chance, rolled once per completed action, also while away. A find goes to the Bank with a notice; the card shows "Rare: Item (chance)". No action has one yet.
+
 **Pace (D95).** With the OSRS table, one character always on the best action it may do reaches level 99 in: Mining 238 h, Woodcutting 237 h, Fishing 224 h, Thieving 231 h, Archaeology 251 h (level 50 in 3 to 5 h, level 70 in 16 to 21 h). Higher actions give more XP per hour (the top ore about 7.8 times copper, the top tree about 5.2 times the Normal Tree). Smelting copies the ore's XP and a plank the tree's, so they moved with them. Cooking, Smithing and Crafting are not retuned yet; Prayer and Runecrafting have too few actions to reach the target.
 
 ## Skill list

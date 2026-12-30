@@ -9,8 +9,9 @@ const pct = (chance: number) => `${+(chance * 100).toFixed(2)}%`;
 /** "Mining: Copper Ore", "Goblin drop (5%)". */
 export function itemSources(itemId: string): string[] {
   const fromActions = ACTIONS.filter((a) => a.outputs.some((o) => o.item === itemId)).map((a) => `${SKILL_BY_ID[a.skill].name}: ${a.name}`);
+  const fromRare = ACTIONS.flatMap((a) => (a.rare ?? []).filter((r) => r.item === itemId).map((r) => `${SKILL_BY_ID[a.skill].name}: ${a.name}, rare find (${pct(r.chance)})`));
   const fromMonsters = MONSTERS.flatMap((m) => m.loot.filter((d) => d.item === itemId).map((d) => `${m.name} drop (${pct(d.chance)})`));
-  return [...fromActions, ...fromMonsters];
+  return [...fromActions, ...fromRare, ...fromMonsters];
 }
 
 /** "Smithing: Bronze Bar", "Worn in the Weapon slot". */

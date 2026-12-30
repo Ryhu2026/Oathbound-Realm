@@ -686,6 +686,10 @@ const M: Mutation[] = [
   { name: `monsters: the info hides the attack type`, file: 'src/ui/main.ts', from: `\${statRow('It attacks with', ATTACK_NAME[mo.attack])}`, to: `` },
   { name: `pace: the top tree gives far too much XP`, file: 'src/data/actions.ts', from: `name: 'Aetherbark Tree', level: 76, seconds: 5, xp: 78`, to: `name: 'Aetherbark Tree', level: 76, seconds: 5, xp: 300` },
   { name: `pace: the top ore gives as little XP per second as copper`, file: 'src/data/actions.ts', from: `name: 'Cinderite Ore', level: 76, seconds: 5, xp: 78`, to: `name: 'Cinderite Ore', level: 76, seconds: 5, xp: 10` },
+  { name: `rare finds: never rolled`, file: 'src/core/tick.ts', from: `    rollRareFinds(state, ch, action.rare, report);\n`, to: `` },
+  { name: `rare finds: the chance is inverted`, file: 'src/core/tick.ts', from: `    if (roll >= r.chance) continue;`, to: `    if (roll < r.chance) continue;` },
+  { name: `rare finds: no notice`, file: 'src/core/tick.ts', from: `    pushEvent(report.events, { kind: 'rare', character: ch.id, text: \`\${ch.name}: rare find,`, to: `    if (false) pushEvent(report.events, { kind: 'rare', character: ch.id, text: \`\${ch.name}: rare find,` },
+  { name: `rare finds: the item card forgets them`, file: 'src/core/itemfacts.ts', from: `  return [...fromActions, ...fromRare, ...fromMonsters];`, to: `  return [...fromActions, ...fromMonsters];` },
 ];
 
 function runAudit(): number {

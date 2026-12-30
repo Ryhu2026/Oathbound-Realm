@@ -6,6 +6,7 @@ import { nextRandom } from './rng';
 import { SKILLS } from '../data/skills';
 import { SEED_BY_ITEM, UNWATERED_SPEED } from '../data/farming';
 import { pushEvent } from './events';
+import { ITEM_BY_ID } from '../data/items';
 import { credit, creditCompletion, emptyReport, type TickReport } from './report';
 import { bankHasRoom } from './loot';
 import { skillLevel } from './rules';
@@ -60,6 +61,22 @@ function growPlots(state: GameState, dtMs: number): void {
   }
 }
 
+/** Roll an action's rare finds once each (D96), online and offline alike: a hit adds one to the Bank and raises a notice; with no Bank slot it is lost and counted. */
+function rollRareFinds(state: GameState, ch: Character, rare: readonly { item: string; chance: number }[] | undefined, report: TickReport): void {
+  for (const r of rare ?? []) {
+    const [roll, next] = nextRandom(state.rng);
+    state.rng = next;
+    if (roll >= r.chance) continue;
+    if (!bankHasRoom(state, [{ item: r.item, qty: 1 }])) {
+      credit(report, ch.id, 'lost', r.item, 1);
+      continue;
+    }
+    add(state.account.bank, r.item, 1);
+    credit(report, ch.id, 'items', r.item, 1);
+    pushEvent(report.events, { kind: 'rare', character: ch.id, text: `${ch.name}: rare find, ${ITEM_BY_ID[r.item]?.name ?? r.item}`, page: ch.action ? (ACTION_BY_ID[ch.action.actionId]?.skill ?? 'bank') : 'bank' });
+  }
+}
+
 function stepCharacter(state: GameState, ch: Character, dtMs: number, report: TickReport, active: boolean): void {
   const bank = state.account.bank;
   advanceCharacter(state, ch, dtMs, report, active);
@@ -89,6 +106,7 @@ function stepCharacter(state: GameState, ch: Character, dtMs: number, report: Ti
       add(bank, s.item, s.qty);
       credit(report, ch.id, 'items', s.item, s.qty);
     }
+    rollRareFinds(state, ch, action.rare, report);
     add(ch.skillXp, action.skill, action.xp);
     credit(report, ch.id, 'xp', action.skill, action.xp);
     creditCompletion(report, ch.id);

@@ -288,6 +288,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
         ${iconHtml(ACTION_ICON[a.id] ?? ITEM_ICON[(a.outputs[0] ?? a.inputs[0]).item], a.name, 84)}
         ${needs}
         <span class="bar"><span data-prog="${a.id}"></span></span>
+        ${a.rare?.length ? `<span class="rare small" data-rare="${a.id}">Rare: ${a.rare.map((r) => `${ITEM_BY_ID[r.item]?.name ?? r.item} (${+(r.chance * 100).toFixed(2)}%)`).join(', ')}</span>` : ''}
         <span class="owned">${a.outputs.map((o) => `${iconHtml(ITEM_ICON[o.item], ITEM_BY_ID[o.item].name, 18)} <b data-bank="${o.item}"></b> ${ITEM_BY_ID[o.item].name} in bank`).join(' · ')}</span>
         <span class="foot"><span>${a.risk !== undefined ? `${Math.round(failChance(a, lvl) * 100)}% to fail · ` : ''}${a.outputs.length ? `+${stacksText(a.outputs)}` : 'Prayer XP'}</span><span data-state="${a.id}"></span></span>
       </button>`;
