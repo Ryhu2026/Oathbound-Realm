@@ -418,7 +418,7 @@ const M: Mutation[] = [
   { name: 'docs: constant row deleted', file: 'REFERENCE.md', from: '| XP_CURVE_DOUBLING | 7 | Levels for the XP per level to double (D94) |\n', to: '' },
   { name: 'docs: constant value wrong', file: 'REFERENCE.md', from: '| BASE_OFFLINE_HOURS | 12 |', to: '| BASE_OFFLINE_HOURS | 10 |' },
   { name: 'docs: prose count wrong', file: 'SKILLS.md', from: 'There are 17 skills.', to: 'There are 2 skills.' },
-  { name: 'docs: citation of a decision that does not exist', file: 'SKILLS.md', from: 'placeholders until balanced with the simulator (D6, D13)', to: 'placeholders until balanced with the simulator (D6, D99)' },
+  { name: 'docs: citation of a decision that does not exist', file: 'SKILLS.md', from: 'placeholders until balanced with the simulator (D6, D13)', to: 'placeholders until balanced with the simulator (D6, D900)' },
   { name: 'docs: retired transcription spelling', file: 'README.md', from: 'inspired by Melvor Idle', to: 'inspired by Malware Idle' },
   { name: 'docs: section deleted', file: 'COMBAT.md', from: '## Monsters\n', to: '' },
   { name: 'docs: decision entry heading deleted', file: 'DECISIONS.md', from: '## D3: Several characters and a shared bank\n', to: '' },

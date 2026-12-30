@@ -1714,6 +1714,14 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   for (const c of m11.characters) delete c.abilityBar;
   const mm11 = deserialize(JSON.stringify(m11));
   check('save: a version-11 save gets an automatic ability bar', mm11.version === C.SAVE_VERSION && mm11.characters.every((c) => c.abilityBar === null));
+  { // D99: a version-18 save with a running fight gets the stagger it owes, which is none
+    const old = JSON.parse(serialize(newGame(T)));
+    old.version = 18;
+    old.characters[0].combat = { monsterId: 't_rat', monsterHp: 5, playerMs: 100, monsterMs: 200, respawnMs: 0, powerStrike: true };
+    delete old.characters[0].combat.stagger;
+    const got = deserialize(JSON.stringify(old));
+    check('save (D99): a version-18 fight is given a stagger of none, keeping the rest of the fight', got.version === C.SAVE_VERSION && got.characters[0].combat!.stagger === 0 && got.characters[0].combat!.powerStrike === true && got.characters[0].combat!.monsterHp === 5);
+  }
   const ab0 = armed();
   const abc = ab0.characters[0];
   check('abilities: Power Strike (Attack 1) is unlocked and Second Wind (Attack 5) is not for a new character', abilityUnlocked(ab0, abc, ABILITY_BY_ID.power_strike) && !abilityUnlocked(ab0, abc, ABILITY_BY_ID.second_wind));
