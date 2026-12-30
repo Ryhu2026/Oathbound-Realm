@@ -2,6 +2,8 @@
 
 Everything that is decided to come later, so no idea is lost. Nothing in this file is built. When an item is built it leaves this file and its reasoning goes to `DECISIONS.md`. P and Q numbers refer to the design proposals documents in the Project.
 
+Progress is tracked on the Oathbound Realm board (a Kanban artifact in claude.ai: https://claude.ai/artifact/D3roa155s9KSNX9K6fZjCL); this file stays the full record.
+
 Every entry has the same shape: a title with its references, **Open** (what is still to decide or do) and **Now** (what exists today).
 
 ## Order of work (designer)
@@ -15,20 +17,20 @@ Every entry has the same shape: a title with its references, **Open** (what is s
 
 Every new piece of content is one list item here, so the balance pass knows what to go back to. All numbers below are placeholders. Add a line whenever content is created; remove a line when it has been balanced.
 
-- Gold: ore and bar values (15, 25), mining level 28 and XP 18, smelting XP 18 (D69)
+- Gold: ore and bar values (15, 25), mining level 28 (D69); XP set by the pace (D95, D97)
 - Adamantite and Oricalcum: levels 40 and 50, XP, seconds, ore and bar values, the seven gear pieces with their defence and sword damage multiples (D70)
 - Leather: value 7, crafting XP 3, 2 s (D71)
 - Daggers and maces for every metal: damage and speed ratios (0.75 and 1.25 times a sword), bar counts, smithing level, XP and values (D72)
 - Weakness bonus 1.25 times damage, and which monster is weak to which attack type (D72)
-- Titanite and Cinderite: levels 64 and 76, mining 5 s with 55 and 60 XP, smelting XP, ore and bar values, the nine gear pieces with their defence, damage and accuracy steps, smithing XP and seconds (D81)
+- Titanite and Cinderite: levels 64 and 76, mining 5 s, ore and bar values (XP set by the pace, D95, D97), the nine gear pieces with their defence, damage and accuracy steps, smithing XP and seconds (D81)
 - Trees Amberwood, Duskwood, Elderwood, Prismwood and Aetherbark: levels, seconds and XP copied from the matching ore, log values 13 to 35 (D82)
-- Planks (eight woods): Crafting level and XP copied from the tree, 2 s, two logs each, values double the logs (D84)
+- Planks (eight woods): Crafting level, XP and time copied from the tree (D84, D97), two logs each, values double the logs
 - Silver Ring, Silver Necklace and Silver Key: Crafting level 1, 10 XP, 2 s, one bar each, values 55 (D76)
 - Weapon levels: Bronze 1 then ten per metal tier; bows, staves and the Crude Club 1, 10 and 20 (D91)
 - Monster attack types: every monster slashes for now (D93)
 - Combat pace under the OSRS table (D94): monster XP not retuned yet (D90 removed the multiplier)
 - Prayer and Runecrafting pace (D95): too few actions to reach level 99 in 220 to 250 h until their new content comes (see Economy)
-- Crafting and Smithing XP curves and all skill levels, to be worked over in the balance patch
+- Smithing gear and Cooking XP after D97 (Carp 2 XP, Bronze Sword 6 XP): check how it feels in play
 
 ## Combat
 
