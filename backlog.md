@@ -163,6 +163,9 @@ The designer agreed the order on 2026-12-29: one system at a time, after the bal
 - **Better icon art (P55)**
   - Open: replace the code-drawn icons file by file with finished art.
   - Now: every item, monster, skill and sidebar page has a flat icon (D59 to D61); `ICON_BACKLOG` is empty.
-- **Skill and fight animations**
-  - Open: animations in each skill's section.
-  - Now: none.
+
+## Decided against
+
+Kept so that nothing here is proposed again. Each line says what was turned down and why.
+
+- **Skill and fight animations** (designer, 2026-12-30): out of scope, and the noise would not add to the game. No animations exist and none are planned.
