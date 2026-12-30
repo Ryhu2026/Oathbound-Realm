@@ -1,3 +1,4 @@
+import { SELL_WARN_PERCENT } from '../data/constants';
 // Player preferences kept in the browser, apart from the save (D22). They change how the page behaves, never the game.
 export interface Settings {
   /** Show toasts for levels, unlocks and rare drops. The bell menu always keeps them. */
@@ -15,9 +16,11 @@ export interface Settings {
   groupTab: Record<string, string>;
   /** The Prayer page shows the prayers as a list or as pills, like the fight window (D87). */
   prayerView: string;
+  /** Selling this share of a stack or more asks first (D98); 0 never asks. */
+  sellWarnPercent: number;
 }
 
-export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true, bankSort: 'newest', bankTag: 'all', bankSize: 'medium', smithMetal: 'bronze', groupTab: {}, prayerView: 'list' };
+export const DEFAULT_SETTINGS: Settings = { toasts: true, confirms: true, bankSort: 'newest', bankTag: 'all', bankSize: 'medium', smithMetal: 'bronze', groupTab: {}, prayerView: 'list', sellWarnPercent: SELL_WARN_PERCENT };
 
 /** Bank tile sizes (D77): tiles per row on a wide screen and the icon width in pixels. Large is the old look, Medium the default. */
 export const BANK_SIZES: readonly { id: string; label: string; cols: number; icon: number }[] = [

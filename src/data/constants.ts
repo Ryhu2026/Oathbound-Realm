@@ -93,8 +93,8 @@ export const AWAY_REPORT_MIN_SECONDS = 120;
 
 /** Item types the Bank holds before unlocks; one slot per type, any quantity (D24, placeholder). */
 export const BASE_BANK_SLOTS = 25;
-/** Selling stacks worth at least this many coins in total asks first (D24). */
-export const SELL_CONFIRM_VALUE = 100;
+/** Selling this share of a stack or more asks first, so a stack is never emptied by accident (D24, D98). The player can change it, or set 0 to never ask. */
+export const SELL_WARN_PERCENT = 25;
 
 /** The most damage reduction (percent) worn equipment can give; hits that land still do at least 1 (D26). Placeholder (D6). */
 export const DAMAGE_REDUCTION_CAP = 50;

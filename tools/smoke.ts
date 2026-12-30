@@ -248,11 +248,13 @@ try {
     await click('button.nav[data-page="bank"]');
     check('bank: the size chosen in Settings is applied', (await cols()) === 8 && (await page.locator('#bank-size').inputValue()) === 'small');
   }
+  await click('#dev-tab'); await page.fill('#dev-qty', '100'); await page.selectOption('#dev-item', 'normal_logs'); await click('#dev-give'); await click('#dev-tab');
   await page.selectOption('#bank-sort', 'name');
   await click('.tile[data-pick="normal_logs"]');
   await page.fill('#fly-num', '1');
+  await page.waitForTimeout(150);
   await click('[data-fly-sell]');
-  check('bank: selling from the fly-in pays coins', (await text('#notice')).includes('Sold 1 Normal Logs for 2 coins'), await text('#notice'));
+  check('bank: selling a small share of a stack sells at once and pays coins (D98)', (await text('#notice')).includes('Sold 1 Normal Logs for 2 coins'), await text('#notice'));
   {
     // D80: the Bank's fly-in panel with a slider, an exact amount box and Max
     await click('#dev-tab'); await page.fill('#dev-qty', '684'); await page.selectOption('#dev-item', 'rat_meat'); await click('#dev-give');
@@ -283,11 +285,14 @@ try {
     await click('.tile[data-pick="rat_meat"]');
     await page.fill('#fly-num', '84');
     await page.waitForTimeout(150);
+    check('fly-in (D98): a sale under the share has no question waiting', (await page.locator('#confirm-ok').count()) === 0);
+    await page.fill('#fly-num', '171');
+    await page.waitForTimeout(150);
     page.once('dialog', (d) => d.dismiss());
     await click('[data-fly-sell]');
-    check('fly-in: selling an amount above the limit asks in the game, then sells that many', (await page.locator('#confirm-ok').count()) === 1);
+    check('fly-in (D98): selling a quarter of the stack or more asks in the game and names the share', (await page.locator('#confirm-ok').count()) === 1 && /25% of the 684 you have/.test(await text('#modal')), await text('#modal'));
     await click('#confirm-ok');
-    check('fly-in: after the sale the panel shows what is left', (await text('#notice')).includes('Sold 84 Rat Meat for 252 coins') && (await text('[data-fly-count]')) === '600', await text('#notice'));
+    check('fly-in: after the sale the panel shows what is left', (await text('#notice')).includes('Sold 171 Rat Meat for 513 coins') && (await text('[data-fly-count]')) === '513', await text('#notice'));
   }
   {
     // D79: a question is asked inside the game page, never with the browser's confirm box (which an antivirus can block)
@@ -299,7 +304,7 @@ try {
     await click('.tile[data-pick="oricalcum_bar"]');
     await click('[data-fly-max]');
     await click('[data-fly-sell]');
-    check('confirm: selling 120 coins of goods asks in the game, with Sell and Cancel, and nothing was sold yet', (await page.locator('#modal #confirm-ok').count()) === 1 && /Sell 1 Oricalcum Bar/.test(await text('#modal')) && (await page.locator('.tile[data-pick="oricalcum_bar"]').count()) === 1);
+    check('confirm: selling the only one you have asks in the game, with Sell and Cancel, and nothing was sold yet', (await page.locator('#modal #confirm-ok').count()) === 1 && /Sell 1 Oricalcum Bar/.test(await text('#modal')) && (await page.locator('.tile[data-pick="oricalcum_bar"]').count()) === 1);
     await click('#modal [data-close]');
     check('confirm: Cancel closes only the question, the fly-in stays and nothing was sold', (await page.locator('#confirm-ok').count()) === 0 && (await page.locator('#fly [data-fly-sell]').count()) === 1);
     await click('[data-fly-sell]');
@@ -307,6 +312,23 @@ try {
     check('confirm: OK sells, saves at once and shows the notice; the browser showed no box at all', (await text('#notice')).includes('Sold 1 Oricalcum Bar for 120 coins') && browserBoxes === 0 && (await page.evaluate(() => Object.keys(localStorage).some((k) => localStorage.getItem(k)!.length > 100))), `${browserBoxes} browser boxes`);
     page.removeAllListeners('dialog');
     await page.keyboard.press('Escape');
+  }
+  {
+    // D98: the share can be changed or turned off in Settings
+    await click('button.nav[data-page="settings"]');
+    check('settings (D98): the share box starts at 25', (await page.locator('#set-sell-pct').inputValue()) === '25');
+    await page.fill('#set-sell-pct', '0');
+    await page.locator('#set-sell-pct').dispatchEvent('change');
+    await page.waitForTimeout(150);
+    await click('button.nav[data-page="bank"]');
+    await click('.tile[data-pick="rat_meat"]');
+    await click('[data-fly-max]');
+    await click('[data-fly-sell]');
+    check('settings (D98): with the share at 0 even selling a whole stack never asks', (await page.locator('#confirm-ok').count()) === 0 && (await text('#notice')).includes('Sold 513 Rat Meat'), await text('#notice'));
+    await click('button.nav[data-page="settings"]');
+    await page.fill('#set-sell-pct', '25');
+    await page.locator('#set-sell-pct').dispatchEvent('change');
+    await page.waitForTimeout(150);
   }
 
   {

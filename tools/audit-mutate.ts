@@ -535,8 +535,8 @@ const M: Mutation[] = [
   { name: 'confirm: buying asks again with the browser box', file: 'src/ui/main.ts', from: "else askConfirm(`Buy ${u.name}?`, `${effectText(u)}. It costs ${unlockPrice(u, ownedCount(state, u.id))} coins.`, 'Buy', doBuy);", to: "else if (confirm(`Buy ${u.name}?`)) doBuy();" },
   { name: 'confirm: buying skips the question', file: 'src/ui/main.ts', from: "if (!settings.confirms) doBuy();\n    else askConfirm(`Buy", to: "if (true) doBuy();\n    else askConfirm(`Buy" },
   { name: 'confirm: a purchase is not saved at once', file: 'src/ui/main.ts', from: "      save(); // a purchase is kept at once, not at the next autosave\n", to: "\n" },
-  { name: 'confirm: a sale is not saved at once', file: 'src/ui/main.ts', from: "    sellQty = 1;\n    save();\n  };\n  if (!settings.confirms || total < SELL_CONFIRM_VALUE)", to: "    sellQty = 1;\n  };\n  if (!settings.confirms || total < SELL_CONFIRM_VALUE)" },
-  { name: 'confirm: selling skips the limit', file: 'src/ui/main.ts', from: "!settings.confirms || total < SELL_CONFIRM_VALUE)", to: "!settings.confirms || total < 0)" },
+  { name: 'confirm: a sale is not saved at once', file: 'src/ui/main.ts', from: "    sellQty = 1;\n    save();\n  };", to: "    sellQty = 1;\n  };" },
+  { name: 'confirm: selling skips the limit', file: 'src/ui/main.ts', from: "!settings.confirms || settings.sellWarnPercent <= 0 || qty * 100 < settings.sellWarnPercent * have", to: "!settings.confirms || qty < 0" },
   { name: 'confirm: stopping a fight never asks', file: 'src/ui/main.ts', from: "if (!settings.confirms || !ch.combat || ch.loot.length === 0) run();", to: "run();" },
   { name: 'confirm: OK does not run the action', file: 'src/ui/main.ts', from: "    c?.run();\n    save();", to: "    save();" },
   { name: 'confirm: Cancel closes the item card too', file: 'src/ui/main.ts', from: "    if (confirmDialog) confirmDialog = null;\n    else {\n      itemOpen = null;", to: "    confirmDialog = null;\n    {\n      itemOpen = null;" },
@@ -590,7 +590,7 @@ const M: Mutation[] = [
   });
   put('#fly-num'` },
   { name: `fly-in: tiles carry stat text and a Wear button again`, file: 'src/ui/main.ts', from: `<span class="chip">\${i.tag}</span><b>\${state.account.bank[i.id]}</b>\`;`, to: `<span class="chip">\${i.tag}</span>\${i.equipment ? \`<span class="dim small">\${gearText(i)}</span><button class="small" data-equip="\${i.id}">Wear</button>\` : ''}<b>\${state.account.bank[i.id]}</b>\`;` },
-  { name: `fly-in: a sale above the limit no longer asks`, file: 'src/ui/main.ts', from: `if (!settings.confirms || total < SELL_CONFIRM_VALUE) doSell();`, to: `if (true) doSell();` },
+  { name: `fly-in: a sale above the limit no longer asks`, file: 'src/ui/main.ts', from: `if (!settings.confirms || settings.sellWarnPercent <= 0 || qty * 100 < settings.sellWarnPercent * have) doSell();`, to: `if (true) doSell();` },
   { name: `titanite: the ore takes 4 seconds`, file: 'src/data/actions.ts', from: `name: 'Titanite Ore', level: 64, seconds: 5, xp: 67`, to: `name: 'Titanite Ore', level: 64, seconds: 4, xp: 55` },
   { name: `titanite: the ore gives 50 XP`, file: 'src/data/actions.ts', from: `name: 'Titanite Ore', level: 64, seconds: 5, xp: 67`, to: `name: 'Titanite Ore', level: 64, seconds: 5, xp: 50` },
   { name: `titanite: the bar is smelted with coal`, file: 'src/data/actions.ts', from: `name: 'Titanite Bar', level: 64, seconds: 5, xp: 34, inputs: [{ item: 'titanite_ore', qty: 1 }]`, to: `name: 'Titanite Bar', level: 64, seconds: 5, xp: 34, inputs: [{ item: 'titanite_ore', qty: 1 }, { item: 'coal', qty: 1 }]` },
@@ -656,7 +656,7 @@ const M: Mutation[] = [
   { name: `prayer page: the list comes before the Bury Bones card`, file: 'src/ui/main.ts', from: `\${sk.id === 'prayer' ? prayerAltar(ch) : ''}\${sk.id === 'farming'`, to: `\${sk.id === 'prayer' ? prayerAltar(ch) + prayerList(ch) : ''}\${sk.id === 'farming'` },
   { name: `prayer page: the view button does not remember the choice`, file: 'src/ui/main.ts', from: `settings.prayerView = t.dataset.prayerview === 'pills' ? 'pills' : 'list';
     saveSettings(settingsKey, settings);`, to: `settings.prayerView = t.dataset.prayerview === 'pills' ? 'pills' : 'list';` },
-  { name: `prayer page: the default view is pills`, file: 'src/ui/settings.ts', from: `prayerView: 'list' };`, to: `prayerView: 'pills' };` },
+  { name: `prayer page: the default view is pills`, file: 'src/ui/settings.ts', from: `prayerView: 'list', sellWarnPercent: SELL_WARN_PERCENT };`, to: `prayerView: 'pills', sellWarnPercent: SELL_WARN_PERCENT };` },
   { name: `prayer page: the button always asks for pills`, file: 'src/ui/main.ts', from: `data-prayerview="\${pills ? 'list' : 'pills'}"`, to: `data-prayerview="pills"` },
   { name: `prayer page: the Settings choice does nothing`, file: 'src/ui/main.ts', from: `if (el.id === 'set-prayer-view') {`, to: `if (el.id === 'set-prayer-view-off') {` },
   { name: `equipment training: the chosen style is not highlighted`, file: 'src/ui/main.ts', from: `class="seg\${id === now ? ' sel' : ''}" data-set-focus="\${id}"\${id === now ? ' disabled' : ''}>\${label}</button>\`;
@@ -690,6 +690,13 @@ const M: Mutation[] = [
   { name: `rare finds: the chance is inverted`, file: 'src/core/tick.ts', from: `    if (roll >= r.chance) continue;`, to: `    if (roll < r.chance) continue;` },
   { name: `rare finds: no notice`, file: 'src/core/tick.ts', from: `    pushEvent(report.events, { kind: 'rare', character: ch.id, text: \`\${ch.name}: rare find,`, to: `    if (false) pushEvent(report.events, { kind: 'rare', character: ch.id, text: \`\${ch.name}: rare find,` },
   { name: `rare finds: the item card forgets them`, file: 'src/core/itemfacts.ts', from: `  return [...fromActions, ...fromRare, ...fromMonsters];`, to: `  return [...fromActions, ...fromMonsters];` },
+  { name: `sell warning: the share is measured against the amount sold, not the stack`, file: 'src/ui/main.ts', from: `qty * 100 < settings.sellWarnPercent * have`, to: `qty * 100 < settings.sellWarnPercent * qty` },
+  { name: `sell warning: exactly the threshold no longer asks`, file: 'src/ui/main.ts', from: `qty * 100 < settings.sellWarnPercent * have`, to: `qty * 100 <= settings.sellWarnPercent * have` },
+  { name: `sell warning: 0 percent asks about every sale`, file: 'src/ui/main.ts', from: `settings.sellWarnPercent <= 0 ||`, to: ``},
+  { name: `sell warning: the default share changed without the documents`, file: 'src/data/constants.ts', from: `export const SELL_WARN_PERCENT = 25;`, to: `export const SELL_WARN_PERCENT = 40;` },
+  { name: `sell warning: the setting is not kept`, file: 'src/ui/main.ts', from: `    settings.sellWarnPercent = Math.max(0, Math.min(100, Math.round(Number(el.value) || 0)));\n    saveSettings(settingsKey, settings);`, to: `    settings.sellWarnPercent = Math.max(0, Math.min(100, Math.round(Number(el.value) || 0)));` },
+  { name: `sell warning: the setting takes any number`, file: 'src/ui/main.ts', from: `Math.max(0, Math.min(100, Math.round(Number(el.value) || 0)))`, to: `Math.round(Number(el.value) || 0)` },
+  { name: `sell warning: no box in Settings`, file: 'src/ui/main.ts', from: `<input type="number" id="set-sell-pct" min="0" max="100" step="5"`, to: `<input type="number" id="set-sell-pctX" min="0" max="100" step="5"` },
 ];
 
 function runAudit(): number {

@@ -44,7 +44,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | XP_RATE_WINDOW_SECONDS | 300 | XP per hour and time to the next level are measured over this many seconds of play (D22) |
 | AWAY_REPORT_MIN_SECONDS | 120 | Time away after which the while-you-were-away report opens (D23) |
 | BASE_BANK_SLOTS | 25 | Item types the Bank holds before unlocks; one slot per type, any quantity (D24, placeholder) |
-| SELL_CONFIRM_VALUE | 100 | Selling stacks worth at least this many coins in total asks first (D24) |
+| SELL_WARN_PERCENT | 25 | Selling this share of a stack or more asks first; the Settings page changes it, 0 never asks (D24, D98) |
 | SAVE_KEY | oathbound-save | Browser save slot of the released page (D12) |
 | DEV_SAVE_KEY | oathbound-save-dev | Browser save slot of the playtest page under /dev/ (D12) |
 

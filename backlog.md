@@ -77,9 +77,6 @@ Every new piece of content is one list item here, so the balance pass knows what
 - **Boss-drop woods: Pale Sovereign and Eidolon Timber**
   - Open: the designer noted these two as possible boss drops (not trees you can chop); which boss drops which, and what they are used for.
   - Now: not built; only a note.
-- **Sell confirmation limit as a setting (D80)**
-  - Open: the limit above which a sale asks first should be adjustable, as a money amount.
-  - Now: fixed at `SELL_CONFIRM_VALUE` (100 coins); the Settings page only turns the question on or off.
 - **Which items are unique (D92)**
   - Open: mark the special boss drops as unique when they exist.
   - Now: the unique mark exists and blocks selling; no item has it.

@@ -6,7 +6,7 @@ import { BONES, PRAYERS, prayerWorks } from '../data/prayers';
 import { ABILITIES, ABILITY_BAR_SLOTS, unlockText } from '../data/abilities';
 import { actionsOf, ACTIONS, ACTION_BY_ID, ACTION_GROUPS, failChance, METALS, metalOf } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
-import { ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_CONFIRM_VALUE, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
+import { ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_WARN_PERCENT, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
 import { COMBAT_EFFECT } from '../data/milestones';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, isSellable, weaponLevel, weaponSkill, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
@@ -475,14 +475,16 @@ function charDialogHtml(d: NonNullable<typeof charDialog>): string {
 function sellStack(id: string, qty: number): void {
   const it = ITEM_BY_ID[id];
   const total = qty * it.value;
+  const have = bankCount(state, id);
   const doSell = (): void => {
     const r = sellItem(state, it.id, qty);
     notice = r.ok ? `Sold ${qty} ${it.name} for ${total} coins.` : `Could not sell: ${r.reason}.`;
     sellQty = 1;
     save();
   };
-  if (!settings.confirms || total < SELL_CONFIRM_VALUE) doSell();
-  else askConfirm(`Sell ${qty} ${it.name}?`, `You get ${total} coins.`, 'Sell', doSell);
+  // D98: a sale asks when it takes this share of the stack or more, so a stack is never emptied by accident; the coin value no longer decides (D24).
+  if (!settings.confirms || settings.sellWarnPercent <= 0 || qty * 100 < settings.sellWarnPercent * have) doSell();
+  else askConfirm(`Sell ${qty} ${it.name}?`, `That is ${Math.round((qty / have) * 100)}% of the ${have} you have. You get ${total} coins.`, 'Sell', doSell);
 }
 
 /** The fly-in panel of the Bank (D80). The markup depends only on the picked item; every number is written into it each frame by syncFly, so typing and dragging are never interrupted. */
@@ -635,6 +637,7 @@ function renderSettingsPage(): void {
       <label><input type="checkbox" id="set-toasts" ${settings.toasts ? 'checked' : ''}> Show pop-up notices for levels, unlocks and rare drops (the bell menu always keeps them)</label>
       <label><input type="checkbox" id="set-confirms" ${settings.confirms ? 'checked' : ''}> Ask before an action that loses uncollected loot</label>
       <label>Bank icon size <select id="set-bank-size">${bankSizeOptions()}</select></label>
+      <label>Ask before selling this share of a stack <input type="number" id="set-sell-pct" min="0" max="100" step="5" value="${settings.sellWarnPercent}"> % <span class="dim small">(0 never asks)</span></label>
       <label>Prayer page <select id="set-prayer-view"><option value="list"${settings.prayerView !== 'pills' ? ' selected' : ''}>List</option><option value="pills"${settings.prayerView === 'pills' ? ' selected' : ''}>Pills</option></select></label></section>`,
   );
 }
@@ -1199,6 +1202,11 @@ document.addEventListener('change', (ev) => {
   const el = ev.target as HTMLSelectElement;
   if (el.id === 'set-prayer-view') {
     settings.prayerView = el.value === 'pills' ? 'pills' : 'list';
+    saveSettings(settingsKey, settings);
+    render();
+  }
+  if (el.id === 'set-sell-pct') {
+    settings.sellWarnPercent = Math.max(0, Math.min(100, Math.round(Number(el.value) || 0)));
     saveSettings(settingsKey, settings);
     render();
   }
