@@ -17,6 +17,16 @@ interface Mutation {
   file: string;
   from: string;
   to: string;
+  /** Set on a mutation of this very file: the list below holds the same text, and the list comes first, so the real code
+   * is the LAST occurrence. Without this the mutation edits its own entry, the game is untouched and nothing is proven (D100). */
+  last?: true;
+}
+
+/** Replace the first occurrence of `from`, or the last one for a mutation of this file (D100). */
+function applyMutation(text: string, m: Mutation): string {
+  if (!m.last) return text.replace(m.from, m.to);
+  const at = text.lastIndexOf(m.from);
+  return at < 0 ? text : text.slice(0, at) + m.to + text.slice(at + m.from.length);
 }
 
 const M: Mutation[] = [
@@ -721,17 +731,17 @@ const M: Mutation[] = [
   { name: `abilities: a new fight owes a stagger`, file: 'src/core/commands.ts', from: `respawnMs: 0, powerStrike: false, stagger: 0 }`, to: `respawnMs: 0, powerStrike: false, stagger: 2 }` },
   { name: `saves: an old fight is left without its stagger`, file: 'src/core/save.ts', from: `    for (const c of old.characters) if (c.combat) c.combat.stagger = 0;
 `, to: `` },
-  { name: `mutate: the run no longer stops the audit at the first failure`, file: 'tools/audit-mutate.ts', from: `'tools/doc-audit.ts', '--fail-fast'`, to: `'tools/doc-audit.ts'` },
+  { name: `mutate: the run no longer stops the audit at the first failure`, file: 'tools/audit-mutate.ts', from: `'tools/doc-audit.ts', '--fail-fast'`, to: `'tools/doc-audit.ts'`, last: true },
   { name: `mutate: the audit never stops early`, file: 'tools/doc-audit.ts', from: `  if (failFast) {
     console.log(\`AUDIT FAILED (stopped at the first failure): \${passed} checks passed before it\`);
     console.log(\`  FAIL \${failures[0]}\`);
     process.exit(1);
   }
 `, to: `` },
-  { name: `mutate: a run keeps no record of what it missed`, file: 'tools/audit-mutate.ts', from: `writeFileSync(join(ROOT, MISSES_FILE), \`\${JSON.stringify({ commit: git('rev-parse HEAD').trim(), missed: missedNames }, null, 2)}\\n\`);`, to: `` },
+  { name: `mutate: a run keeps no record of what it missed`, file: 'tools/audit-mutate.ts', from: `writeFileSync(join(ROOT, MISSES_FILE), \`\${JSON.stringify({ commit: git('rev-parse HEAD').trim(), missed: missedNames }, null, 2)}\\n\`);`, to: ``, last: true },
   { name: `mutate: the retry ignores a change to the game`, file: 'tools/audit-mutate.ts', from: `    else if (touchedGame.length) console.log(\`mutate: the game changed since \${since.slice(0, 7)} (\${touchedGame.join(', ')}), so running everything.\`);
-`, to: `` },
-  { name: `mutate: the retry ignores an edited check line`, file: 'tools/audit-mutate.ts', from: `    const edited = removedOrChangedChecks(since);`, to: `    const edited = 0;` },
+`, to: ``, last: true },
+  { name: `mutate: the retry ignores an edited check line`, file: 'tools/audit-mutate.ts', from: `    const edited = removedOrChangedChecks(since);`, to: `    const edited = 0;`, last: true },
   { name: `mutate: the misses file is committed`, file: '.gitignore', from: `
 .mutate-misses.json`, to: `` },
 ];
@@ -844,7 +854,7 @@ for (const m of selected) {
   const path = join(ROOT, m.file);
   const original = readFileSync(path, 'utf8');
   try {
-    writeFileSync(path, original.replace(m.from, m.to));
+    writeFileSync(path, applyMutation(original, m));
     if (runAudit() !== 0) caught++;
     else problems.push(`MISSED ${m.name}`);
   } finally {
