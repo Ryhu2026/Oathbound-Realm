@@ -11,7 +11,8 @@
     "sim": "node --import tsx tools/sim.ts",
     "typecheck": "tsc --noEmit",
     "hooks": "git config core.hooksPath tools/hooks && chmod +x tools/hooks/*",
-    "smoke": "node --import tsx tools/smoke.ts"
+    "smoke": "node --import tsx tools/smoke.ts",
+    "mutate:retry": "node --import tsx tools/audit-mutate.ts --retry"
   },
   "devDependencies": {
     "@fontsource/cinzel": "^5.3.1",

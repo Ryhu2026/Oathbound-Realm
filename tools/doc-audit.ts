@@ -63,12 +63,22 @@ const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 let passed = 0;
 const failures: string[] = [];
 const verbose = process.argv.includes('--verbose');
+// The mutation test only needs to know whether any check fails, so it passes --fail-fast and the audit stops at the first
+// one (D100). A person running the audit always sees every failure, which is what makes a fix one pass of work.
+const failFast = process.argv.includes('--fail-fast');
 
 function check(name: string, ok: boolean, detail = ''): void {
   if (ok) {
     passed++;
     if (verbose) console.log(`  ok   ${name}`);
-  } else failures.push(`${name}${detail ? ` — ${detail}` : ''}`);
+    return;
+  }
+  failures.push(`${name}${detail ? ` — ${detail}` : ''}`);
+  if (failFast) {
+    console.log(`AUDIT FAILED (stopped at the first failure): ${passed} checks passed before it`);
+    console.log(`  FAIL ${failures[0]}`);
+    process.exit(1);
+  }
 }
 
 /** Rows of the first markdown table under `## heading`, as arrays of trimmed cells (header row dropped). */
@@ -2090,6 +2100,10 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const rel = read('tools/release.ts');
   check('mutate: the partial run is a script and documented', /--changed/.test(pkg['mutate:changed'] ?? '') && /`npm run mutate:changed`/.test(read('CLAUDE.md')));
   check('mutate: promoting to main and CI still run the full mutation test', /npm run -s mutate'\]/.test(rel) && /- run: npm run mutate\n/.test(read('.github/workflows/release.yml')));
+  { const mut = read('tools/audit-mutate.ts');
+  check('mutate (D100): the run asks the audit to stop at the first failure, and only the run does', /'tools\/doc-audit\.ts', '--fail-fast'/.test(mut) && /const failFast = process\.argv\.includes\('--fail-fast'\)/.test(read('tools/doc-audit.ts')) && !/--fail-fast/.test(read('package.json')));
+  check('mutate (D100): a run records what it missed and the commit it ran on, and mutate:retry runs those again', /MISSES_FILE = '\.mutate-misses\.json'/.test(mut) && /writeFileSync\(join\(ROOT, MISSES_FILE\), `\$\{JSON\.stringify\(\{ commit: git\('rev-parse HEAD'\)\.trim\(\), missed: missedNames \}/.test(mut) && /"mutate:retry": "node --import tsx tools\/audit-mutate\.ts --retry"/.test(read('package.json')) && read('.gitignore').includes('.mutate-misses.json'));
+  check('mutate (D100): the retry falls back to everything when a check line changed or the game changed', /const edited = removedOrChangedChecks\(since\);/.test(mut) && /touchedGame = \[\.\.\.changed\]\.filter\(\(f\) => f\.startsWith\('src\/'\)\)/.test(mut) && /so running everything\.`\);\s+else if \(touchedGame\.length\)/.test(mut)); }
   check('mutate: the partial run falls back to everything when a check was removed, and moves the tag only on success', /were removed or changed since/.test(read('tools/audit-mutate.ts')) && /if \(!problems\.length && !process\.argv\.includes\('--allow-dirty'\)\)/.test(read('tools/audit-mutate.ts')));
 }
 void emptyReport;

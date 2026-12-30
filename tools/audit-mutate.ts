@@ -721,10 +721,24 @@ const M: Mutation[] = [
   { name: `abilities: a new fight owes a stagger`, file: 'src/core/commands.ts', from: `respawnMs: 0, powerStrike: false, stagger: 0 }`, to: `respawnMs: 0, powerStrike: false, stagger: 2 }` },
   { name: `saves: an old fight is left without its stagger`, file: 'src/core/save.ts', from: `    for (const c of old.characters) if (c.combat) c.combat.stagger = 0;
 `, to: `` },
+  { name: `mutate: the run no longer stops the audit at the first failure`, file: 'tools/audit-mutate.ts', from: `'tools/doc-audit.ts', '--fail-fast'`, to: `'tools/doc-audit.ts'` },
+  { name: `mutate: the audit never stops early`, file: 'tools/doc-audit.ts', from: `  if (failFast) {
+    console.log(\`AUDIT FAILED (stopped at the first failure): \${passed} checks passed before it\`);
+    console.log(\`  FAIL \${failures[0]}\`);
+    process.exit(1);
+  }
+`, to: `` },
+  { name: `mutate: a run keeps no record of what it missed`, file: 'tools/audit-mutate.ts', from: `writeFileSync(join(ROOT, MISSES_FILE), \`\${JSON.stringify({ commit: git('rev-parse HEAD').trim(), missed: missedNames }, null, 2)}\\n\`);`, to: `` },
+  { name: `mutate: the retry ignores a change to the game`, file: 'tools/audit-mutate.ts', from: `    else if (touchedGame.length) console.log(\`mutate: the game changed since \${since.slice(0, 7)} (\${touchedGame.join(', ')}), so running everything.\`);
+`, to: `` },
+  { name: `mutate: the retry ignores an edited check line`, file: 'tools/audit-mutate.ts', from: `    const edited = removedOrChangedChecks(since);`, to: `    const edited = 0;` },
+  { name: `mutate: the misses file is committed`, file: '.gitignore', from: `
+.mutate-misses.json`, to: `` },
 ];
 
 function runAudit(): number {
-  const r = spawnSync(process.execPath, ['--import', 'tsx', 'tools/doc-audit.ts'], { cwd: ROOT, encoding: 'utf8', timeout: 120_000 });
+  // The run only needs to know whether any check failed, so the audit may stop at the first one (D100).
+  const r = spawnSync(process.execPath, ['--import', 'tsx', 'tools/doc-audit.ts', '--fail-fast'], { cwd: ROOT, encoding: 'utf8', timeout: 120_000 });
   return r.status ?? 1;
 }
 const git = (cmd: string): string => execSync(`git ${cmd}`, { cwd: ROOT, encoding: 'utf8' });
@@ -750,6 +764,11 @@ if (dead.length || process.argv.includes('--check-targets')) {
 }
 
 // 2. Which mutations to run.
+const MISSES_FILE = '.mutate-misses.json';
+/** Audit check lines removed or changed since `base`: the sign that an earlier catch may no longer hold (D75, D100). */
+const removedOrChangedChecks = (base: string): number =>
+  git(`diff ${base} -- tools/doc-audit.ts`).split('\n').filter((l) => /^-\s*(check|for \(const .* check)\(?/.test(l) || (l.startsWith('-') && !l.startsWith('---') && l.includes('check('))).length;
+
 let selected = M;
 let mode = 'all';
 if (process.argv.includes('--changed')) {
@@ -768,13 +787,40 @@ if (process.argv.includes('--changed')) {
     console.log(`mutate: no ${TAG} tag yet, so running everything.`);
   } else {
     const changed = new Set([...git(`diff --name-only ${base}`).split('\n'), ...git('ls-files --others --exclude-standard').split('\n')].filter(Boolean));
-    const removedChecks = git(`diff ${base} -- tools/doc-audit.ts`).split('\n').filter((l) => /^-\s*(check|for \(const .* check)\(?/.test(l) || (l.startsWith('-') && !l.startsWith('---') && l.includes('check('))).length;
+    const removedChecks = removedOrChangedChecks(base);
     if (removedChecks > 0) {
       console.log(`mutate: ${removedChecks} audit check line(s) were removed or changed since ${TAG}, so running everything.`);
     } else {
       const oldText = changed.has('tools/audit-mutate.ts') ? git(`show ${base}:tools/audit-mutate.ts`) : '';
       selected = M.filter((m) => changed.has(m.file) || (changed.has('tools/audit-mutate.ts') && !oldText.includes(m.name)));
       mode = `changed since ${TAG} (${base.slice(0, 7)}): ${changed.size} file(s)`;
+    }
+  }
+}
+// --retry: run again only what the last run missed, plus any mutation added since it (D100). Safe only while the fix
+// adds checks: an added check can only make the audit fail more often, so every earlier catch still stands. A check that
+// was removed or changed, or any change under src/, can undo one, and then everything runs.
+if (process.argv.includes('--retry')) {
+  let last: { commit: string; missed: string[] } | null = null;
+  try {
+    last = JSON.parse(readFileSync(join(ROOT, MISSES_FILE), 'utf8'));
+  } catch {
+    last = null;
+  }
+  if (!last) {
+    console.log(`mutate: no ${MISSES_FILE} from an earlier run, so running everything.`);
+  } else {
+    const since = last.commit;
+    const changed = new Set([...git(`diff --name-only ${since}`).split('\n'), ...git('ls-files --others --exclude-standard').split('\n')].filter(Boolean));
+    const touchedGame = [...changed].filter((f) => f.startsWith('src/'));
+    const edited = removedOrChangedChecks(since);
+    if (edited > 0) console.log(`mutate: ${edited} audit check line(s) were removed or changed since ${since.slice(0, 7)}, so running everything.`);
+    else if (touchedGame.length) console.log(`mutate: the game changed since ${since.slice(0, 7)} (${touchedGame.join(', ')}), so running everything.`);
+    else {
+      const oldText = changed.has('tools/audit-mutate.ts') ? git(`show ${since}:tools/audit-mutate.ts`) : '';
+      const missed = new Set(last.missed);
+      selected = M.filter((m) => missed.has(m.name) || (oldText && !oldText.includes(m.name)));
+      mode = `retry of ${last.missed.length} missed since ${since.slice(0, 7)}, plus mutations added since`;
     }
   }
 }
@@ -808,6 +854,10 @@ for (const m of selected) {
 
 console.log(`mutate: ${caught} of ${selected.length} mutations caught${selected.length < M.length ? ` (${M.length - selected.length} untouched code skipped)` : ''}`);
 for (const p of problems) console.log(`  ${p}`);
+// Keep what this run missed, so --retry can run just those once they are fixed (D100).
+const missedNames = problems.map((x) => x.replace(/^MISSED /, ''));
+writeFileSync(join(ROOT, MISSES_FILE), `${JSON.stringify({ commit: git('rev-parse HEAD').trim(), missed: missedNames }, null, 2)}\n`);
+if (missedNames.length) console.log(`mutate: once they are fixed, npm run mutate:retry runs just these ${missedNames.length} again.`);
 if (!problems.length && !process.argv.includes('--allow-dirty')) {
   git(`tag -f ${TAG}`);
   console.log(`mutate: tag ${TAG} moved to ${git('rev-parse --short HEAD').trim()}`);
