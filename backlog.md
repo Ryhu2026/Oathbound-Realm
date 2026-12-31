@@ -153,9 +153,6 @@ The designer agreed the order on 2026-12-29: one system at a time, after the bal
 - **Windows installer (D5)**
   - Open: build with Tauri once the game is playable end to end.
   - Now: browser only.
-- **Big numbers (D2)**
-  - Open: `break_eternity.js` when values approach 10^15.
-  - Now: plain numbers.
 
 ## Look and feel
 
@@ -168,3 +165,4 @@ The designer agreed the order on 2026-12-29: one system at a time, after the bal
 Kept so that nothing here is proposed again. Each line says what was turned down and why.
 
 - **Skill and fight animations** (designer, 2026-12-30): out of scope, and the noise would not add to the game. No animations exist and none are planned.
+- **Big numbers, as `break_eternity.js` (D2, closed 2026-12-31)**: measured and not needed. A browser counts exactly to 9.0e15; the biggest hit is 52 at level 99, the dearest item is 1,080, one skill passes 1e15 XP only at level 283, and three characters thieving non-stop for twenty years hold about 60.5 billion coins. There will be no prestige that multiplies rewards. The readable half of the item was done instead (P57, D102).
