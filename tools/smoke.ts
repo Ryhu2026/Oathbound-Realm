@@ -279,7 +279,7 @@ try {
     check('fly-in: the slider runs from 1 to everything in the Bank and starts at 1', (await page.locator('#fly-range').getAttribute('max')) === '684' && (await page.locator('#fly-range').getAttribute('min')) === '1' && (await page.locator('#fly-num').inputValue()) === '1');
     await page.fill('#fly-num', '500');
     await page.waitForTimeout(150);
-    check('fly-in: typing an exact amount moves the slider and the Sell button', (await page.locator('#fly-range').inputValue()) === '500' && (await text('[data-fly-sell]')) === 'Sell 500 for 1500 coins');
+    check('fly-in: typing an exact amount moves the slider and the Sell button', (await page.locator('#fly-range').inputValue()) === '500' && (await text('[data-fly-sell]')) === 'Sell 500 for 1,500 coins');
     await page.locator('#fly-num').blur();
     await page.locator('#fly-range').evaluate((r) => { (r as HTMLInputElement).value = '250'; r.dispatchEvent(new Event('input', { bubbles: true })); });
     await page.waitForTimeout(150);
@@ -288,7 +288,7 @@ try {
     check('fly-in: Max sets everything', (await page.locator('#fly-num').inputValue()) === '684' && (await page.locator('#fly-range').inputValue()) === '684');
     await page.fill('#fly-num', '9999');
     await page.waitForTimeout(150);
-    check('fly-in: an amount above what you own is held at the total', (await text('[data-fly-sell]')) === 'Sell 684 for 2052 coins');
+    check('fly-in: an amount above what you own is held at the total', (await text('[data-fly-sell]')) === 'Sell 684 for 2,052 coins');
     await click('#fly [data-fly-toggle]');
     check('fly-in: folding leaves only the edge tab and gives the grid its room back', (await page.locator('#fly .flytab').count()) === 1 && (await page.locator('#fly-range').count()) === 0 && (await page.evaluate(() => document.body.classList.contains('fly-tab'))));
     await click('#fly .flytab');

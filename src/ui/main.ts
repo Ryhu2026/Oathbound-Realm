@@ -33,6 +33,7 @@ import { SAVE_SLOT_COUNT, slotKey, slotSummary, type SlotSummary } from '../core
 import { newGame, type GameState } from '../core/state';
 import { tick } from '../core/tick';
 import { ADVENTURE_PAGE, BANK_PAGE, EQUIPMENT_PAGE, GOALS_PAGE, SETTINGS_PAGE, SHOP_PAGE, STATS_PAGE, SHORTCUT_PAGES, shortcutKey, isGroup, navTree } from './nav';
+import { exactNum, fmtNum } from './format';
 import { loadSettings, saveSettings, settingsKeyFor, BANK_SIZES, bankSize } from './settings';
 import { ACTION_ICON, EQUIPMENT_EXTRAS, EQUIPMENT_LAYOUT, ITEM_ICON, MONSTER_ICON, PAGE_ICON, SLOT_ICON, SKILL_ICON, SHOP_ICON, AREA_ICON, SHOP_PLUS, SLOT_NAME, VERB, ATTACK_NAME, gearText, iconHtml } from './look';
 import { totalXpForLevel, xpToNext } from '../core/xp';
@@ -239,7 +240,7 @@ function renderNav(ch: Char): void {
       if (!isGroup(n)) {
         const right: Record<string, string> = {
           [BANK_PAGE]: `${kinds}`,
-          [SHOP_PAGE]: `${bankCount(state, 'coins')}`,
+          [SHOP_PAGE]: fmtNum(bankCount(state, 'coins')),
           [EQUIPMENT_PAGE]: `${Object.values(ch.equipment).filter(Boolean).length}/${EQUIPMENT_SLOTS.length}`,
           [GOALS_PAGE]: `${state.account.goals.length}/${GOALS.length}`,
         };
@@ -338,7 +339,7 @@ function prayerAltar(ch: Char): string {
 function offerCard(ch: Char): string {
   const bones = bankCount(state, 'bones');
   const off = bones < 1 || ch.prayerPoints >= maxPrayerPoints(ch) ? ' disabled' : '';
-  return `<div class="card offercard" data-card="offer_bones">${iconHtml(ITEM_ICON.bones, 'Offer Bones', 84)}<span class="name">Offer Bones</span><span class="dim small">Refills ${BONES.bones.points} prayer points per bones. You have ${bones} in the Bank.</span><div class="offerbtns"><button data-offer="1"${off}>Offer 1 bones</button> <button data-offer="10"${off}>Offer up to 10</button></div></div>`;
+  return `<div class="card offercard" data-card="offer_bones">${iconHtml(ITEM_ICON.bones, 'Offer Bones', 84)}<span class="name">Offer Bones</span><span class="dim small">Refills ${BONES.bones.points} prayer points per bones. You have ${fmtNum(bones)} in the Bank.</span><div class="offerbtns"><button data-offer="1"${off}>Offer 1 bones</button> <button data-offer="10"${off}>Offer up to 10</button></div></div>`;
 }
 
 /** One prayer pill, the same in the fight window and on the Prayer page (D87). */
@@ -377,7 +378,7 @@ function milestonePanel(skillId: string, lvl: number): string {
 }
 
 function updateSkillPage(ch: Char): void {
-  put('[data-bank]', (el) => (el.textContent = String(bankCount(state, el.dataset.bank!))));
+  put('[data-bank]', (el) => (el.textContent = fmtNum(bankCount(state, el.dataset.bank!))));
   for (const a of ACTIONS) {
     const running = ch.action?.actionId === a.id;
     const short = !a.inputs.every((i) => bankCount(state, i.item) >= i.qty);
@@ -452,7 +453,7 @@ function itemCardHtml(ch: Char, id: string): string {
   const wear = it.equipment && bankCount(state, id) > 0 ? `<button data-equip="${id}"${canWield(ch, it) ? '' : ' disabled'}>Wear (${ch.name})</button> ` : '';
   return `<section class="dialog small"><h2>${iconHtml(ITEM_ICON[id], it.name, 40)} ${it.name} <span class="chip">${it.tag}</span></h2><p>${it.description}</p>
     <dl class="stats wide">${row('In the bank', String(bankCount(state, id)))}${row('Comes from', sourcesHtml(src))}${row('Used for', use.length ? use.join('<br>') : 'nothing yet')}${it.equipment ? row('Gives', gearText(it)) : ''}${weaponLevel(it) ? row('Needs', `<span class="${canWield(ch, it) ? '' : 'bad'}">${weaponNeed(it)}</span>`) : ''}</dl>
-    ${isSellable(it) && bankCount(state, id) > 0 ? `<p>Worth <b>${it.value}</b> coins each. <button data-sell="${id}" data-qty="1">Sell 1</button> <button data-sell="${id}" data-qty="10"${bankCount(state, id) < 10 ? ' disabled' : ''}>Sell 10</button> <button data-sell="${id}" data-qty="all">Sell all (${bankCount(state, id)})</button></p>` : isSellable(it) ? `<p class="dim">Worth ${it.value} coins each.</p>` : '<p class="dim">Money cannot be sold.</p>'}
+    ${isSellable(it) && bankCount(state, id) > 0 ? `<p>Worth <b>${fmtNum(it.value)}</b> coins each. <button data-sell="${id}" data-qty="1">Sell 1</button> <button data-sell="${id}" data-qty="10"${bankCount(state, id) < 10 ? ' disabled' : ''}>Sell 10</button> <button data-sell="${id}" data-qty="all">Sell all (${bankCount(state, id)})</button></p>` : isSellable(it) ? `<p class="dim">Worth ${it.value} coins each.</p>` : '<p class="dim">Money cannot be sold.</p>'}
     <p>${wear}<button data-close>Close</button></p></section>`;
 }
 
@@ -527,10 +528,10 @@ function renderFly(ch: Char): void {
   if (!flyOpen) return;
   const n = bankCount(state, id);
   sellQty = Math.max(1, Math.min(n, sellQty));
-  put('[data-fly-count]', (el) => (el.textContent = String(n)));
-  put('[data-fly-maxlabel]', (el) => (el.textContent = `${n} (all)`));
-  put('[data-fly-worth]', (el) => (el.innerHTML = `Worth ${it.value} coins each. You get <b>${sellQty * it.value} coins</b>.`));
-  put('[data-fly-sell]', (el) => (el.textContent = `Sell ${sellQty} for ${sellQty * it.value} coins`));
+  put('[data-fly-count]', (el) => (el.textContent = exactNum(n)));
+  put('[data-fly-maxlabel]', (el) => (el.textContent = `${exactNum(n)} (all)`));
+  put('[data-fly-worth]', (el) => (el.innerHTML = `Worth ${exactNum(it.value)} coins each. You get <b>${exactNum(sellQty * it.value)} coins</b>.`));
+  put('[data-fly-sell]', (el) => (el.textContent = `Sell ${exactNum(sellQty)} for ${exactNum(sellQty * it.value)} coins`));
   put('#fly-range', (el) => {
     const r = el as HTMLInputElement;
     r.max = String(n);
@@ -559,7 +560,7 @@ function renderModal(): void {
 /** Shop page (P12, P28, D32): every upgrade row with its price; the player chooses what to buy (Q2). */
 function renderShopPage(): void {
   const coins = bankCount(state, 'coins');
-  const priceChip = (price: number) => `<span class="chip price">${iconHtml(ITEM_ICON.coins, 'Coins', 16)} ${price}</span>`;
+  const priceChip = (price: number) => `<span class="chip price">${iconHtml(ITEM_ICON.coins, 'Coins', 16)} ${fmtNum(price)}</span>`;
   /** A Shop card (D88): the icon is the Buy button; `plus` adds the plus badge, `attrs` is the buy command's attribute. */
   const shopCard = (row: string, done: boolean, icon: string, plus: boolean, name: string, text: string, price: number | null, buy: string, status: string) =>
     `<div class="card shopcard${done ? ' done' : ''}" data-shoprow="${row}"><button class="shopbuy" ${buy} title="Buy ${name}"><span class="shopicon">${icon}${plus ? '<span class="plusbadge">+</span>' : ''}</span><span class="small">Buy</span></button><b class="name">${name}</b><span class="dim small">${text}</span>${price === null ? '' : priceChip(price)}${status}</div>`;
@@ -584,7 +585,7 @@ function renderShopPage(): void {
     const it = ITEM_BY_ID[g.item];
     return shopCard(`gear:${g.item}`, false, iconHtml(ITEM_ICON[g.item], it.name, 64), false, `${it.name}${g.qty > 1 ? ` ×${g.qty}` : ''}`, it.description, g.price, `data-buy-gear="${g.item}"${coins >= g.price ? '' : ' disabled'}`, '');
   }).join('');
-  setHtml($('#page'), `<section class="skillhead"><h2>Shop</h2><span class="stat">Coins <b>${coins}</b></span><span class="stat">Bank slots <b>${bankSlots(state)}</b></span><span class="stat">Offline cap <b>${offlineCapHours(state)} h</b></span><span class="stat">Character slots <b>${characterSlots(state)}</b></span></section>
+  setHtml($('#page'), `<section class="skillhead"><h2>Shop</h2><span class="stat">Coins <b>${fmtNum(coins)}</b></span><span class="stat">Bank slots <b>${bankSlots(state)}</b></span><span class="stat">Offline cap <b>${offlineCapHours(state)} h</b></span><span class="stat">Character slots <b>${characterSlots(state)}</b></span></section>
     <p class="dim">Coins come from selling items and from fights. You choose what to buy. Most upgrades are bought once; a Bank slot can be bought again and again, each one a little dearer.</p>
     <section class="panel"><h3>Upgrades</h3><div class="shopgrid">${rows}</div></section>
     <section class="panel"><h3>Gear</h3><p class="dim">A first bow and staff, and bronze arrows by the bundle. Better ones are dropped by monsters.</p><div class="shopgrid">${gearRows}</div></section>
@@ -597,7 +598,7 @@ function renderShopPage(): void {
 function renderStatsPage(): void {
   const st = state.account.stats;
   const row = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`;
-  const n = (v: number) => Math.round(v).toLocaleString('en');
+  const n = fmtNum;
   const kills = Object.entries(state.account.kills).filter(([, v]) => v > 0);
   setHtml(
     $('#page'),
@@ -664,7 +665,7 @@ function renderBankPage(): void {
   if (box.value !== bankSearch) box.value = bankSearch;
   const tiles = bankView(state, { search: bankSearch, tag: settings.bankTag, sort: settings.bankSort as BankSort })
     .map((i) => {
-      const inner = `${iconHtml(ITEM_ICON[i.id], i.name, bankSize(settings.bankSize).icon)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span><b>${state.account.bank[i.id]}</b>`;
+      const inner = `${iconHtml(ITEM_ICON[i.id], i.name, bankSize(settings.bankSize).icon)}<span class="name">${i.name}</span><span class="chip">${i.tag}</span><b title="${state.account.bank[i.id].toLocaleString('en')}">${fmtNum(state.account.bank[i.id])}</b>`;
       return `<div class="tile${i.id === bankPick ? ' picked' : ''}" data-pick="${i.id}" title="Click for details and to sell">${inner}</div>`;
     })
     .join('');
@@ -819,7 +820,7 @@ function renderAdventure(ch: Char): void {
   if (dropEl) setHtml(dropEl, [...ch.lootLog].reverse().map((e) => `<li class="${e.rare ? 'rare' : ''}${e.lost ? ' lost' : ''}">${e.qty} ${ITEM_BY_ID[e.item].name}${e.rare ? ' (rare)' : ''}${e.lost ? ' (lost, window full)' : ''}</li>`).join('') || '<li class="dim">No drops yet.</li>');
   const gridEl = document.getElementById('lootgrid');
   if (gridEl) {
-    const cells: string[] = ch.loot.map((l) => `<div class="lootcell" data-info="${l.item}" title="${itemTip(l.item)}">${iconHtml(ITEM_ICON[l.item], ITEM_BY_ID[l.item].name, 32)}<b class="qty">${l.qty}</b></div>`);
+    const cells: string[] = ch.loot.map((l) => `<div class="lootcell" data-info="${l.item}" title="${itemTip(l.item)}">${iconHtml(ITEM_ICON[l.item], ITEM_BY_ID[l.item].name, 32)}<b class="qty">${fmtNum(l.qty)}</b></div>`);
     while (cells.length < LOOT_SLOTS) cells.push('<div class="lootcell empty"></div>');
     setHtml(gridEl, cells.join(''));
   }
@@ -917,7 +918,7 @@ function foodPanel(ch: Char): string {
   const auto = autoEatUnlocked(state) ? `Auto-eat is on: eats below ${AUTO_EAT_PERCENT}% hit points.` : 'Auto-eat is sold in the Shop.';
   const tile = (f: (typeof ITEMS)[number]) => {
     const on = f.id === ch.food;
-    return `<button class="slotcell filled foodtile${on ? ' sel' : ''}" data-set-food="${f.id}"${on ? ' disabled' : ''} title="${f.name}: heals ${f.food!.heal}, ${bankCount(state, f.id)} in the Bank${on ? ' (chosen)' : '. Click to eat this'}">${iconHtml(ITEM_ICON[f.id], f.name, 48)}<span>${f.name}</span><small>heals ${f.food!.heal} · ${bankCount(state, f.id)}</small></button>`;
+    return `<button class="slotcell filled foodtile${on ? ' sel' : ''}" data-set-food="${f.id}"${on ? ' disabled' : ''} title="${f.name}: heals ${f.food!.heal}, ${fmtNum(bankCount(state, f.id))} in the Bank${on ? ' (chosen)' : '. Click to eat this'}">${iconHtml(ITEM_ICON[f.id], f.name, 48)}<span>${f.name}</span><small>heals ${f.food!.heal} · ${fmtNum(bankCount(state, f.id))}</small></button>`;
   };
   return `<h3>Food</h3><div class="gear">${cur ? `Eats <b>${cur.name}</b> <button data-eat>Eat now</button> <button data-set-food="">Clear</button>` : '<span class="dim">No food chosen. Click a card to choose.</span>'}</div>
     <div class="foodgrid">${foods.map(tile).join('') || '<p class="dim small">No food in the Bank.</p>'}</div>
@@ -951,7 +952,7 @@ function gearHtml(ch: Char, compact: boolean): { grid: string; picker: string } 
     const icon = compact ? 36 : 48;
     if (!id) return `<button class="slotcell" data-etab="${tab}" data-extra="${kind}" title="${label}: none chosen. Click to choose">${iconHtml(SLOT_ICON[kind], label, icon, true)}${compact ? '' : `<span>${label}</span><small class="dim">empty</small>`}</button>`;
     const it = ITEM_BY_ID[id];
-    return `<button class="slotcell filled" data-etab="${tab}" data-extra="${kind}" title="${label}: ${it.name}, ${bankCount(state, id)} in the Bank. Click to change">${iconHtml(ITEM_ICON[id], it.name, icon)}${compact ? '' : `<span>${label}</span><small>${it.name} (${bankCount(state, id)})</small>`}</button>`;
+    return `<button class="slotcell filled" data-etab="${tab}" data-extra="${kind}" title="${label}: ${it.name}, ${fmtNum(bankCount(state, id))} in the Bank. Click to change">${iconHtml(ITEM_ICON[id], it.name, icon)}${compact ? '' : `<span>${label}</span><small>${it.name} (${bankCount(state, id)})</small>`}</button>`;
   };
   const cell = (slot: EquipmentSlot | null, r = 0, c = 0): string => {
     if (!slot) return EQUIPMENT_EXTRAS[`${r},${c}`] ? extra(EQUIPMENT_EXTRAS[`${r},${c}`]) : '<div></div>';
@@ -962,7 +963,7 @@ function gearHtml(ch: Char, compact: boolean): { grid: string; picker: string } 
     return `<button class="slotcell filled${sel}" data-slot="${slot}" title="${SLOT_NAME[slot]}: ${it.name}. Click to change or remove">${iconHtml(ITEM_ICON[worn], it.name, compact ? 36 : 48)}${compact ? '' : `<span>${SLOT_NAME[slot]}</span><small>${it.name}</small>`}</button>`;
   };
   const grid = EQUIPMENT_LAYOUT.map((row, r) => row.map((slot, c) => cell(slot, r, c)).join('')).join('');
-  const wearRow = (i: (typeof ITEMS)[number]) => `<div class="gear"><button data-equip="${i.id}"${canWield(ch, i) ? '' : ' disabled'}>Wear ${i.name}</button> <span class="dim">${gearText(i)}${weaponLevel(i) ? ` · needs ${weaponNeed(i)}` : ''} · you have ${bankCount(state, i.id)}</span></div>`;
+  const wearRow = (i: (typeof ITEMS)[number]) => `<div class="gear"><button data-equip="${i.id}"${canWield(ch, i) ? '' : ' disabled'}>Wear ${i.name}</button> <span class="dim">${gearText(i)}${weaponLevel(i) ? ` · needs ${weaponNeed(i)}` : ''} · you have ${fmtNum(bankCount(state, i.id))}</span></div>`;
   const owned = (slot?: EquipmentSlot) => ITEMS.filter((i) => i.equipment && (!slot || i.equipment.slot === slot) && bankCount(state, i.id) > 0).map(wearRow).join('');
   let picker = '<p class="dim">Click a slot to choose what to wear there.</p>';
   if (equipSlot) {

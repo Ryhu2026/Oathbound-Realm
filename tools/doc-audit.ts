@@ -41,6 +41,7 @@ import { pushEvent, type GameEvent } from '../src/core/events';
 import { formatDuration, secondsToGo, xpPerHour } from '../src/core/rate';
 import { milestones, nextMilestone } from '../src/core/milestones';
 import { COMBAT_EFFECT } from '../src/data/milestones';
+import { exactNum, fmtNum } from '../src/ui/format';
 import { settingsKeyFor, BANK_SIZES, DEFAULT_SETTINGS, bankSize } from '../src/ui/settings';
 import { activityProgress, describeActivity, activityOf } from '../src/core/activity';
 import { awaySummary } from '../src/core/away';
@@ -242,6 +243,10 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
   check('abilities (D99): each ability is offensive or defensive, and the two in the game are set', ABILITIES.every((a) => a.kind === 'offensive' || a.kind === 'defensive') && ABILITY_BY_ID.power_strike.kind === 'offensive' && ABILITY_BY_ID.second_wind.kind === 'defensive' && kindText('offensive').startsWith('Offensive') && kindText('defensive').startsWith('Defensive'));
   check('abilities (D99): the bar editor prints what each ability does, its kind and its cooldown, for the chosen and the locked ones', /function abilityText[^]*?\$\{a\.description\}\. \$\{kindText\(a\.kind\)\}\. Cooldown \$\{a\.cooldownSeconds\} seconds\./.test(mainSrc) && /\$\{cur \? abilityText\(cur\) : ''\}/.test(mainSrc) && /unlockText\(a\.unlock\)\}<\/div>\$\{abilityText\(a\)\}/.test(mainSrc));
   check('abilities (D99): the next monster is not born staggered', /ch\.combat\.stagger = 0;\s+say\(ch, `A \$\{m\.name\} appears\.`\)/.test(read('src/core/combat.ts'))); }
+  check('numbers (D102): exact with commas below 10,000, then K, M and B, rolling up at a thousand of a unit', [[0, '0'], [999, '999'], [1000, '1,000'], [9999, '9,999'], [10000, '10K'], [12345, '12.3K'], [999999, '1M'], [1234567, '1.2M'], [3027456000, '3B'], [-12345, '-12.3K']].every(([v, want]) => fmtNum(v as number) === want), [0, 999, 1000, 9999, 10000, 12345, 999999, 1234567, 3027456000].map(fmtNum).join(' '));
+  { const mainSrc = read('src/ui/main.ts');
+  check('numbers (D102): the places a player reads a count use it, and a Bank tile keeps the exact number on hover', /<b title="\$\{state\.account\.bank\[i\.id\]\.toLocaleString\('en'\)\}">\$\{fmtNum\(state\.account\.bank\[i\.id\]\)\}<\/b>/.test(mainSrc) && /put\('\[data-bank\]', \(el\) => \(el\.textContent = fmtNum\(/.test(mainSrc) && /<b class="qty">\$\{fmtNum\(l\.qty\)\}/.test(mainSrc) && /Coins <b>\$\{fmtNum\(coins\)\}<\/b>/.test(mainSrc) && (mainSrc.match(/fmtNum\(/g) ?? []).length >= 12);
+  check('numbers (D102): the sell panel shows every digit, since an amount is agreed to there, not just read', exactNum(3027456000) === '3,027,456,000' && exactNum(999) === '999' && /put\('\[data-fly-count\]', \(el\) => \(el\.textContent = exactNum\(n\)\)\);/.test(mainSrc) && /`Sell \$\{exactNum\(sellQty\)\} for \$\{exactNum\(sellQty \* it\.value\)\} coins`/.test(mainSrc) && !/fmtNum/.test(read('src/core/bankview.ts'))); }
   check('sell warning (D98): a sale asks at this share of the stack or more, from any sell button, and the coin value no longer decides', C.SELL_WARN_PERCENT === 25 && DEFAULT_SETTINGS.sellWarnPercent === C.SELL_WARN_PERCENT && /qty \* 100 < settings\.sellWarnPercent \* have/.test(mainSrc) && /const have = bankCount\(state, id\);/.test(mainSrc) && !/SELL_CONFIRM_VALUE/.test(mainSrc) && !mainSrc.includes('total < '));
   check('sell warning (D98): the question names the share and the stack', /That is \$\{Math\.round\(\(qty \/ have\) \* 100\)\}% of the \$\{have\} you have\./.test(mainSrc));
   check('sell warning (D98): Settings has a share box from 0 to 100 that is kept, and 0 never asks', /id="set-sell-pct" min="0" max="100"/.test(mainSrc) && /settings\.sellWarnPercent = Math\.max\(0, Math\.min\(100, Math\.round\(Number\(el\.value\) \|\| 0\)\)\);\s+saveSettings\(settingsKey, settings\);/.test(mainSrc) && /settings\.sellWarnPercent <= 0 \|\|/.test(mainSrc)); }
@@ -2094,7 +2099,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('SKILLS.md lists the risk of every thieving target', ACTIONS.filter((a) => a.skill === 'thieving').every((a) => thiefRows.some((r) => r[0] === a.id && r[1] === String(a.risk))) && thiefRows.length === ACTIONS.filter((a) => a.skill === 'thieving').length);
   check('shop page: the price shown and the price asked in the confirm are the scaled price', /const price = unlockPrice\(u, count\);/.test(ui) && /owned \? null : price, `data-buy=/.test(ui) && /priceChip\(price\)/.test(ui) && /unlockPrice\(u, ownedCount\(state, u\.id\)\)/.test(ui));
   check('shop: in the panel, with the coin icon, and key 6', navPages().includes(SHOP_PAGE) && PAGE_ICON[SHOP_PAGE] === 'coin' && shortcutKey(SHOP_PAGE) === 6);
-  check('panel: the counts beside the rows are the right ones', /\[SHOP_PAGE\]: `\$\{bankCount\(state, 'coins'\)\}`/.test(ui) && /\[GOALS_PAGE\]: `\$\{state\.account\.goals\.length\}\/\$\{GOALS\.length\}`/.test(ui));
+  check('panel: the counts beside the rows are the right ones', /\[SHOP_PAGE\]: fmtNum\(bankCount\(state, 'coins'\)\)/.test(ui) && /\[GOALS_PAGE\]: `\$\{state\.account\.goals\.length\}\/\$\{GOALS\.length\}`/.test(ui));
 }
 
 // 19. The mutation test's partial mode keeps main safe (D33)

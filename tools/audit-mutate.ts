@@ -139,7 +139,7 @@ const M: Mutation[] = [
   { name: 'loot: stopping a fight keeps the loot', file: 'src/core/commands.ts', from: "  ch.combat = null;\n  ch.loot = [];", to: '  ch.combat = null;' },
   { name: 'loot: defeat keeps the loot', file: 'src/core/combat.ts', from: '  ch.loot = [];\n', to: '' },
   { name: 'loot: switching enemy wipes the window', file: 'src/core/commands.ts', from: "  ch.action = null;\n  ch.combat = { monsterId,", to: "  ch.action = null;\n  ch.loot = [];\n  ch.combat = { monsterId," },
-  { name: 'ui: skill cards stop querying the bank', file: 'src/ui/main.ts', from: "(el.textContent = String(bankCount(state, el.dataset.bank!)))", to: "(el.textContent = '')" },
+  { name: 'ui: skill cards stop querying the bank', file: 'src/ui/main.ts', from: "(el.textContent = fmtNum(bankCount(state, el.dataset.bank!)))", to: "(el.textContent = '')" },
   { name: 'ui: slots are not clickable', file: 'src/ui/main.ts', from: 'data-slot="${slot}" title="${SLOT_NAME[slot]}: empty. Click to choose an item"', to: 'title="${SLOT_NAME[slot]}: empty. Click to choose an item"' },
   { name: 'monsters: a loot line changes without the docs', file: 'src/data/monsters.ts', from: "chance: 0.05, min: 1, max: 1", to: "chance: 0.5, min: 1, max: 1" },
   { name: 'tick: delete the XP grant', file: 'src/core/tick.ts', from: '    add(ch.skillXp, action.skill, action.xp);\n', to: '' },
@@ -598,7 +598,7 @@ const M: Mutation[] = [
   put('#fly-num'`, to: `r.value = String(sellQty);
   });
   put('#fly-num'` },
-  { name: `fly-in: tiles carry stat text and a Wear button again`, file: 'src/ui/main.ts', from: `<span class="chip">\${i.tag}</span><b>\${state.account.bank[i.id]}</b>\`;`, to: `<span class="chip">\${i.tag}</span>\${i.equipment ? \`<span class="dim small">\${gearText(i)}</span><button class="small" data-equip="\${i.id}">Wear</button>\` : ''}<b>\${state.account.bank[i.id]}</b>\`;` },
+  { name: `fly-in: tiles carry stat text and a Wear button again`, file: 'src/ui/main.ts', from: `<span class="chip">\${i.tag}</span><b title=`, to: `<span class="chip">\${i.tag}</span>\${i.equipment ? \`<span class="dim small">\${gearText(i)}</span><button class="small" data-equip="\${i.id}">Wear</button>\` : ''}<b title=` },
   { name: `fly-in: a sale above the limit no longer asks`, file: 'src/ui/main.ts', from: `if (!settings.confirms || settings.sellWarnPercent <= 0 || qty * 100 < settings.sellWarnPercent * have) doSell();`, to: `if (true) doSell();` },
   { name: `titanite: the ore takes 4 seconds`, file: 'src/data/actions.ts', from: `name: 'Titanite Ore', level: 64, seconds: 5, xp: 67`, to: `name: 'Titanite Ore', level: 64, seconds: 4, xp: 55` },
   { name: `titanite: the ore gives 50 XP`, file: 'src/data/actions.ts', from: `name: 'Titanite Ore', level: 64, seconds: 5, xp: 67`, to: `name: 'Titanite Ore', level: 64, seconds: 5, xp: 50` },
@@ -755,6 +755,15 @@ const M: Mutation[] = [
 `, to: `` },
   { name: `bank: from: with nothing after it hides everything`, file: 'src/core/bankview.ts', from: `    if (!needle) return true;`, to: `    if (!needle) return !asksSource;` },
   { name: `bank: the search box says nothing about from:`, file: 'src/ui/main.ts', from: `placeholder="Search items, or from:rat"`, to: `placeholder="Search items"` },
+  { name: `numbers: everything is shown compactly`, file: 'src/ui/format.ts', from: `Math.abs(v) < 10_000 ? v.toLocaleString('en') : compact.format(v)`, to: `compact.format(v)` },
+  { name: `numbers: nothing is ever shown compactly`, file: 'src/ui/format.ts', from: `Math.abs(v) < 10_000 ? v.toLocaleString('en') : compact.format(v)`, to: `v.toLocaleString('en')` },
+  { name: `numbers: the threshold is ten times higher`, file: 'src/ui/format.ts', from: `Math.abs(v) < 10_000 ?`, to: `Math.abs(v) < 100_000 ?` },
+  { name: `numbers: no decimal in a compact number`, file: 'src/ui/format.ts', from: `{ notation: 'compact', maximumFractionDigits: 1 }`, to: `{ notation: 'compact', maximumFractionDigits: 0 }` },
+  { name: `numbers: the Bank tile loses its exact tooltip`, file: 'src/ui/main.ts', from: `<b title="\${state.account.bank[i.id].toLocaleString('en')}">`, to: `<b>` },
+  { name: `numbers: the Bank tile shows raw digits again`, file: 'src/ui/main.ts', from: `">\${fmtNum(state.account.bank[i.id])}</b>`, to: `">\${state.account.bank[i.id]}</b>` },
+  { name: `numbers: loot quantities are raw again`, file: 'src/ui/main.ts', from: `<b class="qty">\${fmtNum(l.qty)}`, to: `<b class="qty">\${l.qty}` },
+  { name: `numbers: the Shop coins are raw again`, file: 'src/ui/main.ts', from: `Coins <b>\${fmtNum(coins)}</b>`, to: `Coins <b>\${coins}</b>` },
+  { name: `numbers: the sell panel rounds the amount it is asking about`, file: 'src/ui/main.ts', from: `\`Sell \${exactNum(sellQty)} for \${exactNum(sellQty * it.value)} coins\``, to: `\`Sell \${fmtNum(sellQty)} for \${fmtNum(sellQty * it.value)} coins\`` },
 ];
 
 function runAudit(): number {
