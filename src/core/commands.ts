@@ -3,6 +3,7 @@
 import { NAME_MAX_LENGTH } from '../data/constants';
 import { ABILITY_BAR_SLOTS, ABILITY_BY_ID } from '../data/abilities';
 import { ACTION_BY_ID } from '../data/actions';
+import { EFFECT_BY_ID } from '../data/effects';
 import { ITEM_BY_ID, ITEMS, isSellable, weaponLevel, weaponSkill } from '../data/items';
 import { SPELLS, SPELL_BY_ID } from '../data/spells';
 import { SHOP_GEAR } from '../data/gear-shop';
@@ -101,7 +102,7 @@ export function startFight(state: GameState, charId: string, monsterId: string):
   const need = areaOfMonster(monsterId)?.requiredCombatLevel ?? 1;
   if (combatLevel(ch) < need) return { ok: false, reason: `combat level ${need} needed` };
   ch.action = null;
-  ch.combat = { monsterId, monsterHp: m.hitpoints, playerMs: playerAttackMs(ch), monsterMs: Math.round(m.attackSeconds * 1000), respawnMs: 0, powerStrike: false, stagger: 0 };
+  ch.combat = { monsterId, monsterHp: m.hitpoints, playerMs: playerAttackMs(ch), monsterMs: Math.round(m.attackSeconds * 1000), respawnMs: 0, powerStrike: false, stagger: 0, effects: [] };
   ch.log = [`You face a ${m.name}.`];
   return { ok: true };
 }
@@ -366,7 +367,12 @@ export function useAbility(state: GameState, charId: string, abilityId: string, 
   if (!ch.combat) return { ok: false, reason: 'not in a fight' };
   if ((ch.abilityCdMs[abilityId] ?? 0) > 0) return { ok: false, reason: 'on cooldown' };
   if (ab.effect === 'power_strike') ch.combat.powerStrike = true;
-  else ch.hp = Math.min(maxHp(ch), ch.hp + Math.ceil(maxHp(ch) * ab.amount));
+  else {
+    ch.hp = Math.min(maxHp(ch), ch.hp + Math.ceil(maxHp(ch) * ab.amount));
+    // D105: "clears anything harmful on you", as the ability has said since D99.
+    if (ch.combat.effects.length) say(ch, `Second Wind clears ${ch.combat.effects.map((e) => EFFECT_BY_ID[e.id].name).join(', ')}.`);
+    ch.combat.effects = [];
+  }
   ch.abilityCdMs[abilityId] = ab.cooldownSeconds * 1000;
   say(ch, `You use ${ab.name}.`);
   return { ok: true };

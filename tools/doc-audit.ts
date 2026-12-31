@@ -48,7 +48,9 @@ import { awaySummary } from '../src/core/away';
 import { bankView, droppedFrom, usingSkill, BANK_SORTS, BANK_TAGS } from '../src/core/bankview';
 import { bankHasRoom, bankUsed } from '../src/core/loot';
 import { sellItem } from '../src/core/commands';
-import { attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
+import { applyEffect } from '../src/core/combat';
+import { EFFECTS, EFFECT_BY_ID } from '../src/data/effects';
+import { drainedLevels, damageLevel, attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
 import { isSellable, weaponLevel, weaponSkill, WEAPON_TIER_LEVEL, OTHER_WEAPON_LEVEL } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
 
@@ -56,6 +58,7 @@ import { itemSources, itemUses } from '../src/core/itemfacts';
 // in src/data/monsters.ts never breaks a fight test. They are only in MONSTER_BY_ID, never in MONSTERS, so the document checks do not see them.
 const fixtureMonster = (m: (typeof MONSTERS)[number]) => { (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>)[m.id] = m; };
 fixtureMonster({ id: 't_rat', name: 'Rat', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 20, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 1, max: 2 }, { item: 'rat_meat', chance: 0.25, min: 1, max: 1 }] });
+fixtureMonster({ id: 't_dummy', name: 'Dummy', hitpoints: 99999, accuracy: 0, defence: 100000, maxHit: 1, attackSeconds: 99999, weakness: 'stab', attack: 'slash', xp: 0, loot: [] });
 fixtureMonster({ id: 't_wall', name: 'Wall', hitpoints: 1000, accuracy: 1, defence: 100000, maxHit: 1, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 0, loot: [] });
 fixtureMonster({ id: 't_goblin', name: 'Goblin', hitpoints: 20, accuracy: 10, defence: 10, maxHit: 3, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 50, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 2, max: 6 }, { item: 'bronze_sword', chance: 0.05, min: 1, max: 1 }, { item: 'bread', chance: 0.25, min: 1, max: 1 }] });
 
@@ -109,7 +112,7 @@ const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Milestones', 'Smithing by metal', 'Actions'],
   'ITEMS.md': ['Item list', 'Item card', 'Food', 'Selling and the Bank', 'Slots', 'Equipment'],
-  'COMBAT.md': ['Rules', 'Areas', 'Bosses', 'Monsters', 'Loot tables', 'Active abilities', 'Prayers'],
+  'COMBAT.md': ['Rules', 'Areas', 'Bosses', 'Monsters', 'Loot tables', 'Active abilities', 'Status effects', 'Prayers'],
   'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Statistics', 'Goals', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
   'CLAUDE.md': ['The rule that matters most', 'Framework first', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
@@ -656,7 +659,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     addBoss('t_boss_idle', false);
     const mk = (monster: string) => {
       const h = armed();
-      h.characters[0].combat = { monsterId: monster, monsterHp: 5, playerMs: 500, monsterMs: 500, respawnMs: 0, powerStrike: false, stagger: 0 };
+      h.characters[0].combat = { monsterId: monster, monsterHp: 5, playerMs: 500, monsterMs: 500, respawnMs: 0, powerStrike: false, stagger: 0, effects: [] };
       return h;
     };
     const off = mk('t_boss');
@@ -759,7 +762,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('hit: accuracy above the defence rating is a sure hit', playerHitChance(ch, acc - 1) === 1 && playerHitChance(ch, 0) === 1);
     check('hit: equal ratings are not a sure hit, and the ratio applies below', playerHitChance(ch, acc) === 0.5 && Math.abs(playerHitChance(ch, acc + 3) - acc / (2 * acc + 3)) < 1e-12);
     (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>).t_weak = { ...MONSTER_BY_ID.t_rat, id: 't_weak', name: 't_weak', defence: acc - 1, hitpoints: 1000, maxHit: 1, accuracy: 0 };
-    h.characters[0].combat = { monsterId: 't_weak', monsterHp: 1000, playerMs: 100, monsterMs: 999999, respawnMs: 0, powerStrike: false, stagger: 0 };
+    h.characters[0].combat = { monsterId: 't_weak', monsterHp: 1000, playerMs: 100, monsterMs: 999999, respawnMs: 0, powerStrike: false, stagger: 0, effects: [] };
     run(h, 60_000, 1000, false);
     check('hit: a weak monster is never missed over a long fight', !h.characters[0].log.some((l) => l.startsWith('You miss')) && h.characters[0].combat!.monsterHp < 1000);
     check('hit: expected damage per second uses the sure hit', Math.abs(playerDps(ch, MONSTER_BY_ID.t_weak) - averageHit(playerMaxHit(ch)) / (playerAttackMs(ch) / 1000)) < 1e-9);
@@ -800,7 +803,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
       h.account.bank.bread = 50;
       h.characters[0].food = 'bread';
       if (own) h.account.unlocks.push('auto_eat');
-      h.characters[0].combat = { monsterId: 't_rat', monsterHp: 99, playerMs: 99999, monsterMs: 1, respawnMs: 0, powerStrike: false, stagger: 0 };
+      h.characters[0].combat = { monsterId: 't_rat', monsterHp: 99, playerMs: 99999, monsterMs: 1, respawnMs: 0, powerStrike: false, stagger: 0, effects: [] };
       h.characters[0].hp = maxHp(h.characters[0]);
       return h;
     };
@@ -1702,6 +1705,138 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   // D104: Restful Sleep buys the offline share up, four times, never to parity
   const sleepRow = UNLOCK_BY_ID.restful;
   const sl = newGame(T); sl.account.bank.coins = 1_000_000;
+
+// ---------- Status effects (D105) ----------
+{
+  const fxGame = (effects: { id: string; amount?: number }[] = [], hp?: number) => {
+    const g = newGame(T0, 1);
+    g.account.bank.bronze_sword = 1;
+    equip(g, 'c1', 'bronze_sword');
+    const ch = g.characters[0];
+    for (const id of ['hitpoints', 'strength', 'ranged', 'magic']) ch.skillXp[id] = totalXpForLevel(50);
+    ch.hp = hp ?? maxHp(ch);
+    // A monster that never hits and never dies, so only the effects move the numbers.
+    ch.combat = { monsterId: 't_dummy', monsterHp: 99999, playerMs: 99999, monsterMs: 99999, respawnMs: 0, powerStrike: false, stagger: 0, effects: [] };
+    for (const e of effects) applyEffect(ch, e.id, e.amount ?? 0);
+    return g;
+  };
+  const advance = (g: GameState, ms: number, step = 1000) => { const rep = emptyReport(); for (let t = 0; t < ms; t += step) tick(g, step, { active: false }, rep); return rep; };
+
+  check('effects (D105): every effect in the table is documented with its interval, ticks, damage and drain', (() => {
+    const rows = tableUnder(read('COMBAT.md'), 'Status effects');
+    return rows.length === EFFECTS.length && EFFECTS.every((e) => {
+      const r = rows.find((x) => x[0] === e.id);
+      return !!r && r[1] === e.name && r[2] === String(e.intervalMs) && r[3] === String(e.ticks)
+        && r[4] === (e.damage ? `${e.damage.min} to ${e.damage.max}` : '-') && r[5] === (e.drains ?? '-') && r[6] === e.description;
+    });
+  })());
+  check('effects (D105): poison is 8 to 15 every 3 s for 10 ticks, and toxic the same damage every 2 s for 15', (() => {
+    const p = EFFECT_BY_ID.poison, t = EFFECT_BY_ID.toxic;
+    return p.intervalMs === 3000 && p.ticks === 10 && p.damage!.min === 8 && p.damage!.max === 15
+      && t.intervalMs === 2000 && t.ticks === 15 && t.damage!.min === p.damage!.min && t.damage!.max === p.damage!.max;
+  })());
+
+  const hurts = (ch: { log: string[] }, name: string) => ch.log.filter((l) => l.startsWith(`${name} hurts you for `)).length;
+  const pz = fxGame([{ id: 'poison' }]);
+  const full = maxHp(pz.characters[0]);
+  advance(pz, 2900, 100);
+  check('effects (D105): nothing happens before the first tick is due', pz.characters[0].hp === full && hurts(pz.characters[0], 'Poison') === 0 && pz.characters[0].combat!.effects[0].ticksLeft === 10);
+  advance(pz, 200, 100);
+  const lost = full - pz.characters[0].hp;
+  check('effects (D105): the first tick takes 8 to 15 off and spends one tick', lost >= 8 && lost <= 15 && hurts(pz.characters[0], 'Poison') === 1 && pz.characters[0].combat!.effects[0].ticksLeft === 9, String(lost));
+  advance(pz, 25_900, 100); // 29.0 s in: nine ticks spent, one still to come
+  check('effects (D105): the ticks come one every 3 seconds, no faster and no slower', pz.characters[0].combat!.effects[0]?.ticksLeft === 1, JSON.stringify(pz.characters[0].combat!.effects));
+  advance(pz, 1200, 100); // 30.2 s in: the tenth has landed and it is over
+  const gone = pz.characters[0];
+  check('effects (D105): poison is gone after its tenth tick and hurts no more', gone.combat!.effects.length === 0 && hurts(gone, 'Poison') > 0);
+  check('effects (D105): the log says it wore off', gone.log.includes('Poison wears off.'), gone.log.join(' | '));
+  const after = gone.hp;
+  advance(pz, 20_000, 100);
+  check('effects (D105): once it is over the character only heals', pz.characters[0].hp > after);
+
+  // over the same stretch Toxic must land more ticks than Poison: 15 of them to 10, in the same half minute
+  const slow = fxGame([{ id: 'poison' }]), fast = fxGame([{ id: 'toxic' }]);
+  advance(slow, 20_100, 100); advance(fast, 20_100, 100);
+  const spent = (g: GameState, id: string) => EFFECT_BY_ID[id].ticks - (g.characters[0].combat!.effects[0]?.ticksLeft ?? 0);
+  check('effects (D105): over the same stretch Toxic lands more ticks than Poison', spent(fast, 'toxic') === 10 && spent(slow, 'poison') === 6, `${spent(fast, 'toxic')} vs ${spent(slow, 'poison')}`);
+
+  check('effects (D105): a tick lands at the same moment however big the step is', (() => {
+    const big = fxGame([{ id: 'poison' }]), small = fxGame([{ id: 'poison' }]);
+    advance(big, 12_000, 4000); advance(small, 12_000, 50);
+    return big.characters[0].hp === small.characters[0].hp && big.rng === small.rng;
+  })());
+
+  check('effects (D105): a second application refreshes the ticks and keeps the larger drain, it does not stack', (() => {
+    const g = fxGame([{ id: 'enfeeble', amount: 4 }]);
+    advance(g, 7000, 100);
+    const ch = g.characters[0];
+    applyEffect(ch, 'enfeeble', 2);
+    const one = ch.combat!.effects.length === 1 && ch.combat!.effects[0].ticksLeft === EFFECT_BY_ID.enfeeble.ticks && ch.combat!.effects[0].amount === 4;
+    applyEffect(ch, 'enfeeble', 9);
+    return one && ch.combat!.effects.length === 1 && ch.combat!.effects[0].amount === 9;
+  })());
+
+  check('effects (D105): a drain takes levels off the largest hit and nothing off accuracy or defence', (() => {
+    const clean = fxGame(), weak = fxGame([{ id: 'enfeeble', amount: 10 }]);
+    const a = clean.characters[0], b = weak.characters[0];
+    return playerMaxHit(b) < playerMaxHit(a) && accuracyRating(b) === accuracyRating(a) && defenceRating(b) === defenceRating(a)
+      && drainedLevels(b, 'strength') === 10 && damageLevel(b, 'strength') === boostedLevel(b, 'strength') - 10;
+  })());
+  check('effects (D105): each style has a drain of its own, and it only touches that style', (() => {
+    const pairs: [string, 'strength' | 'ranged' | 'magic'][] = [['enfeeble', 'strength'], ['blind', 'ranged'], ['addled', 'magic']];
+    return pairs.every(([id, skill]) => {
+      const g = fxGame([{ id, amount: 5 }]);
+      const ch = g.characters[0];
+      return drainedLevels(ch, skill) === 5 && pairs.filter(([, s]) => s !== skill).every(([, other]) => drainedLevels(ch, other) === 0);
+    });
+  })());
+  check('effects (D105): the level that sets the largest hit never falls below 1', (() => {
+    const g = fxGame([{ id: 'enfeeble', amount: 999 }]);
+    const ch = g.characters[0];
+    return damageLevel(ch, 'strength') === 1 && playerMaxHit(ch) >= 1;
+  })());
+
+  check('effects (D105): a tick goes through the same damage path, so auto-eat answers it', (() => {
+    const g = fxGame([{ id: 'poison' }], 30);
+    g.account.unlocks.push('auto_eat');
+    g.account.bank.bread = 50;
+    g.characters[0].food = 'bread';
+    advance(g, 4000, 100);
+    return g.account.bank.bread < 50;
+  })());
+  check('effects (D105): poison can kill, and the defeat ends the fight and the poison with it', (() => {
+    const g = fxGame([{ id: 'poison' }], 8);
+    advance(g, 4000, 100);
+    const ch = g.characters[0];
+    return ch.combat === null && ch.hp === maxHp(ch) && ch.log.some((l) => l.startsWith('You are defeated'));
+  })());
+  check('effects (D105): stopping the fight leaves the character clean', (() => {
+    const g = fxGame([{ id: 'poison' }, { id: 'blind', amount: 3 }]);
+    const ch = g.characters[0];
+    const was = ch.hp;
+    ch.combat = null; // what endFight and a defeat both do
+    advance(g, 30_000, 100);
+    return ch.combat === null && ch.hp >= was && drainedLevels(ch, 'ranged') === 0 && ch.log.every((l) => !l.startsWith('Poison hurts'));
+  })());
+  check('effects (D105): Second Wind clears everything on you at once', (() => {
+    const g = fxGame([{ id: 'poison' }, { id: 'enfeeble', amount: 5 }]);
+    const ch = g.characters[0];
+    ch.abilityBar = ['second_wind'];
+    ch.skillXp.attack = totalXpForLevel(50);
+    const r = useAbility(g, 'c1', 'second_wind', true);
+    return r.ok && ch.combat!.effects.length === 0 && drainedLevels(ch, 'strength') === 0 && ch.log.some((l) => l.startsWith('Second Wind clears'));
+  })());
+  check('effects (D105): the ability still promises the cure it now performs', ABILITY_BY_ID.second_wind.description.includes('clears anything harmful on you'));
+  check('effects (D105): the fight window shows a chip for each effect with the ticks it has left', /data-effects/.test(ui) && /class="fx"[^`]*\$\{fx\.name\}\$\{fx\.drains \? ` -\$\{e\.amount\}` : ''\} · \$\{e\.ticksLeft\}/.test(ui));
+  check('effects (D105): a save from before them is migrated with no effects on a running fight', (() => {
+    const old = JSON.parse(serialize(newGame(T0)));
+    old.version = 19;
+    old.characters[0].combat = { monsterId: 't_rat', monsterHp: 5, playerMs: 0, monsterMs: 0, respawnMs: 0, powerStrike: false, stagger: 0 };
+    const now = deserialize(JSON.stringify(old));
+    return now.version === C.SAVE_VERSION && Array.isArray(now.characters[0].combat!.effects) && now.characters[0].combat!.effects.length === 0;
+  })());
+}
+
   check('shop (D104): Restful Sleep needs Longer Rest first', (() => { const r = buyUnlock(sl, 'restful'); return !r.ok && r.reason === 'needs Longer Rest first' && offlineShare(sl) === C.OFFLINE_SHARE; })());
   check('shop (D104): a new account is on the baseline share', offlineShare(newGame(T)) === C.OFFLINE_SHARE && sleepRow.requires === 'rest' && sleepRow.maxCount === 4);
   buyUnlock(sl, 'rest');
@@ -1713,7 +1848,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('shop (D104): the share is always below an hour played, so active time is never matched', C.OFFLINE_SHARE_CAP < 1 && C.OFFLINE_SHARE < C.OFFLINE_SHARE_CAP);
   check('shop (D104): the row says what it gives', effectText(sleepRow) === '+5% of the offline rate' && sleepRow.offlineShare === 0.05);
   check('shop (D104): catch-up and the away report both follow the bought share', (() => {
-    const g = newGame(T); g.account.unlocks = ['rest', 'restful', 'restful']; g.characters[0].plan = { kind: 'action', actionId: 'mine_copper' };
+    const g = newGame(T); g.account.unlocks = ['rest', 'restful', 'restful']; startAction(g, 'c1', 'mine_copper');
     const r = catchUp(g, T + 3600_000); const a = awaySummary(g, r);
     return a.sharePercent === 80 && r.creditedMs === Math.round(r.bankedMs * 0.8); })());
   check('shop: the old Longer Rest I and II rows are gone', !UNLOCK_BY_ID.rest_1 && !UNLOCK_BY_ID.rest_2);

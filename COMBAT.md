@@ -262,6 +262,26 @@ Usable only in a fight and only in an active session; each has its own cooldown,
 
 Power Strike (offensive): the next attack keeps its normal damage, and when it lands the monster staggers, so each of its next `amount` attacks comes `STAGGER_DELAY_MS` later. A swing that misses wastes it, and the cooldown runs either way. Second Wind (defensive): heals `amount` of maximum hit points at once, rounded up, and clears anything harmful on the character; it costs no food. Nothing harmful exists yet, so that part has nothing to clear until status effects are built.
 
+## Status effects
+
+Harmful effects a monster can put on a character during a fight. They live on the fight: stopping the fight, being defeated, or the monster being changed leaves the character clean, so nothing follows a character into gathering or into an offline night. Nothing applies them yet; the monsters that can, and how often, come next (P60).
+
+| Id | Name | Interval ms | Ticks | Damage | Drains | What it does |
+|---|---|---|---|---|---|---|
+| poison | Poison | 3000 | 10 | 8 to 15 | - | Hurts you every 3 seconds for 10 ticks |
+| toxic | Toxic | 2000 | 15 | 8 to 15 | - | A stronger poison: the same damage every 2 seconds, for 15 ticks |
+| enfeeble | Enfeeble | 3000 | 10 | - | melee | Takes levels off the Strength that sets your largest hit |
+| blind | Blind | 3000 | 10 | - | ranged | Takes levels off the Ranged that sets your largest hit |
+| addled | Addled | 3000 | 10 | - | magic | Takes levels off the Magic that sets your largest hit |
+
+**Damage.** A tick rolls its damage and takes it through the same path as a monster's hit, so Redemption, auto-eat and defeat all answer a poison tick exactly as they answer a sword. Poison can kill; the defeat that follows ends the fight and so ends the poison.
+
+**Drains.** A drain takes `amount` levels off the damage side only — never off accuracy or defence — so Enfeeble costs a melee character what Blind costs a ranged one and Addled a magic one, even though ranged and magic use the one skill for both halves. The level that sets the largest hit never falls below 1. How many levels a drain takes is the monster's to say, not the effect's: a more dangerous monster drains more.
+
+**Stacking.** One of each at a time. A fresh application refreshes the ticks to full and keeps the larger drain, so two Enfeebles are one Enfeeble.
+
+**Removing one.** Second Wind clears everything on you at once, as its description has said since D99. Antitoxin and the other potions wait on the Alchemy skill.
+
 ## Prayers
 
 The Prayer skill (SKILLS.md) is trained by burying bones. A character holds at most as many prayer points as its Prayer level, and a new character starts with 1. The page of the skill lists the prayers; the list, the levels and the percentages come from the Old School RuneScape prayer list the designer pointed to (D50), and are placeholders until the balance pass.

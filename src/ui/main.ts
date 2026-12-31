@@ -2,6 +2,7 @@
 // with one page at a time, skill pages as a grid of action cards. Art: Parchment & Ink and flat icons.
 // It renders state and calls core commands; it never changes state itself (D2).
 import { SEEDS, SEED_BY_ITEM } from '../data/farming';
+import { EFFECT_BY_ID } from '../data/effects';
 import { BONES, PRAYERS, prayerWorks } from '../data/prayers';
 import { ABILITIES, ABILITY_BAR_SLOTS, kindText, unlockText } from '../data/abilities';
 import { actionsOf, ACTIONS, ACTION_BY_ID, ACTION_GROUPS, failChance, METALS, metalOf } from '../data/actions';
@@ -799,6 +800,7 @@ function renderAdventure(ch: Char): void {
           <div class="herosplit"><div class="heroleft"><div class="slotgrid compact">${gear.grid}</div>
             <div><span data-php></span></div><div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div></div>
           <dl class="stats heroright">${statRow('Accuracy rating', String(accuracyRating(ch)))}${statRow('Defence rating', String(defenceRating(ch)))}${statRow('Damage roll', weaknessMultiplier(ch, m) > 1 ? `1 – ${playerMaxHitAgainst(ch, m)} <span class="dim small">(×${WEAKNESS_MULTIPLIER} weak)</span>` : `1 – ${playerMaxHit(ch)}`, weaknessMultiplier(ch, m) > 1 ? 'good' : '')}${statRow('Damage reduction', `${damageReduction(ch)}%`)}${statRow('Attack speed', `${playerAttackMs(ch) / 1000} s`)}${combatStyle(ch) === 'melee' ? '' : statRow('Supplies', suppliesText(ch))}${statRow('Equipment adds', `${g.damage} dmg, ${g.accuracy} acc, ${g.defence} def`)}</dl>
+            <div class="effects" data-effects></div>
             <div class="heroextra">${trainingHtml(ch)}${fightPrayers(ch)}</div></div>
           ${equipSlot ? `<div class="pickerbox">${gear.picker}</div>` : ''}
           </section>
@@ -833,6 +835,11 @@ function renderAdventure(ch: Char): void {
   put('[data-prayerpts]', (el) => (el.textContent = `${ch.prayerPoints} / ${maxPrayerPoints(ch)}`));
   put('[data-prayerbar]', (el) => (el.style.width = pct(ch.prayerPoints, maxPrayerPoints(ch))));
   put('[data-pbar]', (el) => (el.style.width = pct(ch.hp, maxHp(ch))));
+  // D105: what is on you right now, with the ticks it has left; nothing shown when you are clean.
+  put('[data-effects]', (el) => setHtml(el, (c?.effects ?? []).map((e) => {
+    const fx = EFFECT_BY_ID[e.id];
+    return `<span class="fx" title="${fx.description}">${fx.name}${fx.drains ? ` -${e.amount}` : ''} · ${e.ticksLeft}</span>`;
+  }).join('')));
   put('[data-mhp]', (el) => (el.textContent = c && m ? `${Math.max(0, c.monsterHp)} / ${m.hitpoints} HP` : ''));
   put('[data-mbar]', (el) => (el.style.width = c && m ? pct(c.monsterHp, m.hitpoints) : '0%'));
   const waiting = !!c && c.respawnMs > 0;

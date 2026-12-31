@@ -25,6 +25,19 @@ export interface Combat {
   powerStrike: boolean;
   /** How many of the monster's coming attacks are still delayed by a stagger (D99). */
   stagger: number;
+  /** The harmful effects on the character right now (D105). They live on the fight, so they end with it. */
+  effects: ActiveEffect[];
+}
+
+/** One harmful effect running on the character (D105). */
+export interface ActiveEffect {
+  id: string;
+  /** Ticks still to come; a fresh application sets it back to the effect's full length. */
+  ticksLeft: number;
+  /** Milliseconds until the next tick. */
+  nextMs: number;
+  /** On a drain: how many levels it takes off. The monster that applied it decides. */
+  amount: number;
 }
 
 export interface LootLogEntry {

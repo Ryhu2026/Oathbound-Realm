@@ -176,6 +176,12 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 19;
     return old;
   },
+  // Version 20 adds the harmful effects a fight can put on a character (D105).
+  19: (old) => {
+    for (const c of old.characters) if (c.combat) c.combat.effects = [];
+    old.version = 20;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

@@ -1,6 +1,7 @@
 // Combat (D14): a visible fight, one attack at a time, advanced event by event so the result does not
 // depend on how big a tick is. The browser (small ticks) and offline catch-up (1 s ticks) agree exactly.
 import { ABILITY_BY_ID } from '../data/abilities';
+import { EFFECT_BY_ID } from '../data/effects';
 import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECONDS, RARE_DROP_CHANCE, REDEMPTION_HEAL, REDEMPTION_PERCENT, REGEN_FRACTION, STAGGER_DELAY_MS } from '../data/constants';
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
@@ -100,8 +101,16 @@ function monsterAttack(state: GameState, ch: Character, report: TickReport): voi
     return;
   }
   const dmg = reducedDamage(ch, rollInt(state, 1, m.maxHit));
-  ch.hp -= dmg;
   say(ch, `The ${m.name} hits you for ${dmg}.`);
+  takeDamage(state, ch, dmg, report);
+}
+
+/**
+ * Damage from any source: a monster's hit or an effect's tick (D105). Redemption and auto-eat answer whatever
+ * brought the character low, and there is one defeat path, so poison kills exactly the way a monster does.
+ */
+function takeDamage(state: GameState, ch: Character, dmg: number, report: TickReport): void {
+  ch.hp -= dmg;
   if (ch.hp > 0) {
     // Redemption (D50): a hit that leaves you low heals you and empties the prayer points.
     if (activePrayers(ch).some((p) => p.effects.redemption) && ch.hp * 100 < maxHp(ch) * REDEMPTION_PERCENT) {
@@ -117,7 +126,7 @@ function monsterAttack(state: GameState, ch: Character, report: TickReport): voi
     }
     return;
   }
-  // Defeat: the fight ends and the character recovers fully; nothing is lost (placeholder, D14).
+  // Defeat: the fight ends and the character recovers fully; nothing is lost (placeholder, D14). The effects go with the fight (D105).
   say(ch, ch.loot.length ? 'You are defeated and retreat to recover. The loot you had not collected is lost.' : 'You are defeated and retreat to recover.');
   ch.loot = [];
   creditDeath(report, ch.id);
@@ -144,6 +153,45 @@ function regen(ch: Character): void {
   const top = maxHp(ch);
   ch.regenMs = regenIntervalMs(ch);
   ch.hp = Math.min(top, ch.hp + Math.ceil(top * REGEN_FRACTION));
+}
+
+/**
+ * Put a harmful effect on the character, or refresh one already running (D105). A fresh application sets the ticks
+ * back to the effect's full length and keeps the stronger drain; nothing stacks, so two Enfeebles are one Enfeeble.
+ */
+export function applyEffect(ch: Character, id: string, amount: number): void {
+  const fx = EFFECT_BY_ID[id];
+  if (!fx || !ch.combat) return;
+  const had = ch.combat.effects.find((e) => e.id === id);
+  if (had) {
+    had.ticksLeft = fx.ticks;
+    had.amount = Math.max(had.amount, amount);
+    return;
+  }
+  ch.combat.effects.push({ id, ticksLeft: fx.ticks, nextMs: fx.intervalMs, amount });
+  say(ch, `${fx.name}: ${fx.description.toLowerCase()}.`);
+}
+
+/** The effects whose tick is due: each hurts or just counts down, and the one that runs out is dropped (D105). */
+function tickEffects(state: GameState, ch: Character, report: TickReport): void {
+  const c = ch.combat;
+  if (!c) return;
+  for (const e of [...c.effects]) {
+    if (e.nextMs > 0) continue;
+    const fx = EFFECT_BY_ID[e.id];
+    e.ticksLeft -= 1;
+    e.nextMs = fx.intervalMs;
+    if (fx.damage) {
+      const dmg = rollInt(state, fx.damage.min, fx.damage.max);
+      say(ch, `${fx.name} hurts you for ${dmg}.`);
+      takeDamage(state, ch, dmg, report);
+    }
+    if (!ch.combat) return;
+    if (e.ticksLeft <= 0) {
+      ch.combat.effects = ch.combat.effects.filter((x) => x !== e);
+      say(ch, `${fx.name} wears off.`);
+    }
+  }
 }
 
 /** Push the monster's next attack back while a stagger is owed (D99), one of its attacks at a time. */
@@ -178,6 +226,8 @@ export function advanceCharacter(state: GameState, ch: Character, dtMs: number, 
     if (c) {
       if (c.respawnMs > 0) timers.push(c.respawnMs);
       else timers.push(c.playerMs, c.monsterMs);
+      // D105: an effect keeps ticking between monsters, so its timer counts whether or not one is waiting to appear.
+      for (const e of c.effects) timers.push(e.nextMs);
     }
     if (timers.length === 0) return;
     const step = Math.min(left, ...timers);
@@ -190,12 +240,14 @@ export function advanceCharacter(state: GameState, ch: Character, dtMs: number, 
         c.playerMs -= step;
         c.monsterMs -= step;
       }
+      for (const e of c.effects) e.nextMs -= step;
     }
 
     // Events that are due, in a fixed order: your attack, the monster's attack, the next monster, regeneration.
     if (ch.combat && ch.combat.respawnMs <= 0 && ch.combat.monsterHp > 0) {
       if (ch.combat.playerMs <= 0) playerAttack(state, ch, report);
       if (ch.combat && ch.combat.respawnMs <= 0 && ch.combat.monsterMs <= 0) monsterAttack(state, ch, report);
+      if (ch.combat) tickEffects(state, ch, report);
     } else if (ch.combat && ch.combat.respawnMs <= 0 && ch.combat.monsterHp <= 0) {
       const m = MONSTER_BY_ID[ch.combat.monsterId];
       ch.combat.monsterHp = m.hitpoints;
@@ -203,6 +255,7 @@ export function advanceCharacter(state: GameState, ch: Character, dtMs: number, 
       ch.combat.monsterMs = Math.round(m.attackSeconds * 1000);
       ch.combat.stagger = 0;
       say(ch, `A ${m.name} appears.`);
+      tickEffects(state, ch, report);
     }
     if (draining && ch.prayerMs <= 0) {
       ch.prayerPoints -= 1;

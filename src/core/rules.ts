@@ -5,6 +5,7 @@ import { PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, ACCURACY_PAD, BOSS_A
 import { ITEM_BY_ID, type AttackType, type CombatStyle, type EquipmentStats } from '../data/items';
 import { SPELL_BY_ID, type Spell } from '../data/spells';
 import { MONSTER_BY_ID, type Monster } from '../data/monsters';
+import { EFFECT_BY_ID } from '../data/effects';
 import { UNLOCK_BY_ID } from '../data/unlocks';
 import { levelForXp } from './xp';
 import type { Character, GameState } from './state';
@@ -67,6 +68,24 @@ export function activePrayers(ch: Character): Prayer[] {
 export function boostedLevel(ch: Character, skillId: 'attack' | 'strength' | 'defence' | 'ranged' | 'magic'): number {
   const pct = Math.max(0, ...activePrayers(ch).map((p) => p.effects[skillId] ?? 0));
   return Math.floor((skillLevel(ch, skillId) * (100 + pct)) / 100);
+}
+
+/**
+ * Levels a drain effect takes off the skill that sets the largest hit (D105). Only the damage side: a drain never
+ * touches accuracy or defence, so Enfeeble, Blind and Addled cost a melee, ranged or magic character the same thing.
+ */
+export function drainedLevels(ch: Character, skillId: 'strength' | 'ranged' | 'magic'): number {
+  let levels = 0;
+  for (const e of ch.combat?.effects ?? []) {
+    const fx = EFFECT_BY_ID[e.id];
+    if (fx?.drains && STYLE_SKILLS[fx.drains].damage === skillId) levels += e.amount;
+  }
+  return levels;
+}
+
+/** The level that sets the largest hit: the prayer-boosted level less any drain, never below 1 (D105). */
+export function damageLevel(ch: Character, skillId: 'strength' | 'ranged' | 'magic'): number {
+  return Math.max(1, boostedLevel(ch, skillId) - drainedLevels(ch, skillId));
 }
 
 /** Milliseconds between hit point regenerations, shorter with Rapid Heal (D50). */
@@ -220,7 +239,7 @@ export function playerMaxHit(ch: Character): number {
     return sp ? sp.maxHit + equipmentTotals(ch).damage : 0;
   }
   const arrow = style === 'ranged' ? (chosenAmmo(ch)?.ammo?.damage ?? 0) : 0;
-  return 1 + Math.floor(boostedLevel(ch, STYLE_SKILLS[style].damage) / STRENGTH_PER_MAX_HIT) + equipmentTotals(ch).damage + arrow;
+  return 1 + Math.floor(damageLevel(ch, STYLE_SKILLS[style].damage) / STRENGTH_PER_MAX_HIT) + equipmentTotals(ch).damage + arrow;
 }
 
 /** The largest hit against a given monster (D72): the usual largest hit, times 1.25 when the worn weapon deals the kind the monster is weak to, rounded like a hit. */
