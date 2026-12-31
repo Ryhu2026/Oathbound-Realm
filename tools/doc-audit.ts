@@ -51,6 +51,7 @@ import { sellItem, setFuel } from '../src/core/commands';
 import { applyEffect } from '../src/core/combat';
 import { EFFECTS, EFFECT_BY_ID } from '../src/data/effects';
 import { perfectCookChance } from '../src/data/actions';
+import { nextRandom } from '../src/core/rng';
 import { FUELS, drainedLevels, damageLevel, attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
 import { isSellable, weaponLevel, weaponSkill, WEAPON_TIER_LEVEL, OTHER_WEAPON_LEVEL } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
@@ -2089,7 +2090,27 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     return g.account.bank.raw_carp === 0 && g.account.bank.oak_logs === 0 && made > 100 && made <= 200;
   })());
   check('perfect cook (D111): the recipe card shows the chance', /\$\{a\.skill === 'cooking' \? `\$\{Math\.round\(perfectCookChance\(a, lvl\) \* 100\)\}% perfect · ` : ''\}/.test(ui));
-  check('perfect cook (D111): the fire panel says what perfect means and names the cap', /A perfect cook gives two helpings from one go\./.test(ui) && /\$\{Math\.round\(PERFECT_COOK_MAX \* 100\)\}%/.test(ui));
+  check('perfect cook (D111): the fire panel says what perfect means and names the cap', /<p class="dim small">A perfect cook gives two helpings from one go\./.test(ui) && /\$\{Math\.round\(PERFECT_COOK_MAX \* 100\)\}%/.test(ui));
+  check('perfect cook (D111): a skill with no risk and no rare find draws no random number, so no other skill\'s numbers move', (() => {
+    const plain = ACTIONS.filter((a) => a.skill !== 'cooking' && a.risk === undefined && !a.rare?.length && a.level === 1 && a.inputs.length === 0);
+    return plain.length > 0 && plain.slice(0, 3).every((a) => {
+      const g = newGame(T0, 7);
+      const before = g.rng;
+      startAction(g, 'c1', a.id);
+      for (let t = 0; t < 60_000; t += 1000) tick(g, 1000, { active: false }, emptyReport());
+      return g.rng === before && Object.values(g.account.bank).some((n) => n > 0);
+    });
+  })());
+  check('perfect cook (D111): a cook draws exactly one random number per completion, and nothing else does', (() => {
+    const g = newGame(T0, 7);
+    g.account.bank.raw_carp = 5;
+    const before = g.rng;
+    startAction(g, 'c1', 'cook_carp');
+    for (let t = 0; t < 16_000; t += 1000) tick(g, 1000, { active: false }, emptyReport());
+    let r = before;
+    for (let i = 0; i < 5; i++) r = nextRandom(r)[1];
+    return g.rng === r && g.account.bank.raw_carp === 0;
+  })());
   check('perfect cook (D111): no cook can fail, since nothing burns', ACTIONS.filter((a) => a.skill === 'cooking').every((a) => a.risk === undefined && failChance(a, 1) === 0)
     && /nothing ever burns/i.test(read('SKILLS.md')));
 }
