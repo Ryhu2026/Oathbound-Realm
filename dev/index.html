@@ -161,6 +161,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 #prefs label{display:block;margin:6px 0}
 .itile .req{font-size:12px;color:var(--muted)} .itile .req.bad, .bad{color:#a33a2a;font-weight:700} .itile.low{opacity:.7}
 .abilitytext{margin:2px 0 8px 12px;max-width:62ch}
+/* The cooking fire's fuel (D110) */
+.fuelbox h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.fuels{display:flex;flex-wrap:wrap;gap:8px}
+.fueltile{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:96px;padding:8px 10px;background:var(--panel);border:1px solid var(--border);border-radius:6px;cursor:pointer}
+.fueltile .name{font-weight:600;font-size:14px}
+.fueltile.on{border-color:var(--accent);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--accent)}
+.fueltile.out{opacity:.55}
+.fueltile .nofire{font-size:30px;line-height:34px;color:var(--muted)}
 .effects{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0}
 /* Labelled bars in the fight window (D108): the value sits inside the bar, one bar to a line. */
 .statbar{position:relative;align-self:stretch;height:26px;margin:4px 0;border:1px solid var(--border);border-radius:4px;background:var(--panel2);overflow:hidden}
@@ -182,6 +190,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 <nav id="nav"></nav>
 <aside id="fly" class="fly" hidden></aside>
 <main><p id="notice"></p><div id="page"></div></main>
-<script type="module" src="./main.js?v=1798736666599"></script>
+<script type="module" src="./main.js?v=1798736995091"></script>
 </body>
 </html>
