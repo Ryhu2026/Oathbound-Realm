@@ -96,7 +96,7 @@ Every new piece of content is one list item here, so the balance pass knows what
   - Now: placeholder names.
 - **Character slots and offline hours (D3)**
   - Open: ways to earn more.
-  - Now: two character slots to start, one more bought in the Shop; a 12 h base offline cap, raised by Longer Rest.
+  - Now: two character slots to start, one more bought in the Shop; a 12 h base offline cap, raised by Longer Rest, and the time banked is worth 70% of play, raised by Restful Sleep (D103, D104).
 
 ## New systems (in this order; not scheduled yet)
 
@@ -129,15 +129,15 @@ The designer agreed the order on 2026-12-29: one system at a time, after the bal
 9. **Mastery (P16)**
    - Open: a per-action mastery system.
    - Now: none.
-10. **Active-session bonuses (P54)**
-   - Open: passives or unlocks that reward playing with the game open, for example double kills while active.
-   - Now: only the active abilities.
+10. **Active-session bonuses (P54)** — the offline share is done (D103, D104)
+   - Open: bonuses beyond the share, for example double kills while active.
+   - Now: an hour away is worth 70% of an hour played (the credited time is scaled, not the rewards), and the Shop's Restful Sleep buys that up to 90% in four steps. The active abilities are the other active-only reward.
 11. **Auto-collect (Q10)**
    - Open: an upgrade or item that collects loot; planned as a reward.
    - Now: none.
 12. **Shop unlock items (P53)**
    - Open: what goes into the Unlocks section.
-   - Now: the Unlocks section exists and is empty (the four bought upgrades, Bank Slot, Longer Rest, Auto-eat and Extra Character Slot, are under Upgrades).
+   - Now: the Unlocks section exists and is empty (the five bought upgrades, Bank Slot, Longer Rest, Restful Sleep, Auto-eat and Extra Character Slot, are under Upgrades).
 
 ## Progression and play
 
