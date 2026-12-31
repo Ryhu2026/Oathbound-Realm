@@ -4,7 +4,7 @@ What paces the player: offline progress, character slots, active play, unlocks, 
 
 ## Offline progress
 
-On return, the game runs the same simulation over the time away, in steps of `CATCH_UP_STEP_MS`, capped at the offline cap: `BASE_OFFLINE_HOURS` (12) plus any unlocks (D1, D2). Offline catch-up is never active, so active abilities and active-only bonuses never apply to it (D7).
+On return, the game runs the same simulation over the time away, in steps of `CATCH_UP_STEP_MS`, capped at the offline cap: `BASE_OFFLINE_HOURS` (12) plus any unlocks (D1, D2). The capped time is then worth `OFFLINE_SHARE` (70%) of the same time played, so a twelve-hour night is banked whole and replayed as 8.4 hours (D103). The share multiplies the time, never the rewards: there are fewer actions and fewer kills, each of them whole and with its honest odds, food use and risk of defeat. Catch-up over a time away therefore equals live play over `OFFLINE_SHARE` of it, exactly, which is what `npm run sim -- --offline-check` asserts. Offline catch-up is never active, so active abilities and active-only bonuses never apply to it (D7).
 
 ## Away report
 

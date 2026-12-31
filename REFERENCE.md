@@ -10,6 +10,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | XP_CURVE_BASE | 300 | The 300 in the OSRS curve: each level adds about 300 × 2^(L/7) points (D94) |
 | XP_CURVE_DOUBLING | 7 | Levels for the XP per level to double (D94) |
 | XP_CURVE_DIVISOR | 4 | The point sum is divided by this to give XP (D94) |
+| OFFLINE_SHARE | 0.7 | What an hour away is worth against an hour played: the banked time is multiplied by this before it is replayed (D103) |
 | BASE_OFFLINE_HOURS | 12 | Offline cap before unlocks (D1) |
 | BASE_CHARACTER_SLOTS | 2 | Character slots before unlocks (D3) |
 | CATCH_UP_STEP_MS | 1000 | Offline catch-up step (D2) |

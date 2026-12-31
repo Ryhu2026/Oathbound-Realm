@@ -12,6 +12,13 @@ export const XP_CURVE_BASE = 300;
 export const XP_CURVE_DOUBLING = 7;
 export const XP_CURVE_DIVISOR = 4;
 
+/**
+ * What an hour away is worth against an hour of play (D103). The time banked is multiplied by this before the game
+ * replays it, so a twelve-hour night becomes 8.4 hours of the ordinary simulation: fewer actions and fewer kills,
+ * each of them whole and with its honest odds. Placeholder (D6); the Shop is meant to raise it.
+ */
+export const OFFLINE_SHARE = 0.7;
+
 /** Offline progress is capped at this many hours before unlocks (D1). */
 export const BASE_OFFLINE_HOURS = 12;
 

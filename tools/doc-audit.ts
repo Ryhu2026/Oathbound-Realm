@@ -63,6 +63,9 @@ const ROOT = join(import.meta.dirname, '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 let passed = 0;
 const failures: string[] = [];
+/** How long to be away for `ms` of simulation to be credited, now that away time is worth OFFLINE_SHARE of it (D103). */
+const awayFor = (ms: number) => Math.round(ms / C.OFFLINE_SHARE);
+
 const verbose = process.argv.includes('--verbose');
 // The mutation test only needs to know whether any check fails, so it passes --fail-fast and the audit stops at the first
 // one (D100). A person running the audit always sees every failure, which is what makes a fix one pass of work.
@@ -477,7 +480,7 @@ const chop = ACTIONS[0];
   const s = newGame(T0);
   startAction(s, 'c1', chop.id);
   const r = catchUp(s, T0 + 20 * 3600 * 1000);
-  check('offline: credited time is capped at BASE_OFFLINE_HOURS', r.creditedMs === C.BASE_OFFLINE_HOURS * 3600 * 1000, `credited ${r.creditedMs / 3600000} h`);
+  check('offline: time away is banked up to BASE_OFFLINE_HOURS and credited at OFFLINE_SHARE of that (D103)', r.bankedMs === C.BASE_OFFLINE_HOURS * 3600 * 1000 && r.creditedMs === Math.round(r.bankedMs * C.OFFLINE_SHARE) && C.OFFLINE_SHARE < 1, `banked ${r.bankedMs / 3600000} h, credited ${r.creditedMs / 3600000} h`);
   check('offline: completions match the credited time', r.report.completions === Math.floor(r.creditedMs / (chop.seconds * 1000)));
   check('offline: lastSeenMs moves to now', s.lastSeenMs === T0 + 20 * 3600 * 1000);
 
@@ -485,9 +488,10 @@ const chop = ACTIONS[0];
   const away = newGame(T0);
   startAction(live, 'c1', chop.id);
   startAction(away, 'c1', chop.id);
-  for (let t = 0; t < 3600 * 1000; t += 16) tick(live, 16, { active: true });
+  const sharedMs = Math.round(3600 * 1000 * C.OFFLINE_SHARE);
+  for (let t = 0; t < sharedMs; t += 16) tick(live, 16, { active: true });
   catchUp(away, T0 + 3600 * 1000);
-  check('offline: one hour offline equals one hour live', live.characters[0].skillXp[chop.skill] === away.characters[0].skillXp[chop.skill]);
+  check('offline (D103): an hour away equals OFFLINE_SHARE of an hour played, to the XP', live.characters[0].skillXp[chop.skill] === away.characters[0].skillXp[chop.skill] && away.characters[0].skillXp[chop.skill] > 0);
   check('offline: catch-up passes active false', /tick\(state, step, \{ active: false \}/.test(read('src/core/offline.ts')));
 }
 
@@ -1200,7 +1204,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const sum = awaySummary(aw, cr);
   const [one, two] = sum.characters;
   check('away: every character is reported, with what they were doing when they left', sum.characters.length === 2 && one.doing === 'Mining: Copper Ore' && two.doing === 'Fighting Goblin');
-  check('away: actions and XP are the character\'s own', one.completions === 3600 && one.xp.find((x) => x.name === 'Mining')?.amount === 3600 * ACTION_BY_ID.mine_copper.xp && two.completions === 0, JSON.stringify(one.xp));
+  { const done = Math.floor(sum.creditedMs / (ACTION_BY_ID.mine_copper.seconds * 1000)); // D103: the credited time, not the time away
+    check('away: actions and XP are the character\'s own', done > 0 && one.completions === done && one.xp.find((x) => x.name === 'Mining')?.amount === done * ACTION_BY_ID.mine_copper.xp && two.completions === 0, JSON.stringify(one.xp)); }
   check('away: kills, items and levels are the fighter\'s own', two.kills.some((k) => k.name === 'Goblin' && k.count > 100) && two.items.some((i) => i.name === 'Bones') && two.levels.some((l) => l.name === 'Attack' && l.to > l.from) && one.levels.some((l) => l.name === 'Mining' && l.to > 1) && one.kills.length === 0);
   check('away: only skills that gained a level are listed', sum.characters.every((c) => c.levels.every((l) => l.to > l.from)) && !one.levels.some((l) => l.name === 'Attack'));
   const dth = newGame(T);
@@ -1212,11 +1217,11 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('away: a defeat is counted for the character who fell', dr2.deaths === 1 && dr2.by.c1.deaths === 1);
   check('away: the per-character counts add up to the totals', cr.report.completions === Object.values(cr.report.by).reduce((n, c) => n + c.completions, 0) && cr.report.xp.mining === cr.report.by.c1.xp.mining && Object.values(cr.report.kills).reduce((a, b) => a + b, 0) === Object.values(cr.report.by.c2.kills).reduce((a, b) => a + b, 0));
   check('away: loot waiting in the window is counted', two.waiting === aw.characters[1].loot.length && two.waiting > 0);
-  check('away: within the cap the time is not marked capped', !sum.capped && sum.creditedMs === 3 * 3600_000 && sum.capHours === offlineCapHours(aw));
+  check('away (D103): within the cap nothing is marked capped, and the report says what the banked hours came to', !sum.capped && sum.bankedMs === 3 * 3600_000 && sum.creditedMs === Math.round(3 * 3600_000 * C.OFFLINE_SHARE) && sum.sharePercent === Math.round(C.OFFLINE_SHARE * 100) && sum.capHours === offlineCapHours(aw));
   const long = newGame(T);
   long.lastSeenMs = T;
   const lc = awaySummary(long, catchUp(long, T + 20 * 3600_000));
-  check('away: longer than the offline cap is credited to the cap and marked capped', lc.capped && lc.creditedMs === offlineCapHours(long) * 3600_000 && lc.awayMs === 20 * 3600_000);
+  check('away (D103): longer than the cap banks the cap, credits the share of it and is marked capped', lc.capped && lc.bankedMs === offlineCapHours(long) * 3600_000 && lc.creditedMs === Math.round(lc.bankedMs * C.OFFLINE_SHARE) && lc.awayMs === 20 * 3600_000);
   check('away: the report opens after AWAY_REPORT_MIN_SECONDS and collect-and-close reaches every character', /r\.awayMs > AWAY_REPORT_MIN_SECONDS \* 1000/.test(ui) && /for \(const c of state\.characters\) collectLoot\(state, c\.id\);\n\s+away = null;/.test(ui) && /data-away-close/.test(ui));
   check('away: PROGRESSION.md describes the report', /^## Away report/m.test(read('PROGRESSION.md')));
 }
@@ -1847,7 +1852,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const drOff = JSON.parse(JSON.stringify(dr));
   tick(dr, 100_000, { active: false });
   check('prayer: a fight drains one point per 36 s, with no active session needed', dr.characters[0].prayerPoints === 3 && dr.characters[0].prayers.join() === 'thick_skin');
-  catchUp(drOff, drOff.lastSeenMs + 100_000);
+  catchUp(drOff, drOff.lastSeenMs + awayFor(100_000));
   check('prayer: offline catch-up drains the same as playing', drOff.characters[0].prayerPoints === 3);
   tick(dr, 80_000, { active: false });
   check('prayer: at 0 points every prayer switches off and the log says so', dr.characters[0].prayerPoints === 0 && dr.characters[0].prayers.length === 0 && dr.characters[0].log.some((l) => l.includes('prayers fade')) && (tick(dr, 100_000, { active: false }), dr.characters[0].prayerPoints === 0));
@@ -1909,7 +1914,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const stolen = th.account.bank.coins ?? 0;
   const attempts = 500;
   check('thieving: some tries fail and give nothing, the rest give coins and XP together', stolen > 0 && stolen % 6 === 0 && stolen / 6 < attempts && th.characters[0].skillXp.thieving === (stolen / 6) * ACTION_BY_ID.pickpocket_villager.xp);
-  catchUp(thOff, thOff.lastSeenMs + 1000_000);
+  catchUp(thOff, thOff.lastSeenMs + awayFor(1000_000));
   check('thieving: offline catch-up steals exactly what playing would', thOff.account.bank.coins === th.account.bank.coins && thOff.rng === th.rng);
   const sure: SkillAction = { id: 't_sure_fail', skill: 'thieving', name: 'T', level: 1, seconds: 2, xp: 50, risk: 1, inputs: [], outputs: [{ item: 'coins', qty: 9 }] };
   (ACTIONS as SkillAction[]).push(sure);
@@ -2050,7 +2055,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('order: every skill page lists its actions in level order, Cooking included', SKILLS.every((x) => actionsOf(x.id).every((a, i, l) => i === 0 || l[i - 1].level <= a.level)) && actionsOf('cooking')[0].level === 1 && actionsOf('cooking').length === ACTIONS.filter((a) => a.skill === 'cooking').length && /const all = actionsOf\(sk\.id\);/.test(ui));
   check('order: the table order of Cooking is by fish, so the page must sort it', ACTIONS.filter((a) => a.skill === 'cooking').some((a, i, l) => i > 0 && l[i - 1].level > a.level));
   check('notices: the bell menu rows set their own text and background colours, not the header buttons colours', /header #bellmenu button\.note \{[^}]*background: var\(--panel\); color: var\(--ink\)/.test(read('index.html')));
-  check('fight: offline catch-up spends the same arrows and runes and kills the same monsters as playing', (() => { const a = gear('shortbow', { bronze_arrow: 300 }, { ranged: 30 }); startFight(a, 'c1', 'cow'); const b = JSON.parse(JSON.stringify(a)); tick(a, 120_000, { active: false }); catchUp(b, b.lastSeenMs + 120_000); return a.account.bank.bronze_arrow === b.account.bank.bronze_arrow && (a.account.kills.cow ?? 0) === (b.account.kills.cow ?? 0) && a.rng === b.rng && a.account.bank.bronze_arrow < 300; })());
+  check('fight: offline catch-up spends the same arrows and runes and kills the same monsters as playing', (() => { const a = gear('shortbow', { bronze_arrow: 300 }, { ranged: 30 }); startFight(a, 'c1', 'cow'); const b = JSON.parse(JSON.stringify(a)); tick(a, 120_000, { active: false }); catchUp(b, b.lastSeenMs + awayFor(120_000)); return a.account.bank.bronze_arrow === b.account.bank.bronze_arrow && (a.account.kills.cow ?? 0) === (b.account.kills.cow ?? 0) && a.rng === b.rng && a.account.bank.bronze_arrow < 300; })());
   check('combat level: the best style counts, Ranged and Magic twice', combatLevel(gear('bronze_sword', {}, { ranged: 40 }).characters[0]) === Math.floor(C.COMBAT_LEVEL_BASE_WEIGHT * (1 + C.START_HITPOINTS_LEVEL) + C.COMBAT_LEVEL_MELEE_WEIGHT * 80) && combatLevel(gear('bronze_sword', {}, { magic: 40 }).characters[0]) === combatLevel(gear('bronze_sword', {}, { ranged: 40 }).characters[0]) && combatLevel(gear('bronze_sword', {}, { attack: 30, strength: 30, ranged: 20 }).characters[0]) === Math.floor(C.COMBAT_LEVEL_BASE_WEIGHT * (1 + C.START_HITPOINTS_LEVEL) + C.COMBAT_LEVEL_MELEE_WEIGHT * 60));
   const shopG = newGame(T0, 1);
   shopG.account.bank.coins = 100;
@@ -2075,7 +2080,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const fmOff = JSON.parse(JSON.stringify(fm));
   tick(fm, 10_000, { active: false });
   check('farming: a watered plant grows at full speed and an unwatered one at half speed', fm.account.farm[1].growMs === 10_000 && fm.account.farm[0].growMs === 10_000 * UNWATERED_SPEED && !waterPlot(fm, 1).ok);
-  catchUp(fmOff, fmOff.lastSeenMs + 10_000);
+  catchUp(fmOff, fmOff.lastSeenMs + awayFor(10_000));
   check('farming: plants grow offline exactly as they do while playing', fmOff.account.farm[1].growMs === 10_000 && fmOff.account.farm[0].growMs === 5_000);
   tick(fm, 100_000, { active: false });
   check('farming: growth stops at ready', fm.account.farm[0].growMs === 10_000 && fm.account.farm[1].growMs === 10_000);

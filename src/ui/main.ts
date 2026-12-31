@@ -409,6 +409,8 @@ const list = (xs: string[]) => xs.join(', ');
 
 function awayHtml(a: AwaySummary): string {
   const capNote = a.capped ? ` You were away ${formatDuration(a.awayMs / 1000)}; the offline cap is ${a.capHours} h.` : '';
+  // D103: the time away is worth less than the same time played, so the report says what the hours banked came to.
+  const shareNote = a.bankedMs > a.creditedMs ? ` That is ${formatDuration(a.bankedMs / 1000)} away at ${a.sharePercent}%, the rate while the game is closed.` : '';
   const blocks = a.characters
     .map((c) => {
       const lines: string[] = [];
@@ -423,7 +425,7 @@ function awayHtml(a: AwaySummary): string {
       return `<article><h3>${c.name} <span class="dim">was: ${c.doing}</span></h3>${lines.length ? `<ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : '<p class="dim">Nothing happened.</p>'}</article>`;
     })
     .join('');
-  return `<section class="dialog"><h2>While you were away</h2><p class="dim">${formatDuration(a.creditedMs / 1000)} of progress.${capNote}</p>${blocks}
+  return `<section class="dialog"><h2>While you were away</h2><p class="dim">${formatDuration(a.creditedMs / 1000)} of progress.${capNote}${shareNote}</p>${blocks}
     <p><button data-away-collect>Collect loot and close</button> <button data-away-close>Close</button></p></section>`;
 }
 

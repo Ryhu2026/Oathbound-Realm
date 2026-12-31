@@ -227,7 +227,7 @@ const M: Mutation[] = [
   { name: 'report: a completion is not credited to its character', file: 'src/core/report.ts', from: '  mine(report, chId).completions++;', to: '' },
   { name: 'report: a death is not credited to its character', file: 'src/core/report.ts', from: '  mine(report, chId).deaths++;', to: '' },
   { name: 'offline: what a character was doing is not recorded', file: 'src/core/offline.ts', from: 'activity: activityOf(ch),', to: 'activity: { action: null, monster: null },' },
-  { name: 'away: the cap flag is never set', file: 'src/core/away.ts', from: 'capped: r.awayMs > r.creditedMs', to: 'capped: false' },
+  { name: 'away: the cap flag is never set', file: 'src/core/away.ts', from: 'capped: r.awayMs > r.bankedMs', to: 'capped: false' },
   { name: 'away: levels that did not change are listed', file: 'src/core/away.ts', from: '.filter((l) => l.to > l.from)', to: '.filter(() => true)' },
   { name: 'itemfacts: crafting sources are dropped', file: 'src/core/itemfacts.ts', from: 'a.outputs.some((o) => o.item === itemId)', to: 'a.outputs.length < 0' },
   { name: 'itemfacts: crafting uses are dropped', file: 'src/core/itemfacts.ts', from: 'a.inputs.some((i) => i.item === itemId)', to: 'a.inputs.length < 0' },
@@ -764,6 +764,17 @@ const M: Mutation[] = [
   { name: `numbers: loot quantities are raw again`, file: 'src/ui/main.ts', from: `<b class="qty">\${fmtNum(l.qty)}`, to: `<b class="qty">\${l.qty}` },
   { name: `numbers: the Shop coins are raw again`, file: 'src/ui/main.ts', from: `Coins <b>\${fmtNum(coins)}</b>`, to: `Coins <b>\${coins}</b>` },
   { name: `numbers: the sell panel rounds the amount it is asking about`, file: 'src/ui/main.ts', from: `\`Sell \${exactNum(sellQty)} for \${exactNum(sellQty * it.value)} coins\``, to: `\`Sell \${fmtNum(sellQty)} for \${fmtNum(sellQty * it.value)} coins\`` },
+  { name: `offline: time away is worth a full hour again`, file: 'src/data/constants.ts', from: `export const OFFLINE_SHARE = 0.7;`, to: `export const OFFLINE_SHARE = 1;` },
+  { name: `offline: the share is kinder`, file: 'src/data/constants.ts', from: `export const OFFLINE_SHARE = 0.7;`, to: `export const OFFLINE_SHARE = 0.9;` },
+  { name: `offline: the share is never applied`, file: 'src/core/offline.ts', from: `  const creditedMs = Math.round(bankedMs * OFFLINE_SHARE);`, to: `  const creditedMs = bankedMs;` },
+  { name: `offline: the share is applied twice`, file: 'src/core/offline.ts', from: `  const creditedMs = Math.round(bankedMs * OFFLINE_SHARE);`, to: `  const creditedMs = Math.round(bankedMs * OFFLINE_SHARE * OFFLINE_SHARE);` },
+  { name: `offline: the share is applied before the cap instead of after`, file: 'src/core/offline.ts', from: `  const bankedMs = Math.min(awayMs, capMs);
+  const creditedMs = Math.round(bankedMs * OFFLINE_SHARE);`, to: `  const bankedMs = Math.min(awayMs, capMs);
+  const creditedMs = Math.min(Math.round(awayMs * OFFLINE_SHARE), capMs);` },
+  { name: `offline: every return is reported as capped`, file: 'src/core/away.ts', from: `capped: r.awayMs > r.bankedMs,`, to: `capped: r.awayMs > r.creditedMs,` },
+  { name: `offline: the away report does not say what the rate was`, file: 'src/ui/main.ts', from: `  const shareNote = a.bankedMs > a.creditedMs ? \` That is \${formatDuration(a.bankedMs / 1000)} away at \${a.sharePercent}%, the rate while the game is closed.\` : '';
+`, to: `` },
+  { name: `offline: the report shows the banked time as progress`, file: 'src/ui/main.ts', from: `\${formatDuration(a.creditedMs / 1000)} of progress.`, to: `\${formatDuration(a.bankedMs / 1000)} of progress.` },
 ];
 
 function runAudit(): number {

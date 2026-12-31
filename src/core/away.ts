@@ -1,4 +1,5 @@
 // The while-you-were-away report (D23): what each character did during the time credited by offline catch-up.
+import { OFFLINE_SHARE } from '../data/constants';
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { SKILLS, SKILL_BY_ID } from '../data/skills';
@@ -27,7 +28,11 @@ export interface AwayCharacter {
 
 export interface AwaySummary {
   awayMs: number;
+  /** The time away after the cap, before the share (D103). */
+  bankedMs: number;
   creditedMs: number;
+  /** What an hour away was worth, as a percentage (D103). */
+  sharePercent: number;
   capHours: number;
   /** True when the time away was longer than the offline cap. */
   capped: boolean;
@@ -54,5 +59,5 @@ export function awaySummary(state: GameState, r: CatchUpResult): AwaySummary {
       waiting: ch.loot.length,
     };
   });
-  return { awayMs: r.awayMs, creditedMs: r.creditedMs, capHours: offlineCapHours(state), capped: r.awayMs > r.creditedMs, characters };
+  return { awayMs: r.awayMs, bankedMs: r.bankedMs, creditedMs: r.creditedMs, sharePercent: Math.round(OFFLINE_SHARE * 100), capHours: offlineCapHours(state), capped: r.awayMs > r.bankedMs, characters };
 }
