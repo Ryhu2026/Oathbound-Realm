@@ -108,8 +108,9 @@ The designer agreed the order on 2026-12-29: one system at a time, after the bal
 2. **Critical hits and more gear stats (D19)**
    - Open: critical hit chance and multiplier, attack speed on gear, extra maximum hit points on gear.
    - Now: gear gives damage, accuracy, defence and damage reduction.
-3. **Status effects (P47)**
-   - Open: poison, bleed, stun and similar effects in fights.
+3. **Status effects (P47)** — built (D105, D106)
+   - Open: bleed and stun, which the designer left off the list for now; Antitoxin and the restore potions, which wait on Alchemy; the balance pass on the damage, durations and chances.
+   - Now: Poison, Toxic and the three drains (Enfeeble, Blind, Addled), applied by the Bog Toad, the Swamp Hydra and the Fen Hag, announced on the monster's attack bar before they land, and cleared by Second Wind or by the fight ending.
    - Now: none.
 4. **Area equipment sets (P49)**
    - Open: a set bonus for gear found in one area.
