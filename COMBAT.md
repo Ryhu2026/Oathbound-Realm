@@ -146,7 +146,7 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 | cow | bones | 1 | 1 |
 | cow | coins | 1 | 2 to 5 |
 | cow | cowhide | 0.6 | 1 |
-| cow | beef | 0.3 | 1 |
+| cow | raw_beef | 0.3 | 1 |
 | farm_hand | bones | 1 | 1 |
 | farm_hand | coins | 1 | 4 to 10 |
 | farm_hand | grain | 0.5 | 1 to 3 |
@@ -163,7 +163,7 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 | master_farmer | bronze_arrow | 0.4 | 6 to 14 |
 | rat | bones | 1 | 1 |
 | rat | coins | 1 | 3 to 8 |
-| rat | rat_meat | 0.3 | 1 |
+| rat | raw_rat_meat | 0.3 | 1 |
 | skeleton | bones | 1 | 1 to 2 |
 | skeleton | coins | 1 | 5 to 14 |
 | skeleton | coal | 0.15 | 1 to 2 |
@@ -221,7 +221,7 @@ Each line is rolled separately on every kill. Boss loot has no constraint until 
 | cavern_wyrm | steel_sword | 0.05 | 1 |
 | mire_crab | coins | 1 | 20 to 45 |
 | mire_crab | chitin | 0.5 | 1 to 2 |
-| mire_crab | crab_meat | 0.25 | 1 |
+| mire_crab | raw_crab_meat | 0.25 | 1 |
 | bog_toad | coins | 1 | 20 to 45 |
 | bog_toad | poison_sac | 0.35 | 1 |
 | bog_toad | swamp_herb | 0.3 | 1 to 2 |

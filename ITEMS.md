@@ -6,7 +6,7 @@ What is true now. Every item in `src/data/items.ts` has a row here; the audit ch
 
 The tag is the kind label shown on cards and in the Bank (D16).
 
-There are 191 items.
+There are 194 items.
 
 | Id | Name | Tag | Comes from | Description | Value |
 |---|---|---|---|---|---|
@@ -111,13 +111,16 @@ There are 191 items.
 | cinderite_shield | Cinderite Shield | Armor | Smithing: Cinderite Shield | A cinderite shield held in the off hand. | 360 |
 | cinderite_legs | Cinderite Legs | Armor | Smithing: Cinderite Legs | A pair of cinderite greaves that guard the legs. | 360 |
 | cinderite_body | Cinderite Body | Armor | Smithing: Cinderite Body | A cinderite breastplate, the sturdiest piece of the set. | 540 |
-| rat_meat | Rat Meat | Food | Rat drop | A scrap of rat meat. Not tasty, but it fills you up. | 3 |
+| raw_rat_meat | Raw Rat Meat | Meat | Rat drop | A scrap of rat meat. Cook it to eat it. | 3 |
+| cooked_rat_meat | Cooked Rat Meat | Food | Cooking: Rat Meat | A scrap of rat meat, cooked through. Not tasty, but it fills you up. | 5 |
 | bread | Bread | Food | Farm Hand drop | A rough loaf a farm hand was carrying. | 4 |
 | egg | Egg | Food | Chicken, Duck drop | A fresh egg. Better than nothing. | 2 |
-| beef | Beef | Food | Cow drop | A thick cut of beef from a cow. | 8 |
+| raw_beef | Raw Beef | Meat | Cow drop | A thick cut of beef from a cow. Cook it to eat it. | 8 |
+| cooked_beef | Cooked Beef | Food | Cooking: Beef | A thick cut of beef, cooked through. It heals hit points. | 9 |
 | cave_mushroom | Cave Mushroom | Food | Monster drop | A pale mushroom that grows in the dark. Safe to eat. | 8 |
 | roast_boar | Roast Boar | Food | Hobgoblin drop | A hot joint of roast boar, taken from a hobgoblin camp. | 15 |
-| crab_meat | Crab Meat | Food | Mire Crab drop | Sweet white meat from a mire crab. | 22 |
+| raw_crab_meat | Raw Crab Meat | Meat | Mire Crab drop | Sweet white meat from a mire crab. Cook it to eat it. | 22 |
+| cooked_crab_meat | Cooked Crab Meat | Food | Cooking: Crab Meat | Sweet white crab meat, cooked through. It heals hit points. | 30 |
 | feather | Feather | Material | Chicken, Duck drop | A soft feather from a farm bird. | 1 |
 | cowhide | Cowhide | Material | Cow, Master Farmer drop | A raw cowhide. Crafting turns it into leather. | 5 |
 | silver_ring | Silver Ring | Armor | Crafting: Silver Ring | A ring made out of pure silver. | 55 |
@@ -212,13 +215,13 @@ Food (D34) is an item with a `heal` value: eating one piece heals that many hit 
 
 | Id | Heal |
 |---|---|
-| rat_meat | 4 |
+| cooked_rat_meat | 5 |
 | bread | 6 |
 | egg | 3 |
-| beef | 12 |
+| cooked_beef | 8 |
 | cave_mushroom | 16 |
 | roast_boar | 25 |
-| crab_meat | 35 |
+| cooked_crab_meat | 25 |
 | cooked_carp | 3 |
 | cooked_tench | 5 |
 | cooked_eel | 7 |

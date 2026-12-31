@@ -182,6 +182,22 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 20;
     return old;
   },
+  // Version 21: the three meats that drop become raw ingredients, each with a cooked version that is the food (D109).
+  // The raw items keep the hoard, and a food slot pointing at one is emptied, since raw meat can no longer be eaten.
+  20: (old) => {
+    const RAW: Record<string, string> = { beef: 'raw_beef', rat_meat: 'raw_rat_meat', crab_meat: 'raw_crab_meat' };
+    const ren = (id: string) => RAW[id] ?? id;
+    const bank: Record<string, number> = {};
+    for (const [id, n] of Object.entries(old.account.bank as Record<string, number>)) bank[ren(id)] = (bank[ren(id)] ?? 0) + n;
+    old.account.bank = bank;
+    for (const c of old.characters) {
+      if (c.food && RAW[c.food]) c.food = null;
+      for (const l of c.loot) l.item = ren(l.item);
+      for (const l of c.lootLog) l.item = ren(l.item);
+    }
+    old.version = 21;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {

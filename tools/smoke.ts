@@ -282,12 +282,12 @@ try {
   check('bank: selling a small share of a stack sells at once and pays coins (D98)', (await text('#notice')).includes('Sold 1 Normal Logs for 2 coins'), await text('#notice'));
   {
     // D80: the Bank's fly-in panel with a slider, an exact amount box and Max
-    await click('#dev-tab'); await page.fill('#dev-qty', '684'); await page.selectOption('#dev-item', 'rat_meat'); await click('#dev-give');
+    await click('#dev-tab'); await page.fill('#dev-qty', '684'); await page.selectOption('#dev-item', 'raw_rat_meat'); await click('#dev-give');
     await page.fill('#dev-qty', '1'); await page.selectOption('#dev-item', 'iron_dagger'); await click('#dev-give'); await click('#dev-tab');
     await click('button.nav[data-page="bank"]');
     check('bank tiles: no stat text and no Wear button inside a tile, so every tile has the standard size', (await page.locator('#bank-grid .tile button').count()) === 0 && !/damage \+/.test(await text('#bank-grid')));
-    await click('.tile[data-pick="rat_meat"]');
-    check('fly-in: picking a tile opens the panel with the facts, the tile marked, and no pop-up', (await page.locator('#fly').isVisible()) && /Rat Meat/.test(await text('#fly')) && /Comes from/.test(await text('#fly')) && /Used for/.test(await text('#fly')) && (await page.locator('.tile.picked').count()) === 1 && (await page.locator('#modal').isHidden()));
+    await click('.tile[data-pick="raw_rat_meat"]');
+    check('fly-in: picking a tile opens the panel with the facts, the tile marked, and no pop-up', (await page.locator('#fly').isVisible()) && /Raw Rat Meat/.test(await text('#fly')) && /Comes from/.test(await text('#fly')) && /Used for/.test(await text('#fly')) && (await page.locator('.tile.picked').count()) === 1 && (await page.locator('#modal').isHidden()));
     check('fly-in: the slider runs from 1 to everything in the Bank and starts at 1', (await page.locator('#fly-range').getAttribute('max')) === '684' && (await page.locator('#fly-range').getAttribute('min')) === '1' && (await page.locator('#fly-num').inputValue()) === '1');
     await page.fill('#fly-num', '500');
     await page.waitForTimeout(150);
@@ -307,7 +307,7 @@ try {
     check('fly-in: the tab opens it again', (await page.locator('#fly-range').count()) === 1);
     await click('.tile[data-pick="iron_dagger"]');
     check('fly-in: another item switches the panel and resets the amount; equipment shows what it gives and a Wear button', /Iron Dagger/.test(await text('#fly')) && /Gives/.test(await text('#fly')) && (await page.locator('#fly button[data-equip="iron_dagger"]').count()) === 1 && (await page.locator('#fly-num').inputValue()) === '1');
-    await click('.tile[data-pick="rat_meat"]');
+    await click('.tile[data-pick="raw_rat_meat"]');
     await page.fill('#fly-num', '84');
     await page.waitForTimeout(150);
     check('fly-in (D98): a sale under the share has no question waiting', (await page.locator('#confirm-ok').count()) === 0);
@@ -317,7 +317,7 @@ try {
     await click('[data-fly-sell]');
     check('fly-in (D98): selling a quarter of the stack or more asks in the game and names the share', (await page.locator('#confirm-ok').count()) === 1 && /25% of the 684 you have/.test(await text('#modal')), await text('#modal'));
     await click('#confirm-ok');
-    check('fly-in: after the sale the panel shows what is left', (await text('#notice')).includes('Sold 171 Rat Meat for 513 coins') && (await text('[data-fly-count]')) === '513', await text('#notice'));
+    check('fly-in: after the sale the panel shows what is left', (await text('#notice')).includes('Sold 171 Raw Rat Meat for 513 coins') && (await text('[data-fly-count]')) === '513', await text('#notice'));
   }
   {
     // D79: a question is asked inside the game page, never with the browser's confirm box (which an antivirus can block)
@@ -346,10 +346,10 @@ try {
     await page.locator('#set-sell-pct').dispatchEvent('change');
     await page.waitForTimeout(150);
     await click('button.nav[data-page="bank"]');
-    await click('.tile[data-pick="rat_meat"]');
+    await click('.tile[data-pick="raw_rat_meat"]');
     await click('[data-fly-max]');
     await click('[data-fly-sell]');
-    check('settings (D98): with the share at 0 even selling a whole stack never asks', (await page.locator('#confirm-ok').count()) === 0 && (await text('#notice')).includes('Sold 513 Rat Meat'), await text('#notice'));
+    check('settings (D98): with the share at 0 even selling a whole stack never asks', (await page.locator('#confirm-ok').count()) === 0 && (await text('#notice')).includes('Sold 513 Raw Rat Meat'), await text('#notice'));
     await click('button.nav[data-page="settings"]');
     await page.fill('#set-sell-pct', '25');
     await page.locator('#set-sell-pct').dispatchEvent('change');
@@ -440,7 +440,9 @@ try {
   { const t = await cardsOf(); check('cooking: the page lists Tench (12) before Trout (15) before Eel (22) before Salmon (25)', t.indexOf('Tench') < t.indexOf('Trout') && t.indexOf('Trout') < t.indexOf('Eel') && t.indexOf('Eel') < t.indexOf('Salmon') && t.indexOf('Carp') < t.indexOf('Tench')); }
   check('cooking: tabs Fish and Meat, opening on Fish', (await page.locator('.metaltabs button').allInnerTexts()).join().replace(/\s+/g, '') === 'Fish,Meat');
   await click('[data-spot="meat"]');
-  check('cooking: the Meat tab says nothing is there yet', /Nothing here yet/.test(await text('.grid')) && (await page.locator('[data-card]').count()) === 0);
+  { const t = await cardsOf();
+    check('cooking (D109): the Meat tab holds the three meats that drop, in level order', (await page.locator('[data-card], .card.locked').count()) === 3
+      && t.indexOf('Rat Meat') >= 0 && t.indexOf('Rat Meat') < t.indexOf('Beef') && t.indexOf('Beef') < t.indexOf('Crab Meat'), t.replace(/\s+/g, ' ').slice(0, 160)); }
   await click('[data-spot="fish"]');
   await page.locator('button.nav[data-page="thieving"]').first().dispatchEvent('click'); await page.waitForTimeout(150);
   check('thieving: a card shows its chance to fail', (await text('[data-card="pickpocket_villager"]')).includes('% to fail'));

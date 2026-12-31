@@ -57,7 +57,7 @@ import { itemSources, itemUses } from '../src/core/itemfacts';
 // D44: the fight tests use two fixed fixture monsters (the old placeholder Rat and Goblin, not in any area), so tuning the real monsters
 // in src/data/monsters.ts never breaks a fight test. They are only in MONSTER_BY_ID, never in MONSTERS, so the document checks do not see them.
 const fixtureMonster = (m: (typeof MONSTERS)[number]) => { (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>)[m.id] = m; };
-fixtureMonster({ id: 't_rat', name: 'Rat', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 20, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 1, max: 2 }, { item: 'rat_meat', chance: 0.25, min: 1, max: 1 }] });
+fixtureMonster({ id: 't_rat', name: 'Rat', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 20, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 1, max: 2 }, { item: 'raw_rat_meat', chance: 0.25, min: 1, max: 1 }] });
 fixtureMonster({ id: 't_dummy', name: 'Dummy', hitpoints: 99999, accuracy: 0, defence: 100000, maxHit: 1, attackSeconds: 99999, weakness: 'stab', attack: 'slash', xp: 0, loot: [] });
 fixtureMonster({ id: 't_wall', name: 'Wall', hitpoints: 1000, accuracy: 1, defence: 100000, maxHit: 1, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 0, loot: [] });
 fixtureMonster({ id: 't_goblin', name: 'Goblin', hitpoints: 20, accuracy: 10, defence: 10, maxHit: 3, attackSeconds: 3, weakness: 'stab', attack: 'slash', xp: 50, loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 2, max: 6 }, { item: 'bronze_sword', chance: 0.05, min: 1, max: 1 }, { item: 'bread', chance: 0.25, min: 1, max: 1 }] });
@@ -194,7 +194,25 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
       check(`${id} (D84): a Material worth double its logs (${2 * logValue}) with its own icon file`, it?.tag === 'Material' && it.value === 2 * logValue && ITEM_BY_ID[`${w}_logs`].value === logValue && ITEM_ICON[id] === id && ACTION_ICON[`craft_${id}`] === id && existsSync(join(ROOT, 'src/assets/icons', `${id}.png`)));
     }
   }
-  check('crafting and cooking (D86): Crafting has Planks, Materials and Cloth tabs and Cooking has Fish and Meat tabs, every recipe is in a listed tab, Cloth and Meat are empty frameworks', ACTION_GROUPS.crafting.map((g) => g.id).join() === 'planks,materials,cloth' && ACTION_GROUPS.cooking.map((g) => g.id).join() === 'fish,meat' && ['crafting', 'cooking'].every((sk) => ACTIONS.filter((a) => a.skill === sk).every((a) => ACTION_GROUPS[sk].some((g) => g.id === a.group))) && ACTIONS.filter((a) => a.skill === 'crafting').every((a) => (a.group === 'planks') === a.id.endsWith('plank')) && ACTIONS.filter((a) => a.id.startsWith('craft_') && a.id.endsWith('plank')).length === 8 && ACTIONS.filter((a) => a.skill === 'crafting' && a.group === 'materials').map((a) => a.id).join() === 'craft_silver_ring,craft_silver_necklace,craft_silver_key,craft_leather' && ACTIONS.filter((a) => a.skill === 'cooking').every((a) => a.group === 'fish') && !ACTIONS.some((a) => a.group === 'cloth' || a.group === 'meat'));
+  check('crafting and cooking (D86, D109): Crafting has Planks, Materials and Cloth tabs and Cooking has Fish and Meat tabs, every recipe is in a listed tab, Cloth is still an empty framework', ACTION_GROUPS.crafting.map((g) => g.id).join() === 'planks,materials,cloth' && ACTION_GROUPS.cooking.map((g) => g.id).join() === 'fish,meat' && ['crafting', 'cooking'].every((sk) => ACTIONS.filter((a) => a.skill === sk).every((a) => ACTION_GROUPS[sk].some((g) => g.id === a.group))) && ACTIONS.filter((a) => a.skill === 'crafting').every((a) => (a.group === 'planks') === a.id.endsWith('plank')) && ACTIONS.filter((a) => a.id.startsWith('craft_') && a.id.endsWith('plank')).length === 8 && ACTIONS.filter((a) => a.skill === 'crafting' && a.group === 'materials').map((a) => a.id).join() === 'craft_silver_ring,craft_silver_necklace,craft_silver_key,craft_leather' && !ACTIONS.some((a) => a.group === 'cloth'));
+  // D109: the Meat tab is filled, one recipe for each meat a monster drops, and every raw thing that can be cooked has its cooked item
+  check('cooking (D109): the Meat tab holds a recipe for each of the three meats that drop', ACTIONS.filter((a) => a.skill === 'cooking' && a.group === 'meat').map((a) => a.id).join() === 'cook_rat_meat,cook_beef,cook_crab_meat');
+  check('cooking (D109): every meat a monster drops can be cooked, and no raw meat is edible', (() => {
+    const dropped = new Set(MONSTERS.flatMap((m) => m.loot.map((d) => d.item)).filter((id) => ITEM_BY_ID[id]?.tag === 'Meat'));
+    return dropped.size === 3 && [...dropped].every((raw) => !ITEM_BY_ID[raw].food
+      && ACTIONS.some((a) => a.skill === 'cooking' && a.inputs.some((i) => i.item === raw) && a.outputs.every((o) => !!ITEM_BY_ID[o.item].food)));
+  })());
+  check('cooking (D109): every fish that can be caught can be cooked, and no raw fish is edible', (() => {
+    const caught = ACTIONS.filter((a) => a.skill === 'fishing').flatMap((a) => a.outputs.map((o) => o.item));
+    return caught.length === 15 && caught.every((raw) => !ITEM_BY_ID[raw].food
+      && ACTIONS.some((a) => a.skill === 'cooking' && a.inputs.some((i) => i.item === raw) && a.outputs.every((o) => !!ITEM_BY_ID[o.item].food)));
+  })());
+  check('cooking (D109): a cooked meat heals on the curve the fish use, roughly half its cooking level plus three', ACTIONS.filter((a) => a.skill === 'cooking' && a.group === 'meat').every((a) => {
+    const heal = ITEM_BY_ID[a.outputs[0].item].food!.heal;
+    return Math.abs(heal - (a.level / 2 + 3)) <= 3;
+  }));
+  check('cooking (D109): a cooked meat is worth more than the raw one, and heals less than the Shark', ACTIONS.filter((a) => a.skill === 'cooking' && a.group === 'meat').every((a) =>
+    ITEM_BY_ID[a.outputs[0].item].value > ITEM_BY_ID[a.inputs[0].item].value && ITEM_BY_ID[a.outputs[0].item].food!.heal < ITEM_BY_ID.cooked_shark.food!.heal));
   { const mainSrc = read('src/ui/main.ts');
   check('equipment (D88): the Training choice on the Equipment page uses the same highlighted seg buttons as the fight window', /function focusPanel[^]*?class="seg\$\{id === now \? ' sel' : ''\}" data-set-focus/.test(mainSrc));
   check('equipment (D88): Food is shown as icon cards that choose the food, the chosen one highlighted and disabled', /function foodPanel[^]*?class="slotcell filled foodtile\$\{on \? ' sel' : ''\}" data-set-food="\$\{f\.id\}"\$\{on \? ' disabled' : ''\}/.test(mainSrc) && /<div class="foodgrid">/.test(mainSrc));
@@ -1983,7 +2001,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   m10.characters[0].lootLog = [{ item: 'wolf_meat', qty: 1, rare: false, lost: false }];
   m10.characters.push({ ...JSON.parse(JSON.stringify(m10.characters[0])), id: 'c9', name: 'Sam', combat: { monsterId: 'rat', monsterHp: 5, playerMs: 0, monsterMs: 0, respawnMs: 0, powerStrike: false, stagger: 0 } });
   const mm10 = deserialize(JSON.stringify(m10));
-  check('save: a version-10 save renames Wolf Meat to Beef everywhere and keeps the amounts', mm10.account.bank.beef === 3 && mm10.account.bank.bread === 2 && !('wolf_meat' in mm10.account.bank) && mm10.characters[0].food === 'beef' && mm10.characters[0].loot[0].item === 'beef' && mm10.characters[0].lootLog[0].item === 'beef');
+  check('save: a version-10 save renames Wolf Meat to Beef everywhere and keeps the amounts (D109: and on to Raw Beef)', mm10.account.bank.raw_beef === 3 && mm10.account.bank.bread === 2 && !('wolf_meat' in mm10.account.bank) && !('beef' in mm10.account.bank) && mm10.characters[0].food === null && mm10.characters[0].loot[0].item === 'raw_beef' && mm10.characters[0].lootLog[0].item === 'raw_beef');
   check('save: a version-10 save ends a fight against a removed monster, keeps one against a monster that still exists, and drops kills of removed monsters', mm10.characters[0].combat === null && mm10.characters[1].combat?.monsterId === 'rat' && mm10.account.kills.rat === 7 && !('goblin' in mm10.account.kills) && !('wolf' in mm10.account.kills));
   check('save: a loaded version-10 save is at the current version and still plays', mm10.version === C.SAVE_VERSION && (tick(mm10, 5000, { active: false }), true));
   // D49: the ability framework, and the version-11 save

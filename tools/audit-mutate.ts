@@ -416,7 +416,7 @@ const M: Mutation[] = [
   { name: 'mutate: the release gate stops running the full mutation test', file: 'tools/release.ts', from: "['mutation test', 'npm run -s mutate']", to: "['mutation test', 'npm run -s mutate:changed']" },
   { name: 'mutate: the partial run is no longer documented', file: 'CLAUDE.md', from: '| `npm run mutate:changed` |', to: '| `npm run mutate:x` |' },
   // --- Data without documents ---
-  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 20;', to: 'export const SAVE_VERSION = 20;\nexport const AUDIT_STRAY = 3;' },
+  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 21;', to: 'export const SAVE_VERSION = 21;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },
   { name: 'data: action outputs an item that does not exist', file: 'src/data/actions.ts', from: "outputs: [{ item: 'normal_logs', qty: 1 }]", to: "outputs: [{ item: 'oak_logs', qty: 1 }]" },
   { name: 'data: action XP changed without the document', file: 'src/data/actions.ts', from: "name: 'Normal Tree', level: 1, seconds: 3, xp: 9,", to: "name: 'Normal Tree', level: 1, seconds: 3, xp: 12," },
@@ -848,6 +848,26 @@ const M: Mutation[] = [
   { name: `fight view: a bar is too short to hold its value`, file: 'index.html', from: `.statbar{position:relative;align-self:stretch;height:26px`, to: `.statbar{position:relative;align-self:stretch;height:6px` },
   { name: `fight view: a bar's value takes no contrast against the fill`, file: 'index.html', from: `color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75)`, to: `color:#000;text-shadow:none;unused:0 1px 2px rgba(0,0,0,.75)` },
   { name: `fight view: the hero bars no longer span the box`, file: 'index.html', from: `.herobars { flex: 1 1 100%; order: 1; }`, to: `.herobars { flex: 0 1 172px; order: 1; }` },
+  { name: `cooking: raw beef is edible again`, file: 'src/data/items.ts', from: `{ id: 'raw_beef', name: 'Raw Beef', tag: 'Meat', description: 'A thick cut of beef from a cow. Cook it to eat it.', value: 8 },`, to: `{ id: 'raw_beef', name: 'Raw Beef', tag: 'Meat', description: 'A thick cut of beef from a cow. Cook it to eat it.', value: 8, food: { heal: 12 } },` },
+  { name: `cooking: cooked beef heals far more than its level earns`, file: 'src/data/items.ts', from: `{ id: 'cooked_beef', name: 'Cooked Beef', tag: 'Food', description: 'A thick cut of beef, cooked through. It heals hit points.', value: 9, food: { heal: 8 } },`, to: `{ id: 'cooked_beef', name: 'Cooked Beef', tag: 'Food', description: 'A thick cut of beef, cooked through. It heals hit points.', value: 9, food: { heal: 40 } },` },
+  { name: `cooking: cooked crab meat is worth less than the raw`, file: 'src/data/items.ts', from: `value: 30, food: { heal: 25 } },`, to: `value: 12, food: { heal: 25 } },` },
+  { name: `cooking: the crab meat recipe is gone, so a dropped meat cannot be cooked`, file: 'src/data/actions.ts', from: `  { id: 'cook_crab_meat', skill: 'cooking', name: 'Crab Meat', level: 45, seconds: 3, xp: 24, group: 'meat', inputs: [{ item: 'raw_crab_meat', qty: 1 }], outputs: [{ item: 'cooked_crab_meat', qty: 1 }] },
+`, to: `` },
+  { name: `cooking: a meat recipe is filed under the fish tab`, file: 'src/data/actions.ts', from: `group: 'meat', inputs: [{ item: 'raw_beef', qty: 1 }]`, to: `group: 'fish', inputs: [{ item: 'raw_beef', qty: 1 }]` },
+  { name: `cooking: the rat meat recipe needs a level it should not`, file: 'src/data/actions.ts', from: `{ id: 'cook_rat_meat', skill: 'cooking', name: 'Rat Meat', level: 5,`, to: `{ id: 'cook_rat_meat', skill: 'cooking', name: 'Rat Meat', level: 40,` },
+  { name: `cooking: the Cow drops the cooked meat straight away`, file: 'src/data/monsters.ts', from: `{ item: 'raw_beef', chance: 0.3`, to: `{ item: 'cooked_beef', chance: 0.3` },
+  { name: `save: a hoard of Beef is lost when raw meat is renamed`, file: 'src/core/save.ts', from: `    for (const [id, n] of Object.entries(old.account.bank as Record<string, number>)) bank[ren(id)] = (bank[ren(id)] ?? 0) + n;
+    old.account.bank = bank;
+    for (const c of old.characters) {
+      if (c.food && RAW[c.food]) c.food = null;`, to: `    old.account.bank = bank;
+    for (const c of old.characters) {
+      if (c.food && RAW[c.food]) c.food = null;` },
+  { name: `save: a food slot keeps pointing at meat that can no longer be eaten`, file: 'src/core/save.ts', from: `      if (c.food && RAW[c.food]) c.food = null;`, to: `` },
+  { name: `save: the loot window keeps the old meat names`, file: 'src/core/save.ts', from: `      for (const l of c.loot) l.item = ren(l.item);
+      for (const l of c.lootLog) l.item = ren(l.item);
+    }
+    old.version = 21;`, to: `    }
+    old.version = 21;` },
 ];
 
 function runAudit(): number {

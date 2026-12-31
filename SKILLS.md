@@ -232,6 +232,9 @@ A character repeats its action until stopped. Inputs come from the shared bank; 
 | cook_tuna | cooking | Tuna | 35 | 3 | 18 | 1 raw_tuna | 1 cooked_tuna |
 | cook_swordfish | cooking | Swordfish | 50 | 3 | 29 | 1 raw_swordfish | 1 cooked_swordfish |
 | cook_king_crab | cooking | King Crab | 60 | 3 | 40 | 1 raw_king_crab | 1 cooked_king_crab |
+| cook_rat_meat | cooking | Rat Meat | 5 | 3 | 3 | 1 raw_rat_meat | 1 cooked_rat_meat |
+| cook_beef | cooking | Beef | 10 | 3 | 4 | 1 raw_beef | 1 cooked_beef |
+| cook_crab_meat | cooking | Crab Meat | 45 | 3 | 24 | 1 raw_crab_meat | 1 cooked_crab_meat |
 | cook_shark | cooking | Shark | 70 | 3 | 52 | 1 raw_shark | 1 cooked_shark |
 | pickpocket_villager | thieving | Villager | 1 | 2 | 4 | none | 6 coins |
 | pickpocket_farmer | thieving | Farmer | 10 | 3 | 11 | none | 14 coins |
