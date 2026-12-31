@@ -121,9 +121,9 @@ The designer agreed the order on 2026-12-29: one system at a time, after the bal
 6. **Special abilities**
    - Open: abilities bought in the Shop or dropped by bosses; which ones.
    - Now: the unlock rules exist; no ability uses them.
-7. **Cooking fuel and burning (D51)**
-   - Open: a burn chance and logs as fuel.
-   - Now: cooking takes no fuel and nothing burns.
+7. **Cooking fuel and burning (D51)** — built (D109, D110, D111)
+   - Open: nothing from this item. The balance pass holds the heal values, the fuel multipliers and the perfect-cook spread.
+   - Now: every fish and every dropped meat has a cooked version and raw meat is no longer food; a log can be burned under the fire for more XP, never required; and a cook can come out perfect for two helpings. Nothing burns, by the designer's decision.
 8. **Thieving extras (D52)**
    - Open: a stun or damage on failure, more targets and loot tables.
    - Now: success or failure only.
