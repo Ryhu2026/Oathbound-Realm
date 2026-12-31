@@ -1830,7 +1830,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     return r.ok && ch.combat!.effects.length === 0 && drainedLevels(ch, 'strength') === 0 && ch.log.some((l) => l.startsWith('Second Wind clears'));
   })());
   check('effects (D105): the ability still promises the cure it now performs', ABILITY_BY_ID.second_wind.description.includes('clears anything harmful on you'));
-  check('effects (D105): the fight window shows a chip for each effect with the ticks it has left', /data-effects/.test(ui) && /class="fx"[^`]*\$\{fx\.name\}\$\{fx\.drains \? ` -\$\{e\.amount\}` : ''\} · \$\{e\.ticksLeft\}/.test(ui));
+  check('effects (D105): the fight window shows a chip for each effect with the ticks it has left', /<div class="effects" data-effects><\/div>/.test(ui) && /put\('\[data-effects\]'/.test(ui) && /class="fx"[^`]*\$\{fx\.name\}\$\{fx\.drains \? ` -\$\{e\.amount\}` : ''\} · \$\{e\.ticksLeft\}/.test(ui));
   check('effects (D105): a save from before them is migrated with no effects on a running fight', (() => {
     const old = JSON.parse(serialize(newGame(T0)));
     old.version = 19;
@@ -1880,6 +1880,21 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const ch = g.characters[0];
     return ch.combat!.effects.length === 0 && ch.log.some((l) => l === 'The Misser misses you with Venom Spit.');
   })());
+  check('monster effects (D106): what the bar announced is what that very attack applies', (() => {
+    fixtureMonster({ id: 't_half', name: 'Half', hitpoints: 100000, accuracy: 100000, defence: 100000, maxHit: 1, attackSeconds: 2, weakness: 'stab', attack: 'slash', xp: 0, loot: [], effect: { id: 'poison', chance: 0.5, name: 'Venom Spit' } });
+    const g = spitFight('t_half');
+    const ch = g.characters[0];
+    let told = 0;
+    for (let n = 0; n < 30; n++) {
+      ch.combat!.effects = []; // start each attack clean, so what lands is only ever this attack's doing
+      const announced = ch.combat!.special === 'poison';
+      advance(g, 2000);
+      if (!ch.combat) return false;
+      if (announced !== ch.combat.effects.length > 0) return false;
+      if (announced) told += 1;
+    }
+    return told > 5 && told < 25; // and the bar did announce it some of the time, or the check proves nothing
+  })());
   check('monster effects (D106): a drain arrives as deep as the monster says', (() => {
     fixtureMonster({ id: 't_hag', name: 'Hag', hitpoints: 100000, accuracy: 100000, defence: 100000, maxHit: 1, attackSeconds: 2, weakness: 'stab', attack: 'slash', xp: 0, loot: [], effect: { id: 'enfeeble', chance: 1, name: 'Withering Touch', levels: 6 } });
     const g = spitFight('t_hag');
@@ -1894,6 +1909,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     // Every attack misses, so nothing ever lands: what varies is only the roll made as each attack is armed.
     return armed > 5 && armed < 35;
   })());
+  check('monster effects (D106): nothing is announced while the next monster is still on its way', /const coming = c && m && !waiting && c\.special \? m\.effect : null;/.test(ui));
   check('monster effects (D106): the fight window colours the attack bar and names what is coming', /data-matkbar/.test(ui) && /el\.classList\.toggle\('special', !!coming\)/.test(ui) && /\$\{coming\.name\} incoming/.test(ui));
   check('monster effects (D106): a fight and a respawn both arm the monster the same way', /armMonster\(state, ch\.combat, m\);/.test(read('src/core/combat.ts')) && /armMonster\(state, ch\.combat, m\);/.test(read('src/core/commands.ts'))
     && !/monsterMs = Math\.round\(m\.attackSeconds \* 1000\)/.test(read('src/core/commands.ts')));
