@@ -805,7 +805,8 @@ function renderAdventure(ch: Char): void {
           ${equipSlot ? `<div class="pickerbox">${gear.picker}</div>` : ''}
           </section>
         <section class="fighter foe"><h3>${m.name}</h3>${iconHtml(MONSTER_ICON[m.id], m.name, 72)}
-          <div><span data-mhp></span></div><div class="bar hp"><span data-mbar></span></div><div class="bar"><span data-matk></span></div>
+          <div><span data-mhp></span></div><div class="bar hp"><span data-mbar></span></div><div class="bar" data-matkbar><span data-matk></span></div>
+          <div class="telegraph" data-telegraph></div>
           <dl class="stats">${statRow('Defence rating', String(m.defence))}${statRow('Accuracy rating', String(m.accuracy))}${statRow('Max hit', String(m.maxHit))}${statRow('Attack speed', `${m.attackSeconds} s`)}${matchupRows(ch, m)}</dl><span class="lootlist"><b>Loot:</b> ${lootText(m)}</span></section>
       </div>
       ${needsActivePlay(state, m.id) ? '<p class="dim">Progress boss: this fight only advances while the game is open and visible.</p>' : ''}<div class="abilitybar"><span class="dim small">Active abilities: the game must be open and visible; they never fire offline. ${barNow.length ? `Keys 1 to ${barNow.length}.` : 'No ability on the bar: set it on the Equipment page.'}</span>${abilities}<button data-eat title="Eat your chosen food (set on the Equipment page)">Eat${ch.food ? ` ${ITEM_BY_ID[ch.food].name}` : ''}</button></div>
@@ -845,6 +846,10 @@ function renderAdventure(ch: Char): void {
   const waiting = !!c && c.respawnMs > 0;
   put('[data-patk]', (el) => (el.style.width = c && !waiting ? pct(playerAttackMs(ch) - c.playerMs, playerAttackMs(ch)) : '0%'));
   put('[data-matk]', (el) => (el.style.width = c && m && !waiting ? pct(m.attackSeconds * 1000 - c.monsterMs, m.attackSeconds * 1000) : '0%'));
+  // D106: a special attack colours the bar and names itself while it fills, so the player can answer it.
+  const coming = c && m && !waiting && c.special ? m.effect : null;
+  put('[data-matkbar]', (el) => el.classList.toggle('special', !!coming));
+  put('[data-telegraph]', (el) => (el.textContent = coming ? `${coming.name} incoming` : ''));
   for (const a of AREAS) {
     const locked = combatLevel(ch) < a.requiredCombatLevel;
     put(`[data-area="${a.id}"]`, (el) => ((el as HTMLButtonElement).disabled = locked));

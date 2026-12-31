@@ -25,6 +25,8 @@ export interface Combat {
   powerStrike: boolean;
   /** How many of the monster's coming attacks are still delayed by a stagger (D99). */
   stagger: number;
+  /** The monster's next attack when it is a special one (D106): chosen as the attack is armed, so the player can see it coming. */
+  special: string | null;
   /** The harmful effects on the character right now (D105). They live on the fight, so they end with it. */
   effects: ActiveEffect[];
 }

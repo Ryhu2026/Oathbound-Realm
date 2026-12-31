@@ -10,6 +10,7 @@ import { combatStyle, chosenAmmo, chosenSpell, suppliesLeft, trainingSplit, STYL
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
+import type { Monster } from '../data/monsters';
 import type { Character, Combat, GameState, LootLogEntry } from './state';
 import { credit, creditDeath, type TickReport } from './report';
 
@@ -94,14 +95,17 @@ function playerAttack(state: GameState, ch: Character, report: TickReport): void
 function monsterAttack(state: GameState, ch: Character, report: TickReport): void {
   const c = ch.combat!;
   const m = MONSTER_BY_ID[c.monsterId];
-  c.monsterMs = Math.round(m.attackSeconds * 1000);
+  const special = c.special;
+  armMonster(state, c, m);
   stagger(c);
   if (roll(state) >= hitChance(m.accuracy, defenceRating(ch))) {
-    say(ch, `The ${m.name} misses you.`);
+    say(ch, `The ${m.name} ${special ? `misses you with ${m.effect!.name}` : 'misses you'}.`);
     return;
   }
   const dmg = reducedDamage(ch, rollInt(state, 1, m.maxHit));
-  say(ch, `The ${m.name} hits you for ${dmg}.`);
+  say(ch, `The ${m.name} ${special ? `${m.effect!.name}s you` : 'hits you'} for ${dmg}.`);
+  // D106: the special lands with the hit that carried it; a miss wastes it, as Power Strike does for the player.
+  if (special) applyEffect(ch, special, m.effect?.levels ?? 0);
   takeDamage(state, ch, dmg, report);
 }
 
@@ -194,6 +198,16 @@ function tickEffects(state: GameState, ch: Character, report: TickReport): void 
   }
 }
 
+/**
+ * Arm the monster's next attack (D106): set its timer and decide now whether that attack is the special one, so the
+ * fight window can name it while the bar fills. The roll happens here and nowhere else, which keeps the browser and
+ * offline catch-up on the same random numbers.
+ */
+export function armMonster(state: GameState, c: Combat, m: Monster): void {
+  c.monsterMs = Math.round(m.attackSeconds * 1000);
+  c.special = m.effect && roll(state) < m.effect.chance ? m.effect.id : null;
+}
+
 /** Push the monster's next attack back while a stagger is owed (D99), one of its attacks at a time. */
 function stagger(c: Combat): void {
   if (c.stagger <= 0) return;
@@ -243,20 +257,21 @@ export function advanceCharacter(state: GameState, ch: Character, dtMs: number, 
       for (const e of c.effects) e.nextMs -= step;
     }
 
-    // Events that are due, in a fixed order: your attack, the monster's attack, the next monster, regeneration.
+    // Events that are due, in a fixed order: your attack, the monster's attack, the next monster, the effects on you, regeneration.
     if (ch.combat && ch.combat.respawnMs <= 0 && ch.combat.monsterHp > 0) {
       if (ch.combat.playerMs <= 0) playerAttack(state, ch, report);
       if (ch.combat && ch.combat.respawnMs <= 0 && ch.combat.monsterMs <= 0) monsterAttack(state, ch, report);
-      if (ch.combat) tickEffects(state, ch, report);
     } else if (ch.combat && ch.combat.respawnMs <= 0 && ch.combat.monsterHp <= 0) {
       const m = MONSTER_BY_ID[ch.combat.monsterId];
       ch.combat.monsterHp = m.hitpoints;
       ch.combat.playerMs = playerAttackMs(ch);
-      ch.combat.monsterMs = Math.round(m.attackSeconds * 1000);
       ch.combat.stagger = 0;
+      armMonster(state, ch.combat, m);
       say(ch, `A ${m.name} appears.`);
-      tickEffects(state, ch, report);
     }
+    // D105: the effects on you tick whatever the fight is doing, the wait for the next monster included. Were this
+    // inside a branch, a tick that fell due during that wait would never be served and the step would stop shrinking.
+    if (ch.combat) tickEffects(state, ch, report);
     if (draining && ch.prayerMs <= 0) {
       ch.prayerPoints -= 1;
       ch.prayerMs = prayerIntervalMs(ch);

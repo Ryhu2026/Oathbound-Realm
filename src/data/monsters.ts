@@ -28,6 +28,11 @@ export interface Monster {
   xp: number;
   /** The loot table (D21). Required on every monster; an empty list is allowed for a monster whose loot is not designed yet. */
   loot: readonly Drop[];
+  /**
+   * The harmful effect this monster can apply (D106), rolled when it arms each attack so the player sees it coming.
+   * `chance` is per attack, `name` is what the telegraph calls it, and `levels` is how deep a drain goes.
+   */
+  effect?: { id: string; chance: number; name: string; levels?: number };
   /** Present on a boss (D36). A progress boss is the one that stands between the player and the next area; it may need an active session. No monster is a boss at the moment (D46). */
   boss?: { progress: boolean };
 }
@@ -69,15 +74,16 @@ export const MONSTERS: readonly Monster[] = [
     loot: [{ item: 'bones', chance: 1, min: 2, max: 4 }, { item: 'coins', chance: 1, min: 80, max: 180 }, { item: 'ore_nugget', chance: 1, min: 3, max: 6 }, { item: 'steel_bar', chance: 0.3, min: 1, max: 2 }, { item: 'steel_sword', chance: 0.05, min: 1, max: 1 }] },
   { id: 'mire_crab', name: 'Mire Crab', hitpoints: 100, accuracy: 46, defence: 54, maxHit: 13, attackSeconds: 3.5, weakness: 'crush', attack: 'slash', xp: 160,
     loot: [{ item: 'coins', chance: 1, min: 20, max: 45 }, { item: 'chitin', chance: 0.5, min: 1, max: 2 }, { item: 'crab_meat', chance: 0.25, min: 1, max: 1 }] },
-  { id: 'bog_toad', name: 'Bog Toad', hitpoints: 90, accuracy: 50, defence: 40, maxHit: 14, attackSeconds: 3, weakness: 'slash', attack: 'slash', xp: 145,
+  // The three swamp monsters that already drop a Poison Sac are the three that can poison you (D106). Chances are placeholders (D6).
+  { id: 'bog_toad', name: 'Bog Toad', hitpoints: 90, accuracy: 50, defence: 40, maxHit: 14, attackSeconds: 3, effect: { id: 'poison', chance: 0.2, name: 'Venom Spit' }, weakness: 'slash', attack: 'slash', xp: 145,
     loot: [{ item: 'coins', chance: 1, min: 20, max: 45 }, { item: 'poison_sac', chance: 0.35, min: 1, max: 1 }, { item: 'swamp_herb', chance: 0.3, min: 1, max: 2 }] },
   { id: 'reed_stalker', name: 'Reed Stalker', hitpoints: 130, accuracy: 66, defence: 58, maxHit: 19, attackSeconds: 3, weakness: 'slash', attack: 'slash', xp: 200,
     loot: [{ item: 'bones', chance: 1, min: 1, max: 1 }, { item: 'coins', chance: 1, min: 28, max: 60 }, { item: 'swamp_herb', chance: 0.5, min: 1, max: 2 }, { item: 'chitin', chance: 0.2, min: 1, max: 1 }] },
   { id: 'drowned_pikeman', name: 'Drowned Pikeman', hitpoints: 165, accuracy: 68, defence: 66, maxHit: 23, attackSeconds: 4, weakness: 'crush', attack: 'slash', xp: 260,
     loot: [{ item: 'bones', chance: 1, min: 1, max: 2 }, { item: 'coins', chance: 1, min: 35, max: 80 }, { item: 'chitin', chance: 0.3, min: 1, max: 2 }, { item: 'steel_bar', chance: 0.1, min: 1, max: 1 }, { item: 'steel_arrow', chance: 0.4, min: 6, max: 14 }] },
-  { id: 'fen_hag', name: 'Fen Hag', hitpoints: 150, accuracy: 84, defence: 64, maxHit: 21, attackSeconds: 3, weakness: 'ranged', attack: 'slash', xp: 290,
+  { id: 'fen_hag', name: 'Fen Hag', hitpoints: 150, accuracy: 84, defence: 64, maxHit: 21, attackSeconds: 3, effect: { id: 'enfeeble', chance: 0.25, name: 'Withering Touch', levels: 6 }, weakness: 'ranged', attack: 'slash', xp: 290,
     loot: [{ item: 'coins', chance: 1, min: 35, max: 80 }, { item: 'poison_sac', chance: 0.4, min: 1, max: 2 }, { item: 'swamp_herb', chance: 0.5, min: 1, max: 2 }, { item: 'fen_charm', chance: 0.04, min: 1, max: 1 }] },
-  { id: 'swamp_hydra', name: 'Swamp Hydra', hitpoints: 420, accuracy: 80, defence: 72, maxHit: 28, attackSeconds: 4, weakness: 'magic', attack: 'slash', xp: 700,
+  { id: 'swamp_hydra', name: 'Swamp Hydra', hitpoints: 420, accuracy: 80, defence: 72, maxHit: 28, attackSeconds: 4, effect: { id: 'toxic', chance: 0.2, name: 'Venom Spit' }, weakness: 'magic', attack: 'slash', xp: 700,
     loot: [{ item: 'bones', chance: 1, min: 3, max: 5 }, { item: 'coins', chance: 1, min: 150, max: 320 }, { item: 'poison_sac', chance: 1, min: 2, max: 4 }, { item: 'chitin', chance: 0.8, min: 2, max: 4 }, { item: 'fen_charm', chance: 0.2, min: 1, max: 1 }, { item: 'steel_sword', chance: 0.05, min: 1, max: 1 }] },
 ];
 

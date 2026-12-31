@@ -112,7 +112,7 @@ const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Milestones', 'Smithing by metal', 'Actions'],
   'ITEMS.md': ['Item list', 'Item card', 'Food', 'Selling and the Bank', 'Slots', 'Equipment'],
-  'COMBAT.md': ['Rules', 'Areas', 'Bosses', 'Monsters', 'Loot tables', 'Active abilities', 'Status effects', 'Prayers'],
+  'COMBAT.md': ['Rules', 'Areas', 'Bosses', 'Monsters', 'Loot tables', 'Active abilities', 'Status effects', 'Monster effects', 'Prayers'],
   'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Statistics', 'Goals', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
   'CLAUDE.md': ['The rule that matters most', 'Framework first', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
@@ -248,7 +248,7 @@ for (const f of ALL_ICONS) check(`icon ${f}.png exists in src/assets/icons`, exi
   { const mainSrc = read('src/ui/main.ts');
   check('abilities (D99): each ability is offensive or defensive, and the two in the game are set', ABILITIES.every((a) => a.kind === 'offensive' || a.kind === 'defensive') && ABILITY_BY_ID.power_strike.kind === 'offensive' && ABILITY_BY_ID.second_wind.kind === 'defensive' && kindText('offensive').startsWith('Offensive') && kindText('defensive').startsWith('Defensive'));
   check('abilities (D99): the bar editor prints what each ability does, its kind and its cooldown, for the chosen and the locked ones', /function abilityText[^]*?\$\{a\.description\}\. \$\{kindText\(a\.kind\)\}\. Cooldown \$\{a\.cooldownSeconds\} seconds\./.test(mainSrc) && /\$\{cur \? abilityText\(cur\) : ''\}/.test(mainSrc) && /unlockText\(a\.unlock\)\}<\/div>\$\{abilityText\(a\)\}/.test(mainSrc));
-  check('abilities (D99): the next monster is not born staggered', /ch\.combat\.stagger = 0;\s+say\(ch, `A \$\{m\.name\} appears\.`\)/.test(read('src/core/combat.ts'))); }
+  check('abilities (D99): the next monster is not born staggered', /ch\.combat\.stagger = 0;\s+armMonster\(state, ch\.combat, m\);\s+say\(ch, `A \$\{m\.name\} appears\.`\)/.test(read('src/core/combat.ts'))); }
   check('numbers (D102): exact with commas below 10,000, then K, M and B, rolling up at a thousand of a unit', [[0, '0'], [999, '999'], [1000, '1,000'], [9999, '9,999'], [10000, '10K'], [12345, '12.3K'], [999999, '1M'], [1234567, '1.2M'], [3027456000, '3B'], [-12345, '-12.3K']].every(([v, want]) => fmtNum(v as number) === want), [0, 999, 1000, 9999, 10000, 12345, 999999, 1234567, 3027456000].map(fmtNum).join(' '));
   { const mainSrc = read('src/ui/main.ts');
   check('numbers (D102): the places a player reads a count use it, and a Bank tile keeps the exact number on hover', /<b title="\$\{state\.account\.bank\[i\.id\]\.toLocaleString\('en'\)\}">\$\{fmtNum\(state\.account\.bank\[i\.id\]\)\}<\/b>/.test(mainSrc) && /put\('\[data-bank\]', \(el\) => \(el\.textContent = fmtNum\(/.test(mainSrc) && /<b class="qty">\$\{fmtNum\(l\.qty\)\}/.test(mainSrc) && /Coins <b>\$\{fmtNum\(coins\)\}<\/b>/.test(mainSrc) && (mainSrc.match(/fmtNum\(/g) ?? []).length >= 12);
@@ -659,7 +659,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     addBoss('t_boss_idle', false);
     const mk = (monster: string) => {
       const h = armed();
-      h.characters[0].combat = { monsterId: monster, monsterHp: 5, playerMs: 500, monsterMs: 500, respawnMs: 0, powerStrike: false, stagger: 0, effects: [] };
+      h.characters[0].combat = { monsterId: monster, monsterHp: 5, playerMs: 500, monsterMs: 500, respawnMs: 0, powerStrike: false, stagger: 0, special: null, effects: [] };
       return h;
     };
     const off = mk('t_boss');
@@ -762,7 +762,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('hit: accuracy above the defence rating is a sure hit', playerHitChance(ch, acc - 1) === 1 && playerHitChance(ch, 0) === 1);
     check('hit: equal ratings are not a sure hit, and the ratio applies below', playerHitChance(ch, acc) === 0.5 && Math.abs(playerHitChance(ch, acc + 3) - acc / (2 * acc + 3)) < 1e-12);
     (MONSTER_BY_ID as Record<string, (typeof MONSTERS)[number]>).t_weak = { ...MONSTER_BY_ID.t_rat, id: 't_weak', name: 't_weak', defence: acc - 1, hitpoints: 1000, maxHit: 1, accuracy: 0 };
-    h.characters[0].combat = { monsterId: 't_weak', monsterHp: 1000, playerMs: 100, monsterMs: 999999, respawnMs: 0, powerStrike: false, stagger: 0, effects: [] };
+    h.characters[0].combat = { monsterId: 't_weak', monsterHp: 1000, playerMs: 100, monsterMs: 999999, respawnMs: 0, powerStrike: false, stagger: 0, special: null, effects: [] };
     run(h, 60_000, 1000, false);
     check('hit: a weak monster is never missed over a long fight', !h.characters[0].log.some((l) => l.startsWith('You miss')) && h.characters[0].combat!.monsterHp < 1000);
     check('hit: expected damage per second uses the sure hit', Math.abs(playerDps(ch, MONSTER_BY_ID.t_weak) - averageHit(playerMaxHit(ch)) / (playerAttackMs(ch) / 1000)) < 1e-9);
@@ -803,7 +803,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
       h.account.bank.bread = 50;
       h.characters[0].food = 'bread';
       if (own) h.account.unlocks.push('auto_eat');
-      h.characters[0].combat = { monsterId: 't_rat', monsterHp: 99, playerMs: 99999, monsterMs: 1, respawnMs: 0, powerStrike: false, stagger: 0, effects: [] };
+      h.characters[0].combat = { monsterId: 't_rat', monsterHp: 99, playerMs: 99999, monsterMs: 1, respawnMs: 0, powerStrike: false, stagger: 0, special: null, effects: [] };
       h.characters[0].hp = maxHp(h.characters[0]);
       return h;
     };
@@ -965,8 +965,11 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   }
   let idleDefeats = 0;
   let idleKills = 0;
+  // D106: a monster that can put an effect on you is fought the way idle play has to answer one, with food and auto-eat.
+  const fed = (g: GameState) => { g.account.unlocks.push('auto_eat'); g.account.bank.cooked_shark = 100_000; g.characters[0].food = 'cooked_shark'; return g; };
   for (const m of MONSTERS) for (let seed = 1; seed <= 3; seed++) {
     const g = withLevel(seed, 70);
+    if (m.effect) fed(g);
     startFight(g, 'c1', m.id);
     const r = run(g, 3600_000);
     idleDefeats += r.deaths;
@@ -1716,7 +1719,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     for (const id of ['hitpoints', 'strength', 'ranged', 'magic']) ch.skillXp[id] = totalXpForLevel(50);
     ch.hp = hp ?? maxHp(ch);
     // A monster that never hits and never dies, so only the effects move the numbers.
-    ch.combat = { monsterId: 't_dummy', monsterHp: 99999, playerMs: 99999, monsterMs: 99999, respawnMs: 0, powerStrike: false, stagger: 0, effects: [] };
+    ch.combat = { monsterId: 't_dummy', monsterHp: 99999, playerMs: 99999, monsterMs: 99999, respawnMs: 0, powerStrike: false, stagger: 0, special: null, effects: [] };
     for (const e of effects) applyEffect(ch, e.id, e.amount ?? 0);
     return g;
   };
@@ -1835,6 +1838,65 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     const now = deserialize(JSON.stringify(old));
     return now.version === C.SAVE_VERSION && Array.isArray(now.characters[0].combat!.effects) && now.characters[0].combat!.effects.length === 0;
   })());
+}
+
+
+// ---------- A monster that applies an effect (D106) ----------
+{
+  const rows = tableUnder(read('COMBAT.md'), 'Monster effects');
+  const withEffect = MONSTERS.filter((m) => m.effect);
+  check('monster effects (D106): every monster that can apply one is documented, and no other', rows.length === withEffect.length
+    && withEffect.every((m) => { const r = rows.find((x) => x[0] === m.id);
+      return !!r && r[1] === m.effect!.name && r[2] === m.effect!.id && r[3] === String(m.effect!.chance) && r[4] === (m.effect!.levels === undefined ? '-' : String(m.effect!.levels)); }));
+  check('monster effects (D106): every effect a monster names is one that exists', withEffect.every((m) => !!EFFECT_BY_ID[m.effect!.id] && m.effect!.chance > 0 && m.effect!.chance <= 1 && m.effect!.name.length > 0));
+  check('monster effects (D106): a drain says how many levels it takes, and only a drain does', withEffect.every((m) => (EFFECT_BY_ID[m.effect!.id].drains ? (m.effect!.levels ?? 0) > 0 : m.effect!.levels === undefined)));
+  check('monster effects (D106): the three swamp monsters that drop a Poison Sac are the three that can afflict you', withEffect.map((m) => m.id).join() === 'bog_toad,fen_hag,swamp_hydra'
+    && withEffect.every((m) => m.loot.some((d) => d.item === 'poison_sac')));
+
+  // A monster whose every attack is special, so the telegraph and what lands can be read without waiting on chance.
+  fixtureMonster({ id: 't_spitter', name: 'Spitter', hitpoints: 100000, accuracy: 100000, defence: 100000, maxHit: 1, attackSeconds: 2, weakness: 'stab', attack: 'slash', xp: 0, loot: [], effect: { id: 'poison', chance: 1, name: 'Venom Spit' } });
+  fixtureMonster({ id: 't_misser', name: 'Misser', hitpoints: 100000, accuracy: 0, defence: 100000, maxHit: 1, attackSeconds: 2, weakness: 'stab', attack: 'slash', xp: 0, loot: [], effect: { id: 'poison', chance: 1, name: 'Venom Spit' } });
+  const spitFight = (monster: string) => { const g = newGame(T0, 1); g.account.bank.bronze_sword = 1; equip(g, 'c1', 'bronze_sword'); g.characters[0].skillXp.hitpoints = totalXpForLevel(70); g.characters[0].hp = maxHp(g.characters[0]); startFight(g, 'c1', monster); return g; };
+  const advance = (g: GameState, ms: number, step = 100) => { const rep = emptyReport(); for (let t = 0; t < ms; t += step) tick(g, step, { active: false }, rep); return rep; };
+
+  check('monster effects (D106): the special is chosen as the attack is armed, before it lands', (() => {
+    const g = spitFight('t_spitter');
+    return g.characters[0].combat!.special === 'poison' && g.characters[0].combat!.effects.length === 0;
+  })());
+  check('monster effects (D106): a monster with no effect never telegraphs one', (() => {
+    const g = spitFight('t_rat');
+    advance(g, 10_000);
+    return g.characters[0].combat!.special === null;
+  })());
+  check('monster effects (D106): the hit that was telegraphed is the hit that applies it', (() => {
+    const g = spitFight('t_spitter');
+    advance(g, 2100);
+    const c = g.characters[0].combat!;
+    return c.effects.length === 1 && c.effects[0].id === 'poison' && g.characters[0].log.some((l) => l.includes('Venom Spits you for'));
+  })());
+  check('monster effects (D106): an attack that misses wastes the special', (() => {
+    const g = spitFight('t_misser');
+    advance(g, 20_000);
+    const ch = g.characters[0];
+    return ch.combat!.effects.length === 0 && ch.log.some((l) => l === 'The Misser misses you with Venom Spit.');
+  })());
+  check('monster effects (D106): a drain arrives as deep as the monster says', (() => {
+    fixtureMonster({ id: 't_hag', name: 'Hag', hitpoints: 100000, accuracy: 100000, defence: 100000, maxHit: 1, attackSeconds: 2, weakness: 'stab', attack: 'slash', xp: 0, loot: [], effect: { id: 'enfeeble', chance: 1, name: 'Withering Touch', levels: 6 } });
+    const g = spitFight('t_hag');
+    advance(g, 2100);
+    return drainedLevels(g.characters[0], 'strength') === 6;
+  })());
+  check('monster effects (D106): the chance is read every time an attack is armed, not once a fight', (() => {
+    fixtureMonster({ id: 't_coin', name: 'Coin', hitpoints: 100000, accuracy: 0, defence: 100000, maxHit: 1, attackSeconds: 2, weakness: 'stab', attack: 'slash', xp: 0, loot: [], effect: { id: 'poison', chance: 0.5, name: 'Venom Spit' } });
+    const g = spitFight('t_coin');
+    let armed = 0;
+    for (let n = 0; n < 40; n++) { advance(g, 2100); if (g.characters[0].combat!.special === 'poison') armed += 1; }
+    // Every attack misses, so nothing ever lands: what varies is only the roll made as each attack is armed.
+    return armed > 5 && armed < 35;
+  })());
+  check('monster effects (D106): the fight window colours the attack bar and names what is coming', /data-matkbar/.test(ui) && /el\.classList\.toggle\('special', !!coming\)/.test(ui) && /\$\{coming\.name\} incoming/.test(ui));
+  check('monster effects (D106): a fight and a respawn both arm the monster the same way', /armMonster\(state, ch\.combat, m\);/.test(read('src/core/combat.ts')) && /armMonster\(state, ch\.combat, m\);/.test(read('src/core/commands.ts'))
+    && !/monsterMs = Math\.round\(m\.attackSeconds \* 1000\)/.test(read('src/core/commands.ts')));
 }
 
   check('shop (D104): Restful Sleep needs Longer Rest first', (() => { const r = buyUnlock(sl, 'restful'); return !r.ok && r.reason === 'needs Longer Rest first' && offlineShare(sl) === C.OFFLINE_SHARE; })());

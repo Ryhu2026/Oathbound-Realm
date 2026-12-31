@@ -282,6 +282,18 @@ Harmful effects a monster can put on a character during a fight. They live on th
 
 **Removing one.** Second Wind clears everything on you at once, as its description has said since D99. Antitoxin and the other potions wait on the Alchemy skill.
 
+## Monster effects
+
+The monsters that can put a status effect on you (D106): the three Harrowfen monsters that already drop a Poison Sac.
+
+| Monster | Attack | Effect | Chance per attack | Levels |
+|---|---|---|---|---|
+| bog_toad | Venom Spit | poison | 0.2 | - |
+| fen_hag | Withering Touch | enfeeble | 0.25 | 6 |
+| swamp_hydra | Venom Spit | toxic | 0.2 | - |
+
+**The telegraph.** Whether an attack is the special one is decided when the monster arms it, not when it lands, so the fight window can turn the monster's attack bar and name the attack while the bar fills. The effect lands with the hit that carried it; an attack that misses wastes it, the way a wasted Power Strike does for the player. The chances and the Fen Hag's six levels are placeholders for the balance pass.
+
 ## Prayers
 
 The Prayer skill (SKILLS.md) is trained by burying bones. A character holds at most as many prayer points as its Prayer level, and a new character starts with 1. The page of the skill lists the prayers; the list, the levels and the percentages come from the Old School RuneScape prayer list the designer pointed to (D50), and are placeholders until the balance pass.

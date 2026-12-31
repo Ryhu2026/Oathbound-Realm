@@ -713,10 +713,10 @@ const M: Mutation[] = [
 `, to: `` },
   { name: `abilities: the stagger is never spent`, file: 'src/core/combat.ts', from: `  c.stagger -= 1;
   c.monsterMs += STAGGER_DELAY_MS;`, to: `  c.monsterMs += STAGGER_DELAY_MS;` },
-  { name: `abilities: the monster's later attacks are not delayed`, file: 'src/core/combat.ts', from: `  c.monsterMs = Math.round(m.attackSeconds * 1000);
-  stagger(c);`, to: `  c.monsterMs = Math.round(m.attackSeconds * 1000);` },
+  { name: `abilities: the monster's later attacks are not delayed`, file: 'src/core/combat.ts', from: `  armMonster(state, c, m);
+  stagger(c);`, to: `  armMonster(state, c, m);` },
   { name: `abilities: the stagger carries to the next monster`, file: 'src/core/combat.ts', from: `      ch.combat.stagger = 0;
-      say(ch, \`A \${m.name} appears.\`);`, to: `      say(ch, \`A \${m.name} appears.\`);` },
+      armMonster(state, ch.combat, m);`, to: `      armMonster(state, ch.combat, m);` },
   { name: `abilities: a miss keeps Power Strike armed`, file: 'src/core/combat.ts', from: `  const strike = c.powerStrike;
   c.powerStrike = false;
   if (roll(state) >= playerHitChance(ch, m.defence)) {`, to: `  const strike = c.powerStrike;
@@ -728,7 +728,7 @@ const M: Mutation[] = [
   { name: `abilities: Second Wind heals twice as much`, file: 'src/data/abilities.ts', from: `kind: 'defensive', cooldownSeconds: 45, amount: 0.15`, to: `kind: 'defensive', cooldownSeconds: 45, amount: 0.3` },
   { name: `abilities: the bar editor says nothing about the chosen ability`, file: 'src/ui/main.ts', from: `\${cur ? abilityText(cur) : ''}`, to: `` },
   { name: `abilities: the bar editor hides the cooldown`, file: 'src/ui/main.ts', from: `\${a.description}. \${kindText(a.kind)}. Cooldown \${a.cooldownSeconds} seconds.`, to: `\${a.description}.` },
-  { name: `abilities: a new fight owes a stagger`, file: 'src/core/commands.ts', from: `respawnMs: 0, powerStrike: false, stagger: 0, effects: [] }`, to: `respawnMs: 0, powerStrike: false, stagger: 2, effects: [] }` },
+  { name: `abilities: a new fight owes a stagger`, file: 'src/core/commands.ts', from: `respawnMs: 0, powerStrike: false, stagger: 0, special: null, effects: [] }`, to: `respawnMs: 0, powerStrike: false, stagger: 2, special: null, effects: [] }` },
   { name: `saves: an old fight is left without its stagger`, file: 'src/core/save.ts', from: `    for (const c of old.characters) if (c.combat) c.combat.stagger = 0;
 `, to: `` },
   { name: `mutate: the run no longer stops the audit at the first failure`, file: 'tools/audit-mutate.ts', from: `'tools/doc-audit.ts', '--fail-fast'`, to: `'tools/doc-audit.ts'`, last: true },
@@ -796,7 +796,7 @@ const M: Mutation[] = [
   { name: `effects: a tick is not re-armed, so it fires every step`, file: 'src/core/combat.ts', from: `    e.nextMs = fx.intervalMs;`, to: `` },
   { name: `effects: the tick timer is left out of the step, so ticks drift`, file: 'src/core/combat.ts', from: `      for (const e of c.effects) timers.push(e.nextMs);`, to: `` },
   { name: `effects: the tick timers never count down`, file: 'src/core/combat.ts', from: `      for (const e of c.effects) e.nextMs -= step;`, to: `` },
-  { name: `effects: nothing ticks at all`, file: 'src/core/combat.ts', from: `      if (ch.combat) tickEffects(state, ch, report);`, to: `` },
+  { name: `effects: nothing ticks at all`, file: 'src/core/combat.ts', from: `    if (ch.combat) tickEffects(state, ch, report);\n    if (draining`, to: `    if (draining` },
   { name: `effects: a tick skips auto-eat, Redemption and defeat`, file: 'src/core/combat.ts', from: `      takeDamage(state, ch, dmg, report);`, to: `      ch.hp -= dmg;` },
   { name: `effects: a second application stacks instead of refreshing`, file: 'src/core/combat.ts', from: `  if (had) {`, to: `  if (false) {` },
   { name: `effects: a refresh does not restore the ticks`, file: 'src/core/combat.ts', from: `    had.ticksLeft = fx.ticks;`, to: `` },
@@ -807,11 +807,33 @@ const M: Mutation[] = [
   { name: `effects: a drain touches accuracy too`, file: 'src/core/rules.ts', from: `  return boostedLevel(ch, STYLE_SKILLS[combatStyle(ch)].accuracy) + ACCURACY_PAD`, to: `  return damageLevel(ch, STYLE_SKILLS[combatStyle(ch)].damage) + ACCURACY_PAD` },
   { name: `effects: the largest hit ignores the drain`, file: 'src/core/rules.ts', from: `  return 1 + Math.floor(damageLevel(ch, STYLE_SKILLS[style].damage) / STRENGTH_PER_MAX_HIT)`, to: `  return 1 + Math.floor(boostedLevel(ch, STYLE_SKILLS[style].damage) / STRENGTH_PER_MAX_HIT)` },
   { name: `effects: Second Wind heals but cures nothing`, file: 'src/core/commands.ts', from: `    ch.combat.effects = [];`, to: `` },
-  { name: `effects: a new fight starts with something already on you`, file: 'src/core/commands.ts', from: `respawnMs: 0, powerStrike: false, stagger: 0, effects: [] }`, to: `respawnMs: 0, powerStrike: false, stagger: 0, effects: [{ id: 'poison', ticksLeft: 1, nextMs: 1, amount: 0 }] }` },
+  { name: `effects: a new fight starts with something already on you`, file: 'src/core/commands.ts', from: `respawnMs: 0, powerStrike: false, stagger: 0, special: null, effects: [] }`, to: `respawnMs: 0, powerStrike: false, stagger: 0, special: null, effects: [{ id: 'poison', ticksLeft: 1, nextMs: 1, amount: 0 }] }` },
   { name: `effects: an old save is migrated without them`, file: 'src/core/save.ts', from: `    for (const c of old.characters) if (c.combat) c.combat.effects = [];`, to: `` },
   { name: `effects: the fight window shows nothing of what is on you`, file: 'src/ui/main.ts', from: `          <div class="effects" data-effects></div>
 `, to: `` },
   { name: `effects: the chips do not say how many ticks are left`, file: 'src/ui/main.ts', from: `\${fx.name}\${fx.drains ? \` -\${e.amount}\` : ''} · \${e.ticksLeft}`, to: `\${fx.name}` },
+  { name: `monster effects: the Bog Toad spits on every attack`, file: 'src/data/monsters.ts', from: `effect: { id: 'poison', chance: 0.2, name: 'Venom Spit' }`, to: `effect: { id: 'poison', chance: 1, name: 'Venom Spit' }` },
+  { name: `monster effects: the Fen Hag withers deeper than it says`, file: 'src/data/monsters.ts', from: `effect: { id: 'enfeeble', chance: 0.25, name: 'Withering Touch', levels: 6 }`, to: `effect: { id: 'enfeeble', chance: 0.25, name: 'Withering Touch', levels: 12 }` },
+  { name: `monster effects: the Hydra spits the weaker poison`, file: 'src/data/monsters.ts', from: `effect: { id: 'toxic', chance: 0.2, name: 'Venom Spit' }`, to: `effect: { id: 'poison', chance: 0.2, name: 'Venom Spit' }` },
+  { name: `monster effects: no monster can apply one at all`, file: 'src/core/combat.ts', from: `  c.special = m.effect && roll(state) < m.effect.chance ? m.effect.id : null;`, to: `  c.special = null;` },
+  { name: `monster effects: every attack is the special one`, file: 'src/core/combat.ts', from: `  c.special = m.effect && roll(state) < m.effect.chance ? m.effect.id : null;`, to: `  c.special = m.effect ? m.effect.id : null;` },
+  { name: `monster effects: the special is decided as it lands, not as it is armed`, file: 'src/core/combat.ts', from: `  const special = c.special;
+  armMonster(state, c, m);`, to: `  armMonster(state, c, m);
+  const special = c.special;` },
+  { name: `monster effects: the effect is never applied`, file: 'src/core/combat.ts', from: `  if (special) applyEffect(ch, special, m.effect?.levels ?? 0);`, to: `` },
+  { name: `monster effects: a drain always arrives at full depth`, file: 'src/core/combat.ts', from: `  if (special) applyEffect(ch, special, m.effect?.levels ?? 0);`, to: `  if (special) applyEffect(ch, special, 99);` },
+  { name: `monster effects: a miss applies the effect anyway`, file: 'src/core/combat.ts', from: `    say(ch, \`The \${m.name} \${special ? \`misses you with \${m.effect!.name}\` : 'misses you'}.\`);
+    return;`, to: `    say(ch, \`The \${m.name} \${special ? \`misses you with \${m.effect!.name}\` : 'misses you'}.\`);
+    if (special) applyEffect(ch, special, m.effect?.levels ?? 0);
+    return;` },
+  { name: `monster effects: a respawned monster is not armed, so the fight stalls`, file: 'src/core/combat.ts', from: `      armMonster(state, ch.combat, m);`, to: `      ch.combat.monsterMs = Math.round(m.attackSeconds * 1000);` },
+  { name: `monster effects: the first attack of a fight is never special`, file: 'src/core/commands.ts', from: `  armMonster(state, ch.combat, m); // D106`, to: `  ch.combat.monsterMs = Math.round(m.attackSeconds * 1000); // D106` },
+  { name: `monster effects: the attack bar never turns`, file: 'src/ui/main.ts', from: `  put('[data-matkbar]', (el) => el.classList.toggle('special', !!coming));`, to: `` },
+  { name: `monster effects: nothing is named before it lands`, file: 'src/ui/main.ts', from: `  put('[data-telegraph]', (el) => (el.textContent = coming ? \`\${coming.name} incoming\` : ''));`, to: `` },
+  { name: `monster effects: the telegraph shows while waiting for the next monster`, file: 'src/ui/main.ts', from: `  const coming = c && m && !waiting && c.special ? m.effect : null;`, to: `  const coming = c && m && c.special ? m.effect : null;` },
+  { name: `effects: a tick is skipped while the next monster is on its way`, file: 'src/core/combat.ts', from: `    if (ch.combat) tickEffects(state, ch, report);
+    if (draining`, to: `    if (ch.combat && ch.combat.respawnMs <= 0) tickEffects(state, ch, report);
+    if (draining` },
 ];
 
 function runAudit(): number {

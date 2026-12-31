@@ -4,6 +4,7 @@ import { NAME_MAX_LENGTH } from '../data/constants';
 import { ABILITY_BAR_SLOTS, ABILITY_BY_ID } from '../data/abilities';
 import { ACTION_BY_ID } from '../data/actions';
 import { EFFECT_BY_ID } from '../data/effects';
+import { armMonster } from './combat';
 import { ITEM_BY_ID, ITEMS, isSellable, weaponLevel, weaponSkill } from '../data/items';
 import { SPELLS, SPELL_BY_ID } from '../data/spells';
 import { SHOP_GEAR } from '../data/gear-shop';
@@ -102,7 +103,8 @@ export function startFight(state: GameState, charId: string, monsterId: string):
   const need = areaOfMonster(monsterId)?.requiredCombatLevel ?? 1;
   if (combatLevel(ch) < need) return { ok: false, reason: `combat level ${need} needed` };
   ch.action = null;
-  ch.combat = { monsterId, monsterHp: m.hitpoints, playerMs: playerAttackMs(ch), monsterMs: Math.round(m.attackSeconds * 1000), respawnMs: 0, powerStrike: false, stagger: 0, effects: [] };
+  ch.combat = { monsterId, monsterHp: m.hitpoints, playerMs: playerAttackMs(ch), monsterMs: 0, respawnMs: 0, powerStrike: false, stagger: 0, special: null, effects: [] };
+  armMonster(state, ch.combat, m); // D106: the first attack is armed like every other, telegraph and all
   ch.log = [`You face a ${m.name}.`];
   return { ok: true };
 }
