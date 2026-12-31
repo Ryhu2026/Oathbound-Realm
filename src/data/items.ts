@@ -49,6 +49,8 @@ export interface Item {
   equipment?: Equipment;
   /** Present on food: the hit points one piece heals (D34). */
   food?: { heal: number };
+  /** Burned as cooking fuel (D110): the cook's XP is multiplied by this. Only logs have it. */
+  fuel?: { xp: number };
   /** Present on arrows (D55): the damage added to the largest hit of a ranged attack. One arrow is spent per attack. */
   ammo?: { damage: number };
   /** An invisible mark on a unique item, such as a special boss drop (D92): it can never be sold, so a stack is never sold by accident. No item has it yet. */
@@ -71,14 +73,14 @@ const staff = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon'
 const armor = (slot: Exclude<EquipmentSlot, 'weapon'>, defence: number): Equipment => ({ slot, stats: { damage: 0, accuracy: 0, defence, reduction: Math.ceil(defence / 2) } });
 
 export const ITEMS: readonly Item[] = [
-  { id: 'normal_logs', name: 'Normal Logs', tag: 'Logs', description: 'Plain timber from an ordinary tree.', value: 2 },
-  { id: 'oak_logs', name: 'Oak Logs', tag: 'Logs', description: 'Hard, dense wood from an oak.', value: 5 },
-  { id: 'willow_logs', name: 'Willow Logs', tag: 'Logs', description: 'Pale, flexible wood from a willow.', value: 9 },
-  { id: 'amberwood_logs', name: 'Amberwood Logs', tag: 'Logs', description: 'Dark amber wood that glows warm in the light.', value: 13 },
-  { id: 'duskwood_logs', name: 'Duskwood Logs', tag: 'Logs', description: 'Dense plum-dark wood from trees that grow in the gloom.', value: 17 },
-  { id: 'elderwood_logs', name: 'Elderwood Logs', tag: 'Logs', description: 'Gnarled, grey-green wood from a very old tree.', value: 22 },
-  { id: 'prismwood_logs', name: 'Prismwood Logs', tag: 'Logs', description: 'Glassy wood that throws a rainbow shimmer.', value: 28 },
-  { id: 'aetherbark_logs', name: 'Aetherbark Logs', tag: 'Logs', description: 'Pale, weightless bark that hums faintly.', value: 35 },
+  { id: 'normal_logs', name: 'Normal Logs', tag: 'Logs', description: 'Plain timber from an ordinary tree.', value: 2, fuel: { xp: 1.1 } },
+  { id: 'oak_logs', name: 'Oak Logs', tag: 'Logs', description: 'Hard, dense wood from an oak.', value: 5, fuel: { xp: 1.2 } },
+  { id: 'willow_logs', name: 'Willow Logs', tag: 'Logs', description: 'Pale, flexible wood from a willow.', value: 9, fuel: { xp: 1.3 } },
+  { id: 'amberwood_logs', name: 'Amberwood Logs', tag: 'Logs', description: 'Dark amber wood that glows warm in the light.', value: 13, fuel: { xp: 1.4 } },
+  { id: 'duskwood_logs', name: 'Duskwood Logs', tag: 'Logs', description: 'Dense plum-dark wood from trees that grow in the gloom.', value: 17, fuel: { xp: 1.5 } },
+  { id: 'elderwood_logs', name: 'Elderwood Logs', tag: 'Logs', description: 'Gnarled, grey-green wood from a very old tree.', value: 22, fuel: { xp: 1.6 } },
+  { id: 'prismwood_logs', name: 'Prismwood Logs', tag: 'Logs', description: 'Glassy wood that throws a rainbow shimmer.', value: 28, fuel: { xp: 1.7 } },
+  { id: 'aetherbark_logs', name: 'Aetherbark Logs', tag: 'Logs', description: 'Pale, weightless bark that hums faintly.', value: 35, fuel: { xp: 1.8 } },
   { id: 'copper_ore', name: 'Copper Ore', tag: 'Ore', description: 'Soft reddish ore. Smelted with tin it makes bronze.', value: 3 },
   { id: 'tin_ore', name: 'Tin Ore', tag: 'Ore', description: 'Pale grey ore. Smelted with copper it makes bronze.', value: 3 },
   { id: 'iron_ore', name: 'Iron Ore', tag: 'Ore', description: 'Heavy ore that smelts into iron.', value: 8 },

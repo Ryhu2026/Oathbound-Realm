@@ -142,7 +142,7 @@ const M: Mutation[] = [
   { name: 'ui: skill cards stop querying the bank', file: 'src/ui/main.ts', from: "(el.textContent = fmtNum(bankCount(state, el.dataset.bank!)))", to: "(el.textContent = '')" },
   { name: 'ui: slots are not clickable', file: 'src/ui/main.ts', from: 'data-slot="${slot}" title="${SLOT_NAME[slot]}: empty. Click to choose an item"', to: 'title="${SLOT_NAME[slot]}: empty. Click to choose an item"' },
   { name: 'monsters: a loot line changes without the docs', file: 'src/data/monsters.ts', from: "chance: 0.05, min: 1, max: 1", to: "chance: 0.5, min: 1, max: 1" },
-  { name: 'tick: delete the XP grant', file: 'src/core/tick.ts', from: '    add(ch.skillXp, action.skill, action.xp);\n', to: '' },
+  { name: 'tick: delete the XP grant', file: 'src/core/tick.ts', from: '    add(ch.skillXp, action.skill, xp);\n', to: '' },
   { name: 'tick: delete outputs into the bank', file: 'src/core/tick.ts', from: '      add(bank, s.item, s.qty);\n', to: '' },
   { name: 'tick: delete input consumption', file: 'src/core/tick.ts', from: '    for (const s of action.inputs) bank[s.item] -= s.qty;\n', to: '' },
   { name: 'tick: delete the wait for missing inputs', file: 'src/core/tick.ts', from: 'if (!action.inputs.every((s) => (bank[s.item] ?? 0) >= s.qty) || !bankHasRoom(state, action.outputs, action.inputs)) {', to: 'if (false) {' },
@@ -416,7 +416,7 @@ const M: Mutation[] = [
   { name: 'mutate: the release gate stops running the full mutation test', file: 'tools/release.ts', from: "['mutation test', 'npm run -s mutate']", to: "['mutation test', 'npm run -s mutate:changed']" },
   { name: 'mutate: the partial run is no longer documented', file: 'CLAUDE.md', from: '| `npm run mutate:changed` |', to: '| `npm run mutate:x` |' },
   // --- Data without documents ---
-  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 21;', to: 'export const SAVE_VERSION = 21;\nexport const AUDIT_STRAY = 3;' },
+  { name: 'data: undocumented, unused constant', file: 'src/data/constants.ts', from: 'export const SAVE_VERSION = 22;', to: 'export const SAVE_VERSION = 22;\nexport const AUDIT_STRAY = 3;' },
   { name: 'data: undocumented skill', file: 'src/data/skills.ts', from: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },", to: "  { id: 'woodcutting', name: 'Woodcutting', kind: 'gathering' },\n  { id: 'mining', name: 'Mining', kind: 'gathering' }," },
   { name: 'data: action outputs an item that does not exist', file: 'src/data/actions.ts', from: "outputs: [{ item: 'normal_logs', qty: 1 }]", to: "outputs: [{ item: 'oak_logs', qty: 1 }]" },
   { name: 'data: action XP changed without the document', file: 'src/data/actions.ts', from: "name: 'Normal Tree', level: 1, seconds: 3, xp: 9,", to: "name: 'Normal Tree', level: 1, seconds: 3, xp: 12," },
@@ -868,6 +868,21 @@ const M: Mutation[] = [
     }
     old.version = 21;`, to: `    }
     old.version = 21;` },
+  { name: `fuel: a Normal log gives nothing for burning it`, file: 'src/data/items.ts', from: `{ id: 'normal_logs', name: 'Normal Logs', tag: 'Logs', description: 'Plain timber from an ordinary tree.', value: 2, fuel: { xp: 1.1 } }`, to: `{ id: 'normal_logs', name: 'Normal Logs', tag: 'Logs', description: 'Plain timber from an ordinary tree.', value: 2, fuel: { xp: 1 } }` },
+  { name: `fuel: the best wood is no better than the worst`, file: 'src/data/items.ts', from: `{ xp: 1.8 } }`, to: `{ xp: 1.1 } }` },
+  { name: `fuel: a log that is not fuel at all`, file: 'src/data/items.ts', from: `  { id: 'willow_logs', name: 'Willow Logs', tag: 'Logs', description: 'Pale, flexible wood from a willow.', value: 9, fuel: { xp: 1.3 } },`, to: `  { id: 'willow_logs', name: 'Willow Logs', tag: 'Logs', description: 'Pale, flexible wood from a willow.', value: 9 },` },
+  { name: `fuel: the fire burns a log without giving the bonus`, file: 'src/core/tick.ts', from: `        xp = action.xp * mult;`, to: `        xp = action.xp;` },
+  { name: `fuel: the bonus is given without burning the log`, file: 'src/core/tick.ts', from: `        bank[ch.fuel!] -= 1;`, to: `` },
+  { name: `fuel: a cook burns the whole stack`, file: 'src/core/tick.ts', from: `        bank[ch.fuel!] -= 1;`, to: `        bank[ch.fuel!] = 0;` },
+  { name: `fuel: every skill burns the cooking fuel`, file: 'src/core/tick.ts', from: `    if (action.skill === 'cooking') {`, to: `    if (true) {` },
+  { name: `fuel: no skill burns it, so the fire does nothing`, file: 'src/core/tick.ts', from: `    if (action.skill === 'cooking') {`, to: `    if (false) {` },
+  { name: `fuel: a log is burned even when the Bank has none`, file: 'src/core/rules.ts', from: `  return f && (state.account.bank[ch.fuel!] ?? 0) >= 1 ? f.xp : 1;`, to: `  return f ? f.xp : 1;` },
+  { name: `fuel: anything at all can be set as the fire`, file: 'src/core/commands.ts', from: `  if (itemId !== null && !ITEM_BY_ID[itemId]?.fuel) return { ok: false, reason: 'not a fuel' };`, to: `` },
+  { name: `fuel: the fire cannot be put out once lit`, file: 'src/core/commands.ts', from: `  ch.fuel = itemId;`, to: `  if (itemId !== null) ch.fuel = itemId;` },
+  { name: `fuel: a new character starts with a fire already chosen`, file: 'src/core/state.ts', from: `return { id, name, skillXp, fuel: null,`, to: `return { id, name, skillXp, fuel: 'normal_logs',` },
+  { name: `fuel: an old save keeps no fuel field at all`, file: 'src/core/save.ts', from: `    for (const c of old.characters) c.fuel = null;`, to: `` },
+  { name: `fuel: the Cooking page offers no fire at all`, file: 'src/ui/main.ts', from: `\${sk.id === 'cooking' ? fuelPanel(ch) : ''}`, to: `` },
+  { name: `fuel: the fire offers no way back to cooking bare`, file: 'src/ui/main.ts', from: `[null, ...FUELS.map((f) => f.id)].map(tile)`, to: `FUELS.map((f) => f.id).map(tile)` },
 ];
 
 function runAudit(): number {

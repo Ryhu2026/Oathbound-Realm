@@ -9,7 +9,7 @@ import { pushEvent } from './events';
 import { ITEM_BY_ID } from '../data/items';
 import { credit, creditCompletion, emptyReport, type TickReport } from './report';
 import { bankHasRoom } from './loot';
-import { skillLevel } from './rules';
+import { fuelMultiplier, skillLevel } from './rules';
 import { advanceCharacter } from './combat';
 import type { Character, GameState } from './state';
 
@@ -107,8 +107,17 @@ function stepCharacter(state: GameState, ch: Character, dtMs: number, report: Ti
       credit(report, ch.id, 'items', s.item, s.qty);
     }
     rollRareFinds(state, ch, action.rare, report);
-    add(ch.skillXp, action.skill, action.xp);
-    credit(report, ch.id, 'xp', action.skill, action.xp);
+    // D110: a cook burns the chosen log if the Bank holds one, and the better the wood the more XP it gives.
+    let xp = action.xp;
+    if (action.skill === 'cooking') {
+      const mult = fuelMultiplier(state, ch);
+      if (mult > 1) {
+        bank[ch.fuel!] -= 1;
+        xp = action.xp * mult;
+      }
+    }
+    add(ch.skillXp, action.skill, xp);
+    credit(report, ch.id, 'xp', action.skill, xp);
     creditCompletion(report, ch.id);
   }
 }

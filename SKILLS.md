@@ -42,7 +42,9 @@ Prayer is a support skill (D50): it sits under COMBAT in the panel but is traine
 
 ## Fishing and Cooking
 
-Fishing (gathering) and Cooking (crafting) came in with D51. The Fishing page has four areas as tabs: **Pond** (carp, tench, eel), **River** (trout, salmon, pike), **Coast** (shrimp, sardine, herring, crab, lobster) and **Ocean** (tuna, swordfish, king crab, shark). Fish and crustaceans sit where they could really be found; the level needed grows across the areas, and an area is never locked, only its fish are. Every catch gives one raw item; Cooking turns one raw item into one cooked item that is food (ITEMS.md, Food). Cooking takes no fuel and nothing burns yet; both are in the backlog. All levels, times, XP, heal values and prices are placeholders until the balance pass (D6). Cooked food is eaten in a fight like any food (D34).
+Fishing (gathering) and Cooking (crafting) came in with D51. The Fishing page has four areas as tabs: **Pond** (carp, tench, eel), **River** (trout, salmon, pike), **Coast** (shrimp, sardine, herring, crab, lobster) and **Ocean** (tuna, swordfish, king crab, shark). Fish and crustaceans sit where they could really be found; the level needed grows across the areas, and an area is never locked, only its fish are. Every catch gives one raw item; Cooking turns one raw item into one cooked item that is food (ITEMS.md, Food). Nothing ever burns: the designer took a burn chance off the table (D109).
+
+**The fire (D110).** A character may choose one log to burn as cooking fuel, and each cook burns one of it and multiplies that cook's XP: Normal ×1.1 up to Aetherbark ×1.8, a tenth per tier up the woodcutting ladder. Fuel is never required. With no log chosen, or none left in the Bank, a cook still happens and gives its plain XP, so a fire that runs out costs the bonus and never the cook. The choice is per character and sits above the recipes on the Cooking page. All levels, times, XP, heal values and prices are placeholders until the balance pass (D6). Cooked food is eaten in a fight like any food (D34).
 
 ## Thieving and Runecrafting
 

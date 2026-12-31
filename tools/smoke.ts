@@ -440,6 +440,14 @@ try {
   { const t = await cardsOf(); check('cooking: the page lists Tench (12) before Trout (15) before Eel (22) before Salmon (25)', t.indexOf('Tench') < t.indexOf('Trout') && t.indexOf('Trout') < t.indexOf('Eel') && t.indexOf('Eel') < t.indexOf('Salmon') && t.indexOf('Carp') < t.indexOf('Tench')); }
   check('cooking: tabs Fish and Meat, opening on Fish', (await page.locator('.metaltabs button').allInnerTexts()).join().replace(/\s+/g, '') === 'Fish,Meat');
   await click('[data-spot="meat"]');
+  // D110: the fire, above the recipes
+  check('cooking (D110): the fire offers no fuel and all eight logs, with No fuel chosen to begin with', (await page.locator('.fuelbox .fueltile').count()) === 9
+    && /No fuel/.test(await text('.fuelbox')) && (await page.locator('.fuelbox .fueltile.on').first().innerText()).includes('No fuel'));
+  await click('.fueltile[data-fuel="oak_logs"]');
+  check('cooking (D110): choosing a log marks it and nothing else', (await page.locator('.fuelbox .fueltile.on').count()) === 1
+    && (await page.locator('.fuelbox .fueltile.on').first().innerText()).includes('Oak'));
+  await click('.fueltile[data-fuel=""]');
+  check('cooking (D110): the fire can be put out again', (await page.locator('.fuelbox .fueltile.on').first().innerText()).includes('No fuel'));
   { const t = await cardsOf();
     check('cooking (D109): the Meat tab holds the three meats that drop, in level order', (await page.locator('[data-card], .card.locked').count()) === 3
       && t.indexOf('Rat Meat') >= 0 && t.indexOf('Rat Meat') < t.indexOf('Beef') && t.indexOf('Beef') < t.indexOf('Crab Meat'), t.replace(/\s+/g, ' ').slice(0, 160)); }

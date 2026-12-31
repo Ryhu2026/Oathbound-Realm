@@ -19,7 +19,7 @@ import { GOALS } from '../data/goals';
 import { UNLOCKS, UNLOCK_BY_ID, effectText, unlockPrice } from '../data/unlocks';
 import { goalDone, goalProgress, goalText } from '../core/goals';
 import { bankView, BANK_SORTS, BANK_TAGS, type BankSort } from '../core/bankview';
-import { setFocus, setAmmo, setSpell, buyGear, harvestPlot, plantSeed, waterPlot, offerBones, setPrayer, buyAbility, setAbilitySlot, buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
+import { setFuel, setFocus, setAmmo, setSpell, buyGear, harvestPlot, plantSeed, waterPlot, offerBones, setPrayer, buyAbility, setAbilitySlot, buyUnlock, collectLoot, createCharacter, deleteCharacter, eat, renameCharacter, setFood, equip, sellItem, startAction, startFight, stopAction, unequip, useAbility } from '../core/commands';
 import { activityProgress, describeActivity, activityOf } from '../core/activity';
 import { awaySummary, type AwaySummary } from '../core/away';
 import type { GameEvent } from '../core/events';
@@ -28,7 +28,7 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { STYLE_TRAINING, trainingSplit, combatStyle, attackType, WEAKNESS_MULTIPLIER, weaknessMultiplier, playerMaxHitAgainst, chosenAmmo, chosenSpell, suppliesLeft, STYLE_SKILLS, boostedLevel, maxPrayerPoints, abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { FUELS, STYLE_TRAINING, trainingSplit, combatStyle, attackType, WEAKNESS_MULTIPLIER, weaknessMultiplier, playerMaxHitAgainst, chosenAmmo, chosenSpell, suppliesLeft, STYLE_SKILLS, boostedLevel, maxPrayerPoints, abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { SAVE_SLOT_COUNT, slotKey, slotSummary, type SlotSummary } from '../core/slots';
 import { newGame, type GameState } from '../core/state';
@@ -309,8 +309,30 @@ function renderSkillPage(ch: Char, skillId: string): void {
       <span class="stat">XP per hour <b data-rate="${sk.id}"></b></span><span class="stat">Next level in <b data-eta="${sk.id}"></b></span><span class="stat">Next unlock <b data-nextunlock="${sk.id}"></b></span>
       <span class="bar xp wide"><span data-xp="${sk.id}"></span></span></section>
     <p><button data-milestones>Milestones ${milestonesOpen ? '▴' : '▾'}</button></p>${milestonesOpen ? milestonePanel(sk.id, lvl) : ''}${note}
-    ${sk.id === 'prayer' ? prayerAltar(ch) : ''}${sk.id === 'farming' ? farmPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards || (groups.length ? '<p class="dim">Nothing here yet. Recipes for this group will come later.</p>' : '')}${sk.id === 'prayer' ? offerCard(ch) : ''}</div>${sk.id === 'prayer' ? prayerList(ch) : ''}`,
+    ${sk.id === 'prayer' ? prayerAltar(ch) : ''}${sk.id === 'farming' ? farmPanel(ch) : ''}${sk.id === 'cooking' ? fuelPanel(ch) : ''}${metalTabs}${groupTabs}<div class="grid">${cards || (groups.length ? '<p class="dim">Nothing here yet. Recipes for this group will come later.</p>' : '')}${sk.id === 'prayer' ? offerCard(ch) : ''}</div>${sk.id === 'prayer' ? prayerList(ch) : ''}`,
   );
+}
+
+/**
+ * The cooking fire's fuel (D110): one log to burn per cook, or none. Fuel is never required, so a log that runs out
+ * only costs the bonus, never the cook. A log you do not hold is still offered, greyed, so the ladder is visible.
+ */
+function fuelPanel(ch: Char): string {
+  const chosen = ch.fuel;
+  const tile = (id: string | null) => {
+    const have = id ? bankCount(state, id) : 0;
+    const item = id ? ITEM_BY_ID[id] : null;
+    const on = chosen === id;
+    return `<button class="fueltile${on ? ' on' : ''}${id && have < 1 ? ' out' : ''}" data-fuel="${id ?? ''}" aria-pressed="${on}">
+      ${item ? iconHtml(ITEM_ICON[id!], item.name, 34) : '<span class="nofire">—</span>'}
+      <span class="name">${item ? item.name.replace(' Logs', '') : 'No fuel'}</span>
+      <span class="chip">${item ? `×${item.fuel!.xp} XP` : 'plain XP'}</span>
+      ${item ? `<span class="dim small">have <b data-bank="${id}"></b></span>` : '<span class="dim small">burns nothing</span>'}
+    </button>`;
+  };
+  const now = chosen && bankCount(state, chosen) < 1 ? `<span class="bad">out of ${ITEM_BY_ID[chosen].name}, cooking plainly until you have some</span>` : '';
+  return `<section class="panel fuelbox"><h3>The fire <span class="dim small">one log per cook, for more XP. Never needed: with none, a cook still gives its plain XP.</span> ${now}</h3>
+    <div class="fuels">${[null, ...FUELS.map((f) => f.id)].map(tile).join('')}</div></section>`;
 }
 
 /** The farm plots (D54): plant, water and harvest. There are no seeds yet, so every plot waits empty. */
@@ -1332,6 +1354,7 @@ document.addEventListener('click', (ev) => {
     settings.groupTab[page] = t.dataset.spot;
     saveSettings(settingsKey, settings);
   }
+  if (t.dataset.fuel !== undefined) setFuel(state, selected, t.dataset.fuel || null);
   if (t.dataset.metal) {
     settings.smithMetal = t.dataset.metal;
     saveSettings(settingsKey, settings);

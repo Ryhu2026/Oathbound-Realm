@@ -2,7 +2,7 @@
 import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, type Ability } from '../data/abilities';
 import { PRAYER_BY_ID, prayerWorks, type Prayer } from '../data/prayers';
 import { PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, OFFLINE_SHARE, OFFLINE_SHARE_CAP, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
-import { ITEM_BY_ID, type AttackType, type CombatStyle, type EquipmentStats } from '../data/items';
+import { ITEMS, ITEM_BY_ID, type AttackType, type CombatStyle, type EquipmentStats } from '../data/items';
 import { SPELL_BY_ID, type Spell } from '../data/spells';
 import { MONSTER_BY_ID, type Monster } from '../data/monsters';
 import { EFFECT_BY_ID } from '../data/effects';
@@ -21,6 +21,18 @@ export function offlineShare(state: GameState): number {
   let share = OFFLINE_SHARE;
   for (const id of state.account.unlocks) share += UNLOCK_BY_ID[id]?.offlineShare ?? 0;
   return Math.min(share, OFFLINE_SHARE_CAP);
+}
+
+/** The logs that can be burned as cooking fuel, weakest first (D110). */
+export const FUELS = ITEMS.filter((i) => i.fuel);
+
+/**
+ * What the character's chosen fuel multiplies a cook's XP by (D110). Fuel is never required: with none chosen, none
+ * held, or a choice that is not a fuel, a cook gives its plain XP and burns nothing.
+ */
+export function fuelMultiplier(state: GameState, ch: Character): number {
+  const f = ch.fuel ? ITEM_BY_ID[ch.fuel]?.fuel : undefined;
+  return f && (state.account.bank[ch.fuel!] ?? 0) >= 1 ? f.xp : 1;
 }
 
 /** How many times the account bought a row (D41). */

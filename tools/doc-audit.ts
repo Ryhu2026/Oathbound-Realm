@@ -47,10 +47,10 @@ import { activityProgress, describeActivity, activityOf } from '../src/core/acti
 import { awaySummary } from '../src/core/away';
 import { bankView, droppedFrom, usingSkill, BANK_SORTS, BANK_TAGS } from '../src/core/bankview';
 import { bankHasRoom, bankUsed } from '../src/core/loot';
-import { sellItem } from '../src/core/commands';
+import { sellItem, setFuel } from '../src/core/commands';
 import { applyEffect } from '../src/core/combat';
 import { EFFECTS, EFFECT_BY_ID } from '../src/data/effects';
-import { drainedLevels, damageLevel, attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
+import { FUELS, drainedLevels, damageLevel, attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
 import { isSellable, weaponLevel, weaponSkill, WEAPON_TIER_LEVEL, OTHER_WEAPON_LEVEL } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
 
@@ -1960,6 +1960,80 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('fight view (D108): a bar is tall enough for its value, which sits over the fill in white', /\.statbar\{position:relative;align-self:stretch;height:26px/.test(read('index.html'))
     && /\.statbar > \.val\{position:absolute;inset:0;[^}]*color:#fff;text-shadow:/.test(read('index.html')));
   check('fight view (D108): the document says the bars carry their values', /\*\*The bars \(D108\)\.\*\*/.test(read('COMBAT.md')) && /one bar to a line/.test(read('COMBAT.md')));
+}
+
+
+// ---------- The cooking fire's fuel (D110) ----------
+{
+  const LADDER = ['normal_logs', 'oak_logs', 'willow_logs', 'amberwood_logs', 'duskwood_logs', 'elderwood_logs', 'prismwood_logs', 'aetherbark_logs'];
+  check('fuel (D110): every log is a fuel, in the woodcutting order, a tenth more each tier from 1.1 to 1.8', FUELS.map((f) => f.id).join() === LADDER.join()
+    && FUELS.every((f, i) => Math.abs(f.fuel!.xp - (1.1 + i / 10)) < 1e-9) && ITEMS.filter((i) => i.fuel).length === LADDER.length);
+  check('fuel (D110): nothing but a log can be burned', ITEMS.every((i) => !i.fuel || i.tag === 'Logs'));
+
+  const cook = (fuel: string | null, logs = 10) => {
+    const g = newGame(T0, 1);
+    g.characters[0].skillXp.cooking = totalXpForLevel(20);
+    g.account.bank.raw_carp = 100;
+    for (const id of LADDER) g.account.bank[id] = logs;
+    if (fuel !== null) check(`fuel (D110): ${fuel} can be chosen`, setFuel(g, 'c1', fuel).ok);
+    startAction(g, 'c1', 'cook_carp');
+    return g;
+  };
+  const ran = (g: GameState, ms: number) => { const rep = emptyReport(); for (let t = 0; t < ms; t += 1000) tick(g, 1000, { active: false }, rep); return rep; };
+  const CARP = ACTION_BY_ID.cook_carp;
+
+  const bare = cook(null);
+  ran(bare, 30_000);
+  const cooks = bare.characters[0].skillXp.cooking;
+  check('fuel (D110): with no fuel chosen a cook gives its plain XP and burns nothing', bare.account.bank.normal_logs === 10 && bare.account.bank.oak_logs === 10
+    && cooks === totalXpForLevel(20) + 10 * CARP.xp, String(cooks - totalXpForLevel(20)));
+  check('fuel (D110): ten cooks happened', bare.account.bank.cooked_carp === 10);
+
+  const oak = cook('oak_logs');
+  ran(oak, 30_000);
+  check('fuel (D110): a chosen log is burned one per cook and multiplies that cook XP', oak.account.bank.oak_logs === 0 && oak.account.bank.cooked_carp === 10
+    && Math.abs(oak.characters[0].skillXp.cooking - (totalXpForLevel(20) + 10 * CARP.xp * 1.2)) < 1e-9
+    && oak.account.bank.normal_logs === 10, `${oak.account.bank.oak_logs} logs left, ${oak.characters[0].skillXp.cooking - totalXpForLevel(20)} xp`);
+  check('fuel (D110): the better wood gives more than the worse', (() => {
+    const a = cook('normal_logs'), b = cook('aetherbark_logs');
+    ran(a, 30_000); ran(b, 30_000);
+    return b.characters[0].skillXp.cooking > a.characters[0].skillXp.cooking && a.characters[0].skillXp.cooking > bare.characters[0].skillXp.cooking;
+  })());
+  check('fuel (D110): when the fuel runs out the cooking does not, it just goes back to plain XP', (() => {
+    const g = cook('oak_logs', 3);
+    ran(g, 30_000);
+    return g.account.bank.oak_logs === 0 && g.account.bank.cooked_carp === 10
+      && Math.abs(g.characters[0].skillXp.cooking - (totalXpForLevel(20) + 3 * CARP.xp * 1.2 + 7 * CARP.xp)) < 1e-9;
+  })());
+  check('fuel (D110): only cooking burns fuel', (() => {
+    const g = newGame(T0, 1);
+    g.characters[0].skillXp.crafting = totalXpForLevel(20);
+    g.account.bank.cowhide = 20; g.account.bank.oak_logs = 10;
+    setFuel(g, 'c1', 'oak_logs');
+    startAction(g, 'c1', 'craft_leather');
+    ran(g, 30_000);
+    return g.account.bank.oak_logs === 10 && g.account.bank.leather > 0;
+  })());
+  check('fuel (D110): a thing that is not a log cannot be the fire, and the choice stands', (() => {
+    const g = cook('willow_logs');
+    const bad = setFuel(g, 'c1', 'raw_carp');
+    return !bad.ok && bad.reason === 'not a fuel' && g.characters[0].fuel === 'willow_logs' && setFuel(g, 'c1', null).ok && g.characters[0].fuel === null;
+  })());
+  check('fuel (D110): the choice is the character\'s own and survives a save', (() => {
+    const g = cook('duskwood_logs');
+    createCharacter(g, 'Pat');
+    const back = deserialize(serialize(g));
+    return back.characters[0].fuel === 'duskwood_logs' && back.characters[1].fuel === null;
+  })());
+  check('fuel (D110): a save from before the fire gives every character no fuel', (() => {
+    const old = JSON.parse(serialize(newGame(T0)));
+    old.version = 21;
+    for (const c of old.characters) delete c.fuel;
+    const now = deserialize(JSON.stringify(old));
+    return now.version === C.SAVE_VERSION && now.characters.every((c) => c.fuel === null);
+  })());
+  check('fuel (D110): the Cooking page offers no fuel and every log, and says the fire is never needed', /sk\.id === 'cooking' \? fuelPanel\(ch\) : ''/.test(ui)
+    && /\[null, \.\.\.FUELS\.map\(\(f\) => f\.id\)\]\.map\(tile\)/.test(ui) && /Never needed: with none, a cook still gives its plain XP\./.test(ui));
 }
 
   check('shop (D104): Restful Sleep needs Longer Rest first', (() => { const r = buyUnlock(sl, 'restful'); return !r.ok && r.reason === 'needs Longer Rest first' && offlineShare(sl) === C.OFFLINE_SHARE; })());

@@ -173,6 +173,15 @@ export function setFocus(state: GameState, charId: string, focus: string): Comma
   return { ok: true };
 }
 
+/** Choose the log this character burns while cooking, or null to cook bare (D110). Fuel is never required. */
+export function setFuel(state: GameState, charId: string, itemId: string | null): CommandResult {
+  const ch = state.characters.find((c) => c.id === charId);
+  if (!ch) return { ok: false, reason: 'no such character' };
+  if (itemId !== null && !ITEM_BY_ID[itemId]?.fuel) return { ok: false, reason: 'not a fuel' };
+  ch.fuel = itemId;
+  return { ok: true };
+}
+
 /** Buy a row of Shop gear for coins (D56): the coins leave the Bank and the goods arrive in it, or nothing happens. */
 export function buyGear(state: GameState, itemId: string): CommandResult {
   const row = SHOP_GEAR.find((g) => g.item === itemId);

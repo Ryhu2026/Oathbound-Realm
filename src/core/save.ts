@@ -198,6 +198,12 @@ const MIGRATIONS: Record<number, Migration> = {
     old.version = 21;
     return old;
   },
+  // Version 22 adds the log a character burns as cooking fuel; nobody is burning one yet (D110).
+  21: (old) => {
+    for (const c of old.characters) c.fuel = null;
+    old.version = 22;
+    return old;
+  },
 };
 
 export function serialize(state: GameState): string {
