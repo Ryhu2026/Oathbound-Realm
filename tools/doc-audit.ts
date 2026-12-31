@@ -1222,6 +1222,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   long.lastSeenMs = T;
   const lc = awaySummary(long, catchUp(long, T + 20 * 3600_000));
   check('away (D103): longer than the cap banks the cap, credits the share of it and is marked capped', lc.capped && lc.bankedMs === offlineCapHours(long) * 3600_000 && lc.creditedMs === Math.round(lc.bankedMs * C.OFFLINE_SHARE) && lc.awayMs === 20 * 3600_000);
+  check('away page (D103): the report leads with the credited time, not the time away or the time banked', /\$\{formatDuration\(a\.creditedMs \/ 1000\)\} of progress\./.test(ui) && !/\$\{formatDuration\(a\.(awayMs|bankedMs) \/ 1000\)\} of progress\./.test(ui));
+  check('away page (D103): below it the report says how long was banked and at what rate', /const shareNote = a\.bankedMs > a\.creditedMs \? ` That is \$\{formatDuration\(a\.bankedMs \/ 1000\)\} away at \$\{a\.sharePercent\}%, the rate while the game is closed\.` : '';/.test(ui) && /of progress\.\$\{capNote\}\$\{shareNote\}/.test(ui));
   check('away: the report opens after AWAY_REPORT_MIN_SECONDS and collect-and-close reaches every character', /r\.awayMs > AWAY_REPORT_MIN_SECONDS \* 1000/.test(ui) && /for \(const c of state\.characters\) collectLoot\(state, c\.id\);\n\s+away = null;/.test(ui) && /data-away-close/.test(ui));
   check('away: PROGRESSION.md describes the report', /^## Away report/m.test(read('PROGRESSION.md')));
 }
