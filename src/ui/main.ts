@@ -798,14 +798,19 @@ function renderAdventure(ch: Char): void {
       <div class="versus">
         <section class="fighter hero"><h3>${ch.name}</h3>
           <div class="herosplit"><div class="heroleft"><div class="slotgrid compact">${gear.grid}</div>
-            <div><span data-php></span></div><div class="bar hp"><span data-pbar></span></div><div class="bar"><span data-patk></span></div></div>
+            </div>
+          <div class="herobars">
+            <div class="statbar hp"><span class="fill" data-pbar></span><b class="val" data-php></b></div>
+            <div class="statbar prayer"><span class="fill" data-prayerbar></span><b class="val" data-prayerval></b></div>
+            <div class="statbar atk"><span class="fill" data-patk></span><b class="val" data-patkval></b></div></div>
           <dl class="stats heroright">${statRow('Accuracy rating', String(accuracyRating(ch)))}${statRow('Defence rating', String(defenceRating(ch)))}${statRow('Damage roll', weaknessMultiplier(ch, m) > 1 ? `1 – ${playerMaxHitAgainst(ch, m)} <span class="dim small">(×${WEAKNESS_MULTIPLIER} weak)</span>` : `1 – ${playerMaxHit(ch)}`, weaknessMultiplier(ch, m) > 1 ? 'good' : '')}${statRow('Damage reduction', `${damageReduction(ch)}%`)}${statRow('Attack speed', `${playerAttackMs(ch) / 1000} s`)}${combatStyle(ch) === 'melee' ? '' : statRow('Supplies', suppliesText(ch))}${statRow('Equipment adds', `${g.damage} dmg, ${g.accuracy} acc, ${g.defence} def`)}</dl>
             <div class="effects" data-effects></div>
             <div class="heroextra">${trainingHtml(ch)}${fightPrayers(ch)}</div></div>
           ${equipSlot ? `<div class="pickerbox">${gear.picker}</div>` : ''}
           </section>
         <section class="fighter foe"><h3>${m.name}</h3>${iconHtml(MONSTER_ICON[m.id], m.name, 72)}
-          <div><span data-mhp></span></div><div class="bar hp"><span data-mbar></span></div><div class="bar" data-matkbar><span data-matk></span></div>
+          <div class="statbar hp"><span class="fill" data-mbar></span><b class="val" data-mhp></b></div>
+          <div class="statbar atk" data-matkbar><span class="fill" data-matk></span><b class="val" data-matkval></b></div>
           <div class="telegraph" data-telegraph></div>
           <dl class="stats">${statRow('Defence rating', String(m.defence))}${statRow('Accuracy rating', String(m.accuracy))}${statRow('Max hit', String(m.maxHit))}${statRow('Attack speed', `${m.attackSeconds} s`)}${matchupRows(ch, m)}</dl><span class="lootlist"><b>Loot:</b> ${lootText(m)}</span></section>
       </div>
@@ -832,7 +837,11 @@ function renderAdventure(ch: Char): void {
   put('[data-lootcount]', (el) => (el.textContent = `${ch.loot.length}/${LOOT_SLOTS}`));
   put('[data-collect]', (el) => ((el as HTMLButtonElement).disabled = ch.loot.length === 0));
   put('[data-combatlevel]', (el) => (el.textContent = String(combatLevel(ch))));
-  put('[data-php]', (el) => (el.textContent = `${Math.ceil(ch.hp)} / ${maxHp(ch)} HP${ch.prayers.length ? ` · Prayer ${ch.prayerPoints}/${maxPrayerPoints(ch)}` : ''}`));
+  const waiting = !!c && c.respawnMs > 0;
+  // D108: every bar in the fight window carries its own value, so nothing has to be read off a separate line.
+  put('[data-php]', (el) => (el.textContent = `HP ${Math.ceil(ch.hp)} / ${maxHp(ch)}`));
+  put('[data-prayerval]', (el) => (el.textContent = `Prayer ${ch.prayerPoints} / ${maxPrayerPoints(ch)}`));
+  put('[data-patkval]', (el) => (el.textContent = c && !waiting ? `Attack ${(Math.max(0, c.playerMs) / 1000).toFixed(1)} s` : 'Attack'));
   put('[data-prayerpts]', (el) => (el.textContent = `${ch.prayerPoints} / ${maxPrayerPoints(ch)}`));
   put('[data-prayerbar]', (el) => (el.style.width = pct(ch.prayerPoints, maxPrayerPoints(ch))));
   put('[data-pbar]', (el) => (el.style.width = pct(ch.hp, maxHp(ch))));
@@ -841,9 +850,9 @@ function renderAdventure(ch: Char): void {
     const fx = EFFECT_BY_ID[e.id];
     return `<span class="fx" title="${fx.description}">${fx.name}${fx.drains ? ` -${e.amount}` : ''} · ${e.ticksLeft}</span>`;
   }).join('')));
-  put('[data-mhp]', (el) => (el.textContent = c && m ? `${Math.max(0, c.monsterHp)} / ${m.hitpoints} HP` : ''));
+  put('[data-mhp]', (el) => (el.textContent = c && m ? `HP ${Math.max(0, c.monsterHp)} / ${m.hitpoints}` : 'HP'));
+  put('[data-matkval]', (el) => (el.textContent = c && m && !waiting ? `${c.special ? m.effect!.name : 'Attack'} ${(Math.max(0, c.monsterMs) / 1000).toFixed(1)} s` : 'Attack'));
   put('[data-mbar]', (el) => (el.style.width = c && m ? pct(c.monsterHp, m.hitpoints) : '0%'));
-  const waiting = !!c && c.respawnMs > 0;
   put('[data-patk]', (el) => (el.style.width = c && !waiting ? pct(playerAttackMs(ch) - c.playerMs, playerAttackMs(ch)) : '0%'));
   put('[data-matk]', (el) => (el.style.width = c && m && !waiting ? pct(m.attackSeconds * 1000 - c.monsterMs, m.attackSeconds * 1000) : '0%'));
   // D106: a special attack colours the bar and names itself while it fills, so the player can answer it.
@@ -881,7 +890,7 @@ function trainingHtml(ch: Char): string {
   return `<div class="trainbox"><div class="boxhead"><b>Training</b><span class="dim small">The whole XP of a kill goes to what you choose. Hitpoints always trains.</span></div><div class="segrow">${options}</div></div>`;
 }
 
-/** Prayers inside the fight window (D68): one pill per prayer the character can use, the next locked ones greyed, and the bones offer. Points and the bar are filled in place (data-prayerpts, data-prayerbar), so they do not rebuild the page. */
+/** Prayers inside the fight window (D68): one pill per prayer the character can use, the next locked ones greyed, and the bones offer. The points are filled in place (data-prayerpts), so they do not rebuild the page; the prayer bar itself is up with the hit points (D108). */
 function fightPrayers(ch: Char): string {
   const lvl = skillLevel(ch, 'prayer');
   const usable = PRAYERS.filter((p) => prayerWorks(p));
@@ -890,7 +899,7 @@ function fightPrayers(ch: Char): string {
   const locked = usable.filter((p) => lvl < p.level).slice(0, 2).map((p) => `<button class="pill lock" disabled>${p.name} · level ${p.level}</button>`).join('');
   const active = PRAYERS.filter((p) => ch.prayers.includes(p.id)).map((p) => `<b>${p.name}</b>: ${p.text}, drain ${p.drain}`).join(' · ');
   const noBones = bankCount(state, 'bones') < 1 || ch.prayerPoints >= maxPrayerPoints(ch);
-  return `<div class="prayerbox"><div class="boxhead"><b>Prayer</b><span class="dim"><span data-prayerpts></span> points</span><span class="bar slim"><span data-prayerbar></span></span><button data-offer="10"${noBones ? ' disabled' : ''}>Offer bones</button></div>
+  return `<div class="prayerbox"><div class="boxhead"><b>Prayer</b><span class="dim"><span data-prayerpts></span> points</span><button data-offer="10"${noBones ? ' disabled' : ''}>Offer bones</button></div>
     <div class="pills">${open}${locked}</div>
     <div class="prayernote">${active || 'No prayer is on.'} <span class="dim">Prayers drain points only while fighting.</span></div></div>`;
 }

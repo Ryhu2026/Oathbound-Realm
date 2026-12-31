@@ -1915,6 +1915,35 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     && !/monsterMs = Math\.round\(m\.attackSeconds \* 1000\)/.test(read('src/core/commands.ts')));
 }
 
+
+// ---------- The fight view's labelled bars (D108) ----------
+{
+  const bars = [
+    ['hp', 'data-pbar', 'data-php'],
+    ['prayer', 'data-prayerbar', 'data-prayerval'],
+    ['atk', 'data-patk', 'data-patkval'],
+  ] as const;
+  for (const [kind, fill, val] of bars) {
+    check(`fight view (D108): your ${kind} bar holds its fill and its value`, new RegExp(`<div class="statbar ${kind}"><span class="fill" ${fill}></span><b class="val" ${val}></b></div>`).test(ui));
+  }
+  check('fight view (D108): the monster has the same two bars', /<div class="statbar hp"><span class="fill" data-mbar><\/span><b class="val" data-mhp><\/b><\/div>/.test(ui)
+    && /<div class="statbar atk" data-matkbar><span class="fill" data-matk><\/span><b class="val" data-matkval><\/b><\/div>/.test(ui));
+  check('fight view (D108): the hit points read "HP now / most" inside the bar, and no line of text is left over', /textContent = `HP \$\{Math\.ceil\(ch\.hp\)\} \/ \$\{maxHp\(ch\)\}`/.test(ui)
+    && /textContent = c && m \? `HP \$\{Math\.max\(0, c\.monsterHp\)\} \/ \$\{m\.hitpoints\}`/.test(ui)
+    && !/\$\{Math\.ceil\(ch\.hp\)\} \/ \$\{maxHp\(ch\)\} HP/.test(ui));
+  check('fight view (D108): the prayer bar is always there and says its points, whether or not a prayer is on', /textContent = `Prayer \$\{ch\.prayerPoints\} \/ \$\{maxPrayerPoints\(ch\)\}`/.test(ui)
+    && !/ch\.prayers\.length \? ` · Prayer/.test(ui));
+  check('fight view (D108): an attack bar counts the seconds down to the swing', /`Attack \$\{\(Math\.max\(0, c\.playerMs\) \/ 1000\)\.toFixed\(1\)\} s`/.test(ui)
+    && /\$\{c\.special \? m\.effect!\.name : 'Attack'\} \$\{\(Math\.max\(0, c\.monsterMs\) \/ 1000\)\.toFixed\(1\)\} s/.test(ui));
+  check('fight view (D108): the Prayer box no longer carries a second prayer bar, and keeps its points and its button', !/<span class="bar slim"><span data-prayerbar><\/span><\/span>/.test(ui)
+    && /<span data-prayerpts><\/span> points/.test(ui) && /data-offer="10"/.test(ui));
+  check('fight view (D108): the bars run the width of the hero box, not the equipment column', /<div class="herobars">/.test(ui)
+    && /\.herobars \{ flex: 1 1 100%; order: 1; \}/.test(read('index.html')));
+  check('fight view (D108): a bar is tall enough for its value, which sits over the fill in white', /\.statbar\{position:relative;align-self:stretch;height:26px/.test(read('index.html'))
+    && /\.statbar > \.val\{position:absolute;inset:0;[^}]*color:#fff;text-shadow:/.test(read('index.html')));
+  check('fight view (D108): the document says the bars carry their values', /\*\*The bars \(D108\)\.\*\*/.test(read('COMBAT.md')) && /one bar to a line/.test(read('COMBAT.md')));
+}
+
   check('shop (D104): Restful Sleep needs Longer Rest first', (() => { const r = buyUnlock(sl, 'restful'); return !r.ok && r.reason === 'needs Longer Rest first' && offlineShare(sl) === C.OFFLINE_SHARE; })());
   check('shop (D104): a new account is on the baseline share', offlineShare(newGame(T)) === C.OFFLINE_SHARE && sleepRow.requires === 'rest' && sleepRow.maxCount === 4);
   buyUnlock(sl, 'rest');

@@ -834,6 +834,20 @@ const M: Mutation[] = [
   { name: `effects: a tick is skipped while the next monster is on its way`, file: 'src/core/combat.ts', from: `    if (ch.combat) tickEffects(state, ch, report);
     if (draining`, to: `    if (ch.combat && ch.combat.respawnMs <= 0) tickEffects(state, ch, report);
     if (draining` },
+  { name: `fight view: your hit points have no value in their bar`, file: 'src/ui/main.ts', from: `<div class="statbar hp"><span class="fill" data-pbar></span><b class="val" data-php></b></div>`, to: `<div class="statbar hp"><span class="fill" data-pbar></span></div>` },
+  { name: `fight view: the monster's hit points have no value in their bar`, file: 'src/ui/main.ts', from: `<div class="statbar hp"><span class="fill" data-mbar></span><b class="val" data-mhp></b></div>`, to: `<div class="statbar hp"><span class="fill" data-mbar></span></div>` },
+  { name: `fight view: the prayer bar is gone`, file: 'src/ui/main.ts', from: `            <div class="statbar prayer"><span class="fill" data-prayerbar></span><b class="val" data-prayerval></b></div>
+`, to: `` },
+  { name: `fight view: the attack bars carry no value`, file: 'src/ui/main.ts', from: `            <div class="statbar atk"><span class="fill" data-patk></span><b class="val" data-patkval></b></div></div>`, to: `            <div class="statbar atk"><span class="fill" data-patk></span></div></div>` },
+  { name: `fight view: the hit points go back to a line of text`, file: 'src/ui/main.ts', from: `  put('[data-php]', (el) => (el.textContent = \`HP \${Math.ceil(ch.hp)} / \${maxHp(ch)}\`));`, to: `  put('[data-php]', (el) => (el.textContent = \`\${Math.ceil(ch.hp)} / \${maxHp(ch)} HP\`));` },
+  { name: `fight view: the prayer value appears only when a prayer is on`, file: 'src/ui/main.ts', from: `  put('[data-prayerval]', (el) => (el.textContent = \`Prayer \${ch.prayerPoints} / \${maxPrayerPoints(ch)}\`));`, to: `  put('[data-prayerval]', (el) => (el.textContent = ch.prayers.length ? \`Prayer \${ch.prayerPoints} / \${maxPrayerPoints(ch)}\` : ''));` },
+  { name: `fight view: your attack bar does not count down`, file: 'src/ui/main.ts', from: `\`Attack \${(Math.max(0, c.playerMs) / 1000).toFixed(1)} s\``, to: `'Attack'` },
+  { name: `fight view: the monster's attack bar never names the special`, file: 'src/ui/main.ts', from: `\${c.special ? m.effect!.name : 'Attack'} \${(Math.max(0, c.monsterMs) / 1000).toFixed(1)} s`, to: `Attack \${(Math.max(0, c.monsterMs) / 1000).toFixed(1)} s` },
+  { name: `fight view: the duplicate prayer bar comes back to the Prayer box`, file: 'src/ui/main.ts', from: `<span class="dim"><span data-prayerpts></span> points</span>`, to: `<span class="dim"><span data-prayerpts></span> points</span><span class="bar slim"><span data-prayerbar></span></span>` },
+  { name: `fight view: the bars go back into the narrow equipment column`, file: 'src/ui/main.ts', from: `          <div class="herobars">`, to: `          <div class="heroleft">` },
+  { name: `fight view: a bar is too short to hold its value`, file: 'index.html', from: `.statbar{position:relative;align-self:stretch;height:26px`, to: `.statbar{position:relative;align-self:stretch;height:6px` },
+  { name: `fight view: a bar's value takes no contrast against the fill`, file: 'index.html', from: `color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75)`, to: `color:#000;text-shadow:none;unused:0 1px 2px rgba(0,0,0,.75)` },
+  { name: `fight view: the hero bars no longer span the box`, file: 'index.html', from: `.herobars { flex: 1 1 100%; order: 1; }`, to: `.herobars { flex: 0 1 172px; order: 1; }` },
 ];
 
 function runAudit(): number {

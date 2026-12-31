@@ -25,7 +25,9 @@ The areas come from the designer's area table (D44). Each lists its monsters fro
 | soot_choked_grotto | Soot-Choked Grotto | Normal to Hard | 22 | tunnel_rat, cave_goblin, hobgoblin, stone_ogre, deep_troll, cavern_wyrm | - |
 | harrowfen_reedlands | Harrowfen Reedlands | Hard | 40 | mire_crab, bog_toad, reed_stalker, drowned_pikeman, fen_hag, swamp_hydra | - |
 
-The fight view (D42) has the fight area in two boxes. Yours: on the left the equipment slots (icons only, click one to see what you can wear there and swap it, with the plain list of what fits; the Equipment page has the icon menu of D78) with your hit points and attack bar under them; on the right your combat numbers. The monster's box is on the right. Under them the fight log is a narrow column and the loot box is wide and as tall as the log.
+The fight view (D42) has the fight area in two boxes. Yours: on the left the equipment slots (icons only, click one to see what you can wear there and swap it, with the plain list of what fits; the Equipment page has the icon menu of D78) on the right your combat numbers, and under both, running the width of the box, your three bars. The monster's box is on the right. Under them the fight log is a narrow column and the loot box is wide and as tall as the log.
+
+**The bars (D108).** Every bar in the fight view carries its own value inside it, centred, one bar to a line, so nothing has to be read off a separate line of text: yours are hit points, prayer points and your attack, the monster's are its hit points and its attack. The prayer bar is always there, empty at zero, so the window does not change height when a prayer is switched on. An attack bar fills towards the next swing and its value counts the seconds down to it; the monster's reads the name of the special attack instead of "Attack" when one is coming (D106).
 
 ## Bosses
 

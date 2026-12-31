@@ -105,6 +105,17 @@ try {
   await click('[data-fight="chicken"]');
   await page.waitForTimeout(4500);
   check('combat: the fight log has lines', (await page.locator('#log li').count()) >= 2);
+  // D108: every bar carries its own value, inside the bar, one bar to a line
+  check('fight view: your three bars read HP, Prayer and Attack, each with its value inside it', /^HP \d+ \/ \d+$/.test(await text('.herobars .statbar.hp .val'))
+    && /^Prayer \d+ \/ \d+$/.test(await text('.herobars .statbar.prayer .val')) && /^Attack \d+\.\d s$/.test(await text('.herobars .statbar.atk .val')),
+    `${await text('.herobars .statbar.hp .val')} | ${await text('.herobars .statbar.prayer .val')} | ${await text('.herobars .statbar.atk .val')}`);
+  check('fight view: the monster has the same two bars with their values inside', /^HP \d+ \/ \d+$/.test(await text('.fighter.foe .statbar.hp .val')) && /^Attack \d+\.\d s$/.test(await text('.fighter.foe .statbar.atk .val')));
+  check('fight view: the prayer bar is on screen with no prayer switched on', await page.locator('.herobars .statbar.prayer').isVisible() && (await page.locator('.prayerbox .boxhead .bar').count()) === 0);
+  check('fight view: a bar is wide enough to read and the hero bars span the box', (await page.evaluate(() => {
+    const hp = document.querySelector('.herobars .statbar.hp') as HTMLElement | null;
+    const box = document.querySelector('.fighter.hero') as HTMLElement | null;
+    return hp && box ? hp.getBoundingClientRect().width / box.getBoundingClientRect().width : 0;
+  })) > 0.8);
   check('weakness: the fight view names the chicken\'s weakness and the kind of the worn sword (D72)', /Weak to\s*Slashing/.test(await text('.fighter.foe')) && /Your attack/.test(await text('.fighter.foe')), (await text('.fighter.foe')).slice(0, 300));
   check('ability bar: a new character has only Power Strike (Second Wind needs Attack 5), on key 1', (await page.locator('.abilitybar button[data-ability]').count()) === 1);
   await page.keyboard.press('1');
