@@ -766,15 +766,25 @@ const M: Mutation[] = [
   { name: `numbers: the sell panel rounds the amount it is asking about`, file: 'src/ui/main.ts', from: `\`Sell \${exactNum(sellQty)} for \${exactNum(sellQty * it.value)} coins\``, to: `\`Sell \${fmtNum(sellQty)} for \${fmtNum(sellQty * it.value)} coins\`` },
   { name: `offline: time away is worth a full hour again`, file: 'src/data/constants.ts', from: `export const OFFLINE_SHARE = 0.7;`, to: `export const OFFLINE_SHARE = 1;` },
   { name: `offline: the share is kinder`, file: 'src/data/constants.ts', from: `export const OFFLINE_SHARE = 0.7;`, to: `export const OFFLINE_SHARE = 0.9;` },
-  { name: `offline: the share is never applied`, file: 'src/core/offline.ts', from: `  const creditedMs = Math.round(bankedMs * OFFLINE_SHARE);`, to: `  const creditedMs = bankedMs;` },
-  { name: `offline: the share is applied twice`, file: 'src/core/offline.ts', from: `  const creditedMs = Math.round(bankedMs * OFFLINE_SHARE);`, to: `  const creditedMs = Math.round(bankedMs * OFFLINE_SHARE * OFFLINE_SHARE);` },
+  { name: `offline: the share is never applied`, file: 'src/core/offline.ts', from: `  const creditedMs = Math.round(bankedMs * offlineShare(state));`, to: `  const creditedMs = bankedMs;` },
+  { name: `offline: the share is applied twice`, file: 'src/core/offline.ts', from: `  const creditedMs = Math.round(bankedMs * offlineShare(state));`, to: `  const creditedMs = Math.round(bankedMs * offlineShare(state) * offlineShare(state));` },
   { name: `offline: the share is applied before the cap instead of after`, file: 'src/core/offline.ts', from: `  const bankedMs = Math.min(awayMs, capMs);
-  const creditedMs = Math.round(bankedMs * OFFLINE_SHARE);`, to: `  const bankedMs = Math.min(awayMs, capMs);
-  const creditedMs = Math.min(Math.round(awayMs * OFFLINE_SHARE), capMs);` },
+  const creditedMs = Math.round(bankedMs * offlineShare(state));`, to: `  const bankedMs = Math.min(awayMs, capMs);
+  const creditedMs = Math.min(Math.round(awayMs * offlineShare(state)), capMs);` },
   { name: `offline: every return is reported as capped`, file: 'src/core/away.ts', from: `capped: r.awayMs > r.bankedMs,`, to: `capped: r.awayMs > r.creditedMs,` },
   { name: `offline: the away report does not say what the rate was`, file: 'src/ui/main.ts', from: `  const shareNote = a.bankedMs > a.creditedMs ? \` That is \${formatDuration(a.bankedMs / 1000)} away at \${a.sharePercent}%, the rate while the game is closed.\` : '';
 `, to: `` },
   { name: `offline: the report shows the banked time as progress`, file: 'src/ui/main.ts', from: `\${formatDuration(a.creditedMs / 1000)} of progress.`, to: `\${formatDuration(a.bankedMs / 1000)} of progress.` },
+  { name: `shop: the offline share cap allows parity with active play`, file: 'src/data/constants.ts', from: `export const OFFLINE_SHARE_CAP = 0.9;`, to: `export const OFFLINE_SHARE_CAP = 1;` },
+  { name: `shop: the offline share cap is not applied`, file: 'src/core/rules.ts', from: `  return Math.min(share, OFFLINE_SHARE_CAP);`, to: `  return share;` },
+  { name: `shop: Shop rows do not raise the offline share`, file: 'src/core/rules.ts', from: `  for (const id of state.account.unlocks) share += UNLOCK_BY_ID[id]?.offlineShare ?? 0;`, to: `  for (const id of state.account.unlocks) share += 0;` },
+  { name: `shop: Restful Sleep gives twice what it says`, file: 'src/data/unlocks.ts', from: `{ id: 'restful', name: 'Restful Sleep', offlineShare: 0.05,`, to: `{ id: 'restful', name: 'Restful Sleep', offlineShare: 0.1,` },
+  { name: `shop: Restful Sleep can be bought without Longer Rest`, file: 'src/data/unlocks.ts', from: `maxCount: 4, requires: 'rest' },`, to: `maxCount: 4 },` },
+  { name: `shop: Restful Sleep can be bought without limit`, file: 'src/data/unlocks.ts', from: `offlineShare: 0.05, price: 5000, priceGrowth: 1.7, maxCount: 4`, to: `offlineShare: 0.05, price: 5000, priceGrowth: 1.7` },
+  { name: `shop: the Restful Sleep row does not say what it gives`, file: 'src/data/unlocks.ts', from: `  if (u.offlineShare) parts.push(\`+\${Math.round(u.offlineShare * 100)}% of the offline rate\`);
+`, to: `` },
+  { name: `offline: catch-up ignores the bought share and uses the baseline`, file: 'src/core/offline.ts', from: `  const creditedMs = Math.round(bankedMs * offlineShare(state));`, to: `  const creditedMs = Math.round(bankedMs * 0.7);` },
+  { name: `offline: the away report shows the baseline share, not the bought one`, file: 'src/core/away.ts', from: `sharePercent: Math.round(offlineShare(state) * 100)`, to: `sharePercent: 70` },
 ];
 
 function runAudit(): number {

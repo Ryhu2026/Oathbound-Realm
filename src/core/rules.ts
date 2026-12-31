@@ -1,7 +1,7 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
 import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, type Ability } from '../data/abilities';
 import { PRAYER_BY_ID, prayerWorks, type Prayer } from '../data/prayers';
-import { PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
+import { PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, OFFLINE_SHARE, OFFLINE_SHARE_CAP, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
 import { ITEM_BY_ID, type AttackType, type CombatStyle, type EquipmentStats } from '../data/items';
 import { SPELL_BY_ID, type Spell } from '../data/spells';
 import { MONSTER_BY_ID, type Monster } from '../data/monsters';
@@ -13,6 +13,13 @@ export function offlineCapHours(state: GameState): number {
   let hours = BASE_OFFLINE_HOURS;
   for (const id of state.account.unlocks) hours += UNLOCK_BY_ID[id]?.offlineHours ?? 0;
   return hours;
+}
+
+/** What an hour away is worth against an hour played: the baseline share plus Shop rows, never past the cap (D103, D104). */
+export function offlineShare(state: GameState): number {
+  let share = OFFLINE_SHARE;
+  for (const id of state.account.unlocks) share += UNLOCK_BY_ID[id]?.offlineShare ?? 0;
+  return Math.min(share, OFFLINE_SHARE_CAP);
 }
 
 /** How many times the account bought a row (D41). */

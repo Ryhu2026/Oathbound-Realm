@@ -1,11 +1,11 @@
 // The while-you-were-away report (D23): what each character did during the time credited by offline catch-up.
-import { OFFLINE_SHARE } from '../data/constants';
+
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { SKILLS, SKILL_BY_ID } from '../data/skills';
 import { describeActivity } from './activity';
 import type { CatchUpResult } from './offline';
-import { offlineCapHours } from './rules';
+import { offlineCapHours, offlineShare } from './rules';
 import type { GameState } from './state';
 import { levelForXp } from './xp';
 
@@ -59,5 +59,5 @@ export function awaySummary(state: GameState, r: CatchUpResult): AwaySummary {
       waiting: ch.loot.length,
     };
   });
-  return { awayMs: r.awayMs, bankedMs: r.bankedMs, creditedMs: r.creditedMs, sharePercent: Math.round(OFFLINE_SHARE * 100), capHours: offlineCapHours(state), capped: r.awayMs > r.bankedMs, characters };
+  return { awayMs: r.awayMs, bankedMs: r.bankedMs, creditedMs: r.creditedMs, sharePercent: Math.round(offlineShare(state) * 100), capHours: offlineCapHours(state), capped: r.awayMs > r.bankedMs, characters };
 }

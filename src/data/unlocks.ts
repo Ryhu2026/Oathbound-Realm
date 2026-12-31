@@ -8,6 +8,8 @@ export interface Unlock {
   name: string;
   /** Extra offline hours on top of BASE_OFFLINE_HOURS. */
   offlineHours?: number;
+  /** Added to OFFLINE_SHARE, up to OFFLINE_SHARE_CAP: what an hour away is worth (D104). */
+  offlineShare?: number;
   /** Extra character slots on top of BASE_CHARACTER_SLOTS. */
   characterSlots?: number;
   /** Extra Bank slots on top of BASE_BANK_SLOTS (D24). */
@@ -27,6 +29,7 @@ export interface Unlock {
 export const UNLOCKS: readonly Unlock[] = [
   { id: 'bank_slot', name: 'Bank Slot', bankSlots: 1, price: 40, priceGrowth: 1.08 },
   { id: 'rest', name: 'Longer Rest', offlineHours: 2, price: 3000, priceGrowth: 1.6, maxCount: 4 },
+  { id: 'restful', name: 'Restful Sleep', offlineShare: 0.05, price: 5000, priceGrowth: 1.7, maxCount: 4, requires: 'rest' },
   { id: 'auto_eat', name: 'Auto-eat', autoEat: true, price: 20000 },
   { id: 'character_1', name: 'Extra Character Slot', characterSlots: 1, price: 5000 },
 ];
@@ -36,6 +39,7 @@ export function effectText(u: Unlock): string {
   const parts: string[] = [];
   if (u.bankSlots) parts.push(`+${u.bankSlots} Bank slot${u.bankSlots === 1 ? '' : 's'}`);
   if (u.offlineHours) parts.push(`+${u.offlineHours} offline hours`);
+  if (u.offlineShare) parts.push(`+${Math.round(u.offlineShare * 100)}% of the offline rate`);
   if (u.characterSlots) parts.push(`+${u.characterSlots} character slot${u.characterSlots === 1 ? '' : 's'}`);
   if (u.autoEat) parts.push(`auto-eat below ${AUTO_EAT_PERCENT}% HP`);
   return parts.join(', ');

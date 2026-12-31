@@ -55,10 +55,11 @@ Upgrades are rows in `src/data/unlocks.ts`, sold in the Shop for coins (D32). A 
 |---|---|---|---|---|
 | bank_slot | Bank Slot | +1 Bank slot | 40 | - |
 | rest | Longer Rest | +2 offline hours | 3000 | - |
+| restful | Restful Sleep | +5% of the offline rate | 5000 | rest |
 | auto_eat | Auto-eat | auto-eat below 50% HP | 20000 | - |
 | character_1 | Extra Character Slot | +1 character slot | 5000 | - |
 
-The Bank Slot row is repeatable (D41): it gives one Bank slot each time and stays on sale. The price column is the first purchase; each one after costs 1.08 times the last, rounded (`priceGrowth` in `src/data/unlocks.ts`, placeholder numbers). The Longer Rest row is repeatable too (D63), but only 4 times: +2 offline hours each, so +8 hours at most, and each purchase costs 1.6 times the last (3000, 4800, 7680, 12288; `maxCount` in `src/data/unlocks.ts`). Once all 4 are bought the row reads "All bought". Every other row is bought once. A new account has `BASE_BANK_SLOTS` (25) slots.
+The Bank Slot row is repeatable (D41): it gives one Bank slot each time and stays on sale. The price column is the first purchase; each one after costs 1.08 times the last, rounded (`priceGrowth` in `src/data/unlocks.ts`, placeholder numbers). The Longer Rest row is repeatable too (D63), but only 4 times: +2 offline hours each, so +8 hours at most, and each purchase costs 1.6 times the last (3000, 4800, 7680, 12288; `maxCount` in `src/data/unlocks.ts`). Once all 4 are bought the row reads "All bought". Restful Sleep is repeatable 4 times as well (D104), needs Longer Rest first, and raises the offline share by 5 points each (70% to 90%, which is `OFFLINE_SHARE_CAP`), at 1.7 times the last price (5000, 8500, 14450, 24565). It can never reach 100%: an hour away is always worth less than an hour played. Every other row is bought once. A new account has `BASE_BANK_SLOTS` (25) slots.
 
 ## Measurement
 

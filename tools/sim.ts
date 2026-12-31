@@ -7,7 +7,7 @@
 //   npm run sim -- --fights            idle fights against every monster at several levels
 //   npm run sim -- --combat           time to combat skill levels when an idle character always fights the best monster it survives
 //   npm run sim -- --offline-check      offline catch-up against the same time played live
-import { OFFLINE_SHARE } from '../src/data/constants';
+
 import { ACTIONS, ACTION_BY_ID } from '../src/data/actions';
 import { ITEMS } from '../src/data/items';
 import { SKILLS } from '../src/data/skills';
@@ -15,7 +15,8 @@ import { newGame, type GameState } from '../src/core/state';
 import { createCharacter, equip, startAction, startFight } from '../src/core/commands';
 import { emptyReport, tick } from '../src/core/tick';
 import { catchUp } from '../src/core/offline';
-import { characterSlots, maxHp as maxHpOf, offlineCapHours, skillLevel, weaponOf } from '../src/core/rules';
+import { OFFLINE_SHARE } from '../src/data/constants';
+import { characterSlots, maxHp as maxHpOf, offlineCapHours, offlineShare, skillLevel, weaponOf } from '../src/core/rules';
 import { totalXpForLevel, xpToNext } from '../src/core/xp';
 import { MONSTERS } from '../src/data/monsters';
 
@@ -43,14 +44,14 @@ function readback(s: GameState): string {
 }
 
 function offlineCheck(): void {
-  console.log(`offline check: catch-up vs live play, same start, plan = chop Normal Tree. Away time is worth ${OFFLINE_SHARE * 100}% (D103), so catch-up over T must equal live play over ${OFFLINE_SHARE} T`);
+  console.log(`offline check: catch-up vs live play, same start, plan = chop Normal Tree. Away time is worth ${OFFLINE_SHARE * 100}% without Shop rows (D103, D104), so catch-up over T must equal live play over ${OFFLINE_SHARE} T`);
   let bad = 0;
   for (const hours of [0.5, 1, 6, 12, 20]) {
     const live = newGame(T0);
     const away = newGame(T0);
     startAction(live, 'c1', ACTIONS[0].id);
     startAction(away, 'c1', ACTIONS[0].id);
-    const liveMs = Math.round(Math.min(hours, offlineCapHours(live)) * 3600 * 1000 * OFFLINE_SHARE);
+    const liveMs = Math.round(Math.min(hours, offlineCapHours(live)) * 3600 * 1000 * offlineShare(live));
     for (let t = 0; t < liveMs; t += 50) tick(live, 50, { active: true });
     const r = catchUp(away, T0 + hours * 3600 * 1000);
     const a = live.characters[0].skillXp.woodcutting;
@@ -69,7 +70,7 @@ function offlineCheck(): void {
       startFight(g, 'c1', 'duck');
     }
     const awayMs = hours * 3600 * 1000;
-    const liveMs = Math.round(Math.min(awayMs, offlineCapHours(live) * 3600 * 1000) * OFFLINE_SHARE);
+    const liveMs = Math.round(Math.min(awayMs, offlineCapHours(live) * 3600 * 1000) * offlineShare(live));
     for (let t = 0; t < liveMs; t += 50) tick(live, 50, { active: false });
     catchUp(away, T0 + awayMs);
     const same = JSON.stringify([live.characters, live.account.bank, live.rng]) === JSON.stringify([away.characters, away.account.bank, away.rng]);

@@ -200,8 +200,9 @@ try {
   // Shop
   await page.keyboard.press('6');
   await page.waitForTimeout(200);
-  check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]:not([data-shoprow^="gear:"])').count()) === 4 && (await page.locator('[data-buy][disabled]').count()) >= 1);
+  check('shop: key 6 opens the Shop with every row and a disabled Buy', (await page.locator('[data-shoprow]:not([data-shoprow^="gear:"])').count()) === 5 && (await page.locator('[data-buy][disabled]').count()) >= 1);
   check('shop: the upgrades are cards and the Bank slot icon is the Buy button with a plus badge', (await page.locator('.shopcard').count()) >= 7 && (await page.locator('button.shopbuy[data-buy="bank_slot"] .plusbadge').count()) === 1);
+  check('shop (D104): a Restful Sleep row that needs Longer Rest first', /Restful Sleep/.test(await text('[data-shoprow="restful"]')) && /\+5% of the offline rate/.test(await text('[data-shoprow="restful"]')) && /Longer Rest/.test(await text('[data-shoprow="restful"]')));
   check('shop: one Longer Rest row, +2 offline hours, bought 0 of 4, and no Longer Rest I or II', /Longer Rest/.test(await text('[data-shoprow="rest"]')) && /\+2 offline hours · bought 0 of 4/.test(await text('[data-shoprow="rest"]')) && !/Rest I\b|Rest II/.test(await text('#page')), await text('[data-shoprow="rest"]'));
 
   // Goals page

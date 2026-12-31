@@ -34,7 +34,7 @@ import { setAmmo, setSpell, buyGear, setFocus } from '../src/core/commands';
 import { offerBones, setPrayer, buyAbility, setAbilitySlot, eat, setFood, renameCharacter, deleteCharacter, startAction, createCharacter, startFight, stopAction, equip, unequip, useAbility, collectLoot } from '../src/core/commands';
 import { bankCount } from '../src/core/loot';
 import { catchUp } from '../src/core/offline';
-import { boostedLevel, maxPrayerPoints, prayerIntervalMs, prayerDrainPerSecond, regenIntervalMs, abilityUnlocked, barAbilities, playerHitChance, killXp, accuracyRating, averageHit, damageReduction, reducedDamage, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
+import { offlineShare, boostedLevel, maxPrayerPoints, prayerIntervalMs, prayerDrainPerSecond, regenIntervalMs, abilityUnlocked, barAbilities, playerHitChance, killXp, accuracyRating, averageHit, damageReduction, reducedDamage, defenceRating, equipmentTotals, monsterDps, playerDps, combatLevel, offlineCapHours, characterSlots, sessionActive, saveKeyFor, maxHp, skillLevel, playerMaxHit, hitChance, playerAttackMs } from '../src/core/rules';
 import { serialize, deserialize } from '../src/core/save';
 import { xpToNext, totalXpForLevel, levelForXp } from '../src/core/xp';
 import { pushEvent, type GameEvent } from '../src/core/events';
@@ -1697,6 +1697,23 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('shop: a fifth Longer Rest is refused and nothing is charged', (() => { const c = rr.account.bank.coins; const r = buyUnlock(rr, 'rest'); return !r.ok && r.reason === 'all bought' && rr.account.bank.coins === c && ownedCount(rr, 'rest') === 4 && offlineCapHours(rr) - baseHours === 8; })());
   check('shop: Longer Rest costs 3000 then 1.6 times more each time', unlockPrice(restRow, 0) === 3000 && unlockPrice(restRow, 1) === 4800 && unlockPrice(restRow, 3) === 12288 && restRow.maxCount === 4);
   check('shop page: a fully bought capped row reads All bought and says bought N of the limit', /u\.maxCount !== undefined \? 'All bought' : 'Owned'/.test(ui) && /bought \$\{count\} of \$\{u\.maxCount\}/.test(ui));
+  // D104: Restful Sleep buys the offline share up, four times, never to parity
+  const sleepRow = UNLOCK_BY_ID.restful;
+  const sl = newGame(T); sl.account.bank.coins = 1_000_000;
+  check('shop (D104): Restful Sleep needs Longer Rest first', (() => { const r = buyUnlock(sl, 'restful'); return !r.ok && r.reason === 'needs Longer Rest first' && offlineShare(sl) === C.OFFLINE_SHARE; })());
+  check('shop (D104): a new account is on the baseline share', offlineShare(newGame(T)) === C.OFFLINE_SHARE && sleepRow.requires === 'rest' && sleepRow.maxCount === 4);
+  buyUnlock(sl, 'rest');
+  const shares: number[] = [];
+  for (let i = 0; i < 4; i++) { check(`shop (D104): Restful Sleep purchase ${i + 1} works and costs ${unlockPrice(sleepRow, i)}`, buyUnlock(sl, 'restful').ok); shares.push(Math.round(offlineShare(sl) * 100)); }
+  check('shop (D104): each Restful Sleep adds 5 points, 70% up to 90%', shares.join() === '75,80,85,90' && Math.round(C.OFFLINE_SHARE_CAP * 100) === 90, shares.join());
+  check('shop (D104): a fifth Restful Sleep is refused and the share stays at the cap', (() => { const c = sl.account.bank.coins; const r = buyUnlock(sl, 'restful'); return !r.ok && r.reason === 'all bought' && sl.account.bank.coins === c && offlineShare(sl) === C.OFFLINE_SHARE_CAP; })());
+  check('shop (D104): the cap holds even if more rows were somehow owned', (() => { const x = newGame(T); x.account.unlocks = ['rest', 'restful', 'restful', 'restful', 'restful', 'restful', 'restful']; return offlineShare(x) === C.OFFLINE_SHARE_CAP; })());
+  check('shop (D104): the share is always below an hour played, so active time is never matched', C.OFFLINE_SHARE_CAP < 1 && C.OFFLINE_SHARE < C.OFFLINE_SHARE_CAP);
+  check('shop (D104): the row says what it gives', effectText(sleepRow) === '+5% of the offline rate' && sleepRow.offlineShare === 0.05);
+  check('shop (D104): catch-up and the away report both follow the bought share', (() => {
+    const g = newGame(T); g.account.unlocks = ['rest', 'restful', 'restful']; g.characters[0].plan = { kind: 'action', actionId: 'mine_copper' };
+    const r = catchUp(g, T + 3600_000); const a = awaySummary(g, r);
+    return a.sharePercent === 80 && r.creditedMs === Math.round(r.bankedMs * 0.8); })());
   check('shop: the old Longer Rest I and II rows are gone', !UNLOCK_BY_ID.rest_1 && !UNLOCK_BY_ID.rest_2);
   const m16 = JSON.parse(serialize(newGame(T))); m16.version = 16; m16.account.unlocks = ['rest_1', 'bank_slot'];
   const m16b = JSON.parse(serialize(newGame(T))); m16b.version = 16; m16b.account.unlocks = ['rest_1', 'rest_2', 'auto_eat'];
