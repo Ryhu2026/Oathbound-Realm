@@ -5,9 +5,9 @@ import { SEEDS, SEED_BY_ITEM } from '../data/farming';
 import { EFFECT_BY_ID } from '../data/effects';
 import { BONES, PRAYERS, prayerWorks } from '../data/prayers';
 import { ABILITIES, ABILITY_BAR_SLOTS, kindText, unlockText } from '../data/abilities';
-import { actionsOf, ACTIONS, ACTION_BY_ID, ACTION_GROUPS, failChance, METALS, metalOf } from '../data/actions';
+import { actionsOf, ACTIONS, ACTION_BY_ID, ACTION_GROUPS, failChance, perfectCookChance, METALS, metalOf } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
-import { ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_WARN_PERCENT, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
+import { PERFECT_COOK_MAX, ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_WARN_PERCENT, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
 import { COMBAT_EFFECT } from '../data/milestones';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, isSellable, weaponLevel, weaponSkill, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
@@ -292,7 +292,7 @@ function renderSkillPage(ch: Char, skillId: string): void {
         <span class="bar"><span data-prog="${a.id}"></span></span>
         ${a.rare?.length ? `<span class="rare small" data-rare="${a.id}">Rare: ${a.rare.map((r) => `${ITEM_BY_ID[r.item]?.name ?? r.item} (${+(r.chance * 100).toFixed(2)}%)`).join(', ')}</span>` : ''}
         <span class="owned">${a.outputs.map((o) => `${iconHtml(ITEM_ICON[o.item], ITEM_BY_ID[o.item].name, 18)} <b data-bank="${o.item}"></b> ${ITEM_BY_ID[o.item].name} in bank`).join(' · ')}</span>
-        <span class="foot"><span>${a.risk !== undefined ? `${Math.round(failChance(a, lvl) * 100)}% to fail · ` : ''}${a.outputs.length ? `+${stacksText(a.outputs)}` : 'Prayer XP'}</span><span data-state="${a.id}"></span></span>
+        <span class="foot"><span>${a.risk !== undefined ? `${Math.round(failChance(a, lvl) * 100)}% to fail · ` : ''}${a.skill === 'cooking' ? `${Math.round(perfectCookChance(a, lvl) * 100)}% perfect · ` : ''}${a.outputs.length ? `+${stacksText(a.outputs)}` : 'Prayer XP'}</span><span data-state="${a.id}"></span></span>
       </button>`;
     })
     .join('');
@@ -332,6 +332,7 @@ function fuelPanel(ch: Char): string {
   };
   const now = chosen && bankCount(state, chosen) < 1 ? `<span class="bad">out of ${ITEM_BY_ID[chosen].name}, cooking plainly until you have some</span>` : '';
   return `<section class="panel fuelbox"><h3>The fire <span class="dim small">one log per cook, for more XP. Never needed: with none, a cook still gives its plain XP.</span> ${now}</h3>
+    <p class="dim small">A perfect cook gives two helpings from one go. Every recipe has the chance, and it grows the further you are above the level it asks for, up to ${Math.round(PERFECT_COOK_MAX * 100)}%.</p>
     <div class="fuels">${[null, ...FUELS.map((f) => f.id)].map(tile).join('')}</div></section>`;
 }
 

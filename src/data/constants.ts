@@ -74,6 +74,14 @@ export const COMBAT_LEVEL_MELEE_WEIGHT = 0.325;
 export const LOOT_SLOTS = 20;
 
 
+/**
+ * A perfect cook (D111): a cooking action has this chance to come out twice. It is the chance at the recipe's own
+ * level, and it grows by PERFECT_COOK_PER_LEVEL for every level above it, never past PERFECT_COOK_MAX. Placeholders (D6).
+ */
+export const PERFECT_COOK_BASE = 0.05;
+export const PERFECT_COOK_PER_LEVEL = 0.004;
+export const PERFECT_COOK_MAX = 0.25;
+
 /** A risky action (thieving) fails with its `risk` chance, which falls by this much per level above its requirement and never below FAIL_MIN (D52). */
 export const FAIL_DROP_PER_LEVEL = 0.01;
 export const FAIL_MIN = 0.05;

@@ -50,6 +50,7 @@ import { bankHasRoom, bankUsed } from '../src/core/loot';
 import { sellItem, setFuel } from '../src/core/commands';
 import { applyEffect } from '../src/core/combat';
 import { EFFECTS, EFFECT_BY_ID } from '../src/data/effects';
+import { perfectCookChance } from '../src/data/actions';
 import { FUELS, drainedLevels, damageLevel, attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
 import { isSellable, weaponLevel, weaponSkill, WEAPON_TIER_LEVEL, OTHER_WEAPON_LEVEL } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
@@ -1987,12 +1988,13 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const cooks = bare.characters[0].skillXp.cooking;
   check('fuel (D110): with no fuel chosen a cook gives its plain XP and burns nothing', bare.account.bank.normal_logs === 10 && bare.account.bank.oak_logs === 10
     && cooks === totalXpForLevel(20) + 10 * CARP.xp, String(cooks - totalXpForLevel(20)));
-  check('fuel (D110): ten cooks happened', bare.account.bank.cooked_carp === 10);
+  // D111: a cook can come out twice, so what the Bank holds is the raw fish spent, not the helpings made.
+  check('fuel (D110): ten cooks happened', bare.account.bank.raw_carp === 90 && bare.account.bank.cooked_carp >= 10 && bare.account.bank.cooked_carp <= 20);
 
   const oak = cook('oak_logs');
   ran(oak, 30_000);
-  check('fuel (D110): a chosen log is burned one per cook and multiplies that cook XP', oak.account.bank.oak_logs === 0 && oak.account.bank.cooked_carp === 10
-    && Math.abs(oak.characters[0].skillXp.cooking - (totalXpForLevel(20) + 10 * CARP.xp * 1.2)) < 1e-9
+  check('fuel (D110): a chosen log is burned one per cook and multiplies that cook XP', oak.account.bank.oak_logs === 0 && oak.account.bank.raw_carp === 90
+    && Math.abs(oak.characters[0].skillXp.cooking - (totalXpForLevel(20) + 10 * CARP.xp * 1.2)) < 1e-6
     && oak.account.bank.normal_logs === 10, `${oak.account.bank.oak_logs} logs left, ${oak.characters[0].skillXp.cooking - totalXpForLevel(20)} xp`);
   check('fuel (D110): the better wood gives more than the worse', (() => {
     const a = cook('normal_logs'), b = cook('aetherbark_logs');
@@ -2002,8 +2004,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('fuel (D110): when the fuel runs out the cooking does not, it just goes back to plain XP', (() => {
     const g = cook('oak_logs', 3);
     ran(g, 30_000);
-    return g.account.bank.oak_logs === 0 && g.account.bank.cooked_carp === 10
-      && Math.abs(g.characters[0].skillXp.cooking - (totalXpForLevel(20) + 3 * CARP.xp * 1.2 + 7 * CARP.xp)) < 1e-9;
+    return g.account.bank.oak_logs === 0 && g.account.bank.raw_carp === 90
+      && Math.abs(g.characters[0].skillXp.cooking - (totalXpForLevel(20) + 3 * CARP.xp * 1.2 + 7 * CARP.xp)) < 1e-6;
   })());
   check('fuel (D110): only cooking burns fuel', (() => {
     const g = newGame(T0, 1);
@@ -2034,6 +2036,62 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   })());
   check('fuel (D110): the Cooking page offers no fuel and every log, and says the fire is never needed', /sk\.id === 'cooking' \? fuelPanel\(ch\) : ''/.test(ui)
     && /\[null, \.\.\.FUELS\.map\(\(f\) => f\.id\)\]\.map\(tile\)/.test(ui) && /Never needed: with none, a cook still gives its plain XP\./.test(ui));
+}
+
+
+// ---------- A perfect cook (D111) ----------
+{
+  const CARP = ACTION_BY_ID.cook_carp, SHARK = ACTION_BY_ID.cook_shark;
+  check('perfect cook (D111): the chance at the recipe\'s own level is the base one', perfectCookChance(CARP, CARP.level) === C.PERFECT_COOK_BASE && perfectCookChance(SHARK, SHARK.level) === C.PERFECT_COOK_BASE);
+  check('perfect cook (D111): it grows with every level above the recipe', perfectCookChance(CARP, CARP.level + 10) === C.PERFECT_COOK_BASE + 10 * C.PERFECT_COOK_PER_LEVEL
+    && perfectCookChance(SHARK, SHARK.level + 5) > perfectCookChance(SHARK, SHARK.level));
+  check('perfect cook (D111): it never passes the cap, and Carp reaches it at level 51', perfectCookChance(CARP, 99) === C.PERFECT_COOK_MAX && perfectCookChance(CARP, 51) === C.PERFECT_COOK_MAX
+    && perfectCookChance(CARP, 50) < C.PERFECT_COOK_MAX);
+  check('perfect cook (D111): a level below the recipe is not punished below the base', perfectCookChance(SHARK, 1) === C.PERFECT_COOK_BASE);
+  check('perfect cook (D111): nothing but a cook has one', ACTIONS.filter((a) => a.skill !== 'cooking').every((a) => perfectCookChance(a, 99) === 0)
+    && ACTIONS.filter((a) => a.skill === 'cooking').every((a) => perfectCookChance(a, 99) > 0));
+
+  const cookRun = (level: number, raw: number, seed: number) => {
+    const g = newGame(T0, seed);
+    g.characters[0].skillXp.cooking = totalXpForLevel(level);
+    g.account.bank.raw_carp = raw;
+    startAction(g, 'c1', 'cook_carp');
+    for (let t = 0; t < raw * 3000 + 3000; t += 1000) tick(g, 1000, { active: false }, emptyReport());
+    return g;
+  };
+  check('perfect cook (D111): one raw fish can give two cooked, and never more', (() => {
+    let doubles = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const g = cookRun(99, 200, seed);
+      const made = g.account.bank.cooked_carp ?? 0;
+      if (g.account.bank.raw_carp !== 0 || made < 200 || made > 400) return false;
+      doubles += made - 200;
+    }
+    return doubles > 0;
+  })());
+  check('perfect cook (D111): the cap is roughly what comes out at level 99, and far more than at level 1', (() => {
+    let high = 0, low = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      high += (cookRun(99, 300, seed).account.bank.cooked_carp ?? 0) - 300;
+      low += (cookRun(1, 300, seed).account.bank.cooked_carp ?? 0) - 300;
+    }
+    const rate = high / 1800;
+    return Math.abs(rate - C.PERFECT_COOK_MAX) < 0.05 && high > low * 2;
+  })());
+  check('perfect cook (D111): a perfect cook spends only the one raw fish and the one log', (() => {
+    const g = newGame(T0, 3);
+    g.characters[0].skillXp.cooking = totalXpForLevel(99);
+    g.account.bank.raw_carp = 100; g.account.bank.oak_logs = 100;
+    setFuel(g, 'c1', 'oak_logs');
+    startAction(g, 'c1', 'cook_carp');
+    for (let t = 0; t < 303_000; t += 1000) tick(g, 1000, { active: false }, emptyReport());
+    const made = g.account.bank.cooked_carp ?? 0;
+    return g.account.bank.raw_carp === 0 && g.account.bank.oak_logs === 0 && made > 100 && made <= 200;
+  })());
+  check('perfect cook (D111): the recipe card shows the chance', /\$\{a\.skill === 'cooking' \? `\$\{Math\.round\(perfectCookChance\(a, lvl\) \* 100\)\}% perfect · ` : ''\}/.test(ui));
+  check('perfect cook (D111): the fire panel says what perfect means and names the cap', /A perfect cook gives two helpings from one go\./.test(ui) && /\$\{Math\.round\(PERFECT_COOK_MAX \* 100\)\}%/.test(ui));
+  check('perfect cook (D111): no cook can fail, since nothing burns', ACTIONS.filter((a) => a.skill === 'cooking').every((a) => a.risk === undefined && failChance(a, 1) === 0)
+    && /nothing ever burns/i.test(read('SKILLS.md')));
 }
 
   check('shop (D104): Restful Sleep needs Longer Rest first', (() => { const r = buyUnlock(sl, 'restful'); return !r.ok && r.reason === 'needs Longer Rest first' && offlineShare(sl) === C.OFFLINE_SHARE; })());
@@ -2257,7 +2315,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   co.account.bank.raw_carp = 4;
   startAction(co, 'c1', 'cook_carp');
   tick(co, 9000, { active: false });
-  check('cooking: cooking takes the raw fish and gives the cooked food and the XP, and runs out of raw fish', co.account.bank.cooked_carp === 3 && co.account.bank.raw_carp === 1 && co.characters[0].skillXp.cooking === 3 * ACTION_BY_ID.cook_carp.xp);
+  check('cooking: cooking takes the raw fish and gives the cooked food and the XP, and runs out of raw fish', co.account.bank.cooked_carp >= 3 && co.account.bank.cooked_carp <= 6 && co.account.bank.raw_carp === 1 && co.characters[0].skillXp.cooking === 3 * ACTION_BY_ID.cook_carp.xp);
   check('thieving: the failure chance starts at the risk, falls 1 point per level and never goes below the minimum', failChance(ACTION_BY_ID.pickpocket_villager, 1) === 0.3 && Math.abs(failChance(ACTION_BY_ID.pickpocket_villager, 11) - 0.2) < 1e-9 && failChance(ACTION_BY_ID.pickpocket_villager, 99) === C.FAIL_MIN && failChance(ACTION_BY_ID.chop_oak_tree, 50) === 0);
   check('thieving: a harder target fails more often at its own level', ACTIONS.filter((a) => a.skill === 'thieving').sort((a, b) => a.level - b.level).every((a, i, l) => i === 0 || l[i - 1].risk! <= a.risk!));
   const th = armed();

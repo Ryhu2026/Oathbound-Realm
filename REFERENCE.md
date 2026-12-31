@@ -35,6 +35,9 @@ Every constant, with the table that holds it. The audit checks each value here a
 | COMBAT_LEVEL_BASE_WEIGHT | 0.25 | Weight of Defence + Hitpoints in the combat level (D16) |
 | COMBAT_LEVEL_MELEE_WEIGHT | 0.325 | Weight of Attack + Strength in the combat level (D16) |
 | RARE_DROP_CHANCE | 0.1 | A drop with a chance below this is rare and raises a notice (D22) |
+| PERFECT_COOK_BASE | 0.05 | Chance a cook comes out twice at the recipe's own level (D111) |
+| PERFECT_COOK_PER_LEVEL | 0.004 | How much that chance grows per level above the recipe (D111) |
+| PERFECT_COOK_MAX | 0.25 | The most a perfect cook chance can reach (D111) |
 | FAIL_DROP_PER_LEVEL | 0.01 | A risky action's failure chance falls this much per level above its requirement (D52) |
 | FAIL_MIN | 0.05 | A risky action never fails less often than this (D52) |
 | PRAYER_DRAIN_UNIT_SECONDS | 36 | A prayer with drain value d loses a prayer point every 36 / d seconds in a fight; values add (D50) |

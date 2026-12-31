@@ -1,7 +1,7 @@
 // The one simulation step (D2). The browser game, the simulator and offline catch-up all call this.
 import { markReport, recordStats } from './stats';
 import { checkGoals } from './goals';
-import { ACTIONS, ACTION_BY_ID, failChance } from '../data/actions';
+import { ACTIONS, ACTION_BY_ID, failChance, perfectCookChance } from '../data/actions';
 import { nextRandom } from './rng';
 import { SKILLS } from '../data/skills';
 import { SEED_BY_ITEM, UNWATERED_SPEED } from '../data/farming';
@@ -102,9 +102,18 @@ function stepCharacter(state: GameState, ch: Character, dtMs: number, report: Ti
       state.rng = next;
       if (roll < failChance(action, skillLevel(ch, action.skill))) continue;
     }
+    // D111: a cook can come out perfect and give twice what it should. Only Cooking rolls, so no other skill's
+    // random numbers move. The second helping needs no Bank slot, since the first already filled one.
+    let perfect = false;
+    if (action.skill === 'cooking') {
+      const [roll, next] = nextRandom(state.rng);
+      state.rng = next;
+      perfect = roll < perfectCookChance(action, skillLevel(ch, action.skill));
+    }
     for (const s of action.outputs) {
-      add(bank, s.item, s.qty);
-      credit(report, ch.id, 'items', s.item, s.qty);
+      const qty = perfect ? s.qty * 2 : s.qty;
+      add(bank, s.item, qty);
+      credit(report, ch.id, 'items', s.item, qty);
     }
     rollRareFinds(state, ch, action.rare, report);
     // D110: a cook burns the chosen log if the Bank holds one, and the better the wood the more XP it gives.

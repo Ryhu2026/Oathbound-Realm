@@ -143,7 +143,7 @@ const M: Mutation[] = [
   { name: 'ui: slots are not clickable', file: 'src/ui/main.ts', from: 'data-slot="${slot}" title="${SLOT_NAME[slot]}: empty. Click to choose an item"', to: 'title="${SLOT_NAME[slot]}: empty. Click to choose an item"' },
   { name: 'monsters: a loot line changes without the docs', file: 'src/data/monsters.ts', from: "chance: 0.05, min: 1, max: 1", to: "chance: 0.5, min: 1, max: 1" },
   { name: 'tick: delete the XP grant', file: 'src/core/tick.ts', from: '    add(ch.skillXp, action.skill, xp);\n', to: '' },
-  { name: 'tick: delete outputs into the bank', file: 'src/core/tick.ts', from: '      add(bank, s.item, s.qty);\n', to: '' },
+  { name: 'tick: delete outputs into the bank', file: 'src/core/tick.ts', from: '      add(bank, s.item, qty);\n', to: '' },
   { name: 'tick: delete input consumption', file: 'src/core/tick.ts', from: '    for (const s of action.inputs) bank[s.item] -= s.qty;\n', to: '' },
   { name: 'tick: delete the wait for missing inputs', file: 'src/core/tick.ts', from: 'if (!action.inputs.every((s) => (bank[s.item] ?? 0) >= s.qty) || !bankHasRoom(state, action.outputs, action.inputs)) {', to: 'if (false) {' },
   { name: 'tick: only one completion per step', file: 'src/core/tick.ts', from: 'while (ch.action.progressMs >= durationMs) {', to: 'if (ch.action.progressMs >= durationMs) {' },
@@ -883,6 +883,21 @@ const M: Mutation[] = [
   { name: `fuel: an old save keeps no fuel field at all`, file: 'src/core/save.ts', from: `    for (const c of old.characters) c.fuel = null;`, to: `` },
   { name: `fuel: the Cooking page offers no fire at all`, file: 'src/ui/main.ts', from: `\${sk.id === 'cooking' ? fuelPanel(ch) : ''}`, to: `` },
   { name: `fuel: the fire offers no way back to cooking bare`, file: 'src/ui/main.ts', from: `[null, ...FUELS.map((f) => f.id)].map(tile)`, to: `FUELS.map((f) => f.id).map(tile)` },
+  { name: `perfect cook: the base chance is richer than it says`, file: 'src/data/constants.ts', from: `export const PERFECT_COOK_BASE = 0.05;`, to: `export const PERFECT_COOK_BASE = 0.2;` },
+  { name: `perfect cook: the chance does not grow with levels`, file: 'src/data/constants.ts', from: `export const PERFECT_COOK_PER_LEVEL = 0.004;`, to: `export const PERFECT_COOK_PER_LEVEL = 0;` },
+  { name: `perfect cook: the cap is lifted`, file: 'src/data/constants.ts', from: `export const PERFECT_COOK_MAX = 0.25;`, to: `export const PERFECT_COOK_MAX = 1;` },
+  { name: `perfect cook: the cap is never applied`, file: 'src/data/actions.ts', from: `  return Math.min(PERFECT_COOK_MAX, PERFECT_COOK_BASE + PERFECT_COOK_PER_LEVEL * Math.max(0, level - a.level));`, to: `  return PERFECT_COOK_BASE + PERFECT_COOK_PER_LEVEL * Math.max(0, level - a.level);` },
+  { name: `perfect cook: a level below the recipe is punished`, file: 'src/data/actions.ts', from: `Math.max(0, level - a.level));`, to: `level - a.level);` },
+  { name: `perfect cook: every skill gets one, not only cooking`, file: 'src/data/actions.ts', from: `  if (a.skill !== 'cooking') return 0;`, to: `` },
+  { name: `perfect cook: it never happens`, file: 'src/core/tick.ts', from: `      perfect = roll < perfectCookChance(action, skillLevel(ch, action.skill));`, to: `      perfect = false;` },
+  { name: `perfect cook: it always happens`, file: 'src/core/tick.ts', from: `      perfect = roll < perfectCookChance(action, skillLevel(ch, action.skill));`, to: `      perfect = true;` },
+  { name: `perfect cook: a perfect cook gives three helpings`, file: 'src/core/tick.ts', from: `      const qty = perfect ? s.qty * 2 : s.qty;`, to: `      const qty = perfect ? s.qty * 3 : s.qty;` },
+  { name: `perfect cook: a perfect cook gives nothing extra`, file: 'src/core/tick.ts', from: `      const qty = perfect ? s.qty * 2 : s.qty;`, to: `      const qty = s.qty;` },
+  { name: `perfect cook: every skill rolls for one, so the other skills' numbers move`, file: 'src/core/tick.ts', from: `    if (action.skill === 'cooking') {
+      const [roll, next] = nextRandom(state.rng);`, to: `    if (true) {
+      const [roll, next] = nextRandom(state.rng);` },
+  { name: `perfect cook: the recipe card does not say how often it happens`, file: 'src/ui/main.ts', from: `\${a.skill === 'cooking' ? \`\${Math.round(perfectCookChance(a, lvl) * 100)}% perfect · \` : ''}`, to: `` },
+  { name: `perfect cook: the fire panel does not explain it`, file: 'src/ui/main.ts', from: `    <p class="dim small">A perfect cook gives two helpings from one go.`, to: `    <p class="dim small">Nothing to say here.</p><p hidden>A perfect cook gives two helpings from one go.` },
 ];
 
 function runAudit(): number {

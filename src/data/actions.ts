@@ -1,7 +1,7 @@
 // Skill actions table (SKILLS.md). One row per thing a character can do in a skill. Skills and actions are the first slice (D13); numbers are placeholders (D6).
 
 import { tierActions, PLACEHOLDER_TIERS, tierId } from './tiers';
-import { FAIL_DROP_PER_LEVEL, FAIL_MIN } from './constants';
+import { PERFECT_COOK_BASE, PERFECT_COOK_MAX, PERFECT_COOK_PER_LEVEL, FAIL_DROP_PER_LEVEL, FAIL_MIN } from './constants';
 
 export interface ItemStack {
   item: string;
@@ -237,6 +237,15 @@ export const ACTION_GROUPS: Record<string, readonly { id: string; name: string }
 export function failChance(a: SkillAction, level: number): number {
   if (a.risk === undefined) return 0;
   return Math.max(FAIL_MIN, a.risk - FAIL_DROP_PER_LEVEL * Math.max(0, level - a.level));
+}
+
+/**
+ * The chance a cook comes out twice (D111): PERFECT_COOK_BASE at the recipe's own level, growing with every level
+ * above it, capped at PERFECT_COOK_MAX. Nothing but Cooking has one, so every other action returns 0.
+ */
+export function perfectCookChance(a: SkillAction, level: number): number {
+  if (a.skill !== 'cooking') return 0;
+  return Math.min(PERFECT_COOK_MAX, PERFECT_COOK_BASE + PERFECT_COOK_PER_LEVEL * Math.max(0, level - a.level));
 }
 
 export const ACTION_BY_ID: Record<string, SkillAction> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
