@@ -920,7 +920,7 @@ const M: Mutation[] = [
   { name: `pace: an unfocused style no longer splits the pool evenly`, file: 'src/core/rules.ts', from: `  return { skills: [...all], share: TRAINING_POOL / all.length };`, to: `  return { skills: [...all], share: 1 };` },
   { name: `pace: an unfocused style gets the whole pool into every skill`, file: 'src/core/rules.ts', from: `  return { skills: [...all], share: TRAINING_POOL / all.length };`, to: `  return { skills: [...all], share: TRAINING_POOL };` },
   { name: `pace: the Chicken is worth a Necromancer`, file: 'src/data/monsters.ts', from: `{ id: 'chicken', name: 'Chicken', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'slash', attack: 'slash', xp: 5`, to: `{ id: 'chicken', name: 'Chicken', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'slash', attack: 'slash', xp: 105` },
-  { name: `pace: every monster is worth far more, so a skill comes in a third of the time`, file: 'src/data/monsters.ts', from: `{ id: 'necromancer', name: 'Necromancer'`, to: `{ id: 'necromancer', name: 'Necromancer', xpBoost: 3` },
+  { name: `pace: the best monster is worth three times what it says, so a skill comes far too fast`, file: 'src/data/monsters.ts', from: `xp: 105`, to: `xp: 315` },
   { name: `pace: the simulator cripples the character it measures`, file: 'tools/sim.ts', from: `      for (const k of STYLE_TRAINING[combatStyle(ch)]) if (k !== focus) ch.skillXp[k] = totalXpForLevel(lvl);`, to: `` },
   { name: `pace: the simulator has no mode for the pace at all`, file: 'tools/sim.ts', from: `function combatPace(): void {`, to: `function combatPaceUnused(): void {` },
 ];

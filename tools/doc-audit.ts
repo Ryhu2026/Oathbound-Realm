@@ -53,6 +53,7 @@ import { EFFECTS, EFFECT_BY_ID } from '../src/data/effects';
 import { perfectCookChance } from '../src/data/actions';
 import { nextRandom } from '../src/core/rng';
 import { ARMOUR_WEAKNESS, STYLE_OF_ATTACK, type ArmourClass, type AttackType } from '../src/data/items';
+import { tierItems } from '../src/data/tiers';
 import { defenceAgainst, defenceShare, FUELS, drainedLevels, damageLevel, attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
 import { isSellable, weaponLevel, weaponSkill, WEAPON_TIER_LEVEL, OTHER_WEAPON_LEVEL } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
@@ -2132,6 +2133,11 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     && defenceShare('melee', 'crush') === 1 && defenceShare('melee', 'stab') === 1 && defenceShare('melee', 'magic') === C.DEFENCE_WEAK_SHARE
     && defenceShare('ranged', 'slash') === C.DEFENCE_WEAK_SHARE && defenceShare('ranged', 'crush') === C.DEFENCE_WEAK_SHARE && defenceShare('ranged', 'stab') === C.DEFENCE_WEAK_SHARE);
   check('armour (D112): the share is a quarter, well under a half, so the triangle is sharp', C.DEFENCE_WEAK_SHARE === 0.25 && C.DEFENCE_WEAK_SHARE < 0.5);
+  check('armour (D112): the placeholder tier generator builds melee armour too, for the day it is switched on', (() => {
+    const src = read('src/data/tiers.ts');
+    return /\{ slot: piece as Exclude<Equipment\['slot'\], 'weapon'>, stats, armour: 'melee' \}/.test(src)
+      && tierItems().every((i) => !i.equipment || i.equipment.slot === 'weapon' || i.equipment.armour === 'melee');
+  })());
   check('armour (D112): every piece of armour in the game declares a class, and all of them are melee for now', (() => {
     const worn = ITEMS.filter((i) => i.equipment && i.equipment.slot !== 'weapon');
     return worn.length > 40 && worn.every((i) => i.equipment!.slot !== 'weapon' && i.equipment!.armour === 'melee');
@@ -2156,7 +2162,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('armour (D112): a monster rolls against the rating for the blow it deals', /hitChance\(m\.accuracy, defenceAgainst\(ch, m\.attack\)\)/.test(read('src/core/combat.ts')));
   check('armour (D112): no fight changes today, because every monster attacks with slash and every piece is melee armour', MONSTERS.every((m) => m.attack === 'slash')
     && ITEMS.every((i) => !i.equipment || i.equipment.slot === 'weapon' || defenceShare(i.equipment.armour, 'slash') === 1));
-  check('armour (D112): the Equipment page shows the rating against each of the five blows and names the weak one', /Defence vs \$\{t\}/.test(ui)
+  check('armour (D112): the Equipment page shows the rating against each of the five blows and names the weak one', /\(\['slash', 'crush', 'stab', 'ranged', 'magic'\] as AttackType\[\]\)\.map\(\(t\) => row\(`Defence vs \$\{t\}`/.test(ui)
     && /your armour is weak to \$\{t\}: it keeps \$\{Math\.round\(DEFENCE_WEAK_SHARE \* 100\)\}% of its defence/.test(ui));
   check('armour (D112): the document carries the triangle as a table', (() => {
     const rows = tableUnder(read('COMBAT.md'), 'Armour classes');
