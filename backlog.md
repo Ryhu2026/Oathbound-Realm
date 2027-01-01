@@ -115,9 +115,9 @@ The designer agreed the order on 2026-12-29: one system at a time, after the bal
 4. **Area equipment sets (P49)**
    - Open: a set bonus for gear found in one area.
    - Now: none.
-5. **Ranged defence and effectiveness tables (P46)**
-   - Open: what is strong or weak against what.
-   - Now: ranged works like melee for defence.
+5. **Ranged defence and effectiveness tables (P46)** — built (D112)
+   - Open: hide and robe armour, and monsters that do not all attack with slash. Until both land the triangle changes no fight, and doing either alone is worse than doing neither.
+   - Now: every piece of armour has a class, and it keeps a quarter of its defence against the style that beats it — ranged beats magic armour, magic beats melee armour, melee beats ranged armour. A monster rolls against the rating for the blow it deals.
 6. **Special abilities**
    - Open: abilities bought in the Shop or dropped by bosses; which ones.
    - Now: the unlock rules exist; no ability uses them.
