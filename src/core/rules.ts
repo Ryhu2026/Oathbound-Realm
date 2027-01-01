@@ -1,8 +1,8 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
 import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, type Ability } from '../data/abilities';
 import { PRAYER_BY_ID, prayerWorks, type Prayer } from '../data/prayers';
-import { PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, OFFLINE_SHARE, OFFLINE_SHARE_CAP, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
-import { ITEMS, ITEM_BY_ID, type AttackType, type CombatStyle, type EquipmentStats } from '../data/items';
+import { DEFENCE_WEAK_SHARE, PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, OFFLINE_SHARE, OFFLINE_SHARE_CAP, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
+import { ITEMS, ITEM_BY_ID, ARMOUR_WEAKNESS, STYLE_OF_ATTACK, type ArmourClass, type AttackType, type CombatStyle, type EquipmentStats } from '../data/items';
 import { SPELL_BY_ID, type Spell } from '../data/spells';
 import { MONSTER_BY_ID, type Monster } from '../data/monsters';
 import { EFFECT_BY_ID } from '../data/effects';
@@ -219,9 +219,31 @@ export function accuracyRating(ch: Character): number {
   return boostedLevel(ch, STYLE_SKILLS[combatStyle(ch)].accuracy) + ACCURACY_PAD + equipmentTotals(ch).accuracy;
 }
 
-/** Defence rating: Defence level + ACCURACY_PAD + the defence of worn equipment (D19). */
+/**
+ * How much of its defence a piece of armour brings against one kind of blow (D112): all of it, unless the blow is of
+ * the style its class is weak to, and then DEFENCE_WEAK_SHARE of it.
+ */
+export function defenceShare(armour: ArmourClass, against: AttackType): number {
+  return ARMOUR_WEAKNESS[armour] === STYLE_OF_ATTACK[against] ? DEFENCE_WEAK_SHARE : 1;
+}
+
+/**
+ * Defence rating against one kind of blow (D19, D112): Defence level + ACCURACY_PAD + what each worn piece brings
+ * against that blow. Every piece in the game is melee armour today, so this is the old single rating against a sword
+ * and a quarter of it against a spell; hide and robes will make the other two classes matter.
+ */
+export function defenceAgainst(ch: Character, against: AttackType): number {
+  let worn = 0;
+  for (const id of Object.values(ch.equipment)) {
+    const e = id ? ITEM_BY_ID[id]?.equipment : undefined;
+    if (e && e.slot !== 'weapon') worn += e.stats.defence * defenceShare(e.armour, against);
+  }
+  return boostedLevel(ch, 'defence') + ACCURACY_PAD + worn;
+}
+
+/** Defence rating against an ordinary melee blow, which is what every monster deals today (D19, D112). */
 export function defenceRating(ch: Character): number {
-  return boostedLevel(ch, 'defence') + ACCURACY_PAD + equipmentTotals(ch).defence;
+  return defenceAgainst(ch, 'slash');
 }
 
 /** Chance to hit: attacker's accuracy rating / (accuracy rating + defender's defence rating) (D14, D19). */

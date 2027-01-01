@@ -82,6 +82,12 @@ export const PERFECT_COOK_BASE = 0.05;
 export const PERFECT_COOK_PER_LEVEL = 0.004;
 export const PERFECT_COOK_MAX = 0.25;
 
+/**
+ * What a piece of armour keeps against the attacking style its class is weak to (D112): a quarter, the sharp triangle
+ * the designer chose. Against the other two styles a piece brings all of its defence. Placeholder (D6).
+ */
+export const DEFENCE_WEAK_SHARE = 0.25;
+
 /** A risky action (thieving) fails with its `risk` chance, which falls by this much per level above its requirement and never below FAIL_MIN (D52). */
 export const FAIL_DROP_PER_LEVEL = 0.01;
 export const FAIL_MIN = 0.05;

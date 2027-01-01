@@ -57,7 +57,7 @@ export function tierItems(): Item[] {
       const stats = weapon
         ? { damage: Math.max(1, Math.floor((6 + 2 * k) * weapon.damage + 0.5)), accuracy: 12 + 4 * k, defence: 0, reduction: 0 }
         : { damage: 0, accuracy: 0, defence: DEFENCE_PER_TIER[piece] * t.n, reduction: Math.ceil((DEFENCE_PER_TIER[piece] * t.n) / 2) };
-      const equipment: Equipment = weapon ? { slot: 'weapon', stats, speedSeconds: weapon.speed, attack: weapon.attack } : { slot: piece as Exclude<Equipment['slot'], 'weapon'>, stats };
+      const equipment: Equipment = weapon ? { slot: 'weapon', stats, speedSeconds: weapon.speed, attack: weapon.attack } : { slot: piece as Exclude<Equipment['slot'], 'weapon'>, stats, armour: 'melee' };
       out.push({ id: `${id}_${piece}`, name: `Tier ${t.n} ${label}`, tag: weapon ? 'Weapon' : 'Armor', description: `A placeholder ${label.toLowerCase()} of tier ${t.n}. The designer will supply the real name.`, value: bar * (weapon ? weapon.valueBars : bars), equipment });
     }
   }

@@ -18,7 +18,11 @@ export interface EquipmentStats {
   damage: number;
   accuracy: number;
   defence: number;
-  /** Percent taken off every hit a monster lands on the wearer, added across all worn pieces and capped (D26). */
+  /**
+   * Percent taken off every hit a monster lands on the wearer, added across all worn pieces and capped (D26).
+   * One number whatever the blow: the armour class decides how much defence answers a blow (D112), this decides how
+   * much of what lands is shrugged off, and splitting both by type would charge the same idea twice.
+   */
   reduction: number;
 }
 
@@ -31,10 +35,21 @@ export type CombatStyle = 'melee' | 'ranged' | 'magic';
  */
 export type AttackType = 'slash' | 'crush' | 'stab' | 'ranged' | 'magic';
 
+/**
+ * Which of the three kinds a piece of armour is (D112). The triangle the designer set: ranged beats magic armour,
+ * magic beats melee armour, melee beats ranged armour. So each class is weak to exactly one attacking style and
+ * holds its full defence against the other two.
+ */
+export type ArmourClass = CombatStyle;
+export const ARMOUR_WEAKNESS: Record<ArmourClass, CombatStyle> = { melee: 'magic', ranged: 'melee', magic: 'ranged' };
+
+/** The styles an attack type belongs to: the three melee blows are all melee (D112). */
+export const STYLE_OF_ATTACK: Record<AttackType, CombatStyle> = { slash: 'melee', crush: 'melee', stab: 'melee', ranged: 'ranged', magic: 'magic' };
+
 /** A weapon also has an attack speed; every other slot does not. The union makes a weapon without a speed a type error. */
 export type Equipment =
   | { slot: 'weapon'; stats: EquipmentStats; speedSeconds: number; style?: Exclude<CombatStyle, 'melee'>; attack?: 'slash' | 'crush' | 'stab' }
-  | { slot: Exclude<EquipmentSlot, 'weapon'>; stats: EquipmentStats };
+  | { slot: Exclude<EquipmentSlot, 'weapon'>; stats: EquipmentStats; armour: ArmourClass };
 
 export interface Item {
   id: string;
@@ -70,7 +85,7 @@ const bow = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', 
 const staff = (damage: number, accuracy: number): Equipment => ({ slot: 'weapon', stats: { damage, accuracy, defence: 0, reduction: 0 }, speedSeconds: 3, style: 'magic' });
 
 /** Armor: no damage, no accuracy, only defence (D25). Placeholder numbers (D6). */
-const armor = (slot: Exclude<EquipmentSlot, 'weapon'>, defence: number): Equipment => ({ slot, stats: { damage: 0, accuracy: 0, defence, reduction: Math.ceil(defence / 2) } });
+const armor = (slot: Exclude<EquipmentSlot, 'weapon'>, defence: number, armour: ArmourClass = 'melee'): Equipment => ({ slot, stats: { damage: 0, accuracy: 0, defence, reduction: Math.ceil(defence / 2) }, armour });
 
 export const ITEMS: readonly Item[] = [
   { id: 'normal_logs', name: 'Normal Logs', tag: 'Logs', description: 'Plain timber from an ordinary tree.', value: 2, fuel: { xp: 1.1 } },

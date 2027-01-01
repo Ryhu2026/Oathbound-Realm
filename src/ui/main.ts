@@ -3,11 +3,12 @@
 // It renders state and calls core commands; it never changes state itself (D2).
 import { SEEDS, SEED_BY_ITEM } from '../data/farming';
 import { EFFECT_BY_ID } from '../data/effects';
+import type { AttackType } from '../data/items';
 import { BONES, PRAYERS, prayerWorks } from '../data/prayers';
 import { ABILITIES, ABILITY_BAR_SLOTS, kindText, unlockText } from '../data/abilities';
 import { actionsOf, ACTIONS, ACTION_BY_ID, ACTION_GROUPS, failChance, perfectCookChance, METALS, metalOf } from '../data/actions';
 import { AREAS, AREA_BY_ID, COMBAT_TABS } from '../data/areas';
-import { PERFECT_COOK_MAX, ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_WARN_PERCENT, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
+import { DEFENCE_WEAK_SHARE, PERFECT_COOK_MAX, ACCURACY_PAD, AUTO_EAT_PERCENT, NAME_MAX_LENGTH, AUTOSAVE_SECONDS, DAMAGE_REDUCTION_CAP, AWAY_REPORT_MIN_SECONDS, GAME_NAME, HP_PER_LEVEL, LOOT_SLOTS, NOTICE_HISTORY, SELL_WARN_PERCENT, STRENGTH_PER_MAX_HIT, TOAST_SECONDS, XP_RATE_WINDOW_SECONDS } from '../data/constants';
 import { COMBAT_EFFECT } from '../data/milestones';
 import { EQUIPMENT_SLOTS, ITEMS, ITEM_BY_ID, isSellable, weaponLevel, weaponSkill, type EquipmentSlot } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
@@ -28,7 +29,7 @@ import { bankCount, bankHasRoom, bankUsed } from '../core/loot';
 import { milestones, nextMilestone } from '../core/milestones';
 import { formatDuration, secondsToGo, xpPerHour, type XpSample } from '../core/rate';
 import { catchUp } from '../core/offline';
-import { FUELS, STYLE_TRAINING, trainingSplit, combatStyle, attackType, WEAKNESS_MULTIPLIER, weaknessMultiplier, playerMaxHitAgainst, chosenAmmo, chosenSpell, suppliesLeft, STYLE_SKILLS, boostedLevel, maxPrayerPoints, abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
+import { defenceAgainst, FUELS, STYLE_TRAINING, trainingSplit, combatStyle, attackType, WEAKNESS_MULTIPLIER, weaknessMultiplier, playerMaxHitAgainst, chosenAmmo, chosenSpell, suppliesLeft, STYLE_SKILLS, boostedLevel, maxPrayerPoints, abilityUnlocked, barAbilities, killXp, playerHitChance, ownedCount, autoEatUnlocked, needsActivePlay, accuracyRating, averageHit, bankSlots, characterSlots, combatLevel, damageReduction, defenceRating, equipmentTotals, hitChance, maxHp, playerMaxHit, offlineCapHours, playerAttackMs, saveKeyFor, sessionActive, skillLevel } from '../core/rules';
 import { deserialize, exportString, importString, serialize } from '../core/save';
 import { SAVE_SLOT_COUNT, slotKey, slotSummary, type SlotSummary } from '../core/slots';
 import { newGame, type GameState } from '../core/state';
@@ -714,7 +715,9 @@ function statsPanel(ch: Char): string {
   const row = (k: string, v: string, why: string) => `<dt>${k}</dt><dd><b>${v}</b> <span class="dim">${why}</span></dd>`;
   return `<h3>Your combat stats</h3><dl class="stats wide">
     ${row('Accuracy rating', String(accuracyRating(ch)), `${SKILL_BY_ID[accSkill].name} ${acc} + ${ACCURACY_PAD} base + ${g.accuracy} equipment`)}
-    ${row('Defence rating', String(defenceRating(ch)), `Defence ${def} + ${ACCURACY_PAD} base + ${g.defence} equipment`)}
+    ${row('Defence rating', String(defenceRating(ch)), `Defence ${def} + ${ACCURACY_PAD} base + ${g.defence} equipment, against an ordinary melee blow`)}
+    ${(['slash', 'crush', 'stab', 'ranged', 'magic'] as AttackType[]).map((t) => row(`Defence vs ${t}`, String(Math.round(defenceAgainst(ch, t))),
+      defenceAgainst(ch, t) < defenceRating(ch) ? `your armour is weak to ${t}: it keeps ${Math.round(DEFENCE_WEAK_SHARE * 100)}% of its defence` : 'your armour holds its full defence')).join('')}
     ${row('Damage reduction', `${damageReduction(ch)}%`, `${g.reduction}% from equipment, at most ${DAMAGE_REDUCTION_CAP}%`)}
     ${row('Damage roll', `1 – ${max}`, dmgWhy)}
     ${row('Average hit', averageHit(max).toFixed(1), 'when a hit lands')}

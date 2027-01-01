@@ -264,6 +264,20 @@ Usable only in a fight and only in an active session; each has its own cooldown,
 
 Power Strike (offensive): the next attack keeps its normal damage, and when it lands the monster staggers, so each of its next `amount` attacks comes `STAGGER_DELAY_MS` later. A swing that misses wastes it, and the cooldown runs either way. Second Wind (defensive): heals `amount` of maximum hit points at once, rounded up, and clears anything harmful on the character; it costs no food. Nothing harmful exists yet, so that part has nothing to clear until status effects are built.
 
+## Armour classes
+
+Every piece of armour belongs to one of three classes, and the triangle decides what it is weak to (D112): **ranged beats magic armour, magic beats melee armour, melee beats ranged armour.** A piece brings all of its defence against the two styles it answers and `DEFENCE_WEAK_SHARE` (a quarter) against the style that beats it. The three melee blows — slash, crush and stab — all count as melee here; the attack types still decide damage through a monster's weakness (D72), which is a separate thing.
+
+| Armour class | Weak to | Holds full defence against |
+|---|---|---|
+| melee | magic | slash, crush, stab, ranged |
+| ranged | melee | ranged, magic |
+| magic | ranged | slash, crush, stab, magic |
+
+A monster's attack type chooses which rating it is hitting against, so a spell-casting monster would meet a quarter of a plate wearer's armour. **Every piece in the game today is melee armour and every monster attacks with slash (D93), so the triangle changes no fight yet.** It bites when two things arrive: hide and robe sets, so there is something else to wear, and monsters whose attacks are not all slash. Until then this is the frame, and the Equipment page shows your rating against each of the five kinds so the difference is visible.
+
+Damage reduction stays one number whatever the blow: the class decides how much defence answers an attack, reduction decides how much of what lands is shrugged off, and splitting both by type would charge the same idea twice.
+
 ## Status effects
 
 Harmful effects a monster can put on a character during a fight. They live on the fight: stopping the fight, being defeated, or the monster being changed leaves the character clean, so nothing follows a character into gathering or into an offline night. Nothing applies them yet; the monsters that can, and how often, come next (P60).

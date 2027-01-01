@@ -52,7 +52,8 @@ import { applyEffect } from '../src/core/combat';
 import { EFFECTS, EFFECT_BY_ID } from '../src/data/effects';
 import { perfectCookChance } from '../src/data/actions';
 import { nextRandom } from '../src/core/rng';
-import { FUELS, drainedLevels, damageLevel, attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
+import { ARMOUR_WEAKNESS, STYLE_OF_ATTACK, type ArmourClass, type AttackType } from '../src/data/items';
+import { defenceAgainst, defenceShare, FUELS, drainedLevels, damageLevel, attackType, playerMaxHitAgainst, weaknessMultiplier, WEAKNESS_MULTIPLIER, trainingSplit, combatStyle, chosenSpell, chosenAmmo, suppliesLeft, bankSlots, ownedCount, autoEatUnlocked, needsActivePlay } from '../src/core/rules';
 import { isSellable, weaponLevel, weaponSkill, WEAPON_TIER_LEVEL, OTHER_WEAPON_LEVEL } from '../src/data/items';
 import { itemSources, itemUses } from '../src/core/itemfacts';
 
@@ -114,7 +115,7 @@ const REQUIRED_HEADINGS: Record<string, string[]> = {
   'README.md': ['How to play'],
   'SKILLS.md': ['XP curve', 'Skill list', 'Planned skills', 'Milestones', 'Smithing by metal', 'Actions'],
   'ITEMS.md': ['Item list', 'Item card', 'Food', 'Selling and the Bank', 'Slots', 'Equipment'],
-  'COMBAT.md': ['Rules', 'Areas', 'Bosses', 'Monsters', 'Loot tables', 'Active abilities', 'Status effects', 'Monster effects', 'Prayers'],
+  'COMBAT.md': ['Rules', 'Areas', 'Bosses', 'Monsters', 'Loot tables', 'Active abilities', 'Armour classes', 'Status effects', 'Monster effects', 'Prayers'],
   'PROGRESSION.md': ['Offline progress', 'Away report', 'Characters', 'Active play', 'Statistics', 'Goals', 'Unlocks', 'Measurement'],
   'REFERENCE.md': ['Constants', 'Formulas', 'Data tables'],
   'CLAUDE.md': ['The rule that matters most', 'Framework first', 'Release', 'Which document', 'Commands', 'File map', 'Before committing'],
@@ -613,7 +614,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     check('rules: a new character has accuracy and defence rating 1 + ACCURACY_PAD', accuracyRating(base) === 1 + C.ACCURACY_PAD && defenceRating(base) === 1 + C.ACCURACY_PAD);
     const bw = ITEM_BY_ID.bronze_sword.equipment!;
     check('rules: a worn weapon adds its accuracy to the accuracy rating, not the defence rating', accuracyRating(fm.characters[0]) === 1 + C.ACCURACY_PAD + bw.stats.accuracy && defenceRating(fm.characters[0]) === 1 + C.ACCURACY_PAD);
-    ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 1, accuracy: 2, defence: 7, reduction: 10 } } };
+    ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 1, accuracy: 2, defence: 7, reduction: 10 }, armour: 'melee' } };
     const t = newGame(T0);
     t.account.bank.test_armor = 1;
     equip(t, 'c1', 'test_armor');
@@ -640,7 +641,7 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     {
       // a monster's hits are rolled against YOUR defence rating (gear included): huge armor stops them, none does not
       const run = (defence: number) => {
-        ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence, reduction: 0 } } };
+        ITEM_BY_ID.test_armor = { id: 'test_armor', name: 'Test Armor', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence, reduction: 0 }, armour: 'melee'  } };
         const g = newGame(T0);
         g.account.bank.test_armor = 1;
         if (defence > 0) equip(g, 'c1', 'test_armor');
@@ -1407,8 +1408,8 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const g = newGame(T);
   const ch = g.characters[0];
   check('reduction: none when nothing is worn, a hit is unchanged', damageReduction(ch) === 0 && reducedDamage(ch, 7) === 7);
-  ITEM_BY_ID.test_red = { id: 'test_red', name: 'Test Red', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence: 0, reduction: 20 } } };
-  ITEM_BY_ID.test_red2 = { id: 'test_red2', name: 'Test Red 2', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'legs', stats: { damage: 0, accuracy: 0, defence: 0, reduction: 40 } } };
+  ITEM_BY_ID.test_red = { id: 'test_red', name: 'Test Red', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence: 0, reduction: 20 }, armour: 'melee'  } };
+  ITEM_BY_ID.test_red2 = { id: 'test_red2', name: 'Test Red 2', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'legs', stats: { damage: 0, accuracy: 0, defence: 0, reduction: 40 }, armour: 'melee'  } };
   g.account.bank.test_red = 1;
   equip(g, 'c1', 'test_red');
   check('reduction: worn percentages take that share off a hit, rounded', damageReduction(ch) === 20 && reducedDamage(ch, 10) === 8 && reducedDamage(ch, 3) === 2);
@@ -2113,6 +2114,54 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   })());
   check('perfect cook (D111): no cook can fail, since nothing burns', ACTIONS.filter((a) => a.skill === 'cooking').every((a) => a.risk === undefined && failChance(a, 1) === 0)
     && /nothing ever burns/i.test(read('SKILLS.md')));
+}
+
+
+// ---------- Armour classes and the triangle (D112) ----------
+{
+  const BLOWS: AttackType[] = ['slash', 'crush', 'stab', 'ranged', 'magic'];
+  check('armour (D112): the triangle is the designer\'s — ranged beats magic armour, magic beats melee, melee beats ranged', ARMOUR_WEAKNESS.magic === 'ranged'
+    && ARMOUR_WEAKNESS.melee === 'magic' && ARMOUR_WEAKNESS.ranged === 'melee');
+  check('armour (D112): each class is weak to exactly one style and answers the other two in full', (['melee', 'ranged', 'magic'] as ArmourClass[]).every((cls) => {
+    const weak = BLOWS.filter((b) => defenceShare(cls, b) < 1);
+    const full = BLOWS.filter((b) => defenceShare(cls, b) === 1);
+    return weak.every((b) => defenceShare(cls, b) === C.DEFENCE_WEAK_SHARE) && weak.every((b) => STYLE_OF_ATTACK[b] === ARMOUR_WEAKNESS[cls])
+      && full.every((b) => STYLE_OF_ATTACK[b] !== ARMOUR_WEAKNESS[cls]) && weak.length + full.length === BLOWS.length;
+  }));
+  check('armour (D112): the three melee blows are one style, so melee armour is weak to all of magic and none of them', defenceShare('melee', 'slash') === 1
+    && defenceShare('melee', 'crush') === 1 && defenceShare('melee', 'stab') === 1 && defenceShare('melee', 'magic') === C.DEFENCE_WEAK_SHARE
+    && defenceShare('ranged', 'slash') === C.DEFENCE_WEAK_SHARE && defenceShare('ranged', 'crush') === C.DEFENCE_WEAK_SHARE && defenceShare('ranged', 'stab') === C.DEFENCE_WEAK_SHARE);
+  check('armour (D112): the share is a quarter, well under a half, so the triangle is sharp', C.DEFENCE_WEAK_SHARE === 0.25 && C.DEFENCE_WEAK_SHARE < 0.5);
+  check('armour (D112): every piece of armour in the game declares a class, and all of them are melee for now', (() => {
+    const worn = ITEMS.filter((i) => i.equipment && i.equipment.slot !== 'weapon');
+    return worn.length > 40 && worn.every((i) => i.equipment!.slot !== 'weapon' && i.equipment!.armour === 'melee');
+  })());
+
+  const dressed = (defence: number) => {
+    const g = newGame(T0, 1);
+    g.account.bank.steel_body = 1;
+    equip(g, 'c1', 'steel_body');
+    void defence;
+    return g.characters[0];
+  };
+  const wearer = dressed(0);
+  const bare = newGame(T0, 1).characters[0];
+  const plate = ITEM_BY_ID.steel_body.equipment!.stats.defence;
+  check('armour (D112): a plate holds all of its defence against a sword and a quarter of it against a spell', defenceAgainst(wearer, 'slash') === defenceAgainst(bare, 'slash') + plate
+    && defenceAgainst(wearer, 'magic') === defenceAgainst(bare, 'magic') + plate * C.DEFENCE_WEAK_SHARE
+    && defenceAgainst(wearer, 'ranged') === defenceAgainst(wearer, 'slash'));
+  check('armour (D112): bare skin is the same against every blow, since only armour has a class', BLOWS.every((b) => defenceAgainst(bare, b) === defenceAgainst(bare, 'slash')));
+  check('armour (D112): the plain defence rating is the one against an ordinary melee blow', defenceRating(wearer) === defenceAgainst(wearer, 'slash'));
+
+  check('armour (D112): a monster rolls against the rating for the blow it deals', /hitChance\(m\.accuracy, defenceAgainst\(ch, m\.attack\)\)/.test(read('src/core/combat.ts')));
+  check('armour (D112): no fight changes today, because every monster attacks with slash and every piece is melee armour', MONSTERS.every((m) => m.attack === 'slash')
+    && ITEMS.every((i) => !i.equipment || i.equipment.slot === 'weapon' || defenceShare(i.equipment.armour, 'slash') === 1));
+  check('armour (D112): the Equipment page shows the rating against each of the five blows and names the weak one', /Defence vs \$\{t\}/.test(ui)
+    && /your armour is weak to \$\{t\}: it keeps \$\{Math\.round\(DEFENCE_WEAK_SHARE \* 100\)\}% of its defence/.test(ui));
+  check('armour (D112): the document carries the triangle as a table', (() => {
+    const rows = tableUnder(read('COMBAT.md'), 'Armour classes');
+    return rows.length === 3 && rows.every(([cls, weak]) => ARMOUR_WEAKNESS[cls as ArmourClass] === weak);
+  })());
 }
 
   check('shop (D104): Restful Sleep needs Longer Rest first', (() => { const r = buyUnlock(sl, 'restful'); return !r.ok && r.reason === 'needs Longer Rest first' && offlineShare(sl) === C.OFFLINE_SHARE; })());

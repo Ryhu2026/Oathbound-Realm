@@ -117,9 +117,9 @@ const M: Mutation[] = [
   { name: 'items: change a tag without the docs', file: 'src/data/items.ts', from: "name: 'Copper Ore', tag: 'Ore'", to: "name: 'Copper Ore', tag: 'Metal'" },
   { name: 'planned: the placeholder page is unwired', file: 'src/ui/main.ts', from: 'renderPlannedPage(page);', to: 'renderSkillPage(ch, page);' },
   { name: 'rules: gear accuracy ignored in the accuracy rating', file: 'src/core/rules.ts', from: '+ ACCURACY_PAD + equipmentTotals(ch).accuracy;', to: '+ ACCURACY_PAD;' },
-  { name: 'rules: gear defence ignored in the defence rating', file: 'src/core/rules.ts', from: 'return boostedLevel(ch, \'defence\') + ACCURACY_PAD + equipmentTotals(ch).defence;', to: 'return boostedLevel(ch, \'defence\') + ACCURACY_PAD;' },
+  { name: 'rules: gear defence ignored in the defence rating', file: 'src/core/rules.ts', from: 'return boostedLevel(ch, \'defence\') + ACCURACY_PAD + worn;', to: 'return boostedLevel(ch, \'defence\') + ACCURACY_PAD;' },
   { name: 'rules: hit chance ignores the defender', file: 'src/core/rules.ts', from: 'return accuracy / (accuracy + defence);', to: 'return accuracy / (accuracy + 10);' },
-  { name: 'combat: the monster hits against the wrong rating', file: 'src/core/combat.ts', from: 'hitChance(m.accuracy, defenceRating(ch))', to: 'hitChance(m.accuracy, m.defence)' },
+  { name: 'combat: the monster hits against the wrong rating', file: 'src/core/combat.ts', from: 'hitChance(m.accuracy, defenceAgainst(ch, m.attack))', to: 'hitChance(m.accuracy, m.defence)' },
   { name: 'combat: you hit using the raw Attack level', file: 'src/core/combat.ts', from: 'playerHitChance(ch, m.defence)', to: "hitChance(skillLevel(ch, 'attack'), m.defence)" },
   { name: 'rules: armor stats are not summed', file: 'src/core/rules.ts', from: 't.defence += st.defence;', to: '' },
   { name: 'items: a weapon changes accuracy without the docs', file: 'src/data/items.ts', from: 'equipment: sword(4, 8)', to: 'equipment: sword(4, 9)' },
@@ -898,6 +898,22 @@ const M: Mutation[] = [
       const [roll, next] = nextRandom(state.rng);` },
   { name: `perfect cook: the recipe card does not say how often it happens`, file: 'src/ui/main.ts', from: `\${a.skill === 'cooking' ? \`\${Math.round(perfectCookChance(a, lvl) * 100)}% perfect · \` : ''}`, to: `` },
   { name: `perfect cook: the fire panel does not explain it`, file: 'src/ui/main.ts', from: `    <p class="dim small">A perfect cook gives two helpings from one go.`, to: `    <p class="dim small">Nothing to say here.</p><p hidden>A perfect cook gives two helpings from one go.` },
+  { name: `armour: the triangle is turned the wrong way`, file: 'src/data/items.ts', from: `export const ARMOUR_WEAKNESS: Record<ArmourClass, CombatStyle> = { melee: 'magic', ranged: 'melee', magic: 'ranged' };`, to: `export const ARMOUR_WEAKNESS: Record<ArmourClass, CombatStyle> = { melee: 'ranged', ranged: 'magic', magic: 'melee' };` },
+  { name: `armour: melee armour is weak to nothing`, file: 'src/data/items.ts', from: `{ melee: 'magic', ranged: 'melee', magic: 'ranged' }`, to: `{ melee: 'melee', ranged: 'melee', magic: 'ranged' }` },
+  { name: `armour: a stab counts as its own style, not melee`, file: 'src/data/items.ts', from: `export const STYLE_OF_ATTACK: Record<AttackType, CombatStyle> = { slash: 'melee', crush: 'melee', stab: 'melee', ranged: 'ranged', magic: 'magic' };`, to: `export const STYLE_OF_ATTACK: Record<AttackType, CombatStyle> = { slash: 'melee', crush: 'ranged', stab: 'magic', ranged: 'ranged', magic: 'magic' };` },
+  { name: `armour: the weak share is no weakness at all`, file: 'src/data/constants.ts', from: `export const DEFENCE_WEAK_SHARE = 0.25;`, to: `export const DEFENCE_WEAK_SHARE = 1;` },
+  { name: `armour: the triangle is mild rather than sharp`, file: 'src/data/constants.ts', from: `export const DEFENCE_WEAK_SHARE = 0.25;`, to: `export const DEFENCE_WEAK_SHARE = 0.75;` },
+  { name: `armour: every blow meets the weak share`, file: 'src/core/rules.ts', from: `  return ARMOUR_WEAKNESS[armour] === STYLE_OF_ATTACK[against] ? DEFENCE_WEAK_SHARE : 1;`, to: `  return DEFENCE_WEAK_SHARE;` },
+  { name: `armour: the class is ignored, so armour answers every blow in full`, file: 'src/core/rules.ts', from: `  return ARMOUR_WEAKNESS[armour] === STYLE_OF_ATTACK[against] ? DEFENCE_WEAK_SHARE : 1;`, to: `  return 1;` },
+  { name: `armour: worn pieces bring nothing to the rating`, file: 'src/core/rules.ts', from: `    if (e && e.slot !== 'weapon') worn += e.stats.defence * defenceShare(e.armour, against);`, to: `` },
+  { name: `armour: the share is never applied to a worn piece`, file: 'src/core/rules.ts', from: `worn += e.stats.defence * defenceShare(e.armour, against);`, to: `worn += e.stats.defence;` },
+  { name: `armour: the plain rating is taken against a spell`, file: 'src/core/rules.ts', from: `export function defenceRating(ch: Character): number {
+  return defenceAgainst(ch, 'slash');`, to: `export function defenceRating(ch: Character): number {
+  return defenceAgainst(ch, 'magic');` },
+  { name: `armour: a monster rolls against the wrong blow`, file: 'src/core/combat.ts', from: `hitChance(m.accuracy, defenceAgainst(ch, m.attack))`, to: `hitChance(m.accuracy, defenceAgainst(ch, 'slash'))` },
+  { name: `armour: a plate is secretly robes`, file: 'src/data/items.ts', from: `const armor = (slot: Exclude<EquipmentSlot, 'weapon'>, defence: number, armour: ArmourClass = 'melee')`, to: `const armor = (slot: Exclude<EquipmentSlot, 'weapon'>, defence: number, armour: ArmourClass = 'magic')` },
+  { name: `armour: the placeholder tiers wear no class of armour`, file: 'src/data/tiers.ts', from: `{ slot: piece as Exclude<Equipment['slot'], 'weapon'>, stats, armour: 'melee' }`, to: `{ slot: piece as Exclude<Equipment['slot'], 'weapon'>, stats, armour: 'ranged' }` },
+  { name: `armour: the Equipment page hides the five ratings`, file: 'src/ui/main.ts', from: `    \${(['slash', 'crush', 'stab', 'ranged', 'magic'] as AttackType[]).map((t) => row(\`Defence vs \${t}\`,`, to: `    \${([] as AttackType[]).map((t) => row(\`Defence vs \${t}\`,` },
 ];
 
 function runAudit(): number {

@@ -6,7 +6,7 @@ import { AUTO_EAT_PERCENT, COMBAT_LOG_LINES, LOOT_LOG_SIZE, MONSTER_RESPAWN_SECO
 import { ITEM_BY_ID } from '../data/items';
 import { MONSTER_BY_ID } from '../data/monsters';
 import { eatOne } from './food';
-import { combatStyle, chosenAmmo, chosenSpell, suppliesLeft, trainingSplit, STYLE_SKILLS, activePrayers, prayerIntervalMs, regenIntervalMs, needsActivePlay, playerHitChance, killXp, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel, weaknessMultiplier } from './rules';
+import { defenceAgainst, combatStyle, chosenAmmo, chosenSpell, suppliesLeft, trainingSplit, STYLE_SKILLS, activePrayers, prayerIntervalMs, regenIntervalMs, needsActivePlay, playerHitChance, killXp, autoEatUnlocked, accuracyRating, defenceRating, hitChance, reducedDamage, maxHp, playerAttackMs, playerMaxHit, skillLevel, weaknessMultiplier } from './rules';
 import { pushEvent } from './events';
 import { addLoot } from './loot';
 import { nextRandom } from './rng';
@@ -98,7 +98,7 @@ function monsterAttack(state: GameState, ch: Character, report: TickReport): voi
   const special = c.special;
   armMonster(state, c, m);
   stagger(c);
-  if (roll(state) >= hitChance(m.accuracy, defenceRating(ch))) {
+  if (roll(state) >= hitChance(m.accuracy, defenceAgainst(ch, m.attack))) {
     say(ch, `The ${m.name} ${special ? `misses you with ${m.effect!.name}` : 'misses you'}.`);
     return;
   }
