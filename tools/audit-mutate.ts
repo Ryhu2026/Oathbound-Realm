@@ -923,6 +923,13 @@ const M: Mutation[] = [
   { name: `pace: the best monster is worth three times what it says, so a skill comes far too fast`, file: 'src/data/monsters.ts', from: `xp: 105`, to: `xp: 315` },
   { name: `pace: the simulator cripples the character it measures`, file: 'tools/sim.ts', from: `      for (const k of STYLE_TRAINING[combatStyle(ch)]) if (k !== focus) ch.skillXp[k] = totalXpForLevel(lvl);`, to: `` },
   { name: `pace: the simulator has no mode for the pace at all`, file: 'tools/sim.ts', from: `function combatPace(): void {`, to: `function combatPaceUnused(): void {` },
+  { name: `regeneration: healing comes back to the old fast rate`, file: 'src/data/constants.ts', from: `export const REGEN_INTERVAL_SECONDS = 10;`, to: `export const REGEN_INTERVAL_SECONDS = 6;` },
+  { name: `regeneration: the fraction goes back to what carried fights`, file: 'src/data/constants.ts', from: `export const REGEN_FRACTION = 0.01;`, to: `export const REGEN_FRACTION = 0.05;` },
+  { name: `regeneration: healing is twice what it says`, file: 'src/data/constants.ts', from: `export const REGEN_FRACTION = 0.01;`, to: `export const REGEN_FRACTION = 0.02;` },
+  { name: `regeneration: the tick is rounded down, so a small health bar never heals`, file: 'src/core/combat.ts', from: `  ch.hp = Math.min(top, ch.hp + Math.ceil(top * REGEN_FRACTION));`, to: `  ch.hp = Math.min(top, ch.hp + Math.floor(top * REGEN_FRACTION));` },
+  { name: `regeneration: Rapid Heal no longer shortens the wait`, file: 'src/core/rules.ts', from: `  const f = Math.min(1, ...activePrayers(ch).map((p) => p.effects.regen ?? 1));`, to: `  const f = 1;` },
+  { name: `regeneration: the measuring harness stops eating again`, file: 'tools/sim.ts', from: `    ch.food = 'cooked_shark';
+  `, to: `  ` },
 ];
 
 function runAudit(): number {

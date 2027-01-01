@@ -228,6 +228,10 @@ function combatPace(): void {
     ch.focus = focus;
     for (const i of ITEMS) if (i.equipment) s.account.bank[i.id] = 1;
     for (const i of ITEMS) if (i.ammo || i.tag === 'Rune') s.account.bank[i.id] = 1_000_000_000;
+    // D114: regeneration is 1% every 10 s, so a fighter lives on food now. An idle player has both of these.
+    s.account.unlocks.push('auto_eat');
+    s.account.bank.cooked_shark = 1_000_000_000;
+    ch.food = 'cooked_shark';
     if (hint === 'elderwood_bow') ch.ammo = 'bronze_arrow';
     if (hint === 'elderwood_staff') ch.spell = 'wind_strike';
     // A player rotates their focus, so the style's other skills keep pace with the one being trained: the figure
@@ -274,7 +278,7 @@ function combatPace(): void {
     const miles = MILES.map((m) => `L${m} ${at[m] === null ? '-' : at[m]!.toFixed(0) + ' h'}`).join('  ');
     console.log(`  ${focus.padEnd(9)} ${miles}   last rate ${lastRate.toFixed(0)} xp/h, ${(ch.skillXp[focus] ?? 0).toFixed(0)} xp in, on ${ch.combat ? MONSTER_BY_ID[ch.combat.monsterId].name : 'none'}`);
   }
-  console.log('not measured: active abilities, prayers, food and potions; the target is 220-250 h for one skill (D113).');
+  console.log('the character eats (auto-eat, cooked shark) since D114 made regeneration too slow to carry a fight; not measured: active abilities, prayers and potions. Target 220-250 h for one skill (D113).');
 }
 
 if (args.includes('--offline-check')) offlineCheck();

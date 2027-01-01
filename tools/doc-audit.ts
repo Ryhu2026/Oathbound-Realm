@@ -630,7 +630,11 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
     // the hit rate seen in play matches the formula (accuracy rating against defence rating)
     const trial = armed();
     const ch = trial.characters[0];
-    ch.hp = 1e12;
+    // D114: regeneration is far too slow to keep a fixture standing for a hundred hours, so the measurement wears
+    // armour no goblin can hit. Only the damage this character deals is being counted, so its own defence is free.
+    ITEM_BY_ID.test_plate = { id: 'test_plate', name: 'Test Plate', tag: 'Armor', description: 'x', value: 0, equipment: { slot: 'body', stats: { damage: 0, accuracy: 0, defence: 1e9, reduction: 0 }, armour: 'melee' } };
+    trial.account.bank.test_plate = 1;
+    equip(trial, 'c1', 'test_plate');
     startFight(trial, 'c1', 't_goblin');
     ch.combat!.monsterHp = 1e12;
     const hours = 100;
@@ -715,6 +719,9 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   // loot log (D37)
   {
     const g = armed();
+    g.account.unlocks.push('auto_eat'); // D114: regeneration no longer keeps a character up for twenty minutes
+    g.account.bank.cooked_shark = 1_000_000;
+    g.characters[0].food = 'cooked_shark';
     startFight(g, 'c1', 't_goblin');
     run(g, 1_200_000);
     const lg = g.characters[0].lootLog;
@@ -964,12 +971,17 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   // idle invariant (D4): ordinary monsters are beatable idle from level 1 with a Bronze Sword
   // D4, D44: the idle promise per area. A character just able to enter an area (bronze sword, no armor) beats that area's weakest
   // monster idle; at level 70 every monster, the strongest of each area included, is beaten idle.
+  // D114: regeneration is 1% every 10 s now, far too slow to carry a fight, so the idle promise is kept the way the
+  // game means it to be kept — with food in the slot and auto-eat bought, the tools an idle player has.
   const withLevel = (seed: number, L: number) => {
     const g = armed(seed);
     const ch = g.characters[0];
     for (const k of ['attack', 'strength', 'defence']) ch.skillXp[k] = totalXpForLevel(L);
     ch.skillXp.hitpoints = totalXpForLevel(Math.max(10, L));
     ch.hp = maxHp(ch);
+    g.account.unlocks.push('auto_eat');
+    g.account.bank.cooked_shark = 1_000_000;
+    ch.food = 'cooked_shark';
     return g;
   };
   const atGate = (seed: number, gate: number) => { for (let L = 1; ; L++) { const g = withLevel(seed, L); if (combatLevel(g.characters[0]) >= gate) return g; } };
@@ -1136,6 +1148,9 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const rg = newGame(T, 5);
   rg.account.bank.bronze_sword = 1;
   equip(rg, 'c1', 'bronze_sword');
+  rg.account.unlocks.push('auto_eat'); // D114: forty hours of fighting needs food, not regeneration
+  rg.account.bank.cooked_shark = 1_000_000;
+  rg.characters[0].food = 'cooked_shark';
   startFight(rg, 'c1', 't_goblin');
   const rr = emptyReport();
   for (let t = 0; t < 40 * 3600_000; t += 1000) tick(rg, 1000, { active: false }, rr);
@@ -1227,6 +1242,9 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   startAction(aw, 'c1', 'mine_copper');
   aw.account.bank.bronze_sword = 1;
   equip(aw, 'c2', 'bronze_sword');
+  aw.account.unlocks.push('auto_eat'); // D114: three hours away on regeneration alone is no longer survivable
+  aw.account.bank.cooked_shark = 1_000_000;
+  aw.characters[1].food = 'cooked_shark';
   startFight(aw, 'c2', 't_goblin');
   const cr = catchUp(aw, T + 3 * 3600_000);
   const sum = awaySummary(aw, cr);
@@ -2214,6 +2232,63 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   check('pace (D113): no monster XP multiplier came back, the table carries the numbers', !/COMBAT_XP_MULTIPLIER/.test(read('src/data/constants.ts')) && !/COMBAT_XP_MULTIPLIER/.test(read('src/core/combat.ts')));
   check('pace (D113): the retuned monster XP rises with the monster, from a Chicken to a Necromancer', MONSTER_BY_ID.chicken.xp < MONSTER_BY_ID.cow.xp
     && MONSTER_BY_ID.cow.xp < MONSTER_BY_ID.necromancer.xp && MONSTER_BY_ID.chicken.xp >= 1 && MONSTER_BY_ID.necromancer.xp < 200);
+}
+
+
+// ---------- How fast hit points come back (D114) ----------
+{
+  check('regeneration (D114): one per cent of the maximum every ten seconds', C.REGEN_FRACTION === 0.01 && C.REGEN_INTERVAL_SECONDS === 10);
+  check('regeneration (D114): far slower than it was, at every size of health bar', [50, 100, 250, 495].every((top) => {
+    const now = Math.ceil(top * C.REGEN_FRACTION) / C.REGEN_INTERVAL_SECONDS;
+    const before = Math.ceil(top * 0.05) / 6;
+    return now < before / 4;
+  }));
+  check('regeneration (D114): the rounding up leaves a floor of one hit point a tick for a small health bar', Math.ceil(30 * C.REGEN_FRACTION) === 1 && Math.ceil(100 * C.REGEN_FRACTION) === 1);
+  check('regeneration (D114): it cannot out-heal the poison a monster applies', (() => {
+    const perSecond = Math.ceil(495 * C.REGEN_FRACTION) / C.REGEN_INTERVAL_SECONDS;
+    const poison = (EFFECT_BY_ID.poison.damage!.min + EFFECT_BY_ID.poison.damage!.max) / 2 / (EFFECT_BY_ID.poison.intervalMs / 1000);
+    return perSecond < poison;
+  })());
+  check('regeneration (D114): Rapid Heal still halves the wait, it is just worth half of less', PRAYER_BY_ID.rapid_heal.effects.regen === 0.5 && (() => {
+    const g = newGame(T0, 1);
+    const ch = g.characters[0];
+    ch.skillXp.prayer = totalXpForLevel(50);
+    ch.prayerPoints = 100;
+    ch.prayers = ['rapid_heal'];
+    return regenIntervalMs(ch) === C.REGEN_INTERVAL_SECONDS * 1000 / 2;
+  })());
+  check('regeneration (D114): a character who does not eat is no longer carried by healing', (() => {
+    // The old numbers kept a level 30 character alive against a Goblin for an hour with no food at all.
+    const g = newGame(T0, 1);
+    g.account.bank.bronze_sword = 1;
+    equip(g, 'c1', 'bronze_sword');
+    const ch = g.characters[0];
+    for (const k of ['attack', 'strength', 'defence', 'hitpoints']) ch.skillXp[k] = totalXpForLevel(30);
+    ch.hp = maxHp(ch);
+    startFight(g, 'c1', 'deep_troll');
+    const rep = emptyReport();
+    for (let t = 0; t < 3600_000; t += 1000) tick(g, 1000, { active: false }, rep);
+    return rep.deaths > 0;
+  })());
+  check('regeneration (D114): the same character with food in the slot is fine', (() => {
+    const g = newGame(T0, 1);
+    g.account.bank.bronze_sword = 1;
+    equip(g, 'c1', 'bronze_sword');
+    const ch = g.characters[0];
+    for (const k of ['attack', 'strength', 'defence', 'hitpoints']) ch.skillXp[k] = totalXpForLevel(30);
+    ch.hp = maxHp(ch);
+    g.account.unlocks.push('auto_eat');
+    g.account.bank.cooked_shark = 1_000_000;
+    ch.food = 'cooked_shark';
+    startFight(g, 'c1', 'deep_troll');
+    const rep = emptyReport();
+    for (let t = 0; t < 3600_000; t += 1000) tick(g, 1000, { active: false }, rep);
+    return rep.deaths === 0 && (rep.kills.deep_troll ?? 0) > 0;
+  })());
+  check('regeneration (D114): the document says the rate and that it will not carry a fight', /1% every 10 seconds and never less than one hit point \(D114\)/.test(read('COMBAT.md'))
+    && /will not carry a fight on its own/.test(read('COMBAT.md')));
+  check('regeneration (D114): the measuring harness eats, and says so', /ch\.food = 'cooked_shark';/.test(read('tools/sim.ts')) && /since D114 made regeneration too slow/.test(read('tools/sim.ts'))
+    && /since D114 regeneration is far too slow to keep a fighter standing/.test(read('PROGRESSION.md')));
 }
 
   check('shop (D104): Restful Sleep needs Longer Rest first', (() => { const r = buyUnlock(sl, 'restful'); return !r.ok && r.reason === 'needs Longer Rest first' && offlineShare(sl) === C.OFFLINE_SHARE; })());

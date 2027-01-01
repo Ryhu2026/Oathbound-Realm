@@ -31,8 +31,8 @@ Every constant, with the table that holds it. The audit checks each value here a
 | STRENGTH_PER_MAX_HIT | 2 | Strength levels per extra maximum hit (D14) |
 | UNARMED_SPEED_SECONDS | 3 | Seconds between attacks with no weapon (D14) |
 | MONSTER_RESPAWN_SECONDS | 1.5 | Pause before the next monster after a kill (D14) |
-| REGEN_INTERVAL_SECONDS | 6 | Seconds between hit point regeneration (D14) |
-| REGEN_FRACTION | 0.05 | Fraction of maximum hit points regenerated each time, rounded up (D14) |
+| REGEN_INTERVAL_SECONDS | 10 | Seconds between hit point regeneration (D14, D114) |
+| REGEN_FRACTION | 0.01 | Fraction of maximum hit points regenerated each time, rounded up (D14, D114) |
 | COMBAT_LOG_LINES | 8 | Lines the fight log keeps (D14) |
 | COMBAT_LEVEL_BASE_WEIGHT | 0.25 | Weight of Defence + Hitpoints in the combat level (D16) |
 | COMBAT_LEVEL_MELEE_WEIGHT | 0.325 | Weight of Attack + Strength in the combat level (D16) |

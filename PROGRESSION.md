@@ -65,7 +65,7 @@ The Bank Slot row is repeatable (D41): it gives one Bank slot each time and stay
 
 A kill is worth `TRAINING_POOL` (3) shares of the monster's XP to every style. Focus one skill and it takes all three; leave the focus on everything and the shares are split evenly between the skills the style trains, so melee gets one each and ranged and magic one and a half each. Every style therefore earns the same XP from the same kill, and one skill takes the same time to 99 whichever style it belongs to.
 
-The measurement is `npm run sim -- --combat-pace`: one character per skill, focused on it, the best weapon and armour its levels allow, moving every two hours to the monster that gave the most XP in a trial without a defeat, with the style's other skills kept level with the focused one because a player rotates their focus.
+The measurement is `npm run sim -- --combat-pace`: one character per skill, focused on it, the best weapon and armour its levels allow, moving every two hours to the monster that gave the most XP in a trial without a defeat, with the style's other skills kept level with the focused one because a player rotates their focus. It eats, with auto-eat bought and cooked shark in the slot, because since D114 regeneration is far too slow to keep a fighter standing; the figures below are the same with or without food, since a character that eats is never the one regeneration was saving.
 
 | Focused skill | Hours to 99 |
 |---|---|

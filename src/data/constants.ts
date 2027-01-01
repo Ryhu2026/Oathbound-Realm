@@ -59,9 +59,13 @@ export const UNARMED_SPEED_SECONDS = 3;
 /** Seconds before the next monster appears after a kill (D14, placeholder). */
 export const MONSTER_RESPAWN_SECONDS = 1.5;
 
-/** Every this many seconds a character heals REGEN_FRACTION of maximum hit points, rounded up (D14, placeholder). */
-export const REGEN_INTERVAL_SECONDS = 6;
-export const REGEN_FRACTION = 0.05;
+/**
+ * Every this many seconds a character heals REGEN_FRACTION of maximum hit points, rounded up (D14, retuned in D114).
+ * Slow on purpose: healing that outpaces a monster carries fights on its own, and food and prayers should be what
+ * keeps a character standing. The rounding up leaves a floor of one hit point a tick for a low-level character.
+ */
+export const REGEN_INTERVAL_SECONDS = 10;
+export const REGEN_FRACTION = 0.01;
 
 /** The fight log keeps this many lines (D14). */
 export const COMBAT_LOG_LINES = 8;
