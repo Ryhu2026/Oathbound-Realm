@@ -61,6 +61,21 @@ Upgrades are rows in `src/data/unlocks.ts`, sold in the Shop for coins (D32). A 
 
 The Bank Slot row is repeatable (D41): it gives one Bank slot each time and stays on sale. The price column is the first purchase; each one after costs 1.08 times the last, rounded (`priceGrowth` in `src/data/unlocks.ts`, placeholder numbers). The Longer Rest row is repeatable too (D63), but only 4 times: +2 offline hours each, so +8 hours at most, and each purchase costs 1.6 times the last (3000, 4800, 7680, 12288; `maxCount` in `src/data/unlocks.ts`). Once all 4 are bought the row reads "All bought". Restful Sleep is repeatable 4 times as well (D104), needs Longer Rest first, and raises the offline share by 5 points each (70% to 90%, which is `OFFLINE_SHARE_CAP`), at 1.7 times the last price (5000, 8500, 14450, 24565). It can never reach 100%: an hour away is always worth less than an hour played. Every other row is bought once. A new account has `BASE_BANK_SLOTS` (25) slots.
 
+## Combat pace (D113)
+
+A kill is worth `TRAINING_POOL` (3) shares of the monster's XP to every style. Focus one skill and it takes all three; leave the focus on everything and the shares are split evenly between the skills the style trains, so melee gets one each and ranged and magic one and a half each. Every style therefore earns the same XP from the same kill, and one skill takes the same time to 99 whichever style it belongs to.
+
+The measurement is `npm run sim -- --combat-pace`: one character per skill, focused on it, the best weapon and armour its levels allow, moving every two hours to the monster that gave the most XP in a trial without a defeat, with the style's other skills kept level with the focused one because a player rotates their focus.
+
+| Focused skill | Hours to 99 |
+|---|---|
+| attack | 235 |
+| strength | 231 |
+| defence | 232 |
+| ranged | 203 |
+
+Magic is not in that table because it is not in the band: a focused magic character needs roughly 865 hours. The strongest staff adds 5 damage where the strongest sword adds 16, and the spells cap low. Monster XP is shared by every style and cannot separate them, so closing that gap means staves, spells and a balance pass of its own.
+
 ## Measurement
 
 `npm run sim` plays the real engine without a human and reports time to skill milestones. It prints the configuration it actually ran at, read back from the running game. `npm run sim -- --skills` plays every skill with one idle character on its best action per XP per second and reports the hours to levels 10 to 50 (crafting inputs are assumed supplied, so the time to gather them is not counted). `npm run sim -- --fights` plays each monster idle at several levels and reports kills and defeats per hour. `npm run sim -- --offline-check` compares offline catch-up against the same time played live, for skill actions and for a fight with random hits and drops, which must agree exactly. It is a floor, not a verdict: it says which of two builds is faster under the same plan, never how fun or hard the game is (D5).

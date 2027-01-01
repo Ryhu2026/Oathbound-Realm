@@ -18,7 +18,9 @@ import { catchUp } from '../src/core/offline';
 import { OFFLINE_SHARE } from '../src/data/constants';
 import { characterSlots, maxHp as maxHpOf, offlineCapHours, offlineShare, skillLevel, weaponOf } from '../src/core/rules';
 import { totalXpForLevel, xpToNext } from '../src/core/xp';
-import { MONSTERS } from '../src/data/monsters';
+import { MONSTERS, MONSTER_BY_ID } from '../src/data/monsters';
+import { SPELLS } from '../src/data/spells';
+import { STYLE_TRAINING, combatStyle } from '../src/core/rules';
 
 
 const args = process.argv.slice(2);
@@ -208,7 +210,75 @@ function combatLevels(): void {
   console.log('not measured: armor and better weapons (they make fights safer and faster), active abilities, food; real balance (D6).');
 }
 
+/**
+ * The pace of one combat skill (D113, the Combat pace card): a character who focuses that skill, wears the best
+ * weapon and armour their levels allow, and every two hours moves to the monster that gave the most XP in a two
+ * minute trial without a defeat. Reports the hours to 99 in the focused skill, the figure the 220-250 h target is
+ * about. Run: npm run sim -- --combat-pace [--focus attack] [--hours 400]
+ */
+function combatPace(): void {
+  const cap = opt('hours', 400);
+  const fi = args.indexOf('--focus');
+  const FOCI: [string, string | null][] = fi >= 0 ? [[args[fi + 1], args[fi + 1] === 'ranged' ? 'elderwood_bow' : args[fi + 1] === 'magic' ? 'elderwood_staff' : null]]
+    : [['attack', null], ['strength', null], ['defence', null], ['ranged', 'elderwood_bow'], ['magic', 'elderwood_staff']];
+  console.log(`plan: one idle character per skill, focused on it, best weapon and armour the levels allow, re-picks the best monster every 2 h, ${cap} h cap`);
+  for (const [focus, hint] of FOCI) {
+    const s = newGame(T0, 1);
+    const ch = s.characters[0];
+    ch.focus = focus;
+    for (const i of ITEMS) if (i.equipment) s.account.bank[i.id] = 1;
+    for (const i of ITEMS) if (i.ammo || i.tag === 'Rune') s.account.bank[i.id] = 1_000_000_000;
+    if (hint === 'elderwood_bow') ch.ammo = 'bronze_arrow';
+    if (hint === 'elderwood_staff') ch.spell = 'wind_strike';
+    // A player rotates their focus, so the style's other skills keep pace with the one being trained: the figure
+    // measured is the time one skill takes while the character is as capable as a real one would be (D113).
+    const dress = () => {
+      const lvl = skillLevel(ch, focus);
+      for (const k of STYLE_TRAINING[combatStyle(ch)]) if (k !== focus) ch.skillXp[k] = totalXpForLevel(lvl);
+      if (hint === 'elderwood_staff') {
+        const best = SPELLS.filter((sp) => sp.level <= skillLevel(ch, 'magic')).at(-1);
+        if (best) ch.spell = best.id;
+      }
+      const want = (slot: string) => ITEMS.filter((i) => i.equipment?.slot === slot && equip(s, 'c1', i.id).ok);
+      for (const slot of ['helmet', 'body', 'legs', 'shield', 'gloves', 'boots', 'cape', 'amulet', 'ring']) want(slot);
+      const style = hint ? (hint === 'elderwood_bow' ? 'ranged' : 'magic') : undefined;
+      const weapons = ITEMS.filter((i) => i.equipment?.slot === 'weapon' && (style ? i.equipment.style === style : !i.equipment.style));
+      for (const w of weapons) equip(s, 'c1', w.id);
+    };
+    const MILES = [50, 70, 85, 92, 99];
+    const at: Record<number, number | null> = Object.fromEntries(MILES.map((m) => [m, null]));
+    let reached: number | null = null;
+    let lastRate = 0;
+    for (let t = 0; t < cap * 3600_000 && reached === null; t += 2 * 3600_000) {
+      dress();
+      let best: { id: string; gain: number } | null = null;
+      for (const m of MONSTERS) {
+        const trial: GameState = JSON.parse(JSON.stringify(s));
+        if (!startFight(trial, 'c1', m.id).ok) continue;
+        const before = trial.characters[0].skillXp[focus] ?? 0;
+        const rep = emptyReport();
+        for (let u = 0; u < 120_000; u += 1000) tick(trial, 1000, { active: false }, rep);
+        const gain = (trial.characters[0].skillXp[focus] ?? 0) - before;
+        if (rep.deaths === 0 && (!best || gain > best.gain)) best = { id: m.id, gain };
+      }
+      if (best) startFight(s, 'c1', best.id);
+      const before = ch.skillXp[focus] ?? 0;
+      for (let u = 0; u < 2 * 3600_000 && reached === null; u += 60_000) {
+        tick(s, 60_000, { active: false });
+        const lvl = skillLevel(ch, focus);
+        for (const m of MILES) if (at[m] === null && lvl >= m) at[m] = (t + u + 60_000) / 3600_000;
+        if (lvl >= 99) reached = (t + u + 60_000) / 3600_000;
+      }
+      lastRate = ((ch.skillXp[focus] ?? 0) - before) / 2;
+    }
+    const miles = MILES.map((m) => `L${m} ${at[m] === null ? '-' : at[m]!.toFixed(0) + ' h'}`).join('  ');
+    console.log(`  ${focus.padEnd(9)} ${miles}   last rate ${lastRate.toFixed(0)} xp/h, ${(ch.skillXp[focus] ?? 0).toFixed(0)} xp in, on ${ch.combat ? MONSTER_BY_ID[ch.combat.monsterId].name : 'none'}`);
+  }
+  console.log('not measured: active abilities, prayers, food and potions; the target is 220-250 h for one skill (D113).');
+}
+
 if (args.includes('--offline-check')) offlineCheck();
+else if (args.includes('--combat-pace')) combatPace();
 else if (args.includes('--combat')) combatLevels();
 else if (args.includes('--fights')) fights();
 else if (args.includes('--skills')) perSkill();

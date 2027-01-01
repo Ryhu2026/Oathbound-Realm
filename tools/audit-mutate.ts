@@ -31,8 +31,8 @@ function applyMutation(text: string, m: Mutation): string {
 
 const M: Mutation[] = [
   { name: 'rules: a focus that does not fit the style still applies', file: 'src/core/rules.ts', from: 'if (ch.focus !== \'all\' && all.includes(ch.focus))', to: 'if (ch.focus !== \'all\')' },
-  { name: 'rules: a focused skill gets one share only', file: 'src/core/rules.ts', from: 'return { skills: [ch.focus], share: all.length };', to: 'return { skills: [ch.focus], share: 1 };' },
-  { name: 'rules: a focus on all gives double shares', file: 'src/core/rules.ts', from: 'return { skills: [...all], share: 1 };', to: 'return { skills: [...all], share: 2 };' },
+  { name: 'rules: a focused skill gets one share only', file: 'src/core/rules.ts', from: 'return { skills: [ch.focus], share: TRAINING_POOL };', to: 'return { skills: [ch.focus], share: 1 };' },
+  { name: 'rules: a focus on all gives double shares', file: 'src/core/rules.ts', from: 'return { skills: [...all], share: TRAINING_POOL / all.length };', to: 'return { skills: [...all], share: TRAINING_POOL * 2 / all.length };' },
   { name: 'rules: melee trains Hitpoints-like skills only', file: 'src/core/rules.ts', from: 'melee: [\'attack\', \'strength\', \'defence\'],', to: 'melee: [\'attack\', \'strength\'],' },
   { name: 'rules: ranged does not train Defence', file: 'src/core/rules.ts', from: 'ranged: [\'ranged\', \'defence\'],', to: 'ranged: [\'ranged\'],' },
   { name: 'rules: magic trains Ranged', file: 'src/core/rules.ts', from: 'magic: [\'magic\', \'defence\'],', to: 'magic: [\'ranged\', \'defence\'],' },
@@ -181,7 +181,7 @@ const M: Mutation[] = [
   { name: 'commands: a skill action no longer ends the fight', file: 'src/core/commands.ts', from: "  endFight(ch);\n  ch.action = { actionId, progressMs: 0 };", to: "  ch.action = { actionId, progressMs: 0 };" },
   { name: 'commands: a fight no longer ends the skill action', file: 'src/core/commands.ts', from: "  ch.action = null;\n  ch.combat = { monsterId,", to: "  ch.combat = { monsterId," },
   { name: 'save: the version-2 migration drops the worn weapon', file: 'src/core/save.ts', from: 'next[slot] = ch.equipment?.[slot] ?? null;', to: 'next[slot] = null;' },
-  { name: "docs: a monster's number changed in the document", file: 'COMBAT.md', from: "| duck | Duck | 16 | 8 | 8 | 2 | 3 | 32 |", to: "| duck | Duck | 16 | 8 | 8 | 2 | 3 | 42 |" },
+  { name: "docs: a monster's number changed in the document", file: 'COMBAT.md', from: "| duck | Duck | 16 | 8 | 8 | 2 | 3 | 9 |", to: "| duck | Duck | 16 | 8 | 8 | 2 | 3 | 42 |" },
   { name: 'docs: a drop chance changed in the document', file: 'COMBAT.md', from: "| farm_hand | bronze_sword | 0.04 | 1 |", to: "| farm_hand | bronze_sword | 0.1 | 1 |" },
   { name: "data: a monster's hit points changed without the document", file: 'src/data/monsters.ts', from: "id: 'rat', name: 'Rat', hitpoints: 16,", to: "id: 'rat', name: 'Rat', hitpoints: 18," },
   { name: 'nav: the non-combat group is dropped from the panel', file: 'src/ui/nav.ts', from: "    { id: 'non_combat', label: 'NON-COMBAT', items: SKILLS.filter((s) => s.kind !== 'combat' && s.kind !== 'support').map((s) => ({ id: s.id, label: s.name })) },\n", to: '' },
@@ -287,7 +287,7 @@ const M: Mutation[] = [
   { name: 'areas: the tab list loses Dungeons', file: 'src/data/areas.ts', from: "  { id: 'dungeons', label: 'Dungeons' },\n", to: '' },
   { name: 'areas: unseen monsters are shown in a locked area', file: 'src/ui/main.ts', from: 'const seen = (id: string) => !locked || (state.account.kills[id] ?? 0) > 0;', to: 'const seen = (id: string) => true;' },
   { name: 'areas: locked area buttons stay enabled', file: 'src/ui/main.ts', from: `\${locked ? ' disabled' : ''}>\${iconHtml(AREA_ICON[a.id], a.name, 56, locked)}`, to: `>\${iconHtml(AREA_ICON[a.id], a.name, 56, locked)}` },
-  { name: 'docs: a monster stat changed in the document', file: 'COMBAT.md', from: '| deep_troll | Deep Troll | 135 | 52 | 48 | 17 | 4 | 150 |', to: '| deep_troll | Deep Troll | 135 | 52 | 48 | 18 | 4 | 150 |' },
+  { name: 'docs: a monster stat changed in the document', file: 'COMBAT.md', from: '| deep_troll | Deep Troll | 135 | 52 | 48 | 17 | 4 | 40 |', to: '| deep_troll | Deep Troll | 135 | 52 | 48 | 18 | 4 | 40 |' },
   { name: 'docs: a loot chance changed in the document', file: 'COMBAT.md', from: '| stone_ogre | iron_bar | 0.1 | 1 |', to: '| stone_ogre | iron_bar | 0.2 | 1 |' },
   // --- Batch 4d (D28): goals ---
   { name: 'goals: reached one short of the amount', file: 'src/core/goals.ts', from: 'if (p.have < p.need) continue;', to: 'if (p.have < p.need - 1) continue;' },
@@ -914,6 +914,15 @@ const M: Mutation[] = [
   { name: `armour: a plate is secretly robes`, file: 'src/data/items.ts', from: `const armor = (slot: Exclude<EquipmentSlot, 'weapon'>, defence: number, armour: ArmourClass = 'melee')`, to: `const armor = (slot: Exclude<EquipmentSlot, 'weapon'>, defence: number, armour: ArmourClass = 'magic')` },
   { name: `armour: the placeholder tiers wear no class of armour`, file: 'src/data/tiers.ts', from: `{ slot: piece as Exclude<Equipment['slot'], 'weapon'>, stats, armour: 'melee' }`, to: `{ slot: piece as Exclude<Equipment['slot'], 'weapon'>, stats, armour: 'ranged' }` },
   { name: `armour: the Equipment page hides the five ratings`, file: 'src/ui/main.ts', from: `    \${(['slash', 'crush', 'stab', 'ranged', 'magic'] as AttackType[]).map((t) => row(\`Defence vs \${t}\`,`, to: `    \${([] as AttackType[]).map((t) => row(\`Defence vs \${t}\`,` },
+  { name: `pace: the pool is bigger than it says, so every skill comes faster`, file: 'src/data/constants.ts', from: `export const TRAINING_POOL = 3;`, to: `export const TRAINING_POOL = 5;` },
+  { name: `pace: the pool is one share, so focusing gains nothing`, file: 'src/data/constants.ts', from: `export const TRAINING_POOL = 3;`, to: `export const TRAINING_POOL = 1;` },
+  { name: `pace: a focused skill gets the style's count again, not the shared pool`, file: 'src/core/rules.ts', from: `  if (ch.focus !== 'all' && all.includes(ch.focus)) return { skills: [ch.focus], share: TRAINING_POOL };`, to: `  if (ch.focus !== 'all' && all.includes(ch.focus)) return { skills: [ch.focus], share: all.length };` },
+  { name: `pace: an unfocused style no longer splits the pool evenly`, file: 'src/core/rules.ts', from: `  return { skills: [...all], share: TRAINING_POOL / all.length };`, to: `  return { skills: [...all], share: 1 };` },
+  { name: `pace: an unfocused style gets the whole pool into every skill`, file: 'src/core/rules.ts', from: `  return { skills: [...all], share: TRAINING_POOL / all.length };`, to: `  return { skills: [...all], share: TRAINING_POOL };` },
+  { name: `pace: the Chicken is worth a Necromancer`, file: 'src/data/monsters.ts', from: `{ id: 'chicken', name: 'Chicken', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'slash', attack: 'slash', xp: 5`, to: `{ id: 'chicken', name: 'Chicken', hitpoints: 10, accuracy: 6, defence: 6, maxHit: 1, attackSeconds: 3, weakness: 'slash', attack: 'slash', xp: 105` },
+  { name: `pace: every monster is worth far more, so a skill comes in a third of the time`, file: 'src/data/monsters.ts', from: `{ id: 'necromancer', name: 'Necromancer'`, to: `{ id: 'necromancer', name: 'Necromancer', xpBoost: 3` },
+  { name: `pace: the simulator cripples the character it measures`, file: 'tools/sim.ts', from: `      for (const k of STYLE_TRAINING[combatStyle(ch)]) if (k !== focus) ch.skillXp[k] = totalXpForLevel(lvl);`, to: `` },
+  { name: `pace: the simulator has no mode for the pace at all`, file: 'tools/sim.ts', from: `function combatPace(): void {`, to: `function combatPaceUnused(): void {` },
 ];
 
 function runAudit(): number {

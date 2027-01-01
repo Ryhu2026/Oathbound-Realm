@@ -83,6 +83,13 @@ export const PERFECT_COOK_PER_LEVEL = 0.004;
 export const PERFECT_COOK_MAX = 0.25;
 
 /**
+ * The shares of a kill's XP a character gets, whatever style they fight in (D113). Melee trains three skills and the
+ * other two styles train two, so without this a focused melee character would reach 99 half again as fast as a
+ * focused archer. The pool is the same for everyone: focus one skill and it takes all of it.
+ */
+export const TRAINING_POOL = 3;
+
+/**
  * What a piece of armour keeps against the attacking style its class is weak to (D112): a quarter, the sharp triangle
  * the designer chose. Against the other two styles a piece brings all of its defence. Placeholder (D6).
  */

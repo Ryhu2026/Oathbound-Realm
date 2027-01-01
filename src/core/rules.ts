@@ -1,7 +1,7 @@
 // Derived numbers: baseline constants plus whatever the account has unlocked (D1, D3).
 import { ABILITIES, ABILITY_BAR_SLOTS, ABILITY_BY_ID, type Ability } from '../data/abilities';
 import { PRAYER_BY_ID, prayerWorks, type Prayer } from '../data/prayers';
-import { DEFENCE_WEAK_SHARE, PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, OFFLINE_SHARE, OFFLINE_SHARE_CAP, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
+import { TRAINING_POOL, DEFENCE_WEAK_SHARE, PRAYER_DRAIN_UNIT_SECONDS, REGEN_INTERVAL_SECONDS, ACCURACY_PAD, BOSS_ACTIVE_KILLS, BASE_BANK_SLOTS, DAMAGE_REDUCTION_CAP, COMBAT_LEVEL_BASE_WEIGHT, COMBAT_LEVEL_MELEE_WEIGHT, BASE_CHARACTER_SLOTS, BASE_OFFLINE_HOURS, OFFLINE_SHARE, OFFLINE_SHARE_CAP, DEV_SAVE_KEY, HP_PER_LEVEL, SAVE_KEY, STRENGTH_PER_MAX_HIT, UNARMED_SPEED_SECONDS } from '../data/constants';
 import { ITEMS, ITEM_BY_ID, ARMOUR_WEAKNESS, STYLE_OF_ATTACK, type ArmourClass, type AttackType, type CombatStyle, type EquipmentStats } from '../data/items';
 import { SPELL_BY_ID, type Spell } from '../data/spells';
 import { MONSTER_BY_ID, type Monster } from '../data/monsters';
@@ -178,14 +178,16 @@ export const STYLE_TRAINING: Record<CombatStyle, readonly string[]> = {
 export const FOCUS_CHOICES: readonly string[] = ['all', 'attack', 'strength', 'defence', 'ranged', 'magic'];
 
 /**
- * The skills a kill trains and how many shares of the XP each gets (D57). With focus 'all' every skill of the style gets one share;
- * with one skill chosen it gets the whole pool, the shares of all the skills together, so choosing never costs XP.
+ * The skills a kill trains and how many shares of the XP each gets (D57, D113). A kill is worth TRAINING_POOL shares
+ * to every style: with focus 'all' they are split evenly between the style's skills, and with one skill chosen it
+ * takes the lot, so choosing never costs XP and no style reaches 99 in a skill faster than another.
  * A focus that does not belong to the style worn (Attack with a bow) counts as 'all'.
  */
 export function trainingSplit(ch: Character): { skills: string[]; share: number } {
   const all = STYLE_TRAINING[combatStyle(ch)];
-  if (ch.focus !== 'all' && all.includes(ch.focus)) return { skills: [ch.focus], share: all.length };
-  return { skills: [...all], share: 1 };
+  // D113: the pool is TRAINING_POOL shares whatever the style, so one skill takes the same time to 99 in all three.
+  if (ch.focus !== 'all' && all.includes(ch.focus)) return { skills: [ch.focus], share: TRAINING_POOL };
+  return { skills: [...all], share: TRAINING_POOL / all.length };
 }
 
 /** The spell a magic character will cast: the chosen one, if their Magic level allows it (D55). */

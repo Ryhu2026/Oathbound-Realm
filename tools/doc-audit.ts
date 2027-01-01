@@ -2164,6 +2164,52 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   })());
 }
 
+
+// ---------- The combat pace and the shared pool (D113) ----------
+{
+  const styles: [string, string, string[]][] = [
+    ['bronze_sword', 'attack', ['attack', 'strength', 'defence']],
+    ['shortbow', 'ranged', ['ranged', 'defence']],
+    ['apprentice_staff', 'magic', ['magic', 'defence']],
+  ];
+  check('pace (D113): a kill is worth the same pool of shares to every style', styles.every(([weapon, focus]) => {
+    const g = newGame(T0, 1);
+    g.account.bank[weapon] = 1;
+    g.characters[0].skillXp.ranged = totalXpForLevel(30);
+    equip(g, 'c1', weapon);
+    g.characters[0].focus = focus;
+    const s1 = trainingSplit(g.characters[0]);
+    g.characters[0].focus = 'all';
+    const s2 = trainingSplit(g.characters[0]);
+    return s1.skills.length === 1 && s1.share === C.TRAINING_POOL && Math.abs(s2.skills.length * s2.share - C.TRAINING_POOL) < 1e-9;
+  }));
+  check('pace (D113): focusing never costs XP and never gains any, in any style', styles.every(([weapon, focus]) => {
+    const g = newGame(T0, 1);
+    g.account.bank[weapon] = 1;
+    g.characters[0].skillXp.ranged = totalXpForLevel(30);
+    equip(g, 'c1', weapon);
+    g.characters[0].focus = focus;
+    const a = trainingSplit(g.characters[0]);
+    g.characters[0].focus = 'all';
+    const b = trainingSplit(g.characters[0]);
+    return Math.abs(a.skills.length * a.share - b.skills.length * b.share) < 1e-9;
+  }));
+  check('pace (D113): the pool is three shares, so melee splits one each and the other two one and a half', C.TRAINING_POOL === 3);
+  check('pace (D113): the hours to 99 are written down for the four skills that are in the band', (() => {
+    const rows = tableUnder(read('PROGRESSION.md'), 'Combat pace (D113)');
+    const hours = Object.fromEntries(rows.map(([k, v]) => [k, Number(v)]));
+    return rows.length === 4 && ['attack', 'strength', 'defence', 'ranged'].every((k) => hours[k] >= 190 && hours[k] <= 250)
+      && hours.attack >= 220 && hours.attack <= 250 && hours.strength >= 220 && hours.strength <= 250 && hours.defence >= 220 && hours.defence <= 250;
+  })());
+  check('pace (D113): the document says magic is not in the band and why', /roughly 865 hours/.test(read('PROGRESSION.md')) && /staff adds 5 damage where the strongest sword adds 16/.test(read('PROGRESSION.md')));
+  check('pace (D113): the simulator has the mode that measures it', /--combat-pace/.test(read('tools/sim.ts')) && /function combatPace\(\)/.test(read('tools/sim.ts'))
+    && /--combat-pace/.test(read('CLAUDE.md')));
+  check('pace (D113): the simulator keeps the style\'s other skills level with the focused one', /for \(const k of STYLE_TRAINING\[combatStyle\(ch\)\]\) if \(k !== focus\) ch\.skillXp\[k\] = totalXpForLevel\(lvl\);/.test(read('tools/sim.ts')));
+  check('pace (D113): no monster XP multiplier came back, the table carries the numbers', !/COMBAT_XP_MULTIPLIER/.test(read('src/data/constants.ts')) && !/COMBAT_XP_MULTIPLIER/.test(read('src/core/combat.ts')));
+  check('pace (D113): the retuned monster XP rises with the monster, from a Chicken to a Necromancer', MONSTER_BY_ID.chicken.xp < MONSTER_BY_ID.cow.xp
+    && MONSTER_BY_ID.cow.xp < MONSTER_BY_ID.necromancer.xp && MONSTER_BY_ID.chicken.xp >= 1 && MONSTER_BY_ID.necromancer.xp < 200);
+}
+
   check('shop (D104): Restful Sleep needs Longer Rest first', (() => { const r = buyUnlock(sl, 'restful'); return !r.ok && r.reason === 'needs Longer Rest first' && offlineShare(sl) === C.OFFLINE_SHARE; })());
   check('shop (D104): a new account is on the baseline share', offlineShare(newGame(T)) === C.OFFLINE_SHARE && sleepRow.requires === 'rest' && sleepRow.maxCount === 4);
   buyUnlock(sl, 'rest');
@@ -2497,16 +2543,22 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const km = kill('apprentice_staff', { air_rune: 500 }, { magic: 1 });
   const kmelee = kill('bronze_sword', {}, {});
   const xpOf = (g: GameState, id: string) => (g.characters[0].skillXp[id] ?? 0) - (id === 'hitpoints' ? lvlXp(C.START_HITPOINTS_LEVEL) : g === kr && id === 'ranged' ? lvlXp(30) : 0);
-  check('xp: a ranged kill trains Ranged and Defence and Hitpoints, not Attack or Strength', xpOf(kr, 'ranged') > 0 && xpOf(kr, 'defence') === xpOf(kr, 'ranged') && xpOf(kr, 'attack') === 0 && xpOf(kr, 'strength') === 0 && xpOf(kr, 'magic') === 0 && xpOf(kr, 'hitpoints') === Math.floor(xpOf(kr, 'ranged') / 3));
+  check('xp: a ranged kill trains Ranged and Defence and Hitpoints, not Attack or Strength', xpOf(kr, 'ranged') > 0 && xpOf(kr, 'defence') === xpOf(kr, 'ranged') && xpOf(kr, 'attack') === 0 && xpOf(kr, 'strength') === 0 && xpOf(kr, 'magic') === 0 && xpOf(kr, 'hitpoints') === Math.floor(killXp(MONSTER_BY_ID.chicken) / 3));
   check('xp: a magic kill trains Magic and Defence and Hitpoints, not Attack, Strength or Ranged', xpOf(km, 'magic') > 0 && xpOf(km, 'defence') === xpOf(km, 'magic') && xpOf(km, 'attack') === 0 && xpOf(km, 'strength') === 0 && xpOf(km, 'ranged') === 0);
   check('xp: a melee kill still trains Attack, Strength and Defence and nothing else of the styles', xpOf(kmelee, 'attack') > 0 && xpOf(kmelee, 'strength') === xpOf(kmelee, 'attack') && xpOf(kmelee, 'ranged') === 0 && xpOf(kmelee, 'magic') === 0);
-  check('xp: the style XP equals the kill XP, like Attack does', xpOf(kr, 'ranged') === killXp(MONSTER_BY_ID.chicken) && xpOf(km, 'magic') === killXp(MONSTER_BY_ID.chicken));
+  // D113: a kill is worth TRAINING_POOL shares to every style, so a ranged or magic kill pays 1.5 into each of its two skills
+  check('xp (D113): the style gets its share of the same pool, whatever the style', xpOf(kr, 'ranged') === killXp(MONSTER_BY_ID.chicken) * C.TRAINING_POOL / 2
+    && xpOf(km, 'magic') === killXp(MONSTER_BY_ID.chicken) * C.TRAINING_POOL / 2 && xpOf(kmelee, 'attack') === killXp(MONSTER_BY_ID.chicken) * C.TRAINING_POOL / 3);
+  check('xp (D113): a kill is worth the same total to every style', (() => {
+    const tot = (g: GameState, ks: string[]) => ks.reduce((a, k) => a + xpOf(g, k), 0);
+    return tot(kr, ['ranged', 'defence']) === tot(kmelee, ['attack', 'strength', 'defence']) && tot(km, ['magic', 'defence']) === tot(kr, ['ranged', 'defence']);
+  })());
   // Training focus (D57)
   const foc = (weapon: string, focus: string, bank: Record<string, number> = {}) => { const g = gear(weapon, bank, weapon === 'shortbow' ? { ranged: 30 } : {}); g.characters[0].focus = focus; return g; };
   const split = (g: GameState) => { const r = trainingSplit(g.characters[0]); return `${r.skills.join('+')}x${r.share}`; };
-  check('focus: a new character trains everything of its style, one share each', newGame(T0).characters[0].focus === 'all' && split(foc('bronze_sword', 'all')) === 'attack+strength+defencex1' && split(foc('shortbow', 'all')) === 'ranged+defencex1' && split(foc('apprentice_staff', 'all')) === 'magic+defencex1');
-  check('focus: one skill gets the whole pool, the shares of the style together', split(foc('bronze_sword', 'attack')) === 'attackx3' && split(foc('bronze_sword', 'strength')) === 'strengthx3' && split(foc('bronze_sword', 'defence')) === 'defencex3' && split(foc('shortbow', 'ranged')) === 'rangedx2' && split(foc('shortbow', 'defence')) === 'defencex2' && split(foc('apprentice_staff', 'magic')) === 'magicx2' && split(foc('apprentice_staff', 'defence')) === 'defencex2');
-  check('focus: a choice that does not fit the style worn counts as all', split(foc('shortbow', 'attack')) === 'ranged+defencex1' && split(foc('bronze_sword', 'ranged')) === 'attack+strength+defencex1' && split(foc('apprentice_staff', 'strength')) === 'magic+defencex1' && split(foc('bronze_sword', 'nonsense')) === 'attack+strength+defencex1');
+  check('focus: a new character trains everything of its style, the pool split evenly (D113)', newGame(T0).characters[0].focus === 'all' && split(foc('bronze_sword', 'all')) === 'attack+strength+defencex1' && split(foc('shortbow', 'all')) === 'ranged+defencex1.5' && split(foc('apprentice_staff', 'all')) === 'magic+defencex1.5');
+  check('focus (D113): one skill gets the whole pool, the same pool for every style', split(foc('bronze_sword', 'attack')) === 'attackx3' && split(foc('bronze_sword', 'strength')) === 'strengthx3' && split(foc('bronze_sword', 'defence')) === 'defencex3' && split(foc('shortbow', 'ranged')) === 'rangedx3' && split(foc('shortbow', 'defence')) === 'defencex3' && split(foc('apprentice_staff', 'magic')) === 'magicx3' && split(foc('apprentice_staff', 'defence')) === 'defencex3');
+  check('focus: a choice that does not fit the style worn counts as all', split(foc('shortbow', 'attack')) === 'ranged+defencex1.5' && split(foc('bronze_sword', 'ranged')) === 'attack+strength+defencex1' && split(foc('apprentice_staff', 'strength')) === 'magic+defencex1.5' && split(foc('bronze_sword', 'nonsense')) === 'attack+strength+defencex1');
   check('focus: the command takes any combat skill or all and refuses the rest', ['all', 'attack', 'strength', 'defence', 'ranged', 'magic'].every((f) => setFocus(sg, 'c1', f).ok && sg.characters[0].focus === f) && !setFocus(sg, 'c1', 'woodcutting').ok && !setFocus(sg, 'c1', 'hitpoints').ok && !setFocus(sg, 'nobody', 'all').ok && sg.characters[0].focus === 'magic');
   const killF = (weapon: string, focus: string, lv: Record<string, number> = {}) => { const g = gear(weapon, { bronze_arrow: 500, air_rune: 500 }, lv); g.characters[0].focus = focus; startFight(g, 'c1', 'chicken'); for (let i = 0; i < 300 && (g.account.kills.chicken ?? 0) < 1; i++) tick(g, 1000, { active: false }); return g; };
   const fx = (g: GameState, id: string, base = 0) => (g.characters[0].skillXp[id] ?? 0) - base;
@@ -2523,10 +2575,10 @@ check('xp: exact at every threshold up to level 1000, one ulp either side', tigh
   const rDef = killF('shortbow', 'defence', { ranged: 30 });
   const aOnly = killF('apprentice_staff', 'magic');
   const aDef = killF('apprentice_staff', 'defence');
-  check('focus: Ranged only gives two shares to Ranged and none to Defence, and Defence only the reverse', fx(rOnly, 'ranged', lvlXp(30)) === 2 * kxp && fx(rOnly, 'defence') === 0 && fx(rDef, 'defence') === 2 * kxp && fx(rDef, 'ranged', lvlXp(30)) === 0);
-  check('focus: Magic only and Defence only with a staff work the same way', fx(aOnly, 'magic') === 2 * kxp && fx(aOnly, 'defence') === 0 && fx(aDef, 'defence') === 2 * kxp && fx(aDef, 'magic') === 0);
+  check('focus (D113): Ranged only gives the whole pool to Ranged and none to Defence, and Defence only the reverse', fx(rOnly, 'ranged', lvlXp(30)) === C.TRAINING_POOL * kxp && fx(rOnly, 'defence') === 0 && fx(rDef, 'defence') === C.TRAINING_POOL * kxp && fx(rDef, 'ranged', lvlXp(30)) === 0);
+  check('focus (D113): Magic only and Defence only with a staff work the same way, and match melee', fx(aOnly, 'magic') === C.TRAINING_POOL * kxp && fx(aOnly, 'defence') === 0 && fx(aDef, 'defence') === C.TRAINING_POOL * kxp && fx(aDef, 'magic') === 0 && fx(aOnly, 'magic') === fx(mAtk, 'attack'));
   check('focus: the away report credits the focused XP the same as the character received', (() => { const g = gear('bronze_sword'); g.characters[0].focus = 'strength'; startFight(g, 'c1', 'chicken'); const r = catchUp(g, g.lastSeenMs + 60_000).report; const k = r.kills.chicken ?? 0; return k > 0 && r.xp.strength === g.characters[0].skillXp.strength && r.xp.strength === 3 * k * kxp && !r.xp.attack && !r.xp.defence; })());
-  check('focus: a focus that does not fit the style does not stop the XP', (() => { const g = killF('shortbow', 'attack', { ranged: 30 }); return fx(g, 'ranged', lvlXp(30)) === kxp && fx(g, 'defence') === kxp && fx(g, 'attack') === 0; })());
+  check('focus: a focus that does not fit the style does not stop the XP', (() => { const g = killF('shortbow', 'attack', { ranged: 30 }); return fx(g, 'ranged', lvlXp(30)) === kxp * C.TRAINING_POOL / 2 && fx(g, 'defence') === kxp * C.TRAINING_POOL / 2 && fx(g, 'attack') === 0; })());
   check('save: a version-15 save trains everything', (() => { const o = JSON.parse(serialize(newGame(T0))); o.version = 15; for (const c of o.characters) delete c.focus; const m = deserialize(JSON.stringify(o)); return m.version === C.SAVE_VERSION && m.characters.every((c) => c.focus === 'all'); })());
   // fight view (D68): Training and Prayer sit in the hero window
   check('fight view: Training and Prayer are inside the hero window, not above it', /<div class="heroextra">\$\{trainingHtml\(ch\)\}\$\{fightPrayers\(ch\)\}<\/div>/.test(ui) && !/\$\{focusPanel\(ch\)\}\s*\$\{pickerOpen/.test(ui));

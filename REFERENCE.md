@@ -24,6 +24,7 @@ Every constant, with the table that holds it. The audit checks each value here a
 | LOOT_LOG_SIZE | 20 | How many drops the loot log keeps per character (D37) |
 | BOSS_ACTIVE_KILLS | 2 | A progress boss needs an active session until the account has beaten it this many times (D36) |
 | AUTO_EAT_PERCENT | 50 | Auto-eat eats when hit points fall below this percent of the maximum (D34) |
+| TRAINING_POOL | 3 | Shares of a kill's XP every style gets, so one skill takes the same time to 99 in all three (D113) |
 | DEFENCE_WEAK_SHARE | 0.25 | What a piece of armour keeps against the style its class is weak to (D112) |
 | DAMAGE_REDUCTION_CAP | 50 | Most percent damage reduction worn equipment can give (D26) |
 | ACCURACY_PAD | 5 | Added to Attack and Defence level to make your accuracy and defence ratings (D14, D19) |
